@@ -311,7 +311,9 @@ Object.assign(SCENES, {
     return { bg: 'spiegelsee', portrait: 'runa', kicker: `ENDE AKT I · TAG ${G.day} · ${G.km} KM`, title: 'Der Weg ins Niemandsland',
       html: `<p>Der Schildwall bricht. Verðandi weicht ohne Panik hinter das Panzerglas der Herz-Kuppel zurück; schwere Riegel schnappen ein. Eure Karawane jagt über den Kraterrand ostwärts, hinaus nach Vígríðr, ins Niemandsland.</p>
         <div class="summary"><div><b>${G.survivors}</b>Überlebende</div><div><b>${G.flags.defection || 0}</b>Überläufer</div><div><b>${G.sick}</b>Kranke</div><div><b>${G.morale}</b>Moral</div><div><b>${G.deck.length}</b>Karten im Deck</div><div><b>${G.relics.length}</b>Relikte</div></div>
-        <p>${hooks.join('<br>')}</p><p><em>Fortsetzung: Akt II – Der Bruch des Fadens.</em></p>`,
+        <p>${hooks.join('<br>')}</p>
+        <p class="zs-intro">Am Kraterrand steckt ein Pfeil im Schnee, mit rotem Tuch. Darum gewickelt ist eine Karte des Weges nach Osten. Um einen Ort ist ein Kreis gezogen: den Wurzelschrein. Die Schrift ist Hrimnirs. Jemand hat ihm verraten, wohin ihr wollt.</p>
+        <p><em>Fortsetzung: Akt II – Der Bruch des Fadens.</em></p>`,
       choices: [{ text: 'Weltkarte ansehen', action: () => openMap() }, { text: 'Neues Spiel', red: true, action: () => showTitle() }] };
   },
 
