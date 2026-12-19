@@ -318,3 +318,10 @@
 .winter-strip { display: flex; gap: .3em; flex-wrap: wrap; margin: .4em 0; }
 .winter-strip span { min-width: 2em; text-align: center; padding: .2em .3em; border: 1px solid #5c4a33; border-radius: 3px; font-size: .85em; background: rgba(15,11,8,.8); }
 .winter-strip span.done { opacity: .45; } .winter-strip span.now { border-color: #ffd36a; color: #ffd36a; } .winter-strip span.boss { border-color: #a82626; color: #ffb0a6; }
+
+/* Gegnerbilder (Gemini-Stiche, assets/gegner/<key>.jpg): als gerahmte Stich-Tafel statt Silhouette */
+.actor .spr { position: relative; }
+.actor .spr .gegner-bild { position: absolute; left: 50%; bottom: 0; transform: translateX(-50%); height: 112%; aspect-ratio: 3 / 4; object-fit: cover;
+  border: 2px solid #2a2118; outline: 1px solid rgba(232,216,176,.55); outline-offset: 2px; box-shadow: 0 6px 18px rgba(0,0,0,.6); background: #efe8da; }
+.actor .spr.hat-bild > svg { visibility: hidden; }
+.actor.dead .gegner-bild { filter: grayscale(1) brightness(.5); }

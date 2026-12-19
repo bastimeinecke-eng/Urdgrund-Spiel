@@ -175,7 +175,7 @@ function renderCombat() {
       const hits = shownDef && e.hp > 0 && shownDef.type === 'Angriff' && (shownDef.aoe || C.target === i);
       const pd = hits ? Math.min(e.hp, Math.max(0, previewDamage(shownDef, e) - e.block)) : 0;
       const big = e.sprite === 'bear';
-      return `<div class="actor enemy ${e.hp <= 0 ? 'dead' : ''} ${C.target === i && e.hp > 0 ? 'target' : ''}" data-enemy="${i}" style="left:${x}%;top:50%;width:${big ? 18 : 11}%;height:${big ? 29 : 26}%" onclick="enemyInfo(${i})"><div class="spr">${SPRITES[e.sprite]}</div></div>
+      return `<div class="actor enemy ${e.hp <= 0 ? 'dead' : ''} ${C.target === i && e.hp > 0 ? 'target' : ''}" data-enemy="${i}" style="left:${x}%;top:50%;width:${big ? 18 : 11}%;height:${big ? 29 : 26}%" onclick="enemyInfo(${i})"><div class="spr">${SPRITES[e.sprite]}<img class="gegner-bild" src="assets/gegner/${e.key}.jpg" alt="" onload="this.parentNode.classList.add('hat-bild')" onerror="this.remove()"></div></div>
         ${e.hp > 0 ? `<div class="intent ${it.cls}" style="left:${x}%;top:15%" onclick="enemyInfo(${i})"><span class="ico">${it.cls === 'atk' ? '⚔' : it.cls === 'def' ? '⛨' : '◎'}</span> ${it.txt}</div>
         <div class="hpbox" data-enemy="${i}" style="left:${x}%;top:51%" onclick="enemyInfo(${i})">
           <div class="hpname"><span>${e.name}</span>${pd ? `<span style="color:var(--gold)">${pd >= e.hp ? 'tödlich' : '−' + pd}</span>` : ''}</div>
