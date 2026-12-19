@@ -110,7 +110,7 @@ Object.assign(SCENES, {
   // ==================== NEBEL-KAMM ====================
   nebelkamm_arrival: () => {
     if (G.flags.took_loki && !G.flags.loki_preis) return { bg: 'nebelkamm', portrait: 'loki', kicker: 'NEBEL-KAMM · +900 M', title: 'Loki fordert seinen Preis',
-      html: `<p>Zwischen den Messing-Skeletten der Geister-Kuppeln sitzt der Fremde aus Hrafnvik, als hätte er gewartet.</p>${Q('Loki', 'Ich sagte doch: später. Jetzt ist später. Die Asen haben mich mit den Därmen meines eigenen Sohnes gebunden, weil ich ihnen die Wahrheit gesagt habe. Ich bin billiger geworden seitdem. Aber nicht umsonst.')}`,
+      html: `<p>Zwischen den Messing-Skeletten der Geister-Kuppeln sitzt der Fremde aus Hrafnvik, als hätte er gewartet.</p>${Q('Loki', 'Ich sagte doch: später. Jetzt ist später. Siehst du, wie pünktlich ich bin? Die Nornen nennen das Schicksal. Ich nenne es Buchhaltung mit besserem Ruf.')}${Q('Loki', 'Die Asen haben mich mit den Därmen meines eigenen Sohnes gebunden, weil ich ihnen die Wahrheit gesagt habe. Seitdem bin ich billiger geworden. Aber nicht umsonst. Umsonst ist nur der Tod, und selbst der lässt sich hier oben sehr viel Zeit.')}`,
       choices: [
         { text: 'Mit Vorräten zahlen', meta: '−4 Tage Vorräte', action: () => { G.flags.loki_preis = 'vorraete'; G.supplies = Math.max(0, G.supplies - 4); renderScene(); } },
         { text: 'Mit dir selbst zahlen', meta: 'Ballastkarte „Seiðr-Schuld“ ins Deck', action: () => { G.flags.loki_preis = 'karte'; addBallast('seidr_schuld'); renderScene(); } }
@@ -275,6 +275,7 @@ Object.assign(SCENES, {
     const ch = [];
     if (G.knowledge.gesetz_der_brache && !G.flags.astrid_rede) ch.push({ text: 'Astrid zu den Vanen sprechen lassen', meta: 'Kreuz-Wissen: Gesetz der Brache · 10 Überläufer weniger', action: () => { G.flags.astrid_rede = true; renderScene(); } });
     ch.push({ text: 'Durch den Schildwall ausbrechen', meta: 'Akt-I-Bosskampf', red: true, action: () => {
+      G.flags.gunnar_weg = true;
       if (!G.flags.defection) { G.flags.defection = Math.min(defectors(), Math.max(0, G.survivors - 10)); loseSurvivors(G.flags.defection, 'Erschöpfte Vanen laufen zu den Nornen über'); }
       startFight({ title: 'Ausbruch am Spiegel-See', enemies: ['schildwaechter', 'klingenautomat'], isBoss: true, rewards: 'none',
         hpEach: G.flags.runa_trust ? [1, 0.5] : null, onWin: () => go('zs_ylva5') }); } });
@@ -284,7 +285,8 @@ Object.assign(SCENES, {
         ${Q('Verðandi', 'Skjoldviks Rat hat euch belogen. Ein neuer Weltenbaum braucht achtzig bis hundert Jahre, um diese Eiswüste zu erwärmen. Niemand aus deiner Karawane erlebt diesen Frühling. Gib mir den Keim – hier rettet er fünfhundert Menschen.')}
         ${G.flags.andvari ? '<p>Dann hält sie inne. Ihr Kopf wendet sich, sehr langsam, zu dem kleinen Mann hinter dir. „Andvari“, sagt sie. Zum ersten Mal klingt ihre Stimme nicht wie ein Uhrwerk. Andvari antwortet nicht.</p>' : ''}
         ${G.flags.astrid_rede ? '<p>Astrid tritt vor die Vanen. „Ich habe vierzig Jahre geschwiegen, damit andere erfrieren. Ich werde nicht noch einmal schweigen.“ Einige, die schon gehen wollten, bleiben stehen.</p>' : ''}
-        <p>Ein Raunen geht durch deine Reihen. Bei Moral ${G.morale} werden <strong>${Math.min(d, Math.max(0, G.survivors - 10))} Vanen</strong> zu den Nornen überlaufen.</p>`,
+        <p>Ein Raunen geht durch deine Reihen. Vorne steht Gunnar, und er spricht schon mit einer Norne am Schildwall, leise, mit freundlichen Händen. Bei Moral ${G.morale} werden <strong>${Math.min(d, Math.max(0, G.survivors - 10))} Vanen</strong> mit ihm zu den Nornen überlaufen.</p>
+        ${G.flags.gunnar_saecke === 'schuldet' ? Q('Gunnar', 'Ich vergesse nicht, was ich dir schulde, Junge. Darum sage ich es dir ins Gesicht: Ich gehe. Hier ist es warm.') : Q('Gunnar', 'Ich denke an die Familien. Irgendjemand muss das ja.')}`,
       choices: ch };
   },
 
@@ -301,6 +303,7 @@ Object.assign(SCENES, {
     if (G.flags.nifl_kind) hooks.push('Ein Mädchen aus Niflheim trägt jetzt den Mantel eines Vanen-Kindes.');
     hooks.push(G.flags.runa_trust ? 'Im Schnee hinter euch folgt eine einzelne Gestalt mit Messing-Astrolabium: Runa.' : 'Runa bleibt hinter dem Panzerglas zurück. Noch.');
     if (G.flags.took_loki) hooks.push('Loki führt ein Schuldbuch. Dein Name steht darin.');
+    hooks.push('Gunnar ging mit den Überläufern in die Herz-Kuppel. Er hat sich nicht umgedreht.');
     if (G.flags.ylva_kind) hooks.push('Vor Ylvas Sattel reitet ein Vanen-Mädchen, das sie gegen Hrimnirs Befehl mitgenommen hat.');
     if (G.flags.ylva_loki) hooks.push('Auch Ylva steht jetzt in Lokis Schuldbuch.');
     return { bg: 'spiegelsee', portrait: 'runa', kicker: `ENDE AKT I · TAG ${G.day} · ${G.km} KM`, title: 'Der Weg ins Niemandsland',
@@ -330,10 +333,11 @@ Object.assign(SCENES, {
   marsch4: () => {
     const n = Math.max(G.sick, 4), wer = G.sick >= 4 ? `${n} Kranke; die Kälte-Sucht hat ihnen schon die Namen genommen` : `${n} Alte, die nicht mehr laufen können – Halfdan unter ihnen`;
     return legScene(3, { title: 'Die hinteren Wagen', portrait: 'halfdan',
-      html: `<p>Auf den Serpentinen bleiben die hinteren Wagen zurück. Dort liegen <strong>${wer}</strong>. Wer sie trägt, braucht Kraft und Essen.</p>${Q('Astrid', 'In Niflheim nennen sie das die Kälte-Waage. Ich hätte nie gedacht, dass wir sie auch brauchen.')}`,
+      html: `<p>Auf den Serpentinen bleiben die hinteren Wagen zurück. Dort liegen <strong>${wer}</strong>. Wer sie trägt, braucht Kraft und Essen.</p>${Q('Gunnar', 'Es ist hart, aber es ist Vernunft. Wenn wir alle tragen, kommen wir alle nicht an. Ich sage nur, was jeder hier weiß.')}${Q('Astrid', 'In Niflheim nennen sie das die Kälte-Waage. Ich hätte nie gedacht, dass wir einen Gunnar brauchen, um sie zu erfinden.')}`,
       choices: [
         { text: 'Die hinteren Wagen zurücklassen', meta: `−${n} Überlebende · Moral −15 · Vorräte geschont`, echo: true, action: () => {
-          G.flags.zurueckgelassen = n; loseSurvivors(n, 'Die hinteren Wagen bleiben am Nebel-Kamm zurück'); G.sick = 0; changeMorale(-15); legDone(); } },
+          G.flags.zurueckgelassen = n; loseSurvivors(n, 'Die hinteren Wagen bleiben am Nebel-Kamm zurück'); G.sick = 0; changeMorale(-15);
+          G.leg.banterAt = 1; G.leg.banterHTML = `<div class="banter"><div class="kicker">AM FEUER</div><p><b>Gunnar:</b> Ich hätte es nicht übers Herz gebracht. Du bist stärker als ich, Kári.</p><p>Eyvind schreibt die Namen der Zurückgelassenen auf seine Rinde. Bei Gunnars Satz hört er kurz auf.</p></div>`; legDone(); } },
         { text: 'Sie mittragen', meta: 'Vorräte −3 · Moral +5 · die Kranken bleiben', action: () => { G.supplies = Math.max(0, G.supplies - 3); changeMorale(5); G.flags.zurueckgelassen = 0; legDone(); } }
       ] });
   },

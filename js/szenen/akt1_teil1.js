@@ -18,6 +18,7 @@ const SCENES = {
       { x: 17, y: 38, label: 'Einschlag-Mulde', done: G.visited.mulde, action: () => go('skjoldvik_mulde') },
       { x: 38, y: 50, label: 'Heilstube · Halfdan', done: G.visited.heilstube_hub, action: () => go('skjoldvik_heilstube') },
       { x: 65, y: 50, label: G.visited.torvald_train ? 'Tempelplatz · Torvald ✓' : 'Tempelplatz · Torvald', done: G.visited.torvald_hub, action: () => go('skjoldvik_torvald') },
+      { x: 50, y: 66, label: 'Kornspeicher · Gunnar', done: G.visited.speicher_hub, action: () => go('skjoldvik_speicher') },
       { x: 86, y: 40, label: 'Nordmauer · Astrid', done: G.visited.nordmauer_hub, new: G.knowledge.kaeltesucht_heilstube && !G.visited.astrid_brache, action: () => go('skjoldvik_nordmauer') }
     ],
     html: `<p>Rauch steigt aus den Torfdächern, auf den Terrassen dampft der Boden. Kinder jagen sich am Bootssteg, und am Hang hängt der Fischgeruch der Trockengestelle. Es ist ein Ort, an dem man vergessen kann, dass draußen die Welt stirbt. Tippe die Orte im Bild an.</p>`,
@@ -67,6 +68,20 @@ const SCENES = {
         ask('„Wie verläuft die Kälte-Sucht?“', 'q_h1', 0, () => { addKnowledge('kaeltesucht_heilstube'); setNote('halfdan', '„Erst werden die Finger taub, dann vergisst man Namen. Frag <strong>Astrid auf der Nordmauer</strong>, warum wir seit vierzig Jahren niemandem draußen geholfen haben.“<!--mehr-->„Wer am Rand der Wärme schläft, erkrankt zuerst. Die Nornen messen die Kälte mit Messing-Nadeln, heißt es. Astrid trägt schwerer an dem Schweigen als der Rat.“'); }),
         ask('„Kennst du Händler aus Hrafnvik?“', 'q_h2', 0, () => setNote('halfdan', '„Soren? Der hat vor vierzehn Jahren beim Streit um die Brache Haus und Boot verloren. Ein Mann mit so langem Groll verkauft irgendwann selbst Rauch, wenn ihm jemand Kohle dafür bietet.“')),
         ask('„Was weißt du über die Zwerge?“', 'q_h3', 0, () => setNote('halfdan', 'Halfdan hält inne. „Mein Großvater hat noch mit ihnen gehandelt. Unter dem Hochland sollen ihre Städte liegen, größer als zwanzig Skjoldviks.“<!--mehr-->„Fisch gegen Nägel, die nie rosteten. Er erzählte von Brücken über Abgründe aus Feuer. Dann kam der Große Dämpfer, und es kamen keine Nägel mehr.“ Er zuckt mit den Schultern. „Vielleicht hat er übertrieben. Großväter übertreiben.“')),
+        back(null, 'skjoldvik_hub')
+      ] };
+  },
+
+  skjoldvik_speicher: () => {
+    G.visited.speicher_hub = true;
+    return { bg: 'skjoldvik', portrait: 'kaelen', kicker: 'SKJOLDVIK · KORNSPEICHER', title: 'Am Kornspeicher',
+      html: `<p>Vor dem steinernen Speicher drängen sich die Leute. Die Tür ist verriegelt. Davor steht <strong>Gunnar</strong>, der Speicherwart, in einem Pelz, der besser ist als jeder andere im Dorf. Den Schlüsselbund trägt er am Gürtel, als wäre er festgewachsen.</p>
+        ${Q('Gunnar', 'Ich denke an die Familien, Kári. Irgendwer muss an morgen denken, während alle anderen an heute denken. Der Speicher bleibt zu. Für den Notfall.')}
+        <p>Daneben streiten zwei Alte, <strong>Thorgest und Ulla</strong>, ob man Hering mit grobem oder feinem Salz einlegt, seit vermutlich fünfzig Jahren. Auf dem ersten Wagen sitzt <strong>Ragna</strong> und erklärt ihrem Pferd, warum sie heute schlechte Laune hat. Ein Junge mit Birkenrinde unter dem Arm sieht dich an, als hätte er eine Frage.</p>`,
+      choices: [
+        ask('„Was ist für dich ein Notfall, Gunnar?“', 'q_g1', 0, () => setNote('speicher', 'Gunnar lächelt, wie man ein Kind anlächelt. „Wenn es so weit ist, wirst du es merken. Und dann wirst du froh sein, dass einer von uns vorgesorgt hat.“<!--mehr-->Hinter ihm flüstert Bjarni, Torvalds Speerlehrling, etwas, und beide lachen leise. Bjarni wollte Torvalds Speer immer selbst tragen. Er hat nie verstanden, warum ein Junge mit einem Ofen in der Brust ihn bekommen soll.')),
+        ask('Mit Ragna reden', 'q_g2', 0, () => setNote('speicher', 'Ragna spuckt aus. „Grauhuf hier ist das einzige Wesen in Skjoldvik mit Verstand. Er frisst, er schläft, er tritt Gunnar, wenn der zu nah kommt.“ Sie klopft dem Pferd den Hals. „Wenn wir je hier wegmüssen, fahre ich vorne. Hinten sieht man nur Ärsche.“')),
+        ask('Den Jungen fragen, was er sammelt', 'q_g3', 0, () => setNote('speicher', 'Das ist <strong>Eyvind</strong>, neun Jahre, Halfdans Enkel. Auf seiner Birkenrinde stehen Namen. „Von allen, die gestorben sind, seit ich lesen kann. Großvater sagt, wer aufgeschrieben ist, friert nicht ganz.“<!--mehr-->Er sieht dich ernst an. „Wie schreibt man deinen Namen? Nur so. Für später.“')),
         back(null, 'skjoldvik_hub')
       ] };
   },
@@ -125,6 +140,7 @@ const SCENES = {
     bg: 'raid', portrait: 'astrid', kicker: 'FLUCHT AUS DER ASCHE', title: 'Torvalds Opfer & die Lawine',
     html: `${G.flags.ylva === 'verschont' ? '<p>Der Bolzen kommt nicht. Ylva senkt die Armbrust, langsam, als täte sie es gegen ihren eigenen Willen, und ruft etwas, das der Wind verschluckt. Der Wagen rollt an dir vorbei.</p>' : '<p>Der Bolzen trifft das Pferd. Hinter dir schreit Halfdan Namen, die du nicht verstehst. Du läufst.</p>'}
       <p>Astrid sprengt die morschen Stützbalken über dem Südhang. Eine Wand aus Schnee und Basalt begräbt Hrimnirs Verfolger für kostbare Stunden. Dahinter siehst du ein letztes Mal Torvalds grauen Mantel im Fackelschein. Er dreht sich nicht um.</p>
+      <p>Ganz vorne treibt Ragna den ersten Wagen an und flucht so kunstvoll, dass selbst die Kinder kurz aufhören zu weinen. Gunnar sitzt auf dem zweiten Wagen. Die Säcke unter seiner Plane sind die einzigen, die nicht leer aussehen.</p>
       <p>Hinter dir sammeln sich <strong>${G.survivors} Überlebende</strong> mit Handkarren und hastig gerafften Säcken – Vorräte für <strong>${G.supplies} Tage</strong>. Vor dir liegt der Weg nach Osten: zum Spiegel-See und weiter, tausend Kilometer Eis, bis zum Wurzelstumpf.</p>
       <p>${EFF('Ab jetzt zählen Vorräte, Kranke und Moral – oben in der Leiste')}</p>`,
     choices: [{ text: 'Nach Norden, entlang der Fjorde', meta: 'Wegwahl auf der Karte', red: true, action: () => { addChronik('Tag 1: Hrimnirs Stoßtrupp überfällt Skjoldvik. Torvald fällt am Tor; eine Lawine deckt die Flucht.'); startRoute(0); } }]
@@ -133,11 +149,17 @@ const SCENES = {
   // ==================== ETAPPE 1 ====================
   marsch1: () => legScene(0, {
     title: 'Torvalds Speer', portrait: 'kaelen',
-    html: `<p>In der zweiten Nacht bringt dir ein Junge Torvalds Eschenspeer. Er hat ihn am Südtor aus dem Schnee gezogen, bevor die Lawine kam. Die Leute sehen dich an. Niemand hat Torvald verabschiedet. Niemand hat überhaupt jemanden verabschiedet.</p>`,
+    html: `<p>In der zweiten Nacht bringt dir Eyvind Torvalds Eschenspeer. Er hat ihn am Südtor aus dem Schnee gezogen, bevor die Lawine kam. Die Leute sehen dich an. Niemand hat Torvald verabschiedet. Niemand hat überhaupt jemanden verabschiedet.</p>
+      <p>Dann räuspert sich Gunnar. Er steht nicht auf, er bleibt am wärmsten Platz sitzen.</p>
+      ${Q('Gunnar', 'Bei allem Respekt vor dem Jungen: Nach Ältestenrecht führt der Älteste im Rat. Das wäre ich. Ich sage nur, was alle denken. Irgendjemand muss es ja sagen.')}
+      ${Q('Astrid', 'Ältestenrecht gilt hinter Mauern, Gunnar. Wir haben keine mehr. Der Keim geht dorthin, wo Kári hingeht. Also gehen wir auch dorthin.')}
+      <p>Bjarni nickt zu Gunnars Worten, sieht aber zu Boden, als Astrid spricht. Die Sache ist nicht vorbei. Sie ist nur vertagt.</p>`,
     choices: [
       { text: 'Totenwache am Feuer halten', meta: 'Moral +12 · 1 Tag Vorräte · Relikt „Torvalds Speer“', echo: true, action: () => {
         G.supplies = Math.max(0, G.supplies - 1); changeMorale(12); G.relics.push('torvalds_speer'); G.flags.totenwache = true;
-        addChronik('Etappe 1: Totenwache für Torvald. Jeder nennt einen Namen. Kári trägt jetzt seinen Speer.'); legDone(); } },
+        addChronik('Etappe 1: Totenwache für Torvald. Jeder nennt einen Namen. Kári trägt jetzt seinen Speer.');
+        G.leg.banterAt = 1; G.leg.banterHTML = `<div class="banter"><div class="kicker">DAS SAAT-LIED</div><p><em>Leg das Korn in kalte Erde,<br>leg den Namen in den Stein.<br>Was wir säen, wird nicht unser,<br>doch es wird nicht einsam sein.</em></p><p>Eyvind schreibt jeden Namen mit, der genannt wird. Bei Torvald fragt er, wie man ihn buchstabiert. Halfdan sagt es ihm, Buchstabe für Buchstabe.</p></div>`;
+        legDone(); } },
       { text: 'Weiterziehen – die Toten können warten', meta: 'Moral −4', action: () => { changeMorale(-4); G.flags.totenwache = false; legDone(); } }
     ]
   }),
@@ -174,6 +196,13 @@ const SCENES = {
         G.flags.soren = 'angeklagt'; changeMorale(10); addChronik('Hrafnvik: Kári klagt Soren öffentlich an. Die Sippen schließen ihre Speicher.');
         setNote('soren', 'Die Karawane jubelt, als Soren in Ketten gelegt wird. Die Sippen von Hrafnvik aber schließen ihre Speicher. „Ihr habt uns vierzehn Jahre ausgesperrt“, sagt ihre Älteste, „und jetzt richtet ihr unsere Leute?“ ' + EFF('Moral +10') + EFF('Kein Handel')); } });
     }
+    if (G.knowledge.soren_kohle && !G.flags.gunnar_saecke) ch.push({ text: 'Die Kornsäcke hinter Sorens Kisten ansehen', meta: 'Sie tragen das Zeichen von Skjoldvik', echo: true, action: () => { G.flags.gunnar_saecke = 'gefunden'; renderScene(); } });
+    if (G.flags.gunnar_saecke === 'gefunden') {
+      ch.push({ text: 'Gunnar vor allen bloßstellen', meta: 'Moral +4 · Gunnar wird gefährlicher', echo: true, action: () => { G.flags.gunnar_saecke = 'blossgestellt'; changeMorale(4); addChronik('Hrafnvik: Kári stellt Gunnar bloß. Er hatte Korn der Karawane gegen Robbenfett für seinen eigenen Wagen getauscht.');
+        setNote('soren', 'Gunnar wird erst rot, dann weiß. „Für die Familien! Ich habe für die Familien vorgesorgt!“ Niemand glaubt ihm. Aber einige merken sich, wer ihn bloßgestellt hat, und nicht alle sind dir dankbar. ' + EFF('Moral +4')); } });
+      ch.push({ text: 'Schweigen und Gunnar unter vier Augen sprechen', meta: '+3 Tage Vorräte · Gunnar schuldet dir etwas', echo: true, action: () => { G.flags.gunnar_saecke = 'schuldet'; G.supplies += 3;
+        setNote('soren', 'Gunnar gibt die Säcke zurück, ohne ein Wort. Dann, sehr leise: „Das vergesse ich dir nicht, Junge.“ Du weißt nicht, ob das Dank ist. ' + EFF('+3 Tage Vorräte')); } });
+    }
     ch.push({ text: 'Noch etwas anderes …', action: () => { if (G.knowledge.soren_kohle && !G.flags.soren) G.flags.soren = 'gelassen'; G.note = {}; go('hrafnvik_hub'); } });
     return { bg: 'hrafnvik', portrait: 'soren', kicker: 'HRAFNVIK · BOOTSSCHUPPEN', title: 'Händler Soren',
       html: `<p>Soren reibt sich unentwegt die Hände. Zwischen seinen Fellen klebt schwarzer, öliger Kohlenstaub – genau der, der in den Asche-Hallen Niflheims brennt. Hinter ihm, in einem Verschlag, hustet ein Kind.</p>
@@ -184,14 +213,15 @@ const SCENES = {
   hrafnvik_loki: () => ({
     bg: 'hrafnvik', portrait: 'loki', kicker: 'HRAFNVIK · NEBELSTEG', title: 'Loki — Das Seiðr-Schlupfloch',
     html: `<p>Der Fremde hat Narben wie alte Fesseln an den Mundwinkeln. Kein strahlender Gott aus den Liedern – ein <strong>gebrochener, machtloser Jötunn</strong>, der Ragnarök versehrt überlebt hat. Die Asen nahmen ihn einst auf, benutzten ihn und banden ihn, als er unbequem wurde.</p>
-      ${Q('Loki', 'Keine Angst, kleiner Ofen. Ich habe gesehen, wie Götter Gesetze schrieben, damit nur sie sie brechen durften. Jedes zerrissene Gesetz hat ein Schlupfloch. Willst du Messer, die keine Kraft kosten? Der Preis kommt später – er kommt immer später.')}`,
+      ${Q('Loki', 'Keine Angst, kleiner Ofen. Ich habe das Ende der Welt gesehen. Es sollte Feuer werden, Wölfe, eine Schlange im Meer. Stattdessen: Frost. Und Formulare. Weißt du, wie demütigend das für einen Gott des Chaos ist?')}
+      ${Q('Loki', 'Ein Schicksal hast du übrigens auch. Die Nornen haben es auf Messing gestanzt und in eine Schublade gelegt. Dritte von links. Ich habe nachgesehen. Es ist sehr kurz.<!--mehr-->Aber jedes Gesetz, das Götter schreiben, hat ein Schlupfloch, weil sie es selbst noch brechen wollten. Willst du Messer, die keine Kraft kosten? Der Preis kommt später. Er kommt immer später. Das ist das Einzige auf der Welt, das noch pünktlich ist.')}`,
     choices: [
       { text: 'Annehmen', meta: 'Loki-Karten werden angeboten · er wird einen Preis fordern', echo: true, action: () => {
         G.visited.loki = true; G.flags.took_loki = true; addKnowledge('loki_pakt'); G.deck.push({ id: 'schlupfloch', up: false });
         if (!G.factions.includes('loki')) G.factions.push('loki');
         addChronik('Hrafnvik: Pakt mit Loki, einem gebrochenen Jötunn.'); go('hrafnvik_hub'); setNote('hrafn', 'Als du dich umdrehst, ist der Steg leer. In deiner Hand liegt ein geschwärzter Runensplitter. ' + EFF('Karte: Seiðr-Schlupfloch')); } },
       { text: 'Ablehnen', meta: '„Ich mache keine Geschäfte mit Schatten.“', action: () => {
-        G.visited.loki = true; addKnowledge('loki_pakt'); go('hrafnvik_hub'); setNote('hrafn', 'Loki lächelt schief. „Die Ehrenhaften erfrieren immer zuerst. Aber das weißt du ja schon.“'); } }
+        G.visited.loki = true; addKnowledge('loki_pakt'); go('hrafnvik_hub'); setNote('hrafn', 'Loki klatscht langsam in die Hände. „Gut. Ehrlich, gut. Ich hatte schon Sorge, du wärst klug.“ Er zieht den Mantel enger. „Die Ehrenhaften erfrieren immer zuerst. Aber dafür sehr aufrecht.“'); } }
     ]
   }),
 
@@ -219,6 +249,18 @@ const SCENES = {
     ]
   }),
 
+  kluft_ragna: () => {
+    if (!G.flags.ragna_tot) { G.flags.ragna_tot = true; addChronik(`Tag ${G.day} · Kluft-Brücke: Ragna fiel. Grauhuf blieb.`); }
+    return { bg: 'kluft', portrait: 'astrid', kicker: 'KLUFT-BRÜCKE · NACH DEM GEFECHT', title: 'Grauhuf',
+      html: `<p>Erst als es still wird, merkt ihr es. Ragna sitzt noch auf dem Bock des ersten Wagens, die Zügel in der Hand. Ein Bolzen steckt in ihrem Hals. Sie muss mitten im Fluch gestorben sein; ihr Mund ist noch offen.</p>
+        <p>Grauhuf steht ganz still und wartet auf das nächste Wort.</p>
+        ${Q('Astrid', 'Sie hat gesagt, das Pferd kriegt ihren Mantel. Es friert schneller als sie.')}`,
+      choices: [
+        { text: 'Grauhuf ihren Mantel überlegen', meta: 'Moral +3', red: true, action: () => { changeMorale(3); G.flags.grauhuf = true; go('kluft_hub'); } },
+        { text: 'Weiter. Es ist keine Zeit.', action: () => go('kluft_hub') }
+      ] };
+  },
+
   kluft_ambush: () => {
     const falle = G.flags.kluft === 'falle', direkt = G.flags.kluft === 'direkt';
     return { bg: 'kluft', portrait: falle ? 'kaelen' : 'astrid', kicker: 'KLUFT-BRÜCKE · HINTERHALT', title: falle ? 'Die Falle schnappt zu' : 'Bolzen aus dem Schneetreiben',
@@ -226,6 +268,6 @@ const SCENES = {
         : `<p>${G.flags.saved_bror ? 'Kaum stemmt sich Bror aus dem Geröll – und staunt mit kindlicher Neugier über den kleinen Kesselwärmer an deinem Gürtel –, ' : 'Kaum rollt der letzte Wagen von den Planken, '}pfeifen Bolzen aus den Felsen. ${direkt ? 'Die Späher sind ausgeruht und vorbereitet.' : ''}</p>`,
       choices: [{ text: 'Kämpfen', red: true, action: () => startFight({ title: 'Gefecht an der Kluft-Brücke',
         enemies: falle ? ['schuetze'] : ['schuetze', 'hundemeister'], hpBonus: direkt ? 1.1 : 1,
-        onWin: () => go('kluft_hub') }) }] };
+        onWin: () => go('kluft_ragna') }) }] };
   }
 };

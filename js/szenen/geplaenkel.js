@@ -2,6 +2,15 @@
 // Jeder Wortwechsel kommt einmal pro Spiel. Bedingung "need" = wer dabei sein muss.
 const has = id => id === 'kaelen' || (id === 'andvari' ? G.flags.andvari : id === 'bror' ? G.flags.saved_bror : G.companions.includes(id));
 const BANTER = [
+  { need: [], when: () => !G.flags.ragna_tot, lines: [['Ragna', 'Wenn ich falle, kriegt Grauhuf meinen Mantel. Der friert schneller als ich.'], ['Astrid', 'Du fällst nicht.'], ['Ragna', 'Sag das dem Pferd. Es glaubt mir nie.']] },
+  { need: [], lines: [['Thorgest', 'Ulla, das Feuer ist zu groß. Das sieht man bis Niflheim.'], ['Ulla', 'Gut. Dann sehen sie wenigstens, dass wir es können.'], ['Thorgest', 'Fünfzig Jahre, und sie hat nie einmal Recht gehabt.'], ['Ulla', 'Ich habe dich geheiratet. Da hatte ich Recht. Das hat für fünfzig Jahre gereicht.']] },
+  { need: [], lines: [['Eyvind', 'Kári, wie schreibt man deinen Namen?'], ['Kári', 'Warum?'], ['Eyvind', 'Nur so. Für später.']] },
+  { need: [], when: () => !G.flags.ragna_tot, lines: [['Gunnar', 'Ragna, könntest du etwas leiser fluchen? Es sind Kinder hier.'], ['Ragna', 'Die Kinder haben gesehen, wie ihr Dorf verbrennt, Gunnar. Die halten meine Wörter aus. Deine Ausreden sind schlimmer.']] },
+  { need: [], when: () => G.flags.ragna_tot, lines: [['Halfdan', 'Grauhuf läuft immer noch vorne.'], ['Astrid', 'Er weiß nicht, wo er sonst hin soll.'], ['Halfdan', 'Dann sind wir schon zwei.']] },
+  { need: ['bror'], lines: [['Astrid', 'Wir sitzen alle im selben Boot, Bror.'], ['Bror', 'Nein. Ich sitze im Schnee.'], ['Astrid', 'Das ist eine Redensart.'], ['Bror', 'Dann ist sie falsch. Ich habe nachgesehen. Kein Boot.']] },
+  { need: ['odr'], lines: [['Odr', 'Die Eule hat ausgerechnet, wie wahrscheinlich es ist, dass wir den Spiegel-See erreichen.'], ['Kári', 'Und?'], ['Odr', 'Sie hat danach eine Stunde nichts gesagt. Ich deute das als Takt.']] },
+  { need: ['andvari'], lines: [['Andvari', '„Tag zweiundzwanzig. Der Junge hat wieder entschieden. Die Hälfte der Leute ist dafür, die andere Hälfte ist zu müde, um dagegen zu sein.“'], ['Kári', 'Das schreibst du auf?'], ['Andvari', 'Ich schreibe auf, was stimmt. Ihr sollt es später nicht schöner erzählen können.']] },
+  { need: ['bror'], when: () => !G.flags.gunnar_weg, lines: [['Gunnar', 'Der Riese isst für zehn.'], ['Bror', 'Ich bin auch so groß wie zehn.'], ['Gunnar', 'Aber er arbeitet nicht für zehn.'], ['Bror', 'Du isst für zwei und arbeitest für keinen. Ich habe nachgezählt.']] },
   { need: ['astrid'], lines: [['Astrid', 'Du schläfst mit dem Speer im Arm, Junge.'], ['Kári', 'Torvald hat das auch gemacht.'], ['Astrid', 'Torvald hat auch mit offenem Mund geschnarcht. Du musst nicht alles übernehmen.']] },
   { need: ['astrid'], lines: [['Kári', 'Astrid, hattest du je Angst?'], ['Astrid', 'Jeden Tag seit zweiundzwanzig Jahren.'], ['Kári', 'Man sieht es dir nicht an.'], ['Astrid', 'Dafür ist der Helm da.']] },
   { need: ['bror'], lines: [['Bror', 'Warum haben eure Kinder so viele Fragen?'], ['Kári', 'Haben eure keine?'], ['Bror', 'Doch. Aber wir haben hundert Jahre Zeit, sie zu stellen. Eure stellen alle auf einmal.']] },

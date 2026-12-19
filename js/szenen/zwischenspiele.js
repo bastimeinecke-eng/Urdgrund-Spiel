@@ -92,7 +92,7 @@ Object.assign(SCENES, {
     return { bg: 'ne_rand', img: 'zs_loki', portrait: 'loki', kicker: `ZWISCHENSPIEL · YLVA · TAG ${G.day}`, title: 'Ein zweites Angebot',
       html: ZS_INTRO('Am Nebel-Kamm, eine Nacht hinter der Karawane.') +
         `<p>Die Spuren zeigen es: Die Vanen haben ihre Kranken getragen, alle. Ylva steht lange davor. Als sie sich umdreht, sitzt jemand an ihrem Feuer, der vorher nicht da war.</p>
-         ${Q('Loki', 'Ein Pfad durch den Nebel. Zwei Tage schneller, und du bist vor ihm am See. Der Preis kommt später, wie immer.')}
+         ${Q('Loki', 'Ein Pfad durch den Nebel. Zwei Tage schneller, und du bist vor ihm am See. Der Preis kommt später, wie immer. Ich hätte gern auch mal etwas, das früher kommt, aber so ist die Schöpfung nicht gebaut.')}
          ${G.flags.took_loki ? Q('Loki', 'Er hat übrigens ja gesagt. Ihr seid euch ähnlicher, als ihr denkt.') : ''}`,
       choices: [
         { text: 'Ablehnen', meta: 'Loki lacht', action: () => { G.flags.ylva_loki = false; G.note = {}; zsWeiter(4); toast(G.flags.took_loki ? 'Loki: „Schade. Er war leichter zu überzeugen.“' : 'Loki: „Ihr sagt beide dasselbe Nein. Er sagt es nur später.“'); } },
@@ -116,6 +116,7 @@ Object.assign(SCENES, {
     html: ZS_INTRO('In der Herz-Kuppel, nachdem die Riegel eingeschnappt sind.') +
       `<p>Ein Schreib-Automat führt das Quotenbuch, Messingfedern auf Pergament. Verðandi diktiert, ohne zu sehen, was er schreibt.</p>
        ${Q('Verðandi', G.flags.defection ? `${G.flags.defection} Vanen. Neu zu verteilen auf die Kammern vier bis neun. Wärmebedarf: tragbar.` : 'Keine Zugänge. Wärmebedarf: unverändert.')}
+       ${Q('Verðandi', 'Darunter ein Ratsältester namens Gunnar, der nach einem eigenen Zimmer fragt. Vermerk: Nutzen ungeklärt. Wiedervorlage im Frühjahr.')}
        ${G.flags.runa_trust
          ? `<p>Ein Stuhl am Pult ist leer. Der Automat wartet auf den nächsten Namen. Verðandi hält inne.</p>${Q('Verðandi', 'Runa. Streich sie nicht. Schreib: <em>vermisst</em>.')}`
          : `<p>Runa sitzt an ihrem Pult und rechnet, zu schnell, um wirklich zu rechnen.</p>${Q('Verðandi', 'Du hast gezögert, als sie gezählt wurden. Schreib das nicht auf.')}`}
