@@ -41,7 +41,7 @@ function aiScore(c, style) {
   if (c.heat) {
     const h = C.heat + c.heat;
     const canVent = C.hand.some(x => x.id === 'entfesseln' || x.id === 'daempfen');
-    if (c.heat > 0 && h >= OVERHEAT_AT && !canVent) s -= 9;
+    if (c.heat > 0 && h >= OVERHEAT_AT && !canVent) s += power('brennendes_herz') ? 8 : -9;
     if (c.heat < 0) s += C.heat >= 4 ? 8 : -2;
   }
   if (c.special === 'entfesseln' && C.heat < 3) s -= 12;
@@ -70,7 +70,7 @@ function aiScore(c, style) {
   if (c.special === 'ymir') s += C.stoneBlock * 0.7 - 6;
   if (c.special === 'steinruf') s += C.stone >= 1 ? 8 : 2;
   if (c.endDebt) s -= 50;
-  if (c.special === 'weltenbrand') s += C.heat >= 3 ? 10 : -25;
+  if (c.special === 'weltenbrand') s += C.heat >= 3 ? 8 : -10;
   if (c.special === 'schildstoss') s -= Math.min(C.block, unblocked) * danger;
   if (cost === 0) s += 2;
   // Wert pro Energie: eine 2-Kosten-Karte muss zwei 1-Kosten-Karten schlagen

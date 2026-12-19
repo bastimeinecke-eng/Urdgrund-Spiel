@@ -68,7 +68,7 @@ function gainStone(n, count) {
   if (n <= 0) return;
   C.stoneBlock += n + C.ruhe + (hasRelic('basaltring') ? 2 : 0);
   if (count) C.stone += count;
-  if (power('lawine')) { const alive = livingEnemies(); if (alive.length) { const e = alive[Math.floor(rnd() * alive.length)]; hitEnemy(e, 4 * power('lawine'), true); } }
+  if (power('lawine')) { const alive = livingEnemies(); if (alive.length) { const e = alive[Math.floor(rnd() * alive.length)]; hitEnemy(e, 5 * power('lawine'), true); } }
 }
 function gainDebt(n) {
   if (n <= 0) return;
@@ -104,10 +104,10 @@ function startTurn(first) {
   relicHook('turn', first);
   if (power('ahnen')) gainStone(power('ahnen'), 0);
   if (power('saatlied')) heal(power('saatlied'));
-  if (power('glutkern')) addHeat(power('glutkern'));
+  if (power('glutkern')) { addHeat(power('glutkern')); if (C.heat >= hotAt()) { C.mut += power('glutkern'); clog(`Glutkern: Mut +${power('glutkern')}.`); } }
   C.petrified = C.petrifyNext; C.petrifyNext = false;
   if (C.petrified) {
-    if (power('berg_ohne_zeit')) { C.petrified = false; gainStone(15, 0); clog('Berg ohne Zeit: Der Stein trägt dich. 15 Stein-Block.'); }
+    if (power('berg_ohne_zeit')) { C.petrified = false; gainStone(15, 0); C.mut += 2; clog('Berg ohne Zeit: Der Stein trägt dich. 15 Stein-Block, Mut +2.'); }
     else { gainStone(10, 0); clog('Versteinert: In diesem Zug keine Angriffe, aber 10 Stein-Block.'); }
   }
   let n = 5 - C.drawMalus; C.drawMalus = 0;
@@ -117,7 +117,6 @@ function startTurn(first) {
     if (G.morale >= 70) n += 1;
     if (G.morale < 30) n -= 1;
   }
-  if (power('glutkern') && C.heat >= hotAt()) n += 1;
   drawCards(n);
   if (C.sliceNext > 0 && C.hand.length) {
     for (let k = 0; k < C.sliceNext && C.hand.length; k++) {
@@ -191,8 +190,8 @@ function baseDamage(c) {
   if (c.special === 'entfesseln') return c.mult * C.heat;
   if (c.special === 'beben') return C.block + C.stoneBlock;
   if (c.special === 'schildstoss') return C.block;
-  if (c.special === 'totenschuld') return (c.dmg || 0) + c.mult * C.stats.debtPaid;
-  if (c.special === 'weltenbrand') return C.energy * (c.per + c.heatMult * C.heat);
+  if (c.special === 'totenschuld') return (c.dmg || 0) + c.mult * (C.stats.debtPaid + C.debt);
+  if (c.special === 'weltenbrand') return c.dmg + c.heatMult * C.heat;
   if (c.special === 'steinfaust') return (c.dmg || 0) + Math.floor(C.stoneBlock * c.mult);
   if (c.special === 'lavafaust') return (c.dmg || 0) + c.mult * C.heat;
   if (c.dmg) return c.dmg;
@@ -213,7 +212,7 @@ function previewBlock(c) {
   if (c.special === 'glutbasalt') return { block: 0, stone: c.base + c.mult * C.heat + r };
   if (c.special === 'schuldglut') return { block: c.mult * C.debt + r, stone: 0 };
   if (c.special === 'geduld') return C.played === 0 ? { block: 0, stone: c.stone + r } : { block: c.block + r, stone: 0 };
-  if (c.special === 'ymir') return { block: 0, stone: C.stoneBlock };
+  if (c.special === 'ymir') return { block: 0, stone: C.stoneBlock + 2 * (c.base || 0) };
   return { block: (c.block ? c.block + r : 0) + (c.hotBlock && hotNow() ? c.hotBlock : 0), stone: c.stone ? c.stone + r : 0 };
 }
 function hitEnemy(e, d, noRelic) {
@@ -265,7 +264,7 @@ function playCard(idx, targetIdx) {
   if (c.special === 'webtakt') C.nextAoe = true;
   if (c.special === 'eidesfaden' && C.debt > 0) drawCards(1);
   if (c.special === 'wuerfel') { if (Math.floor(rnd() * 6) % 2 === 0) { C.energy += 2; clog('Lokis Würfel: gerade – +2 Energie.'); } else { drawCards(2); clog('Lokis Würfel: ungerade – 2 Karten.'); } }
-  if (c.special === 'ymir') { C.stoneBlock *= 2; clog('Ymirs Knochen: Stein-Block verdoppelt.'); }
+  if (c.special === 'ymir') { if (c.base) gainStone(c.base, 0); C.stoneBlock *= 2; clog('Ymirs Knochen: Stein-Block verdoppelt.'); }
   if (c.special === 'tilgen') { const p = Math.min(C.debt, c.amount); C.debt -= p; if (c.blockPer) gainBlock(p * c.blockPer); }
   if (c.special === 'schuldwandel') { const d = C.debt; C.debt = 0; gainBlock(d * c.mult); }
   if (c.special === 'abkuehlen') { const h = C.heat; addHeat(-h); gainBlock(h * c.mult); }
@@ -294,7 +293,7 @@ function playCard(idx, targetIdx) {
   let base = baseDamage(c);
   if (c.special === 'blutpreis') C.debt = 0;
   if (c.special === 'entfesseln') addHeat(-C.heat);
-  if (c.special === 'weltenbrand') C.energy = 0;
+  if (c.special === 'weltenbrand') { const h = C.heat; if (h > 0) addHeat(-h); }
   if (base !== null && c.hotDmg && hot) base += c.hotDmg;
   if (base !== null && c.hotMult && hot) base *= c.hotMult;
   if (base !== null && c.type === 'Angriff' && spent >= 2 && hasRelic('hammerstiel')) base += 8;
@@ -428,7 +427,7 @@ function endTurn() {
   if (C.heat >= OVERHEAT_AT) {
     C.stats.overheats++;
     if (power('brennendes_herz')) {
-      livingEnemies().forEach(e => hitEnemy(e, 12 * power('brennendes_herz')));
+      livingEnemies().forEach(e => hitEnemy(e, 15 * power('brennendes_herz')));
       C.heat = 2; clog('Brennendes Herz: Die Überhitzung fährt in die Gegner!'); KAMPF_HOOKS.fx({ type: 'overheat', good: true });
       checkWin(); if (C.over) return KAMPF_HOOKS.changed();
     } else if (hasRelic('kesselring')) {
