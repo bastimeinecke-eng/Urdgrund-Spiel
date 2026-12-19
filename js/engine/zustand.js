@@ -1,4 +1,4 @@
-// Spielzustand, Speicherstand und Karawanen-Regeln (Version 1.0)
+// Spielzustand, Speicherstand und Karawanen-Regeln (Version 2.0)
 const SAVE_KEY = 'urdgrund_v10_save';
 let G = null;
 

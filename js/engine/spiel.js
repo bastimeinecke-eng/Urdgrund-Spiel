@@ -167,7 +167,7 @@ function showTitle() {
         ${loadWinter() ? '<button class="btn" onclick="continueWinter()">Winterlauf fortsetzen</button>' : '<button class="btn" onclick="openWinterMenu()">Winterlauf</button>'}
         <button class="btn" onclick="openCardChronik()">Kartenchronik</button>
       </div>
-      <div class="title-ver">Version 1.4 · Stich &amp; Glut</div>
+      <div class="title-ver">Version 2.0 · Karten &amp; Kampffeld</div>
     </div>`;
   startFx();
 }
