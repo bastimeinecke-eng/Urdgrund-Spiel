@@ -58,9 +58,20 @@ function slash(xPct, yPct) {
   s.style.setProperty('--rot', (-35 + Math.random() * 20) + 'deg');
   stage().appendChild(s); setTimeout(() => s.remove(), 400);
 }
+// Kampffeld: eigene Schlachtfeld-Bilder (assets/szenen/kampf_<region>.jpg) mit freier Fläche vorne.
+// Region nach dem Ort, an dem gerade gekämpft wird; Bosse am Spiegel-See haben ihr eigenes Feld.
+const KAMPF_REGION = { skjoldvik: 'skjoldvik', nordmauer: 'skjoldvik', raid: 'skjoldvik', hrafnvik: 'fjord', kluft: 'kluft', vindheimr: 'hochland', nebelkamm: 'grat', nida: 'nida', spiegelsee: 'spiegelsee', marsch: 'schneefeld', prolog3: 'schneefeld' };
+function kampfFeld() {
+  if (C && C.isBoss) return 'kampf_boss';
+  const base = [G.lastStationBg, G.lastBg].filter(Boolean).map(x => x.split('_')[0]);
+  const pre = { skj: 'skjoldvik', hr: 'hrafnvik', kl: 'kluft', vi: 'vindheimr', ne: 'nebelkamm', ni: 'nida', sp: 'spiegelsee', ev: 'marsch', zs: 'marsch' };
+  for (const b of base) { const r = KAMPF_REGION[b] || KAMPF_REGION[pre[b]]; if (r) return 'kampf_' + r; }
+  return 'kampf_schneefeld';
+}
 // Kampf-Hintergrund: das Bild des Ortes, an dem gekämpft wird (sonst die alte Zeichnung)
 function combatBg(mood) {
-  const keys = [G.lastBg, G.lastStationBg].filter(Boolean).map(x => BG_ALIAS[x] || x).concat(C.isBoss ? ['spiegelsee'] : [], ['prolog3']);
+  const field = kampfFeld();
+  const keys = [field].concat([G.lastBg, G.lastStationBg].filter(Boolean).map(x => BG_ALIAS[x] || x), C.isBoss ? ['spiegelsee'] : [], ['prolog3']);
   const k = keys.find(x => IMG_OK[x]);
   if (k) return `<img class="bg-img" src="assets/szenen/${k}.jpg" alt=""><div class="combat-shade"></div>`;
   return bgSnowBattleSVG(mood);
@@ -148,6 +159,17 @@ function ico(k) { return `<svg class="ico" viewBox="0 0 16 16" aria-hidden="true
 function chip(cls, k, n, what, label) {
   return `<span class="tag st ${cls}" title="${label}" aria-label="${label}" onclick="event.stopPropagation();${what}">${ico(k)}${n === '' ? '' : `<b>${n}</b>`}</span>`;
 }
+// Kampffiguren: freigestellte Figur (assets/gegner/<key>.png) steht direkt im Bild;
+// sonst gerahmte Stich-Tafel (<key>.jpg); sonst bleibt die Silhouette. Ergebnis wird gemerkt, damit nichts flackert.
+const FIG = {};
+function figurImg(key) {
+  const st = FIG[key];
+  if (st === 'none') return '';
+  if (st === 'jpg') return `<img class="gegner-bild" src="assets/gegner/${key}.jpg" alt="">`;
+  if (st === 'png') return `<img class="gegner-fig" src="assets/gegner/${key}.png" alt="">`;
+  return `<img class="gegner-fig" src="assets/gegner/${key}.png" alt="" onload="FIG['${key}']='png';this.parentNode.classList.add('hat-bild')"
+    onerror="if(this.dataset.t){FIG['${key}']='none';this.remove();return}this.dataset.t=1;this.className='gegner-bild';this.src='assets/gegner/${key}.jpg';this.onload=()=>{FIG['${key}']='jpg';this.parentNode.classList.add('hat-bild')}">`;
+}
 function renderCombat() {
   if (!C || DRAG) return;
   const s = stage();
@@ -175,7 +197,7 @@ function renderCombat() {
       return `<div class="medal-wrap"><button class="medal ${r >= 3 ? 'ready' : ''}" onclick="duo('${k}')" aria-label="${cp.name}: ${cp.duo}">${portraitHTML(cp.portrait)}</button>
         <span class="medal-lbl">${r >= 3 ? 'BEREIT' : r + '/3'}</span></div>`; }).join('')}</div>
 
-    <div class="actor hero" style="left:${PLAYER_X}%;top:50%;width:11%;height:26%"><div class="spr">${SPRITES.kaelen}</div><i class="ember"></i></div>
+    <div class="actor hero" style="left:${PLAYER_X}%;top:50%;width:11%;height:26%"><div class="spr ${FIG.kaelen === 'png' || FIG.kaelen === 'jpg' ? 'hat-bild' : ''}">${SPRITES.kaelen}${figurImg('kaelen')}</div><i class="ember"></i></div>
     <div class="hpbox" style="left:${PLAYER_X}%;top:51%">
       <div style="position:relative"><div class="pblock">${C.block}</div>
         <div class="bar"><div class="fillr" style="width:${Math.max(0, G.hp / maxHpEff() * 100)}%"></div><div class="lbl">${G.hp} / ${maxHpEff()}</div></div></div>
@@ -199,7 +221,7 @@ function renderCombat() {
       const hits = shownDef && e.hp > 0 && shownDef.type === 'Angriff' && (shownDef.aoe || C.target === i);
       const pd = hits ? Math.min(e.hp, Math.max(0, previewDamage(shownDef, e) - e.block)) : 0;
       const big = e.sprite === 'bear';
-      return `<div class="actor enemy ${e.hp <= 0 ? 'dead' : ''} ${C.target === i && e.hp > 0 ? 'target' : ''}" data-enemy="${i}" style="left:${x}%;top:50%;width:${big ? 18 : 11}%;height:${big ? 29 : 26}%" onclick="enemyInfo(${i})"><div class="spr">${SPRITES[e.sprite]}<img class="gegner-bild" src="assets/gegner/${e.key}.jpg" alt="" onload="this.parentNode.classList.add('hat-bild')" onerror="this.remove()"></div></div>
+      return `<div class="actor enemy ${e.hp <= 0 ? 'dead' : ''} ${C.target === i && e.hp > 0 ? 'target' : ''}" data-enemy="${i}" style="left:${x}%;top:50%;width:${big ? 18 : 11}%;height:${big ? 29 : 26}%" onclick="enemyInfo(${i})"><div class="spr ${FIG[e.key] === 'png' || FIG[e.key] === 'jpg' ? 'hat-bild' : ''}">${SPRITES[e.sprite]}${figurImg(e.key)}</div></div>
         ${e.hp > 0 ? `<div class="intent ${it.cls}" style="left:${x}%;top:15%" onclick="enemyInfo(${i})"><span class="ico">${it.cls === 'atk' ? '⚔' : it.cls === 'def' ? '⛨' : '◎'}</span> ${it.txt}</div>
         <div class="hpbox" data-enemy="${i}" style="left:${x}%;top:51%" onclick="enemyInfo(${i})">
           <div class="hpname"><span>${e.name}</span>${pd ? `<span style="color:var(--gold)">${pd >= e.hp ? 'tödlich' : '−' + pd}</span>` : ''}</div>
