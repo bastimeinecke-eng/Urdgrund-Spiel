@@ -147,9 +147,10 @@ Object.assign(SCENES, {
       back(null, 'nebelkamm_hub')
     ] }),
 
-  nebelkamm_feuer: () => { addKnowledge('hrimnir_spur');
+  nebelkamm_feuer: () => { addKnowledge('hrimnir_spur'); addKnowledge('hrimnir_3');
     return { bg: 'nebelkamm', portrait: 'ylva', kicker: 'NEBEL-KAMM · FEUERSTELLE', title: 'Hrimnirs Spur',
       html: `<p>Eine Feuerstelle, kaum zwei Tage alt: Kohleschlacke aus Niflheim, Hundespuren, Kufen. Hrimnirs Trupp ist euch nicht gefolgt – er ist <em>vorausgegangen</em>, Richtung Spiegel-See.</p>
+        <p>In der Asche liegt ein halb verbranntes Leder: eine Liste mit Namen und Gewichten, unterschrieben mit Hrimnirs Siegel. Die Kälte-Waage. Ein Name ist mit fester Hand durchgestrichen, ein Mädchenname, und daneben steht klein: <em>meine</em>.</p>
         ${G.flags.ylva === 'verschont' ? '<p>An einem Stab im Schnee flattert ein Streifen rotes Tuch. Darunter, in den Schnee geritzt: <em>„Am See zählen sie euch. Lasst euch nicht zählen. – Y.“</em></p>' : '<p>Im Schnee liegt ein zerbrochener Armbrustbolzen, rot bemalt. Ylvas Farbe.</p>'}`,
       choices: [back(null, 'nebelkamm_hub')] }; },
 
@@ -276,7 +277,7 @@ Object.assign(SCENES, {
     ch.push({ text: 'Durch den Schildwall ausbrechen', meta: 'Akt-I-Bosskampf', red: true, action: () => {
       if (!G.flags.defection) { G.flags.defection = Math.min(defectors(), Math.max(0, G.survivors - 10)); loseSurvivors(G.flags.defection, 'Erschöpfte Vanen laufen zu den Nornen über'); }
       startFight({ title: 'Ausbruch am Spiegel-See', enemies: ['schildwaechter', 'klingenautomat'], isBoss: true, rewards: 'none',
-        hpEach: G.flags.runa_trust ? [1, 0.5] : null, onWin: () => go('akt1_ende') }); } });
+        hpEach: G.flags.runa_trust ? [1, 0.5] : null, onWin: () => go('zs_ylva5') }); } });
     ch.push(back('Noch nicht', 'spiegelsee_hub'));
     return { bg: 'spiegelsee', portrait: 'verdandi', kicker: 'FINALE AKT I', title: 'Die Zeit-Lüge',
       html: `<p><strong>Verðandi</strong> steht vor dem Messing-Webstuhl der Herz-Kuppel. Ohne Augenlicht wendet sie ihr Gesicht exakt dem Puls deiner Brust zu.</p>
@@ -300,6 +301,8 @@ Object.assign(SCENES, {
     if (G.flags.nifl_kind) hooks.push('Ein Mädchen aus Niflheim trägt jetzt den Mantel eines Vanen-Kindes.');
     hooks.push(G.flags.runa_trust ? 'Im Schnee hinter euch folgt eine einzelne Gestalt mit Messing-Astrolabium: Runa.' : 'Runa bleibt hinter dem Panzerglas zurück. Noch.');
     if (G.flags.took_loki) hooks.push('Loki führt ein Schuldbuch. Dein Name steht darin.');
+    if (G.flags.ylva_kind) hooks.push('Vor Ylvas Sattel reitet ein Vanen-Mädchen, das sie gegen Hrimnirs Befehl mitgenommen hat.');
+    if (G.flags.ylva_loki) hooks.push('Auch Ylva steht jetzt in Lokis Schuldbuch.');
     return { bg: 'spiegelsee', portrait: 'runa', kicker: `ENDE AKT I · TAG ${G.day} · ${G.km} KM`, title: 'Der Weg ins Niemandsland',
       html: `<p>Der Schildwall bricht. Verðandi weicht ohne Panik hinter das Panzerglas der Herz-Kuppel zurück; schwere Riegel schnappen ein. Eure Karawane jagt über den Kraterrand ostwärts, hinaus nach Vígríðr, ins Niemandsland.</p>
         <div class="summary"><div><b>${G.survivors}</b>Überlebende</div><div><b>${G.flags.defection || 0}</b>Überläufer</div><div><b>${G.sick}</b>Kranke</div><div><b>${G.morale}</b>Moral</div><div><b>${G.deck.length}</b>Karten im Deck</div><div><b>${G.relics.length}</b>Relikte</div></div>

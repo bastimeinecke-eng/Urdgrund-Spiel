@@ -246,3 +246,6 @@
 .hpbox .hpname span:first-child { color: #f3ead6; text-shadow: 0 1px 3px #000; }
 .medal { border-color: #1c1813 !important; background: var(--paper) !important; }
 .medal .bg-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+
+/* Zwischenspiele (Ylva / Verðandi) */
+.zs-intro { font-style: italic; color: #c8642a; letter-spacing: .02em; border-left: 2px solid #c8642a; padding-left: .7em; }
