@@ -213,8 +213,8 @@ const SCENES = {
   hrafnvik_loki: () => ({
     bg: 'hrafnvik', portrait: 'loki', kicker: 'HRAFNVIK · NEBELSTEG', title: 'Loki — Das Seiðr-Schlupfloch',
     html: `<p>Der Fremde hat Narben wie alte Fesseln an den Mundwinkeln. Kein strahlender Gott aus den Liedern – ein <strong>gebrochener, machtloser Jötunn</strong>, der Ragnarök versehrt überlebt hat. Die Asen nahmen ihn einst auf, benutzten ihn und banden ihn, als er unbequem wurde.</p>
-      ${Q('Loki', 'Keine Angst, kleiner Ofen. Ich habe das Ende der Welt gesehen. Es sollte Feuer werden, Wölfe, eine Schlange im Meer. Stattdessen: Frost. Und Formulare. Weißt du, wie demütigend das für einen Gott des Chaos ist?')}
-      ${Q('Loki', 'Ein Schicksal hast du übrigens auch. Die Nornen haben es auf Messing gestanzt und in eine Schublade gelegt. Dritte von links. Ich habe nachgesehen. Es ist sehr kurz.<!--mehr-->Aber jedes Gesetz, das Götter schreiben, hat ein Schlupfloch, weil sie es selbst noch brechen wollten. Willst du Messer, die keine Kraft kosten? Der Preis kommt später. Er kommt immer später. Das ist das Einzige auf der Welt, das noch pünktlich ist.')}`,
+      ${Q('Loki', 'Keine Angst, kleiner Ofen. Ich habe das Ende der Welt gesehen. Es sollte Feuer werden, Wölfe, eine Schlange im Meer. Stattdessen: Frost. Und drei Frauen mit Messing vor den Augen, die zählen. Weißt du, wie demütigend das ist, für einen, der das Ende der Götter angezettelt hat?')}
+      ${Q('Loki', 'Ein Schicksal hast du übrigens auch. Die Nornen haben es in einen Messingstab geritzt und zu den anderen gelegt. Ich habe nachgesehen. Es ist sehr kurz.<!--mehr-->Aber jedes Gesetz, das Götter schreiben, hat ein Schlupfloch, weil sie es selbst noch brechen wollten. Willst du Messer, die keine Kraft kosten? Der Preis kommt später. Er kommt immer später. Das ist das Einzige auf der Welt, das noch pünktlich ist.')}`,
     choices: [
       { text: 'Annehmen', meta: 'Loki-Karten werden angeboten · er wird einen Preis fordern', echo: true, action: () => {
         G.visited.loki = true; G.flags.took_loki = true; addKnowledge('loki_pakt'); G.deck.push({ id: 'schlupfloch', up: false });
