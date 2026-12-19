@@ -170,11 +170,11 @@ const SCENES = {
   hrafnvik_hub: () => ({
     bg: 'hrafnvik', portrait: 'soren', kicker: `HRAFNVIK · TAG ${G.day}`, title: 'Hrafnvik — Nervöse Blicke am Fjord',
     pins: daylightPins('hrafnvik', [
-      { x: 12, y: 40, label: G.flags.rest_h ? 'Bootshaus ✓' : 'Bootshaus · Rasten', done: G.flags.rest_h, action: () => { if (G.flags.rest_h) return toast('Ihr habt hier schon gerastet.'); openRest({ heal: 20, upgrade: false, onDone: () => { G.flags.rest_h = true; changeMorale(5); renderScene(); } }); } },
-      { x: 30, y: 52, label: 'Steg · Händler Soren', done: !!G.flags.soren, action: () => go('hrafnvik_soren') },
-      { x: 53, y: 44, label: 'Nebelsteg · Der Fremde', done: G.visited.loki, action: () => go('hrafnvik_loki') },
-      { x: 70, y: 38, label: 'Zelt der Tauschhändlerin', done: false, action: () => G.flags.soren === 'angeklagt' ? toast('Die Sippen verweigern dir jeden Handel.') : openShop() },
-      { x: 88, y: 50, label: G.flags.trade_h ? 'Trockengestelle ✓' : 'Trockengestelle · Vorräte', done: G.flags.trade_h, action: () => {
+      { x: 14, y: 44, label: G.flags.rest_h ? 'Bootshaus ✓' : 'Bootshaus · Rasten', done: G.flags.rest_h, action: () => { if (G.flags.rest_h) return toast('Ihr habt hier schon gerastet.'); openRest({ heal: 20, upgrade: false, onDone: () => { G.flags.rest_h = true; changeMorale(5); renderScene(); } }); } },
+      { x: 36, y: 70, label: 'Steg · Händler Soren', done: !!G.flags.soren, action: () => go('hrafnvik_soren') },
+      { x: 50, y: 48, label: 'Nebelsteg · Der Fremde', done: G.visited.loki, action: () => go('hrafnvik_loki') },
+      { x: 73, y: 62, label: 'Zelt der Tauschhändlerin', done: false, action: () => G.flags.soren === 'angeklagt' ? toast('Die Sippen verweigern dir jeden Handel.') : openShop() },
+      { x: 90, y: 42, label: G.flags.trade_h ? 'Trockengestelle ✓' : 'Trockengestelle · Vorräte', done: G.flags.trade_h, action: () => {
         if (G.flags.soren === 'angeklagt') return toast('Die Sippen verweigern dir jeden Handel.');
         if (G.flags.trade_h) return toast('Hier gibt es nichts mehr zu tauschen.');
         G.flags.trade_h = true; G.supplies += 8; G.lastQ = 'Gerste und Werkzeug gegen Trockenfisch'; setNote('hrafn', 'Trockenfisch und Robbenfett wechseln den Besitzer, Gerste und Nägel aus Skjoldvik gehen in die andere Richtung. ' + EFF('+8 Tage Vorräte')); } }
