@@ -44,7 +44,7 @@ const SCENES = {
     G.visited.torvald_hub = true;
     return { bg: 'skjoldvik', portrait: 'torvald', kicker: 'SKJOLDVIK · TEMPELPLATZ', title: 'Torvald am Eschenpfahl',
       html: `<p>Torvald lehnt an einem geschwärzten Eschenpfahl, zwei stumpfe Übungsspeere im Schnee neben sich. Er ist alt geworden; die Narbe über seinem Auge ist weiß, und er hinkt, wenn er glaubt, dass niemand hinsieht. Sein Blick ruht kurz auf dem Bernstein-Schimmer unter deinem Hemd.</p>
-        ${Q('Torvald', 'Du bist neunzehn, Kaelen. Wenn die äußeren Pässe irgendwann brechen, hilft dir kein Gebet an tote Asen. Nur ruhige Hände – und ein Schwur, den du auch bezahlen kannst.')}`,
+        ${Q('Torvald', 'Du bist neunzehn, Kári. Wenn die äußeren Pässe irgendwann brechen, hilft dir kein Gebet an tote Asen. Nur ruhige Hände – und ein Schwur, den du auch bezahlen kannst.')}`,
       choices: [
         ask('„Was ist der Urð-Funke wirklich?“', 'q_t1', 0, () => { addKnowledge('waerme_akkumulation'); setNote('torvald', '„Ein Ofen, der nie ausgeht. Auf freiem Schnee schützt er in einer Nacht nur fünfzehn, zwanzig Schritt.“<!--mehr-->„Weitest du die Wärme für alle, zehrt sie an dir – so wie sie an deiner Mutter gezehrt hat. Erst vierzig Jahre am selben Hang machten Skjoldvik grün. Vergiss das nie, wenn du je marschieren musst.“'); }),
         ask('„Warum wurden die Küsten-Sippen verbannt?“', 'q_t2', 0, () => setNote('torvald', 'Torvalds Kiefer spannt sich. „Vor vierzehn Jahren wollten sie den Keim hinaustragen, bevor der Baum bereit war. Der Rat zog eine Grenze. Mehr gibt es heute nicht zu bereden.“ <em>Er weicht deinem Blick aus, zum ersten Mal, seit du denken kannst.</em>')),
@@ -62,7 +62,7 @@ const SCENES = {
     G.visited.heilstube_hub = true;
     return { bg: 'skjoldvik', portrait: 'halfdan', kicker: 'SKJOLDVIK · HEILSTUBE', title: 'Halfdan in der Heilstube',
       html: `<p>In der niedrigen Balkenhütte riecht es nach Fichtennadeln und heißem Tang-Sud. Vier Strohlager, drei davon belegt. Der alte <strong>Halfdan</strong> reibt einem jungen Späher die bläulich verfärbten Finger mit Tran ein – das erste Zeichen der <em>Kälte-Sucht</em>. Der Junge war nur zwei Tage hinter der Nordmauer.</p>
-        ${Q('Halfdan', 'Die Finger werden taub, Kaelen. Dann vergisst man das Gesicht der Mutter, dann den eigenen Namen. Selbst dein Funke heilt nicht, was einmal zu Eis wurde – er hält es nur auf.')}`,
+        ${Q('Halfdan', 'Die Finger werden taub, Kári. Dann vergisst man das Gesicht der Mutter, dann den eigenen Namen. Selbst dein Funke heilt nicht, was einmal zu Eis wurde – er hält es nur auf.')}`,
       choices: [
         ask('„Wie verläuft die Kälte-Sucht?“', 'q_h1', 0, () => { addKnowledge('kaeltesucht_heilstube'); setNote('halfdan', '„Erst werden die Finger taub, dann vergisst man Namen. Frag <strong>Astrid auf der Nordmauer</strong>, warum wir seit vierzig Jahren niemandem draußen geholfen haben.“<!--mehr-->„Wer am Rand der Wärme schläft, erkrankt zuerst. Die Nornen messen die Kälte mit Messing-Nadeln, heißt es. Astrid trägt schwerer an dem Schweigen als der Rat.“'); }),
         ask('„Kennst du Händler aus Hrafnvik?“', 'q_h2', 0, () => setNote('halfdan', '„Soren? Der hat vor vierzehn Jahren beim Streit um die Brache Haus und Boot verloren. Ein Mann mit so langem Groll verkauft irgendwann selbst Rauch, wenn ihm jemand Kohle dafür bietet.“')),
@@ -100,7 +100,7 @@ const SCENES = {
     bg: 'raid', portrait: 'ylva', kicker: 'TAG 1 · ABEND', title: 'Feuer im weißen Nebel',
     html: `<p>Kaum sinkt die Sonne, heulen die Hörner von der Nordmauer. Schlitten jagen den Hang herab, gezogen von rußschwarzen Hunden: <strong>Krieger aus Niflheim</strong>, dem kalten Bergbauvolk im Norden. Sie wollen den Keim – für ihre frierenden Kinder.</p>
       <p>Vorne reitet ihr Anführer <strong>Hrimnir</strong>, ein Bär von einem Mann. Sie kennen den geheimen Schmugglerpass. Jemand hat Skjoldvik verraten.</p>
-      ${Q('Torvald', 'Lauf, Kaelen! Der Keim darf nicht in ihre Asche-Kessel fallen! Astrid – bring ihn und die Leute über den Südhang!')}`,
+      ${Q('Torvald', 'Lauf, Kári! Der Keim darf nicht in ihre Asche-Kessel fallen! Astrid – bring ihn und die Leute über den Südhang!')}`,
     choices: [{ text: 'Mit Astrid den Fluchtweg freikämpfen', red: true,
       action: () => startFight({ title: 'Durchbruch am Südtor', enemies: ['pluenderer', 'fackel'],
         onWin: () => { G.caravanActive = true; go('skjoldvik_ylva'); } }) }]
@@ -113,7 +113,7 @@ const SCENES = {
     choices: [
       { text: 'Dich zwischen Wagen und Bolzen stellen', meta: '−8 LP · der Wagen kommt durch', echo: true, action: () => {
         G.hp = Math.max(1, G.hp - 8); G.flags.ylva = 'verschont';
-        addChronik('Südhang: Ylva senkt die Armbrust, als Kaelen sich vor den letzten Wagen stellt. Niemand weiß, warum.');
+        addChronik('Südhang: Ylva senkt die Armbrust, als Kári sich vor den letzten Wagen stellt. Niemand weiß, warum.');
         G.note = {}; go('skjoldvik_flucht'); } },
       { text: 'Den Wagen aufgeben und laufen', meta: '−8 Überlebende', echo: true, action: () => {
         G.flags.ylva = 'geschossen'; loseSurvivors(8, 'Der letzte Wagen bleibt am Südhang zurück');
@@ -137,7 +137,7 @@ const SCENES = {
     choices: [
       { text: 'Totenwache am Feuer halten', meta: 'Moral +12 · 1 Tag Vorräte · Relikt „Torvalds Speer“', echo: true, action: () => {
         G.supplies = Math.max(0, G.supplies - 1); changeMorale(12); G.relics.push('torvalds_speer'); G.flags.totenwache = true;
-        addChronik('Etappe 1: Totenwache für Torvald. Jeder nennt einen Namen. Kaelen trägt jetzt seinen Speer.'); legDone(); } },
+        addChronik('Etappe 1: Totenwache für Torvald. Jeder nennt einen Namen. Kári trägt jetzt seinen Speer.'); legDone(); } },
       { text: 'Weiterziehen – die Toten können warten', meta: 'Moral −4', action: () => { changeMorale(-4); G.flags.totenwache = false; legDone(); } }
     ]
   }),
@@ -171,7 +171,7 @@ const SCENES = {
         G.flags.soren = 'gestaendnis'; addChronik('Hrafnvik: Soren gesteht den Verrat und verrät die Route von Hrimnirs Spähern.');
         setNote('soren', 'Soren bricht zusammen. „Sie haben mir die Rückkehr versprochen … und Kohle für den Winter. Meine Tochter hustet seit Monaten.“ Er zeichnet dir die Route der Späher in den Schnee. ' + EFF('Hinterhalt an der Kluft möglich')); } });
       ch.push({ text: 'Ihn vor den Sippen anklagen', meta: 'Moral +10 · kein Handel in Hrafnvik', echo: true, action: () => {
-        G.flags.soren = 'angeklagt'; changeMorale(10); addChronik('Hrafnvik: Kaelen klagt Soren öffentlich an. Die Sippen schließen ihre Speicher.');
+        G.flags.soren = 'angeklagt'; changeMorale(10); addChronik('Hrafnvik: Kári klagt Soren öffentlich an. Die Sippen schließen ihre Speicher.');
         setNote('soren', 'Die Karawane jubelt, als Soren in Ketten gelegt wird. Die Sippen von Hrafnvik aber schließen ihre Speicher. „Ihr habt uns vierzehn Jahre ausgesperrt“, sagt ihre Älteste, „und jetzt richtet ihr unsere Leute?“ ' + EFF('Moral +10') + EFF('Kein Handel')); } });
     }
     ch.push({ text: 'Noch etwas anderes …', action: () => { if (G.knowledge.soren_kohle && !G.flags.soren) G.flags.soren = 'gelassen'; G.note = {}; go('hrafnvik_hub'); } });

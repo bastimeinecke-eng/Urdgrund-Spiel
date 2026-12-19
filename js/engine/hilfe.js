@@ -4,15 +4,15 @@
 // ---------- Begriffe ----------
 // w = Schreibweisen im Text, kurz = ein Satz, lang = optional mehr Hintergrund
 const LEXIKON = {
-  keim: { name: 'Urð-Keim', w: ['Urð-Keim', 'Urð-Funke', 'Urð-Funken', 'Keim'], kurz: 'Die letzte lebende Knospe des Weltenbaums. Sie schlägt in Kaelens Brust und wärmt alles um ihn herum.',
-    lang: 'Als der Weltenbaum brannte, fiel eine einzige Knospe nach Skjoldvik. Sie springt beim Tod ihres Trägers in das nächste schlagende Herz – erst in Kaelens Mutter, dann in Kaelen. Wer sie zum Wurzelstumpf im Osten trägt, kann einen neuen Baum pflanzen. Im Kampf ist sie der „Funke“: Feuerkarten, die Hitze erzeugen.' },
+  keim: { name: 'Urð-Keim', w: ['Urð-Keim', 'Urð-Funke', 'Urð-Funken', 'Keim'], kurz: 'Die letzte lebende Knospe des Weltenbaums. Sie schlägt in Káris Brust und wärmt alles um ihn herum.',
+    lang: 'Als der Weltenbaum brannte, fiel eine einzige Knospe nach Skjoldvik. Sie springt beim Tod ihres Trägers in das nächste schlagende Herz – erst in Káris Mutter, dann in Kári. Wer sie zum Wurzelstumpf im Osten trägt, kann einen neuen Baum pflanzen. Im Kampf ist sie der „Funke“: Feuerkarten, die Hitze erzeugen.' },
   webnebel: { name: 'Weißer Webnebel', w: ['Weiße Webnebel', 'Weißen Webnebel', 'Weißer Webnebel', 'Webnebel'], kurz: 'Eine stille weiße Wand, die die Welt an ihren Rändern auslöscht.',
     lang: 'Seit der Weltenbaum fiel, ist das Muster des Schicksals zerrissen. An den Rändern hört die Welt einfach auf. Wer zu lange in der Nähe bleibt, bekommt die Kälte-Sucht. Im Spiel ist der Nebel als leeres Papier gezeichnet: Dort ist nichts mehr.' },
   kaelte: { name: 'Kälte-Sucht', w: ['Kälte-Sucht'], kurz: 'Eine Krankheit der Kälte: erst taube Finger, dann vergessene Namen.',
     lang: 'Sie trifft zuerst die, die am Rand der Wärme schlafen. Im Spiel sind das die „Kranken“ in der oberen Leiste. Kranke entstehen nachts, wenn die Wärmeblase eng bleibt. Rasten senkt die Zahl.' },
-  skjoldvik: { name: 'Skjoldvik', w: ['Skjoldvik'], kurz: 'Kaelens Heimatdorf, das letzte warme Tal der Welt.',
+  skjoldvik: { name: 'Skjoldvik', w: ['Skjoldvik'], kurz: 'Káris Heimatdorf, das letzte warme Tal der Welt.',
     lang: 'Ein Fischerdorf der Vanen am Fjord. Vierzig Jahre lang wärmte der Keim hier den Basalt, Gerste wuchs auf den Terrassen. Am ersten Tag des Spiels wird es überfallen.' },
-  vanen: { name: 'Vanen', w: ['Vanen'], kurz: 'Kaelens Volk: Fischer und Bauern an den Fjorden.',
+  vanen: { name: 'Vanen', w: ['Vanen'], kurz: 'Káris Volk: Fischer und Bauern an den Fjorden.',
     lang: 'Die Vanen hüteten den Keim und wurden darüber hart. Im Kampf stehen ihre Karten für Schwüre und Speere: stark, aber man zahlt später (Schuld).' },
   nornen: { name: 'Nornen', w: ['Nornen', 'Norne'], kurz: 'Ein Volk von Rechnern und Uhrmachern am Spiegel-See. Sie entscheiden nach Zahlen, wer leben darf.',
     lang: 'Früher schrieben die Nornen für die Asen das Schicksal auf. Heute leben rund zweitausend von ihnen am Spiegel-See, aber nur fünfhundert passen in die warme Herz-Kuppel: eins von vier. Im Kampf: Uhrwerk-Karten, Vorschau und Kontrolle.' },
@@ -41,9 +41,9 @@ const LEXIKON = {
   hrimnir: { name: 'Hrimnir', w: ['Hrimnirs', 'Hrimnir'], kurz: 'Kriegsherr aus Niflheim. Er will den Keim für seine Kessel.',
     lang: 'Ein Bär von einem Mann mit grauem Bart. Er befahl, den Träger lebend zu fangen und keine Wagen mit Kindern anzuzünden.' },
   vigridr: { name: 'Vígríðr', w: ['Vígríðr'], kurz: 'Das Niemandsland im Osten, Schauplatz der letzten Götterschlacht.' },
-  waermeblase: { name: 'Wärmeblase', w: ['Wärmeblase'], kurz: 'Die warme Zone um Kaelen. Nachts entscheidest du, wie weit sie reicht.',
-    lang: 'Weit: Alle schlafen warm, aber Kaelen verliert Max-LP (Auszehrung) bis zur nächsten Rast. Eng: Kaelen schont sich, aber am Rand erkranken Menschen.' },
-  auszehrung: { name: 'Auszehrung', w: ['Auszehrung'], kurz: 'Vorübergehend weniger Max-LP, weil Kaelen sich verausgabt hat. Endet bei einer Rast.' },
+  waermeblase: { name: 'Wärmeblase', w: ['Wärmeblase'], kurz: 'Die warme Zone um Kári. Nachts entscheidest du, wie weit sie reicht.',
+    lang: 'Weit: Alle schlafen warm, aber Kári verliert Max-LP (Auszehrung) bis zur nächsten Rast. Eng: Kári schont sich, aber am Rand erkranken Menschen.' },
+  auszehrung: { name: 'Auszehrung', w: ['Auszehrung'], kurz: 'Vorübergehend weniger Max-LP, weil Kári sich verausgabt hat. Endet bei einer Rast.' },
   verdandi: { name: 'Verðandi', w: ['Verðandi'], kurz: 'Die blinde Hohepriesterin der Nornen. Sie rechnet, wer leben darf.' },
   loki: { name: 'Loki', w: ['Loki'], kurz: 'Ein gebrochener Riese, einst Gefährte der Asen. Er bietet Abkürzungen an – gegen einen Preis.' }
 };
@@ -89,7 +89,7 @@ function showTerm(k) {
 // ---------- Handbuch ----------
 const HANDBUCH = [
   { id: 'start', t: 'Erste Schritte', html: `
-    <p><b>Worum geht es?</b> Die Götter sind tot, die Welt erfriert. Du bist <b>Kaelen</b>, und in deiner Brust schlägt der Urð-Keim, das letzte Stück Wärme der Welt. Nach einem Überfall führst du 120 Menschen nach Osten. Ziel von Akt I ist der Spiegel-See.</p>
+    <p><b>Worum geht es?</b> Die Götter sind tot, die Welt erfriert. Du bist <b>Kári</b>, und in deiner Brust schlägt der Urð-Keim, das letzte Stück Wärme der Welt. Nach einem Überfall führst du 120 Menschen nach Osten. Ziel von Akt I ist der Spiegel-See.</p>
     <p><b>So spielst du:</b></p>
     <ul><li><b>Orte antippen:</b> Die Schilder im Bild sind Orte und Menschen. Gespräche kosten nichts.</li>
     <li><b>Rote Knöpfe</b> bringen die Geschichte voran. Andere Knöpfe sind Fragen oder Nebenwege.</li>
@@ -113,17 +113,17 @@ const HANDBUCH = [
     <p><b>Niederlage:</b> Du darfst es nochmal versuchen, die Gegner werden etwas schwächer. Aber Menschen der Karawane sterben und die Moral sinkt.</p>` },
   { id: 'karawane', t: 'Karawane & Heilen', html: `
     <p>Nach dem Überfall führst du die Überlebenden. Oben in der Leiste stehen fünf Werte:</p>
-    <ul><li><b>LP:</b> Kaelens Leben, wichtig für Kämpfe.</li>
+    <ul><li><b>LP:</b> Káris Leben, wichtig für Kämpfe.</li>
     <li><b>Vorräte:</b> Essen in Tagen. Jeder Marschtag kostet 1. Bei 0 hungern die Menschen: Moral sinkt, Menschen sterben.</li>
     <li><b>Leute:</b> die Überlebenden. Am Ende zählt, wie viele du durchbringst.</li>
     <li><b>Kranke:</b> Menschen mit Kälte-Sucht. Sie entstehen nachts in der Kälte.</li>
     <li><b>Moral:</b> Hoffnung. Unter 30 laufen Menschen davon. Totenwachen, Geschichten und gute Taten heben sie.</li></ul>
-    <p><b>So heilst du Kaelen:</b></p>
+    <p><b>So heilst du Kári:</b></p>
     <ul><li><b>Rast</b> an Rast-Orten (Schild „Rasten“ in Orten, ♨ auf der Karte): heilt LP, beendet die Auszehrung, senkt Kranke. Statt zu heilen kannst du auch eine Karte entfernen oder verbessern.</li>
     <li><b>Salbe</b> beim Händler: +12 LP für 2 Vorräte.</li>
     <li><b>Warme Quellen</b> und manche Ereignisse unterwegs.</li>
     <li>Nach dem Übungskampf mit Torvald bist du wieder ganz gesund.</li></ul>
-    <p><b>Die Nacht:</b> Jede Etappe endet mit der Wärmeblase. Weit = alle warm, aber Kaelen verliert Max-LP (Auszehrung). Eng = Kaelen schont sich, aber neue Kranke.</p>
+    <p><b>Die Nacht:</b> Jede Etappe endet mit der Wärmeblase. Weit = alle warm, aber Kári verliert Max-LP (Auszehrung). Eng = Kári schont sich, aber neue Kranke.</p>
     <p><b>Tageslicht:</b> In Orten schaffst du zwei Besuche pro Tag. Ein weiterer Tag kostet 1 Tag Vorräte.</p>` },
   { id: 'karte', t: 'Karte & Wege', html: `
     <p>Zwischen zwei Orten wählst du auf der Weltkarte einen von zwei Wegen. Jeder hat zwei Stationen und eine eigene Dauer in Tagen.</p>
@@ -203,7 +203,7 @@ const TUTORIAL = {
     { sel: '.endturn', t: 'Zug beenden', x: 'Fertig? Zug beenden. Du ziehst 5 neue Karten. Hitze, Schuld und Stapel erklären sich, sobald sie wichtig werden.' }
   ],
   karawane: [
-    { t: 'Die Karawane', x: 'Ab jetzt führst du <b>120 Menschen</b> nach Osten. Neben Kaelens LP zählen jetzt vier weitere Werte oben in der Leiste.' },
+    { t: 'Die Karawane', x: 'Ab jetzt führst du <b>120 Menschen</b> nach Osten. Neben Káris LP zählen jetzt vier weitere Werte oben in der Leiste.' },
     { sel: '.stat.sup', t: 'Vorräte', x: 'Essen in <b>Tagen</b>. Jeder Marschtag kostet 1. Bei 0 hungern die Menschen: Moral sinkt, Menschen sterben.' },
     { sel: '.stat.ppl', t: 'Leute', x: 'Die Überlebenden. Hunger, verlorene Kämpfe und harte Entscheidungen kosten Menschen.' },
     { sel: '.stat.sick', t: 'Kranke', x: 'Menschen mit Kälte-Sucht. Sie entstehen nachts in der Kälte. Rasten hilft.' },
@@ -216,7 +216,7 @@ const TUTORIAL = {
     { sel: '#choices', t: 'Weg wählen', x: 'Hier siehst du für jeden Weg Tage und Stationen. Vergleiche die Tage mit deinen <b>Vorräten</b> oben.' }
   ],
   nacht: [
-    { sel: '#choices', t: 'Die Nacht', x: 'Jede Etappe endet mit dieser Wahl. <b>Weit</b>: Alle schlafen warm, aber Kaelen verliert Max-LP bis zur nächsten Rast. <b>Eng</b>: Kaelen schont sich, aber neue Kranke.' }
+    { sel: '#choices', t: 'Die Nacht', x: 'Jede Etappe endet mit dieser Wahl. <b>Weit</b>: Alle schlafen warm, aber Kári verliert Max-LP bis zur nächsten Rast. <b>Eng</b>: Kári schont sich, aber neue Kranke.' }
   ],
   tageslicht: [
     { sel: '.daylight', t: 'Tageslicht', x: 'Pro Tag schaffst du <b>zwei Orte</b>. Willst du mehr sehen, bleibst du einen Tag länger – das kostet 1 Tag Vorräte. Gespräche an einem Ort sind frei.' }

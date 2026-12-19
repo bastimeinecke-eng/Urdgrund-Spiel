@@ -98,7 +98,7 @@ const EVENTS = {
     choices: [
       { text: 'Zelte schlagen und warten', meta: '−2 Tage Vorräte', action: () => { G.supplies = Math.max(0, G.supplies - 2); nodeDone(); } },
       { text: 'Durchlaufen', meta: `+${half(6)} Kranke`, action: () => { G.sick += half(6); nodeDone(); } },
-      { text: 'Die Wärmeblase weit öffnen', meta: `Kaelen −${half(4)} Max-LP bis zur Rast · niemand erkrankt`, action: () => { G.auszehrung = Math.min(30, G.auszehrung + half(4)); G.hp = Math.min(G.hp, maxHpEff()); nodeDone(); } }
+      { text: 'Die Wärmeblase weit öffnen', meta: `Kári −${half(4)} Max-LP bis zur Rast · niemand erkrankt`, action: () => { G.auszehrung = Math.min(30, G.auszehrung + half(4)); G.hp = Math.min(G.hp, maxHpEff()); nodeDone(); } }
     ] }) },
   kraterspalt: { run: () => { G.flags.seen_kraterspalt = true; return { title: 'Der Spalt im Kraterrand', portrait: 'keim', bg: 'nida',
     html: `<p>Am Kraterrand zieht warme Luft aus einem Riss im Fels, mitten im Eis. Sie riecht nach Eisen und altem Rauch. Der Spalt ist breiter, als er von oben aussieht – dahinter führen Stufen hinab, zu regelmäßig für die Natur. Zu breit für Menschen.</p>
@@ -106,7 +106,7 @@ const EVENTS = {
       ${G.flags.saved_bror ? Q('Bror', 'Mein Großvater sagte, die Kleinen haben in seinen Knochen gegraben. Ich will sehen, ob es stimmt.') : ''}
       <p>${EFF('Optionaler Abstecher: +2 Tage Marsch')}</p>`,
     choices: [
-      { text: 'Hinabsteigen nach Niðavellir', meta: '+2 Tage · Zwergenstadt erkunden', red: true, echo: true, action: () => { G.route.extra += 2; addChronik('Kraterrand: Kaelen steigt durch einen Lüftungsschacht hinab nach Niðavellir.'); go('nida_hub'); } },
+      { text: 'Hinabsteigen nach Niðavellir', meta: '+2 Tage · Zwergenstadt erkunden', red: true, echo: true, action: () => { G.route.extra += 2; addChronik('Kraterrand: Kári steigt durch einen Lüftungsschacht hinab nach Niðavellir.'); go('nida_hub'); } },
       { text: 'Weiterziehen', meta: 'Die Karawane hat keine Zeit für Ruinen', action: () => nodeDone() }
     ] }; } },
 
@@ -162,7 +162,7 @@ const EVENTS = {
     html: `<p>Ein Runenstein aus der Zeit vor Ragnarök, golden ausgemalt. Er erzählt von einem Frieden: Die Asen nahmen „Gäste“ aus jedem Volk nach Asgard – Vanen, Zwerge, Riesenkinder –, damit „niemand mehr die Hand gegen die Ordnung erhebe“. Darunter eine Liste von Namen. Einer davon ist Torvalds älterer Bruder.</p>`,
     choices: [
       { text: 'Den Stein umstoßen', meta: 'Moral +4', action: () => { changeMorale(4); addKnowledge('asen_geiseln'); nodeDone(); } },
-      { text: 'Die Namen abschreiben', meta: 'Wissen: Die Geiseln der Asen', echo: true, action: () => { addKnowledge('asen_geiseln'); G.flags.namen = true; addChronik(`Tag ${G.day}: Kaelen schreibt die Namen der Asen-Geiseln ab. Einer ist Torvalds Bruder.`); nodeDone(); } }
+      { text: 'Die Namen abschreiben', meta: 'Wissen: Die Geiseln der Asen', echo: true, action: () => { addKnowledge('asen_geiseln'); G.flags.namen = true; addChronik(`Tag ${G.day}: Kári schreibt die Namen der Asen-Geiseln ab. Einer ist Torvalds Bruder.`); nodeDone(); } }
     ] }) },
   u_hinterhalt: { run: () => ({ title: 'Hinterhalt', portrait: 'astrid',
     html: `<p>Ein Pfiff, dann Schritte im Schnee. Plünderer ohne Banner, weder Niflheim noch Sippe. Nur Menschen, die Hunger haben und Messer.</p>`,

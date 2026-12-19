@@ -256,7 +256,7 @@ Object.assign(SCENES, {
     G.visited.runa = true;
     const ch = [];
     if (G.knowledge.kaeltesucht_heilstube) ch.push({ text: 'Halfdans Beobachtungen teilen', meta: 'Kreuz-Wissen: Heilstube', done: G.flags.runa_trust, action: () => {
-      G.flags.runa_trust = true; addChronik('Spiegel-See: Runa vertraut Kaelen ihren Verdacht über den biologischen Blindfleck an.');
+      G.flags.runa_trust = true; addChronik('Spiegel-See: Runa vertraut Kári ihren Verdacht über den biologischen Blindfleck an.');
       setNote('runa', 'Runa atmet scharf ein. „Der Keim braucht ein <em>lebendes</em> Gefäß – kein totes Messing. In der Kuppel verglüht er in wenigen Jahren!“ Sie senkt die Stimme. „Der Klingen-Automat hat ein loses Ventil. Ich kann es lockern.“ ' + EFF('Der Klingen-Automat startet geschwächt')); } });
     if (G.knowledge.grosser_daempfer) ch.push(ask('Odrs Protokolle ansprechen', 'q_r2', 0, () => setNote('runa', 'Runa blickt über die Schulter. „Odr lebt noch? Dann weißt du, dass Verðandi eher tausend Fremde opfert, als einen Rechenfehler zuzugeben.“')));
     if (G.knowledge.quote_eins_von_vier) ch.push(ask('„Eins von vier. Bist du ausgewählt?“', 'q_r4', 0, () => { G.flags.runa_trust = true; setNote('runa', 'Runa sieht weg. „Ja. Meine Mutter nicht. Meine Schwester nicht.“ Sie dreht das Astrolabium in den Händen. „Ich habe nachgerechnet, immer wieder. Es geht nicht auf. Auch mit deinem Keim nicht. Verðandi weiß das.“ ' + EFF('Runa vertraut dir')); }));
@@ -348,7 +348,7 @@ Object.assign(SCENES, {
 
 // Zwergenkarten nach der Esse: eine von drei wählen
 function pickZwerge(done) {
-  window._zw = id => { closeOverlay('ov-zw'); G.deck.push({ id, up: false }); addChronik(`Niðavellir: Kaelen nimmt ${CARDS[id].name} aus Brokkrs Esse.`); saveGame(); done(); };
+  window._zw = id => { closeOverlay('ov-zw'); G.deck.push({ id, up: false }); addChronik(`Niðavellir: Kári nimmt ${CARDS[id].name} aus Brokkrs Esse.`); saveGame(); done(); };
   overlay('ov-zw', 'Aus Brokkrs Esse', `<p>In der Esse liegen drei Werkstücke, halb fertig, vierzig Jahre alt. Der Keim macht sie warm.</p>
     <div class="cardgrid">${['ambossschlag', 'schleusenbruch', 'esseglut'].map(id => `<button class="pick" onclick="window._zw('${id}')">${cardHTML({ id, up: false }, 'md')}</button>`).join('')}</div>`, [], true);
 }
@@ -366,8 +366,8 @@ function legScene(i, ev) {
       html: `${G.leg.banterHTML || ''}<p>Die Nächte auf dem Marsch sind lang. Die Wärmeblase des Keims reicht nur fünfzehn, zwanzig Schritt – nicht für ${G.survivors} Menschen.</p>
         <p>Vorräte: <strong>${G.supplies} Tage</strong> für ${days} Tage Marsch. Kranke: <strong>${G.sick}</strong>. Auszehrung: <strong>−${G.auszehrung} Max-LP</strong>.</p>`,
       choices: [
-        { text: 'Die Wärmeblase weiten', meta: `Alle schlafen warm · Kaelen −${half(3)} Max-LP bis zur nächsten Rast`, action: () => nightDone(true) },
-        { text: 'Die Blase eng halten', meta: `Kaelen schont sich · ${half(5)} neue Kranke in den hinteren Wagen`, action: () => nightDone(false) }
+        { text: 'Die Wärmeblase weiten', meta: `Alle schlafen warm · Kári −${half(3)} Max-LP bis zur nächsten Rast`, action: () => nightDone(true) },
+        { text: 'Die Blase eng halten', meta: `Kári schont sich · ${half(5)} neue Kranke in den hinteren Wagen`, action: () => nightDone(false) }
       ] });
   }
   return Object.assign(head, { portrait: ev.portrait, title: ev.title, html: ev.html,

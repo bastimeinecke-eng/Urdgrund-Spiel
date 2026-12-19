@@ -41,7 +41,7 @@ const LEGS = [
   { from: 'nebelkamm', to: 'spiegelsee', days: 5, km: 60, scene: 'marsch5' }
 ];
 
-// Nachtlager: Wärmeblase weit (Kaelen zehrt sich aus) oder eng (hintere Wagen erkranken)
+// Nachtlager: Wärmeblase weit (Kári zehrt sich aus) oder eng (hintere Wagen erkranken)
 function applyNight(weit) {
   if (weit) { G.auszehrung = Math.min(30, G.auszehrung + half(3)); G.hp = Math.min(G.hp, maxHpEff()); }
   else G.sick += half(5);

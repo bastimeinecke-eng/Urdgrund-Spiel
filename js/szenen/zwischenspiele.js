@@ -1,5 +1,5 @@
 // Zwischenspiele: kurze Szenen aus Ylvas (und Verðandis) Sicht zwischen den Stationen.
-// Kaelen weiß davon nichts – der Spieler schon. Jede Ylva-Szene hat höchstens eine Entscheidung,
+// Kári weiß davon nichts – der Spieler schon. Jede Ylva-Szene hat höchstens eine Entscheidung,
 // deren Folgen in Akt II–IV wiederkehren (Flags ylva_*).
 
 const ZS_ROUTE = { 0: 'zs_ylva0', 1: 'zs_ylva1', 2: 'zs_ylva2', 3: 'zs_ylva3', 4: 'zs_ylva4' };
@@ -46,8 +46,8 @@ Object.assign(SCENES, {
        <div class="quote"><span class="who">Maren, Kessel-Ärztin</span>„Toke isst wieder. Heute hat er nach einem Wort gesucht und es nicht gefunden. Ich glaube, es war <em>Sommer</em>. Er hat dich gemalt, mit einem Bogen, der größer ist als du. Schreib ihm. Er fragt jeden Tag.“</div>
        <p>Ylva liest es dreimal. Dann sucht sie nach einem Stück Kohle.</p>`,
     choices: [
-      { text: '„Ich weiß nicht, ob ich etwas mitbringe. Aber ich komme.“', meta: 'Ehrlich · Toke liest es Kaelen in Akt II vor', echo: true, action: () => { G.flags.ylva_brief = 'ehrlich'; zsWeiter(1); } },
-      { text: '„Ich bringe Wärme mit. Bald.“', meta: 'Ein Versprechen · Toke liest es Kaelen in Akt II vor', echo: true, action: () => { G.flags.ylva_brief = 'versprochen'; zsWeiter(1); } }
+      { text: '„Ich weiß nicht, ob ich etwas mitbringe. Aber ich komme.“', meta: 'Ehrlich · Toke liest es Kári in Akt II vor', echo: true, action: () => { G.flags.ylva_brief = 'ehrlich'; zsWeiter(1); } },
+      { text: '„Ich bringe Wärme mit. Bald.“', meta: 'Ein Versprechen · Toke liest es Kári in Akt II vor', echo: true, action: () => { G.flags.ylva_brief = 'versprochen'; zsWeiter(1); } }
     ] }),
 
   // ---------- 3 · Nach der Kluft: die toten Späher ----------
@@ -81,7 +81,7 @@ Object.assign(SCENES, {
   zs_ylva4: () => {
     const n = G.flags.zurueckgelassen;
     if (n) return { bg: 'ne_rand', img: 'zs_wagen', portrait: 'ylva', kicker: `ZWISCHENSPIEL · YLVA · TAG ${G.day}`, title: 'Was zurückblieb',
-      html: ZS_INTRO('Am Nebel-Kamm, wo Kaelen die Kranken zurückließ.') +
+      html: ZS_INTRO('Am Nebel-Kamm, wo Kári die Kranken zurückließ.') +
         `<p>${n} Menschen. Die meisten sind tot, zugedeckt mit allem, was die anderen nicht tragen konnten. Unter einem Wagen atmet ein Mädchen, vielleicht sechs Jahre alt.</p>
          ${KETILL('Wer zurückbleibt, bleibt zurück. Du hast den Befehl gelesen.')}
          <p>Ylva sieht das Mädchen an. Das Mädchen sieht zurück, ohne Angst. Es hat keine Kraft mehr dafür.</p>`,
