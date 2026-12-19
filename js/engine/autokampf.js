@@ -59,6 +59,19 @@ function aiScore(c, style) {
   if (c.special === 'kein_zurueck') s += C.hand.filter(x => CARDS[x.id].schwur).length * 6 - 6;
   if (c.vuln && t) s += c.vuln * 3;
   if (c.id === 'zweifel') s += C.energy >= 2 ? 1 : -3;
+  if (c.type === 'Kraft') s += (C.turn <= 2 ? 26 : 12) + (livingEnemies().reduce((a, e) => a + e.hp, 0) > 60 ? 6 : -4);
+  if (c.mut) s += c.mut * 6;
+  if (c.ruhe) s += c.ruhe * 5;
+  if (c.weak && incomingDamage() > 0) s += c.weak * (c.weakAll || c.aoe ? livingEnemies().length : 1) * 4;
+  if (c.frost) s += c.frost * (c.frostAll ? livingEnemies().length : 1) * 1.4;
+  if (c.special === 'tilgen' || c.special === 'schuldwandel') s += C.debt * 2.2 - 3;
+  if (c.special === 'abkuehlen') s += C.heat >= 4 ? C.heat * 3 : -6;
+  if (c.special === 'steinbruch') s += C.stone * 3 - 3;
+  if (c.special === 'ymir') s += C.stoneBlock * 0.7 - 6;
+  if (c.special === 'steinruf') s += C.stone >= 1 ? 8 : 2;
+  if (c.endDebt) s -= 50;
+  if (c.special === 'weltenbrand') s += C.heat >= 3 ? 10 : -25;
+  if (c.special === 'schildstoss') s -= Math.min(C.block, unblocked) * danger;
   if (cost === 0) s += 2;
   // Wert pro Energie: eine 2-Kosten-Karte muss zwei 1-Kosten-Karten schlagen
   if (cost > 1) s = s / cost * 1.15;
@@ -78,6 +91,12 @@ function aiStep(style) {
   style = style || 'klug';
   if (!C || C.over) return false;
   if (C.pending) { aiResolvePending(); return true; }
+  if (style !== 'zufall' && G.potions && G.potions.length) {
+    const low = G.hp < maxHpEff() * 0.35 && incomingDamage() > C.block + C.stoneBlock;
+    let i = low ? G.potions.findIndex(p => ['heilkraut', 'apfel', 'bernstein'].includes(p)) : -1;
+    if (i < 0 && (C.isBoss || C.isElite) && C.turn === 1) i = G.potions.findIndex(p => ['thurisaz', 'frostsalz', 'eisenhut', 'met', 'kohle', 'eulenfeder'].includes(p));
+    if (i >= 0) { aiPickTarget(); usePotion(i); return true; }
+  }
   for (const k of ['astrid', 'bror', 'odr']) {
     if (canDuo(k)) {
       if (k === 'bror' && C.block + C.stoneBlock < 12 && style !== 'zufall') continue;

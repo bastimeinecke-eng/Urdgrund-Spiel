@@ -339,8 +339,8 @@ Object.assign(SCENES, {
     return legScene(3, { title: 'Die hinteren Wagen', portrait: 'halfdan',
       html: `<p>Auf den Serpentinen bleiben die hinteren Wagen zurück. Dort liegen <strong>${wer}</strong>. Wer sie trägt, braucht Kraft und Essen.</p>${Q('Gunnar', 'Es ist hart, aber es ist Vernunft. Wenn wir alle tragen, kommen wir alle nicht an. Ich sage nur, was jeder hier weiß.')}${Q('Astrid', 'In Niflheim nennen sie das die Kälte-Waage. Ich hätte nie gedacht, dass wir einen Gunnar brauchen, um sie zu erfinden.')}`,
       choices: [
-        { text: 'Die hinteren Wagen zurücklassen', meta: `−${n} Überlebende · Moral −15 · Vorräte geschont`, echo: true, action: () => {
-          G.flags.zurueckgelassen = n; loseSurvivors(n, 'Die hinteren Wagen bleiben am Nebel-Kamm zurück'); G.sick = 0; changeMorale(-15);
+        { text: 'Die hinteren Wagen zurücklassen', meta: `−${n} Überlebende · Moral −15 · Vorräte geschont · Fluch „Die hinteren Wagen“`, echo: true, action: () => {
+          G.flags.zurueckgelassen = n; loseSurvivors(n, 'Die hinteren Wagen bleiben am Nebel-Kamm zurück'); G.sick = 0; changeMorale(-15); G.deck.push({ id: 'hintere_wagen', up: false });
           G.leg.banterAt = 1; G.leg.banterHTML = `<div class="banter"><div class="kicker">AM FEUER</div><p><b>Gunnar:</b> Ich hätte es nicht übers Herz gebracht. Du bist stärker als ich, Kári.</p><p>Eyvind schreibt die Namen der Zurückgelassenen auf seine Rinde. Bei Gunnars Satz hört er kurz auf.</p></div>`; legDone(); } },
         { text: 'Sie mittragen', meta: 'Vorräte −3 · Moral +5 · die Kranken bleiben', action: () => { G.supplies = Math.max(0, G.supplies - 3); changeMorale(5); G.flags.zurueckgelassen = 0; legDone(); } }
       ] });

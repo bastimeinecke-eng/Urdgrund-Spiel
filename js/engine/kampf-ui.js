@@ -23,6 +23,7 @@ function flushFx() {
       const a = st.querySelector(`.actor.enemy[data-enemy="${ev.i}"]`);
       if (a) { a.classList.remove('hit'); void a.offsetWidth; a.classList.add('hit'); }
       sparks(xs[ev.i], 38, ev.v >= 15 ? 14 : 8); slash(xs[ev.i], 36);
+      if (ev.v >= 25) bigShake();
       sfx(ev.v >= 15 ? 'hitBig' : 'hit');
     }
     if (ev.type === 'selfdmg') {
@@ -31,10 +32,15 @@ function flushFx() {
       const f = document.createElement('div'); f.className = 'dmgflash'; st.appendChild(f); setTimeout(() => f.remove(), 500);
       sfx('hurt');
     }
-    if (ev.type === 'play') { playGhost(ev.inst); sfx('card'); }
+    if (ev.type === 'play') { playGhost(ev.inst); sfx('card'); if (ev.key) { keyFlash(); sfx('chime'); } }
     if (ev.type === 'overheat') { spawnPop(PLAYER_X, 18, 'Überhitzung!'); sparks(PLAYER_X, 36, 16); sfx('fire'); }
     if (ev.type === 'raub') spawnPop(70, 18, 'Vorräte geraubt!');
-    if (ev.type === 'duo') { sparks(PLAYER_X, 34, 18); sfx('chime'); }
+    if (ev.type === 'duo') { sparks(PLAYER_X, 34, 18); sfx('chime'); bigShake(); }
+    if (ev.type === 'status') { const lbl = { vuln: 'Verwundbar', weak: 'Schwäche', frost: 'Frost', mut: 'Mut' }[ev.k] || ev.k; spawnPop(xs[ev.i], 14, `${lbl} +${ev.v}`, 'status s-' + ev.k); }
+    if (ev.type === 'pstatus') { const lbl = { vuln: 'Verwundbar', weak: 'Schwäche', frost: 'Frost', faden: 'Faden' }[ev.k] || ev.k; spawnPop(PLAYER_X, 16, `${lbl} +${ev.v}`, 'status s-' + ev.k); }
+    if (ev.type === 'power') { spawnPop(PLAYER_X, 14, '✦ ' + ev.name, 'status s-power'); sfx('chime'); }
+    if (ev.type === 'potion') { spawnPop(PLAYER_X, 16, ev.name, 'status s-power'); }
+    if (ev.type === 'phase') { banner(ev.text); bigShake(); sfx('hitBig'); }
   });
 }
 function sparks(xPct, yPct, n) {
@@ -59,8 +65,11 @@ function combatBg(mood) {
   if (k) return `<img class="bg-img" src="assets/szenen/${k}.jpg" alt=""><div class="combat-shade"></div>`;
   return bgSnowBattleSVG(mood);
 }
-function spawnPop(xPct, yPct, txt) {
-  const d = document.createElement('div'); d.className = 'pop'; d.style.left = xPct + '%'; d.style.top = yPct + '%'; d.textContent = txt;
+function bigShake() { const st = stage(); st.classList.remove('shake-big'); void st.offsetWidth; st.classList.add('shake-big'); setTimeout(() => st.classList.remove('shake-big'), 450); }
+function keyFlash() { const f = document.createElement('div'); f.className = 'keyflash'; stage().appendChild(f); setTimeout(() => f.remove(), 700); }
+function banner(t) { const b = document.createElement('div'); b.className = 'phase-banner'; b.textContent = t; stage().appendChild(b); setTimeout(() => b.remove(), 2600); }
+function spawnPop(xPct, yPct, txt, cls) {
+  const d = document.createElement('div'); d.className = 'pop' + (cls ? ' ' + cls : '') + (/^−\d/.test(txt) && parseInt(txt.slice(1)) >= 20 ? ' big' : ''); d.style.left = xPct + '%'; d.style.top = yPct + '%'; d.textContent = txt;
   stage().appendChild(d); setTimeout(() => d.remove(), 850);
 }
 
@@ -68,13 +77,13 @@ function cardHTML(inst, size, opts) {
   opts = opts || {};
   const c = cardDef(inst);
   const cost = c.cost === null ? '' : (C && C.schwurFree && c.schwur ? 0 : c.cost);
-  const tcls = { Angriff: 'atk', Block: 'blk', Fertigkeit: 'skl', Ballast: 'bal' }[c.type] || 'skl';
-  return `<div class="card f-${c.faction} r-${c.rarity} t-${tcls} ${size === 'md' ? 'md' : ''} ${size === 'lg' ? 'md lg' : ''} ${opts.off ? 'off' : ''}">
+  const tcls = { Angriff: 'atk', Block: 'blk', Fertigkeit: 'skl', Ballast: 'bal', Kraft: 'pow' }[c.type] || 'skl';
+  return `<div class="card f-${c.faction} r-${c.rarity} t-${tcls} ${c.key ? 'key' : ''} ${c.rune ? 'rune' : ''} ${size === 'md' ? 'md' : ''} ${size === 'lg' ? 'md lg' : ''} ${opts.off ? 'off' : ''}">
     ${c.cost === null ? '' : `<div class="cost ${cost === 0 && c.cost > 0 ? 'free' : ''}">${cost}</div>`}
     <div class="name">${c.name}${c.isUp ? '+' : ''}</div>
     <div class="art">${cardArt(c)}</div>
     <div class="type">${c.type === 'Ballast' ? 'Ballast' : c.type} · ${FACTION_LABEL[c.faction]}</div><div class="seal" title="${RARITY_LABEL[c.rarity] || 'Ballast'} · ${FACTION_LABEL[c.faction]}">${FACTION_RUNE[c.faction] || 'ᛁ'}</div>
-    <div class="desc"><div>${c.text(c)}</div></div>
+    <div class="desc"><div>${kwMark(c.text(c))}</div></div>
     ${opts.prev ? `<div class="prevv">${opts.prev}</div>` : ''}
   </div>`;
 }
@@ -84,11 +93,35 @@ function intentLabel(e) {
   const it = currentIntent(e);
   if (it.t === 'blk') return { cls: 'def', txt: `Block +${it.v}` };
   if (it.t === 'aim') return { cls: 'oth', txt: 'Zielt' };
+  const st = [it.w ? `Schwäche ${it.w}` : '', it.vu ? `Verwundbar ${it.vu}` : '', it.fr ? `Frost ${it.fr}` : '', it.fa ? `Faden ${it.fa}` : ''].filter(Boolean).join(' · ');
+  if (it.t === 'buff') return { cls: 'oth', txt: `Mut +${it.v}${it.blk ? ' · Block ' + it.blk : ''}` };
+  if (it.t === 'heal') return { cls: 'def', txt: `heilt ${it.v} %` };
+  if (it.t === 'curse') return { cls: 'oth', txt: 'Fluch' };
+  if (it.t === 'debuff') return { cls: 'oth', txt: st || 'Schwächt' };
   const extra = { purge: ' · Block weg', net: ' · Netz', ember: ' · Hitze', slice: ' · Schnitt' }[it.t] || '';
-  return { cls: 'atk', txt: `${attackValue(e, it)}${e.aimed ? ' gezielt' : ''}${rage() ? ' · Wut' : ''}${extra}` };
+  const hits = it.hits > 1 ? `×${it.hits}` : '';
+  return { cls: 'atk', txt: `${attackValue(e, it)}${hits}${e.aimed ? ' gezielt' : ''}${rage() ? ' · Wut' : ''}${extra}${st ? ' · ' + st : ''}` };
 }
 const FACTION_RUNE = { vanen: 'ᚠ', funke: 'ᚲ', jotunn: 'ᚦ', nornen: 'ᛈ', loki: 'ᛚ', zwerge: 'ᛞ', reise: 'ᛁ' };
-const RARITY_LABEL = { basis: 'Basis', common: 'Gewöhnlich', uncommon: 'Ungewöhnlich', rare: 'Selten' };
+const RARITY_LABEL = { basis: 'Basis', common: 'Gewöhnlich', uncommon: 'Ungewöhnlich', rare: 'Selten', story: 'Geschichte' };
+const KW_RE = /\b(Einmalig|Flüchtig|Bewahren|Verwundbar|Schwäche|Frost|Mut|Ruhe|Vorschau|Schuld|Hitze)\b/g;
+function kwMark(t) { return t.replace(KW_RE, '<b class="kw">$1</b>'); }
+const POWER_NAMES = { schwurbruder: 'Schwurbruder', ewiger_eid: 'Ewiger Eid', blutgeld: 'Blutgeld', saatfeuer: 'Saatfeuer', glutkern: 'Glutkern',
+  brennendes_herz: 'Brennendes Herz', ahnen: 'Geduld der Ahnen', eiserne_ruhe: 'Eiserne Ruhe', lawine: 'Lawine', berg_ohne_zeit: 'Berg ohne Zeit',
+  schildmauer: 'Nordmauer', feinmechanik: 'Feinmechanik', saatlied: 'Saat-Lied' };
+function powerName(k) { return POWER_NAMES[k] || k; }
+function explainPower(k) { const id = Object.keys(CARDS).find(x => CARDS[x].power === k); toast(id ? `${CARDS[id].name}: ${CARDS[id].text(CARDS[id])}` : k); }
+function potionBarHTML() {
+  if (!G.potions) return '';
+  const slots = [];
+  for (let i = 0; i < POTION_SLOTS; i++) { const p = G.potions[i];
+    slots.push(p ? `<button class="potion" onclick="potionUI(${i})" title="${POTIONS[p].name}: ${POTIONS[p].text}">${POTIONS[p].icon}</button>` : '<span class="potion empty"></span>'); }
+  return `<span class="potions">${slots.join('')}</span>`;
+}
+function potionUI(i) {
+  const p = G.potions[i]; if (!p) return;
+  openInfo2(POTIONS[p].name, `<p>${POTIONS[p].text}</p>`, 'Benutzen', () => { usePotion(i); renderCombat(); }, 'Behalten');
+}
 const needsTarget = c => (c.type === 'Angriff' && !c.aoe) || !!c.cut;
 
 function renderCombat() {
@@ -108,7 +141,7 @@ function renderCombat() {
   const mood = C.isBoss || C.title.includes('Geister') ? 'mirror' : (C.title.includes('Südtor') ? 'fire' : 'pass');
 
   s.innerHTML = `<div class="layer combat-layer">${combatBg(mood)}</div><canvas id="fx"></canvas>
-    ${topbarHTML(`<span class="t" style="color:var(--gold)">Zug ${C.turn}</span><button class="btn small" onclick="SHOWLOG=!SHOWLOG;renderCombat()">Protokoll</button><button class="btn small ${AUTO ? 'red glow' : ''}" onclick="toggleAuto()">${AUTO ? 'Auto: an' : 'Auto'}</button>`)}
+    ${topbarHTML(`${potionBarHTML()}<span class="t" style="color:var(--gold)">Zug ${C.turn}</span><button class="btn small" onclick="SHOWLOG=!SHOWLOG;renderCombat()">Protokoll</button><button class="btn small ${AUTO ? 'red glow' : ''}" onclick="toggleAuto()">${AUTO ? 'Auto: an' : 'Auto'}</button>`)}
     ${SHOWLOG ? `<div class="logbox panel">${C.log.slice(0, 14).map(l => `<div>${esc(l)}</div>`).join('')}</div>` : (C.log[0] ? `<div class="toast">${esc(C.log[0])}</div>` : '')}
     <div id="playfield" class="playfield"></div>
     <svg id="arrow" class="arrow"><path d="" /></svg>
@@ -130,6 +163,10 @@ function renderCombat() {
         ${G.companions.includes('bror') || C.stone ? `<span class="tag stn" onclick="explain('stein')">Stein ${pips(C.stone, 4)}</span>` : ''}
         ${C.petrified ? '<span class="tag pet">Versteinert</span>' : ''}${C.petrifyNext ? '<span class="tag pet">Bald versteinert</span>' : ''}
         ${C.oath ? `<span class="tag heat">Angriffe +${C.oath}</span>` : ''}
+        ${C.mut ? `<span class="tag mut" onclick="explain('mut')">Mut ${C.mut}</span>` : ''}${C.ruhe ? `<span class="tag blk" onclick="explain('ruhe')">Ruhe ${C.ruhe}</span>` : ''}
+        ${C.weak ? `<span class="tag weak" onclick="explain('schwaeche')">Schwäche ${C.weak}</span>` : ''}${C.vuln ? `<span class="tag vul" onclick="explain('verwundbar')">Verwundbar ${C.vuln}</span>` : ''}
+        ${C.frost ? `<span class="tag frost" onclick="explain('frost')">Frost ${C.frost}</span>` : ''}${C.drawMalus ? `<span class="tag weak" onclick="explain('faden')">Faden ${C.drawMalus}</span>` : ''}
+        ${Object.keys(C.powers).map(k => `<span class="tag power" onclick="explainPower('${k}')">✦ ${powerName(k)}${C.powers[k] > 1 ? ' ×' + C.powers[k] : ''}</span>`).join('')}
       </div>
     </div>
 
@@ -143,7 +180,7 @@ function renderCombat() {
         <div class="hpbox" data-enemy="${i}" style="left:${x}%;top:51%" onclick="enemyInfo(${i})">
           <div class="hpname"><span>${e.name}</span>${pd ? `<span style="color:var(--gold)">${pd >= e.hp ? 'tödlich' : '−' + pd}</span>` : ''}</div>
           <div class="bar"><div class="fillr" style="width:${e.hp / e.maxHp * 100}%"></div>${pd ? `<div class="prev" style="left:${(e.hp - pd) / e.maxHp * 100}%;width:${pd / e.maxHp * 100}%"></div>` : ''}<div class="lbl">${e.hp}/${e.maxHp}</div></div>
-          <div class="tags">${e.block ? `<span class="tag blk">Block ${e.block}</span>` : ''}${e.vuln ? `<span class="tag vul" onclick="event.stopPropagation();explain('verwundbar')">Verwundbar ${e.vuln}</span>` : ''}${e.trait ? '<span class="tag trait">Raub</span>' : ''}</div>
+          <div class="tags">${e.block ? `<span class="tag blk">Block ${e.block}</span>` : ''}${e.vuln ? `<span class="tag vul" onclick="event.stopPropagation();explain('verwundbar')">Verwundbar ${e.vuln}</span>` : ''}${e.weak ? `<span class="tag weak" onclick="event.stopPropagation();explain('schwaeche')">Schwäche ${e.weak}</span>` : ''}${e.frost ? `<span class="tag frost" onclick="event.stopPropagation();explain('frost')">Frost ${e.frost}</span>` : ''}${e.mut ? `<span class="tag mut" onclick="event.stopPropagation();explain('mut')">Mut ${e.mut}</span>` : ''}${e.trait ? `<span class="tag trait" onclick="event.stopPropagation();toast('${(e.traitText || '').replace(/'/g, '’')}')">${{ raub: 'Raub', wut: 'Wut', auge: 'Adlerauge' }[e.trait] || 'Eigenart'}</span>` : ''}${e.phase2 ? `<span class="tag trait">Phase ${e.phase}/2</span>` : ''}</div>
         </div>` : ''}`;
     }).join('')}
 
@@ -262,9 +299,14 @@ function openVorschau() {
 }
 
 const EXPLAIN = {
+  schwaeche: 'Schwäche: Macht 25 % weniger Schaden mit Angriffen. Sinkt jede Runde um 1.',
+  frost: 'Frost: Am Ende des Zuges so viel Schaden, danach sinkt Frost um 1.',
+  mut: 'Mut: Jeder Angriff macht so viel mehr Schaden. Hält den ganzen Kampf.',
+  ruhe: 'Ruhe: Jede Karte, die Block oder Stein-Block gibt, gibt so viel mehr.',
+  faden: 'Faden: Du ziehst im nächsten Zug so viele Karten weniger.',
   schuld: 'Schuld: Zu Beginn deines nächsten Zuges verlierst du so viele LP. Block schützt nicht.',
   hitze: 'Hitze: Endet dein Zug bei 5 oder mehr, überhitzt der Funke: −2 Max-LP bis zur nächsten Rast. Manche Funke-Karten werden ab Hitze 4 stärker. Wärmeblase, Funke dämpfen und Funke entfesseln senken die Hitze.',
-  stein: 'Stein: Jede Wache-Karte gibt +1. Bei 4 bist du im nächsten Zug versteinert und kannst nicht angreifen.',
+  stein: 'Stein: Jede Wache-Karte gibt +1. Bei 4 bist du im nächsten Zug versteinert: keine Angriffe, aber 10 Stein-Block.',
   steinblock: 'Stein-Block verfällt nicht am Zugende. Er wird nach deinem normalen Block verbraucht.',
   verwundbar: 'Verwundbar: Das Ziel nimmt 25 % mehr Schaden. Sinkt nach jeder seiner Aktionen um 1.'
 };

@@ -1,5 +1,7 @@
-// Kampfregeln 1.0 – reine Logik ohne Bildschirm, damit sie auch in Simulationen läuft.
-// Braucht: G (Spielzustand), CARDS, ENEMIES, COMPANIONS, RELICS, cardDef().
+// Kampfregeln 2.0 – reine Logik ohne Bildschirm, damit sie auch in Simulationen läuft.
+// Neu in 2.0: Statuseffekte (Verwundbar, Schwäche, Frost, Mut, Ruhe, Faden), Kräfte, Flüchtig/Bewahren,
+// Relikt- und Trank-Hooks, Gegner-Absichten mit Statuseffekten, Boss-Phasen, Elite-Eigenschaften.
+// Braucht: G (Spielzustand), CARDS, ENEMIES, COMPANIONS, RELICS, POTIONS, cardDef().
 // Ereignisse für die Anzeige laufen über KAMPF_HOOKS (in der Simulation leer).
 
 let C = null;
@@ -16,36 +18,77 @@ function shuffleArr(a) {
 function isStory() { return G.mode === 'story'; }
 function maxHpEff() { return Math.max(20, G.maxHp - (G.auszehrung || 0)); }
 function clog(msg) { if (C) { C.log.unshift(msg); if (C.log.length > 30) C.log.pop(); } KAMPF_HOOKS.log(msg); }
+function hasRelic(id) { return G.relics && G.relics.includes(id); }
+function power(id) { return (C && C.powers[id]) || 0; }
+function relicHook(ev, a, b) {
+  (G.relics || []).forEach(id => { const r = (typeof RELICS !== 'undefined') && RELICS[id]; if (r && r[ev]) r[ev](a, b); });
+}
 
 // ---------- Kampfbeginn ----------
 function combatStart(cfg) {
-  const hpMult = BALANCE.hp * (G.hard ? 1.15 : 1), dmgMult = (isStory() ? 0.85 : 1) * (G.hard ? 1.1 : 1) * BALANCE.dmg;
+  const ws = (G.winter && G.winter.stufe) || 0;
+  const hpMult = BALANCE.hp * (G.hard ? 1.15 : 1) * (ws >= 1 && cfg.isElite ? 1.15 : 1) * (ws >= 1 && cfg.isBoss ? 1.1 : 1);
+  const dmgMult = (isStory() ? 0.85 : 1) * (G.hard ? 1.1 : 1) * BALANCE.dmg * (ws >= 2 ? 1.1 : 1);
   const extra = cfg.hpBonus || 1;
   C = {
     cfg, title: cfg.title, isTraining: !!cfg.isTraining, isElite: !!cfg.isElite, isBoss: !!cfg.isBoss,
     turn: 0, energy: 0, maxEnergy: 3, block: 0, stoneBlock: 0, stone: 0, petrified: false, petrifyNext: false,
     debt: 0, heat: 0, oath: 0, schwurFree: false, played: 0, drawMalus: 0, sliceNext: 0,
-    firstAtkBonus: G.relics.includes('torvalds_speer') ? 6 : 0,
-    draw: shuffleArr(G.deck.map(c => ({ id: c.id, up: c.up }))), hand: [], discard: [], exhaust: [],
+    mut: 0, ruhe: 0, weak: 0, vuln: 0, frost: 0, powers: {}, skillsThisTurn: 0, attacksPlayed: 0, cardsTotal: 0,
+    talisman: false, maxHit: 0, keyFlash: null,
+    firstAtkBonus: hasRelic('torvalds_speer') ? 6 : 0,
+    draw: shuffleArr(G.deck.map(c => ({ id: c.id, up: c.up, rune: c.rune }))), hand: [], discard: [], exhaust: [],
     enemies: cfg.enemies.map((key, i) => {
       const t = ENEMIES[key];
       const each = cfg.hpEach ? (cfg.hpEach[i] || 1) : 1;
       const hp = Math.max(12, Math.round(t.hp * hpMult * extra * each));
-      return { key, i, name: t.name, sprite: t.sprite, trait: t.trait, traitText: t.traitText, hp, maxHp: hp, block: 0,
-        vuln: 0, aimed: false, skip: false, acts: 0, stolen: false, pIdx: cfg.startOffset ? (cfg.startOffset[i] || 0) : 0,
-        pattern: t.pattern.map(p => Object.assign({}, p, { v: (p.t === 'blk' || p.t === 'aim') ? p.v : Math.max(4, Math.round(p.v * dmgMult)) })) };
+      const scale = p => Object.assign({}, p, { v: (p.t === 'blk' || p.t === 'aim' || p.t === 'buff') ? p.v : Math.max(4, Math.round(p.v * dmgMult)) });
+      return { key, i, name: t.name, sprite: t.sprite, trait: t.trait, traitText: t.traitText, hp, maxHp: hp, block: t.startBlock || 0,
+        vuln: 0, weak: 0, frost: 0, mut: t.startMut || 0, aimed: false, skip: false, acts: 0, stolen: false, phase: 1, enraged: false,
+        pIdx: cfg.startOffset ? (cfg.startOffset[i] || 0) : 0,
+        phase2: t.phase2 ? { at: t.phase2.at, text: t.phase2.text, mut: t.phase2.mut || 0, pattern: t.phase2.pattern.map(scale) } : null,
+        pattern: t.pattern.map(scale) };
     }),
     target: 0, res: { astrid: 0, bror: 0, odr: 0 }, log: [], over: false, won: false, lost: false, pending: null,
     stats: { dmgTaken: 0, debtPaid: 0, overheats: 0, cardsPlayed: 0, turns: 0 }
   };
-  if (G.relics.includes('baerenzahn')) C.stoneBlock += 6;
-  if (G.relics.includes('schildbuckel') && G.companions.includes('astrid')) C.res.astrid = 1;
-  C.petrifyAt = G.relics.includes('brors_kiesel') ? 5 : PETRIFY_AT; C.powerStone = 0; C.nextAoe = false;
+  if (hasRelic('baerenzahn')) C.stoneBlock += 6;
+  if (hasRelic('schildbuckel') && G.companions.includes('astrid')) C.res.astrid = 1;
+  C.petrifyAt = hasRelic('brors_kiesel') ? 5 : PETRIFY_AT; C.nextAoe = false;
+  relicHook('start');
   clog(`Gefecht: ${cfg.title}`);
   startTurn(true);
 }
 
 function activeCompanions() { return Object.keys(COMPANIONS).filter(k => G.companions.includes(k)); }
+
+// ---------- Gewinne mit Kraft- und Relikt-Wirkung ----------
+function gainBlock(n) { if (n <= 0) return; C.block += n + C.ruhe; }
+function gainStone(n, count) {
+  if (n <= 0) return;
+  C.stoneBlock += n + C.ruhe + (hasRelic('basaltring') ? 2 : 0);
+  if (count) C.stone += count;
+  if (power('lawine')) { const alive = livingEnemies(); if (alive.length) { const e = alive[Math.floor(rnd() * alive.length)]; hitEnemy(e, 4 * power('lawine'), true); } }
+}
+function gainDebt(n) {
+  if (n <= 0) return;
+  if (hasRelic('nornenwaage')) n = Math.max(1, n - 1);
+  C.debt += n;
+  if (power('blutgeld')) gainBlock(n * power('blutgeld'));
+}
+function addHeat(h) {
+  const before = C.heat;
+  C.heat = Math.max(0, Math.min(HEAT_MAX, C.heat + h));
+  if (C.heat < before && power('saatfeuer')) gainBlock(4 * power('saatfeuer'));
+}
+function heal(n) { G.hp = Math.min(maxHpEff(), G.hp + n); }
+function applyEnemyStatus(e, k, n) {
+  if (!e || e.hp <= 0 || n <= 0) return;
+  e[k] += n;
+  if (k === 'vuln' && hasRelic('frostsplitter')) e.frost += 2;
+  KAMPF_HOOKS.fx({ type: 'status', i: e.i, k, v: n });
+}
+function hotAt() { return hasRelic('surts_glut') ? 3 : 4; }
 
 // ---------- Zugbeginn ----------
 function startTurn(first) {
@@ -53,18 +96,28 @@ function startTurn(first) {
   if (!first && C.debt > 0) {
     const d = C.debt; C.debt = 0; G.hp -= d; C.stats.debtPaid += d;
     clog(`Schuld wird fällig: −${d} LP.`); KAMPF_HOOKS.fx({ type: 'selfdmg', v: d });
+    if (power('schwurbruder')) { C.mut += power('schwurbruder'); clog(`Schwurbruder: Mut +${power('schwurbruder')}.`); }
     if (G.hp <= 0) { G.hp = 0; return combatDefeat(); }
   }
-  C.energy = C.maxEnergy + (first && G.relics.includes('andvaranaut') ? 1 : 0); C.block = 0; C.oath = 0; C.schwurFree = false; C.played = 0;
-  if (C.powerStone) C.stoneBlock += C.powerStone;
+  C.energy = C.maxEnergy + (first && hasRelic('andvaranaut') ? 1 : 0); C.oath = 0; C.schwurFree = false; C.played = 0; C.skillsThisTurn = 0;
+  if (!power('eiserne_ruhe')) C.block = 0; else C.block = Math.floor(C.block / 2);
+  relicHook('turn', first);
+  if (power('ahnen')) gainStone(power('ahnen'), 0);
+  if (power('saatlied')) heal(power('saatlied'));
+  if (power('glutkern')) addHeat(power('glutkern'));
   C.petrified = C.petrifyNext; C.petrifyNext = false;
-  if (C.petrified) clog('Versteinert: In diesem Zug keine Angriffe.');
+  if (C.petrified) {
+    if (power('berg_ohne_zeit')) { C.petrified = false; gainStone(15, 0); clog('Berg ohne Zeit: Der Stein trägt dich. 15 Stein-Block.'); }
+    else { gainStone(10, 0); clog('Versteinert: In diesem Zug keine Angriffe, aber 10 Stein-Block.'); }
+  }
   let n = 5 - C.drawMalus; C.drawMalus = 0;
   if (first) {
-    if (G.relics.includes('odrs_eule')) n += 1;
+    if (hasRelic('odrs_eule')) n += 1;
+    if (hasRelic('verdandis_band')) n -= 2;
     if (G.morale >= 70) n += 1;
     if (G.morale < 30) n -= 1;
   }
+  if (power('glutkern') && C.heat >= hotAt()) n += 1;
   drawCards(n);
   if (C.sliceNext > 0 && C.hand.length) {
     for (let k = 0; k < C.sliceNext && C.hand.length; k++) {
@@ -87,22 +140,36 @@ function drawCards(n) {
 // ---------- Hilfen ----------
 function livingEnemies() { return C.enemies.filter(e => e.hp > 0); }
 function currentIntent(e) { return e.pattern[e.pIdx % e.pattern.length]; }
-// Boss-Wut: ab Zug 5 legen Bossgegner jeden Zug 3 Schaden nach
-function rage() { return C && C.isBoss && C.turn >= 5 ? (C.turn - 4) * 3 : 0; }
-function attackValue(e, it) { return (it.v + rage()) * (e.aimed ? 2 : 1); }
+// Boss-Wut: ab Zug 6 legen Bossgegner jeden Zug 3 Schaden nach (bei Mehrfachangriffen nur auf den ersten Treffer)
+function rage() { return C && C.isBoss && C.turn >= 6 ? (C.turn - 5) * 3 : 0; }
+function attackValue(e, it, h) {
+  let v = (it.v + (h ? 0 : rage()) + e.mut) * (e.aimed ? 2 : 1);
+  if (e.weak > 0) v *= 0.75;
+  if (C.vuln > 0) v *= 1.25;
+  return Math.max(0, Math.round(v));
+}
+const ATTACK_INTENTS = ['atk', 'purge', 'net', 'ember', 'slice'];
 function intentDamage(e) {
   if (e.hp <= 0 || e.skip) return 0;
   const it = currentIntent(e);
-  if (['atk', 'purge', 'net', 'ember', 'slice'].includes(it.t)) return attackValue(e, it);
+  if (ATTACK_INTENTS.includes(it.t)) { let s = 0; for (let h = 0; h < (it.hits || 1); h++) s += attackValue(e, it, h); return s; }
   return 0;
 }
-function incomingDamage() { return C.enemies.reduce((s, e) => s + intentDamage(e), 0); }
+function incomingDamage() { return C.enemies.reduce((s, e) => s + intentDamage(e), 0) + C.frost; }
 function purgeComing() { return C.enemies.some(e => e.hp > 0 && !e.skip && currentIntent(e).t === 'purge'); }
 function getTarget() {
   if (C.enemies[C.target] && C.enemies[C.target].hp > 0) return C.enemies[C.target];
   const e = C.enemies.find(x => x.hp > 0); if (e) C.target = e.i; return e;
 }
-function cardCost(c) { if (c.cost === null) return null; if (C.schwurFree && c.schwur) return 0; return c.cost; }
+function cardCost(c) {
+  if (c.cost === null) return null;
+  if (c.xCost) return C ? C.energy : 0;
+  let k = c.cost;
+  if (C && C.schwurFree && c.schwur) return 0;
+  if (C && c.schwur && power('ewiger_eid')) k = Math.max(0, k - power('ewiger_eid'));
+  if (C && c.type === 'Fertigkeit' && C.skillsThisTurn === 0 && hasRelic('runenstab')) k = 0;
+  return k;
+}
 function canPlay(idx) {
   const inst = C.hand[idx]; if (!inst || C.over || C.pending) return false;
   const c = cardDef(inst);
@@ -111,40 +178,61 @@ function canPlay(idx) {
   return cardCost(c) <= C.energy;
 }
 function dmgCalc(base, target, isAttackCard) {
-  let d = base + (isAttackCard ? C.oath : 0);
-  if (isAttackCard && C.firstAtkBonus) d += C.firstAtkBonus;
-  if (target && target.vuln > 0) d = Math.round(d * 1.25);
-  return Math.max(0, d);
+  let d = base;
+  if (isAttackCard) { d += C.oath + C.mut; if (C.firstAtkBonus) d += C.firstAtkBonus; }
+  if (isAttackCard && C.weak > 0) d *= 0.75;
+  if (target && target.vuln > 0) d *= 1.25;
+  return Math.max(0, Math.round(d));
 }
 // Vorschau für die Anzeige (ohne Zustand zu ändern)
-function hotNow() { return C.heat >= 4; }
+function hotNow() { return C.heat >= hotAt(); }
+function baseDamage(c) {
+  if (c.special === 'blutpreis') return c.mult * C.debt;
+  if (c.special === 'entfesseln') return c.mult * C.heat;
+  if (c.special === 'beben') return C.block + C.stoneBlock;
+  if (c.special === 'schildstoss') return C.block;
+  if (c.special === 'totenschuld') return (c.dmg || 0) + c.mult * C.stats.debtPaid;
+  if (c.special === 'weltenbrand') return C.energy * (c.per + c.heatMult * C.heat);
+  if (c.special === 'steinfaust') return (c.dmg || 0) + Math.floor(C.stoneBlock * c.mult);
+  if (c.special === 'lavafaust') return (c.dmg || 0) + c.mult * C.heat;
+  if (c.dmg) return c.dmg;
+  return null;
+}
 function previewDamage(c, target) {
-  let base = 0;
+  const hits = c.hits || 1;
   if (c.special === 'regen') { const n = hotNow() ? 4 : 3; return n * dmgCalc(c.hit, target, true) - (n - 1) * (C.firstAtkBonus || 0); }
-  if (c.special === 'blutpreis') base = c.mult * C.debt;
-  else if (c.special === 'entfesseln') base = c.mult * C.heat;
-  else if (c.special === 'beben') base = C.block + C.stoneBlock;
-  else if (c.dmg) base = c.dmg; else return 0;
+  let base = baseDamage(c); if (base === null) return 0;
   if (c.hotDmg && hotNow()) base += c.hotDmg;
   if (c.hotMult && hotNow()) base *= c.hotMult;
-  return dmgCalc(base, target, c.type === 'Angriff');
+  if (c.type === 'Angriff' && cardCost(c) >= 2 && hasRelic('hammerstiel')) base += 8;
+  return dmgCalc(base, target, c.type === 'Angriff') * hits;
 }
 function previewBlock(c) {
-  if (c.special === 'herzofen') return { block: c.mult * C.heat, stone: 0 };
-  if (c.special === 'glutbasalt') return { block: 0, stone: c.base + c.mult * C.heat };
-  if (c.special === 'schuldglut') return { block: c.mult * C.debt, stone: 0 };
-  if (c.special === 'geduld') return C.played === 0 ? { block: 0, stone: c.stone } : { block: c.block, stone: 0 };
-  return { block: c.block || 0, stone: c.stone || 0 };
+  const r = C.ruhe;
+  if (c.special === 'herzofen') return { block: c.mult * C.heat + r, stone: 0 };
+  if (c.special === 'glutbasalt') return { block: 0, stone: c.base + c.mult * C.heat + r };
+  if (c.special === 'schuldglut') return { block: c.mult * C.debt + r, stone: 0 };
+  if (c.special === 'geduld') return C.played === 0 ? { block: 0, stone: c.stone + r } : { block: c.block + r, stone: 0 };
+  if (c.special === 'ymir') return { block: 0, stone: C.stoneBlock };
+  return { block: (c.block ? c.block + r : 0) + (c.hotBlock && hotNow() ? c.hotBlock : 0), stone: c.stone ? c.stone + r : 0 };
 }
-function hitEnemy(e, d) {
+function hitEnemy(e, d, noRelic) {
   let rem = d;
   if (e.block > 0) { const a = Math.min(e.block, rem); e.block -= a; rem -= a; }
   e.hp = Math.max(0, e.hp - rem);
+  if (d > C.maxHit) C.maxHit = d;
   KAMPF_HOOKS.fx({ type: 'hit', i: e.i, v: d });
-  if (e.hp <= 0) clog(`${e.name} fällt.`);
+  if (e.hp > 0) checkPhase(e);
+  if (e.hp <= 0) { clog(`${e.name} fällt.`); if (!noRelic) relicHook('kill', e); }
 }
-function addHeat(h) {
-  C.heat = Math.max(0, Math.min(HEAT_MAX, C.heat + h));
+function checkPhase(e) {
+  if (e.phase2 && e.phase === 1 && e.hp <= e.maxHp * e.phase2.at) {
+    e.phase = 2; e.pattern = e.phase2.pattern; e.pIdx = 0; e.mut += e.phase2.mut; e.weak = 0; e.vuln = 0;
+    clog(`★ ${e.name}: ${e.phase2.text}`); KAMPF_HOOKS.fx({ type: 'phase', i: e.i, text: e.phase2.text });
+  }
+  if (e.trait === 'wut' && !e.enraged && e.hp <= e.maxHp / 2) {
+    e.enraged = true; e.mut += 3; clog(`${e.name} rast: Mut +3.`); KAMPF_HOOKS.fx({ type: 'status', i: e.i, k: 'mut', v: 3 });
+  }
 }
 
 // ---------- Karte spielen ----------
@@ -153,73 +241,108 @@ function playCard(idx, targetIdx) {
   if (typeof targetIdx === 'number' && C.enemies[targetIdx] && C.enemies[targetIdx].hp > 0) C.target = targetIdx;
   const inst = C.hand.splice(idx, 1)[0];
   const c = cardDef(inst);
-  KAMPF_HOOKS.fx({ type: 'play', inst });
-  C.energy -= cardCost(c);
+  KAMPF_HOOKS.fx({ type: 'play', inst, key: !!c.key });
+  const spent = cardCost(c);
+  C.energy -= spent;
   const firstCard = C.played === 0;
-  C.played++; C.stats.cardsPlayed++;
+  C.played++; C.stats.cardsPlayed++; C.cardsTotal++;
+  if (c.type === 'Fertigkeit') C.skillsThisTurn++;
+  if (typeof G.stats === 'object' && G.stats) { G.stats.played = G.stats.played || {}; G.stats.played[c.id] = (G.stats.played[c.id] || 0) + 1; }
   const hot = hotNow();
   const aoe = c.aoe || (c.type === 'Angriff' && C.nextAoe);
   if (c.type === 'Angriff' && C.nextAoe) C.nextAoe = false;
 
-  if (c.special === 'glutbasalt') { C.stoneBlock += c.base + c.mult * C.heat; C.stone += 1; }
-  if (c.special === 'schuldglut') { C.block += c.mult * C.debt; }
+  // Kräfte
+  if (c.type === 'Kraft') {
+    C.powers[c.power] = (C.powers[c.power] || 0) + (c.amount || 1);
+    if (c.power === 'ahnen') gainStone(c.amount, 0);
+    KAMPF_HOOKS.fx({ type: 'power', name: c.name });
+    if (hasRelic('idunns_kern')) heal(4);
+  }
+
+  if (c.special === 'glutbasalt') { gainStone(c.base + c.mult * C.heat, 1); }
+  if (c.special === 'schuldglut') { gainBlock(c.mult * C.debt); }
   if (c.special === 'webtakt') C.nextAoe = true;
-  if (c.special === 'ahnengeduld') { C.powerStone += c.amount; C.stoneBlock += c.amount; }
   if (c.special === 'eidesfaden' && C.debt > 0) drawCards(1);
   if (c.special === 'wuerfel') { if (Math.floor(rnd() * 6) % 2 === 0) { C.energy += 2; clog('Lokis Würfel: gerade – +2 Energie.'); } else { drawCards(2); clog('Lokis Würfel: ungerade – 2 Karten.'); } }
+  if (c.special === 'ymir') { C.stoneBlock *= 2; clog('Ymirs Knochen: Stein-Block verdoppelt.'); }
+  if (c.special === 'tilgen') { const p = Math.min(C.debt, c.amount); C.debt -= p; if (c.blockPer) gainBlock(p * c.blockPer); }
+  if (c.special === 'schuldwandel') { const d = C.debt; C.debt = 0; gainBlock(d * c.mult); }
+  if (c.special === 'abkuehlen') { const h = C.heat; addHeat(-h); gainBlock(h * c.mult); }
+  if (c.special === 'steinbruch') { const s = C.stone; C.stone = 0; drawCards(s); C.energy += Math.floor(s / 2); }
 
   if (c.heat) addHeat(c.heat);
 
   // Block
-  if (c.special === 'herzofen') { const b = c.mult * C.heat; C.block += b; }
+  if (c.special === 'herzofen') gainBlock(c.mult * C.heat);
   else if (c.special === 'geduld') {
-    if (firstCard) { C.stoneBlock += c.stone; C.stone += 1; } else C.block += c.block;
+    if (firstCard) gainStone(c.stone, 1); else gainBlock(c.block);
   } else {
-    if (c.block) C.block += c.block;
-    if (c.stone) { C.stoneBlock += c.stone; C.stone += (c.stoneGain || 1); }
+    if (c.block) gainBlock(c.block);
+    if (c.stone) gainStone(c.stone, c.stoneGain === undefined ? 1 : c.stoneGain);
   }
-  if (c.heal) { G.hp = Math.min(maxHpEff(), G.hp + c.heal); }
+  if (c.hotBlock && hot) gainBlock(c.hotBlock);
+  if (c.hotEnergy && hot) C.energy += c.hotEnergy;
+  if (c.heal) heal(c.heal);
   if (c.oath) C.oath += c.oath;
+  if (c.mut) C.mut += c.mut;
+  if (c.ruhe) C.ruhe += c.ruhe;
   if (c.special === 'kein_zurueck') C.schwurFree = true;
 
   // Schaden
   const target = getTarget();
-  let base = null;
-  if (c.special === 'blutpreis') { base = c.mult * C.debt; C.debt = 0; }
-  else if (c.special === 'entfesseln') { base = c.mult * C.heat; C.heat = 0; }
-  else if (c.special === 'beben') { base = C.block + C.stoneBlock; }
-  else if (c.dmg) base = c.dmg;
+  let base = baseDamage(c);
+  if (c.special === 'blutpreis') C.debt = 0;
+  if (c.special === 'entfesseln') addHeat(-C.heat);
+  if (c.special === 'weltenbrand') C.energy = 0;
   if (base !== null && c.hotDmg && hot) base += c.hotDmg;
   if (base !== null && c.hotMult && hot) base *= c.hotMult;
+  if (base !== null && c.type === 'Angriff' && spent >= 2 && hasRelic('hammerstiel')) base += 8;
   if (c.special === 'regen') {
     const n = hot ? 4 : 3;
     for (let k = 0; k < n; k++) { const t = getTarget(); if (!t) break; if (aoe) livingEnemies().forEach(e => hitEnemy(e, dmgCalc(c.hit, e, true))); else hitEnemy(t, dmgCalc(c.hit, t, true)); C.firstAtkBonus = 0; }
   }
   if (base !== null) {
-    if (aoe) livingEnemies().forEach(e => hitEnemy(e, dmgCalc(base, e, true)));
-    else if (target) hitEnemy(target, dmgCalc(base, target, true));
-    if (c.type === 'Angriff') C.firstAtkBonus = 0;
+    const hits = c.hits || 1;
+    for (let k = 0; k < hits; k++) {
+      if (aoe) livingEnemies().forEach(e => hitEnemy(e, dmgCalc(base, e, c.type === 'Angriff')));
+      else { const t = getTarget(); if (t) hitEnemy(t, dmgCalc(base, t, c.type === 'Angriff')); }
+      if (c.type === 'Angriff') C.firstAtkBonus = 0;
+    }
     if (c.special === 'beben') { C.stoneBlock = Math.floor(C.stoneBlock / 2); }
+    if (c.special === 'schildstoss') { C.block = 0; }
   }
-  if (c.vuln && target && target.hp > 0) target.vuln += c.vuln;
-  if (c.debt) C.debt += c.debt;
+  if (c.type === 'Angriff') {
+    C.attacksPlayed++;
+    if (hasRelic('gungnir_splitter') && C.attacksPlayed % 5 === 0) { C.energy += 1; clog('Gungnirs Splitter: +1 Energie.'); }
+  }
+  const tgts = aoe ? livingEnemies() : (target && target.hp > 0 ? [target] : []);
+  if (c.vuln) tgts.forEach(e => applyEnemyStatus(e, 'vuln', c.vuln));
+  if (c.weak) (c.weakAll ? livingEnemies() : tgts).forEach(e => applyEnemyStatus(e, 'weak', c.weak));
+  if (c.frost) (c.frostAll ? livingEnemies() : tgts).forEach(e => applyEnemyStatus(e, 'frost', c.frost));
+  if (c.debt) gainDebt(c.debt);
   if (c.cut && target && target.hp > 0) { target.skip = true; clog(`Faden-Schnitt: ${target.name} setzt aus.`); }
   if (c.energy) C.energy += c.energy;
+  if (c.special === 'steinruf') { C.stone += 1; if (C.stone >= 2) drawCards(c.n || 2); }
 
   if (c.special === 'riegel' && C.enemies.some(e => intentDamage(e) > 0)) drawCards(1);
   if (c.special === 'wechselbalg') {
     const n = C.hand.length; C.discard.push(...C.hand); C.hand = []; drawCards(n + c.extra);
   }
   if (c.draw) drawCards(c.draw);
+  if (c.hotDraw && hot) drawCards(c.hotDraw);
   if (c.seidr) {
     const pos = Math.floor(rnd() * (C.draw.length + 1)); C.draw.splice(pos, 0, { id: 'seidr_schuld', up: false });
   }
   if (c.vorschau) C.pending = { type: 'vorschau', n: c.vorschau };
 
-  (c.exhaust ? C.exhaust : C.discard).push(inst);
+  if (c.type === 'Kraft') { /* Kräfte verschwinden aus dem Deck für diesen Kampf */ }
+  else (c.exhaust ? C.exhaust : C.discard).push(inst);
+  if (c.exhaust && power('feinmechanik')) drawCards(power('feinmechanik'));
 
   // Resonanz
   activeCompanions().forEach(k => { if (COMPANIONS[k].charges(c) && C.res[k] < 3) C.res[k]++; });
+  relicHook('play', c);
 
   clog(`${c.name}${c.isUp ? '+' : ''} gespielt.`);
   checkWin();
@@ -247,7 +370,7 @@ function triggerDuo(k) {
   C.res[k] = 0;
   const t = getTarget();
   if (k === 'astrid') {
-    C.block += 16; C.debt = Math.max(0, C.debt - 3);
+    gainBlock(16); C.debt = Math.max(0, C.debt - 3);
     livingEnemies().forEach(e => hitEnemy(e, dmgCalc(10, e, false)));
     clog('★ Astrid: Schildwall von Skjoldvik!');
   } else if (k === 'bror') {
@@ -265,6 +388,17 @@ function triggerDuo(k) {
   return true;
 }
 
+// ---------- Tränke ----------
+function canPotion(i) { const p = G.potions && G.potions[i]; return !!(C && !C.over && !C.pending && p && POTIONS[p]); }
+function usePotion(i) {
+  if (!canPotion(i)) return false;
+  const id = G.potions.splice(i, 1)[0], P = POTIONS[id], t = getTarget();
+  P.use(t);
+  clog(`Trank: ${P.name}.`); KAMPF_HOOKS.fx({ type: 'potion', name: P.name });
+  checkWin(); KAMPF_HOOKS.changed();
+  return true;
+}
+
 // ---------- Zugende & Gegnerzug ----------
 function damagePlayer(d, src) {
   let rem = d;
@@ -272,43 +406,78 @@ function damagePlayer(d, src) {
   const s = Math.min(C.stoneBlock, rem); C.stoneBlock -= s; rem -= s;
   if (rem > 0) { G.hp -= rem; C.stats.dmgTaken += rem; KAMPF_HOOKS.fx({ type: 'selfdmg', v: rem }); }
   clog(rem > 0 ? `${src}: ${rem} Schaden.` : `${src}: geblockt.`);
+  if (rem > 0 && hasRelic('hrimnirs_talisman') && !C.talisman && G.hp > 0 && G.hp <= maxHpEff() / 2) { C.talisman = true; C.mut += 2; clog('Kinder-Talisman: Mut +2.'); }
 }
 
 function endTurn() {
   if (!C || C.over || C.pending) return;
-  // Ballast auf der Hand
-  C.hand.forEach(inst => { const c = CARDS[inst.id]; if (c.endInHand) { G.hp -= c.endInHand; C.stats.dmgTaken += c.endInHand; clog(`${c.name}: −${c.endInHand} LP.`); } });
-  C.discard.push(...C.hand); C.hand = [];
+  // Ballast und Flüchtiges auf der Hand
+  const keep = [];
+  C.hand.forEach(inst => {
+    const c = cardDef(inst);
+    if (c.endInHand) { G.hp -= c.endInHand; C.stats.dmgTaken += c.endInHand; clog(`${c.name}: −${c.endInHand} LP.`); }
+    if (c.endDebt) { gainDebt(c.endDebt); clog(`${c.name}: Schuld +${c.endDebt}.`); }
+    if (c.ethereal) { C.exhaust.push(inst); clog(`${c.name} verfliegt.`); }
+    else if (c.retain) keep.push(inst);
+    else C.discard.push(inst);
+  });
+  C.hand = keep;
+  relicHook('end');
+  if (power('schildmauer') && C.debt === 0) gainBlock(6 * power('schildmauer'));
   // Hitze
   if (C.heat >= OVERHEAT_AT) {
-    G.auszehrung = Math.min(30, (G.auszehrung || 0) + 2); C.stats.overheats++;
-    G.hp = Math.min(G.hp, maxHpEff()); C.heat = 3;
-    clog('Überhitzung! −2 Max-LP bis zur nächsten Rast.'); KAMPF_HOOKS.fx({ type: 'overheat' });
+    C.stats.overheats++;
+    if (power('brennendes_herz')) {
+      livingEnemies().forEach(e => hitEnemy(e, 12 * power('brennendes_herz')));
+      C.heat = 2; clog('Brennendes Herz: Die Überhitzung fährt in die Gegner!'); KAMPF_HOOKS.fx({ type: 'overheat', good: true });
+      checkWin(); if (C.over) return KAMPF_HOOKS.changed();
+    } else if (hasRelic('kesselring')) {
+      G.hp -= 6; C.heat = 3; clog('Überhitzung: −6 LP (Kesselring).'); KAMPF_HOOKS.fx({ type: 'overheat' });
+    } else {
+      G.auszehrung = Math.min(30, (G.auszehrung || 0) + 2);
+      G.hp = Math.min(G.hp, maxHpEff()); C.heat = 3;
+      clog('Überhitzung! −2 Max-LP bis zur nächsten Rast.'); KAMPF_HOOKS.fx({ type: 'overheat' });
+    }
   }
   // Stein
-  if (C.stone >= (C.petrifyAt || PETRIFY_AT)) { C.petrifyNext = true; C.stone = 0; clog('Der Stein wird zu schwer: Im nächsten Zug bist du versteinert.'); }
+  if (C.stone >= (C.petrifyAt || PETRIFY_AT)) { C.petrifyNext = true; C.stone = 0; clog(power('berg_ohne_zeit') ? 'Der Stein wird schwer – der Berg trägt dich.' : 'Der Stein wird zu schwer: Im nächsten Zug bist du versteinert.'); }
+  // Frost auf dir
+  if (C.frost > 0) { G.hp -= C.frost; C.stats.dmgTaken += C.frost; clog(`Frost: −${C.frost} LP.`); KAMPF_HOOKS.fx({ type: 'selfdmg', v: C.frost }); C.frost--; }
+  if (C.weak > 0) C.weak--;
+  if (C.vuln > 0) C.vuln--;
   if (G.hp <= 0) { G.hp = 0; return combatDefeat(); }
 
   // Gegner handeln
   for (const e of C.enemies) {
     if (e.hp <= 0) continue;
+    if (e.frost > 0) { hitEnemy(e, e.frost, false); clog(`${e.name}: Frost ${e.frost}.`); e.frost--; if (e.hp <= 0) continue; }
     e.block = 0;
     const it = currentIntent(e);
     if (e.skip) { e.skip = false; clog(`${e.name} setzt aus.`); }
     else {
       if (it.t === 'blk') e.block += it.v;
       else if (it.t === 'aim') { e.aimed = true; clog(`${e.name} zielt.`); }
-      else {
+      else if (it.t === 'buff') { e.mut += it.v; if (it.blk) e.block += it.blk; clog(`${e.name}: Mut +${it.v}.`); KAMPF_HOOKS.fx({ type: 'status', i: e.i, k: 'mut', v: it.v }); }
+      else if (it.t === 'heal') { const h = Math.round(e.maxHp * it.v / 100); e.hp = Math.min(e.maxHp, e.hp + h); clog(`${e.name} heilt ${h}.`); }
+      else if (it.t === 'curse') { C.discard.push({ id: it.card || 'zweifel', up: false }); clog(`${e.name} legt dir „${CARDS[it.card || 'zweifel'].name}“ in die Ablage.`); }
+      else if (it.t !== 'debuff') {
         if (it.t === 'purge') { C.block = 0; clog(`${e.name}: Dein Block verfällt.`); }
-        damagePlayer(attackValue(e, it), e.name);
-        if (it.t !== 'aim') e.aimed = false;
+        const hits = it.hits || 1;
+        for (let h = 0; h < hits; h++) { damagePlayer(attackValue(e, it, h), e.name); if (G.hp <= 0) break; }
+        e.aimed = false;
         if (it.t === 'net') C.drawMalus += 1;
         if (it.t === 'ember') addHeat(1);
         if (it.t === 'slice') C.sliceNext += 1;
       }
+      if (it.blk && it.t !== 'buff') e.block += it.blk;
+      if (it.w) { C.weak += it.w; KAMPF_HOOKS.fx({ type: 'pstatus', k: 'weak', v: it.w }); }
+      if (it.vu) { C.vuln += it.vu; KAMPF_HOOKS.fx({ type: 'pstatus', k: 'vuln', v: it.vu }); }
+      if (it.fr) { C.frost += it.fr; KAMPF_HOOKS.fx({ type: 'pstatus', k: 'frost', v: it.fr }); }
+      if (it.fa) { C.drawMalus += it.fa; KAMPF_HOOKS.fx({ type: 'pstatus', k: 'faden', v: it.fa }); }
     }
     e.pIdx++; e.acts++;
     if (e.vuln > 0) e.vuln--;
+    if (e.weak > 0) e.weak--;
     if (e.trait === 'raub' && e.acts === 3 && e.hp > 0 && !e.stolen && !C.isTraining) {
       e.stolen = true; G.supplies = Math.max(0, (G.supplies || 0) - 2);
       clog(`${e.name} raubt 2 Tage Vorräte!`); KAMPF_HOOKS.fx({ type: 'raub' });
@@ -316,10 +485,15 @@ function endTurn() {
     if (G.hp <= 0) break;
   }
   if (G.hp <= 0) { G.hp = 0; return combatDefeat(); }
+  checkWin(); if (C.over) return KAMPF_HOOKS.changed();
   startTurn(false);
 }
 
 function checkWin() {
-  if (C && !C.over && C.enemies.every(e => e.hp <= 0)) { C.over = true; C.won = true; KAMPF_HOOKS.changed(); }
+  if (C && !C.over && C.enemies.every(e => e.hp <= 0)) {
+    C.over = true; C.won = true;
+    if (G.stats && C.maxHit > (G.stats.maxHit || 0)) G.stats.maxHit = C.maxHit;
+    KAMPF_HOOKS.changed();
+  }
 }
 function combatDefeat() { C.over = true; C.lost = true; clog('Niederlage.'); KAMPF_HOOKS.changed(); }

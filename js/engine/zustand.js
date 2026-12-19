@@ -12,11 +12,48 @@ function newGame(mode) {
     day: 1, km: 0, station: 0, scene: 'skjoldvik_hub',
     visited: {}, knowledge: {}, flags: {}, note: {},
     chronik: ['Tag 1 · Skjoldvik: Vierzig Jahre lang wärmte der Urð-Keim das Fjordtal. Doch der Weiße Webnebel kriecht näher an die Nordmauer.'],
-    log: { fights: 0, defeats: 0, hpLost: 0, overheats: 0, hunger: 0, dead: 0 }
+    log: { fights: 0, defeats: 0, hpLost: 0, overheats: 0, hunger: 0, dead: 0 },
+    potions: [], pity: -5, potionChance: 40, removeCost: 3,
+    stats: { played: {}, maxHit: 0, rares: 0, relicsFound: 0, cardsFound: [] }
   };
 }
-function saveGame() { try { localStorage.setItem(SAVE_KEY, JSON.stringify(G)); } catch (e) {} }
-function loadSave() { try { const r = localStorage.getItem(SAVE_KEY); return r ? JSON.parse(r) : null; } catch (e) { return null; } }
+// Spielstände aus Version 1.x um die Felder von 2.0 ergänzen
+function migrateSave(g) {
+  if (!g) return g;
+  if (!Array.isArray(g.potions)) g.potions = [];
+  if (typeof g.pity !== 'number') g.pity = -5;
+  if (typeof g.potionChance !== 'number') g.potionChance = 40;
+  if (typeof g.removeCost !== 'number') g.removeCost = 3;
+  if (!g.stats || typeof g.stats !== 'object') g.stats = {};
+  g.stats.played = g.stats.played || {}; g.stats.maxHit = g.stats.maxHit || 0; g.stats.rares = g.stats.rares || 0;
+  g.stats.relicsFound = g.stats.relicsFound || 0; g.stats.cardsFound = g.stats.cardsFound || [];
+  g.relics = (g.relics || []).filter(r => typeof RELICS === 'undefined' || RELICS[r]);
+  g.deck = (g.deck || []).filter(c => CARDS[c.id]);
+  return g;
+}
+function gainRelic(id) {
+  if (!RELICS[id] || G.relics.includes(id)) return false;
+  G.relics.push(id); G.stats.relicsFound++;
+  if (RELICS[id].pickup) RELICS[id].pickup();
+  if (typeof metaSee === 'function') metaSee('r:' + id);
+  addChronik(`Relikt: ${RELICS[id].name}.`);
+  return true;
+}
+function gainPotion(id) {
+  if (!POTIONS[id] || G.potions.length >= POTION_SLOTS) return false;
+  G.potions.push(id); return true;
+}
+function gainCard(id, up, why) {
+  const inst = { id, up: !!up };
+  if (why && why.rune) inst.rune = true;
+  G.deck.push(inst);
+  if (CARDS[id].rarity === 'rare') G.stats.rares++;
+  if (typeof metaSee === 'function') metaSee(id, why && why.where);
+  return inst;
+}
+function saveGame() { try { localStorage.setItem(G && G.winter ? 'urdgrund_winter_v2' : SAVE_KEY, JSON.stringify(G)); } catch (e) {} }
+function loadWinter() { try { const r = localStorage.getItem('urdgrund_winter_v2'); const g = r ? migrateSave(JSON.parse(r)) : null; return g && g.winter && !g.winter.closed ? g : null; } catch (e) { return null; } }
+function loadSave() { try { const r = localStorage.getItem(SAVE_KEY); return r ? migrateSave(JSON.parse(r)) : null; } catch (e) { return null; } }
 function hasSave() { return !!loadSave(); }
 
 function addKnowledge(k) { G.knowledge[k] = true; }

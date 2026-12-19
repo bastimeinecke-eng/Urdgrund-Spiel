@@ -15,30 +15,78 @@ function openInfo2(title, html, btn, fn, btn2) {
 }
 function openInfo(title, html, btn, fn) { overlay('ov-info', title, html, [{ text: btn, red: true, action: () => { closeOverlay('ov-info'); fn(); } }], true); }
 
-// ---------- Kartenwahl nach dem Sieg ----------
-function rollRewards(elite) {
-  const pool = Object.keys(CARDS).filter(id => { const c = CARDS[id]; return G.factions.includes(c.faction) && !['basis', 'ballast'].includes(c.rarity); });
-  const w = elite ? { common: 0, uncommon: 60, rare: 40 } : { common: 60, uncommon: 30, rare: 10 };
+// ---------- Kartenwahl nach dem Sieg (2.0: Seltenheit mit Ausgleich, Runenfassung, Beute) ----------
+function cardLocked(id) { return !!(G.winter && typeof metaLocked === 'function' && metaLocked(id)); }
+function rewardPool() {
+  return Object.keys(CARDS).filter(id => { const c = CARDS[id];
+    if (['basis', 'ballast', 'story'].includes(c.rarity)) return false;
+    if (c.comp) return G.companions.includes(c.comp) && !cardLocked(id);
+    return G.factions.includes(c.faction) && !cardLocked(id); });
+}
+// kind: false/'normal', true/'elite', 'shop', 'boss'
+function rollRewards(kind) {
+  if (kind === true) kind = 'elite';
+  const pool = rewardPool();
+  const base = kind === 'boss' ? { rare: 100, unc: 0 } : kind === 'elite' ? { rare: 10, unc: 40 } : kind === 'shop' ? { rare: 9, unc: 37 } : { rare: 3, unc: 37 };
   const picks = [];
   let guard = 0;
   while (picks.length < 3 && guard++ < 200) {
-    const r = rnd() * 100; const rar = r < w.common ? 'common' : r < w.common + w.uncommon ? 'uncommon' : 'rare';
-    const cands = pool.filter(id => CARDS[id].rarity === rar && !picks.includes(id));
-    if (cands.length) picks.push(cands[Math.floor(rnd() * cands.length)]);
+    const rareCh = Math.max(0, base.rare + (kind === 'boss' ? 0 : (G.pity || 0)));
+    const r = rnd() * 100; const rar = r < rareCh ? 'rare' : r < rareCh + base.unc ? 'uncommon' : 'common';
+    let cands = pool.filter(id => CARDS[id].rarity === rar && !picks.some(p => p.id === id));
+    if (!cands.length) cands = pool.filter(id => !picks.some(p => p.id === id));
+    if (!cands.length) break;
+    const id = cands[Math.floor(rnd() * cands.length)];
+    if (kind !== 'boss') { if (CARDS[id].rarity === 'rare') G.pity = -5; else if (CARDS[id].rarity === 'common') G.pity = Math.min(40, (G.pity || 0) + 1); }
+    picks.push({ id, rune: rnd() < 1 / 60 });
   }
+  picks.forEach(p => typeof metaSee === 'function' && metaSee(p.id));
   return picks;
 }
-function openReward(elite, done, title) {
-  const picks = rollRewards(elite);
+function randomRelic(tiers) {
+  const pool = Object.keys(RELICS).filter(k => { const r = RELICS[k]; return !r.story && tiers.includes(r.tier) && !G.relics.includes(k) && !(G.winter && typeof metaLocked === 'function' && metaLocked('r:' + k)); });
+  return pool.length ? pool[Math.floor(rnd() * pool.length)] : null;
+}
+function rollRelicTier() { const r = rnd(); return r < 0.5 ? ['common'] : r < 0.83 ? ['uncommon'] : ['rare']; }
+function randomPotion() { const ks = Object.keys(POTIONS).filter(k => !POTIONS[k].story); return ks[Math.floor(rnd() * ks.length)]; }
+// Beute nach dem Sieg: Elite garantiert ein Relikt, Tränke mit steigender Chance
+function rollLoot(kind) {
+  const loot = [];
+  if (kind === 'elite') { const r = randomRelic(rollRelicTier()) || randomRelic(['common', 'uncommon', 'rare']); if (r && gainRelic(r)) loot.push({ t: 'Relikt', name: RELICS[r].name, text: RELICS[r].text, cls: 'relic' }); }
+  if (kind !== 'boss') {
+    if (rnd() * 100 < (G.potionChance || 40) + (kind === 'elite' ? 20 : 0)) {
+      const p = randomPotion();
+      if (gainPotion(p)) loot.push({ t: 'Trank', name: POTIONS[p].name, text: POTIONS[p].text, cls: 'potion' });
+      G.potionChance = Math.max(10, (G.potionChance || 40) - 10);
+    } else G.potionChance = Math.min(90, (G.potionChance || 40) + 10);
+  }
+  return loot;
+}
+function openReward(kind, done, title) {
+  if (kind === true) kind = 'elite'; if (!kind) kind = 'normal';
+  if (kind === 'boss' && !openReward._relicDone) {
+    const opts = []; for (let k = 0; k < 3; k++) { const r = randomRelic(['boss']); if (r && !opts.includes(r)) opts.push(r); }
+    if (opts.length) {
+      window._br = id => { if (id) gainRelic(id); closeOverlay('ov-bossrelic'); openReward._relicDone = true; openReward(kind, done, title); openReward._relicDone = false; };
+      return overlay('ov-bossrelic', 'Boss bezwungen · Wähle ein Relikt', `<div class="relic-row">${opts.map(r => `<button class="relic-pick" onclick="window._br('${r}')"><b>${RELICS[r].name}</b><span>${RELICS[r].text}</span></button>`).join('')}</div>`,
+        [{ text: 'Keines nehmen', action: () => window._br(null) }], true);
+    }
+  }
+  const loot = rollLoot(kind);
+  const picks = rollRewards(kind);
   const RL = { common: 'GEWÖHNLICH', uncommon: 'UNGEWÖHNLICH', rare: 'SELTEN' };
   const el = document.createElement('div'); el.className = 'reward-screen'; el.id = 'ov-reward';
-  el.innerHTML = `<h2>${title || (elite ? 'ELITE BEZWUNGEN' : 'SIEG')}</h2><div class="sub">Wähle eine Karte für dein Deck</div>
-    <div class="reward-row">${picks.map(id => { const r = CARDS[id].rarity; return `<button class="pick reward-card r-${r}" data-id="${id}"><span class="halo"></span>${cardHTML({ id, up: false }, 'lg')}<span class="rlabel">${RL[r] || ''}</span></button>`; }).join('')}</div>
+  el.innerHTML = `<h2>${title || (kind === 'elite' ? 'ELITE BEZWUNGEN' : kind === 'boss' ? 'BOSS BEZWUNGEN' : 'SIEG')}</h2>
+    ${loot.length ? `<div class="loot">${loot.map(l => `<span class="loot-item ${l.cls}" title="${l.text}"><b>${l.t}:</b> ${l.name}<i>${l.text}</i></span>`).join('')}</div>` : ''}
+    <div class="sub">Wähle eine Karte für dein Deck</div>
+    <div class="reward-row">${picks.map(p => { const c = CARDS[p.id], r = c.rarity; return `<button class="pick reward-card r-${r} ${c.key ? 'is-key' : ''} ${p.rune ? 'is-rune' : ''}" data-id="${p.id}" data-rune="${p.rune ? 1 : ''}"><span class="halo"></span>${cardHTML({ id: p.id, up: false, rune: p.rune }, 'lg')}<span class="rlabel">${p.rune ? 'RUNENFASSUNG · ' : ''}${c.key ? 'SCHLÜSSELKARTE' : RL[r] || ''}</span></button>`; }).join('')}</div>
     <button class="btn skip">Überspringen</button>`;
   stage().appendChild(el);
+  if (picks.some(p => CARDS[p.id].rarity === 'rare')) { el.classList.add('has-rare'); setTimeout(() => sfx('chime'), 300); }
   let busy = false;
   const finish = id => { if (busy) return; busy = true;
-    if (id) { G.deck.push({ id, up: false }); addChronik(`Neue Karte: ${CARDS[id].name}.`); }
+    const pk = picks.find(p => p.id === id);
+    if (id) { gainCard(id, false, { rune: pk && pk.rune }); addChronik(`Neue Karte: ${CARDS[id].name}${pk && pk.rune ? ' (Runenfassung)' : ''}.`); }
     saveGame();
     if (!id) { el.remove(); return done(); }
     el.classList.add('chosen');
@@ -69,14 +117,18 @@ function campfireLines() {
 }
 function openRest(opt) {
   restAt();
+  let healV = opt.heal;
+  if (G.relics.includes('fimbulherz')) healV = Math.ceil(healV / 2);
+  if (G.winter && G.winter.stufe >= 3) healV = Math.ceil(healV * 0.8);
+  const hasBallast = G.deck.some(c => CARDS[c.id].type === 'Ballast');
   const btns = [
-    { text: `Heilen (+${opt.heal} LP)`, red: true, action: () => { G.hp = Math.min(maxHpEff(), G.hp + opt.heal); closeOverlay('ov-rest'); saveGame(); opt.onDone(); } },
-    { text: 'Eine Karte entfernen', action: () => pickCard('Welche Karte soll aus dem Deck?', () => true, i => { const c = G.deck.splice(i, 1)[0]; addChronik(`Karte entfernt: ${CARDS[c.id].name}.`); closeOverlay('ov-rest'); saveGame(); opt.onDone(); }) }
+    { text: `Heilen (+${healV} LP)`, red: true, action: () => { G.hp = Math.min(maxHpEff(), G.hp + healV); closeOverlay('ov-rest'); saveGame(); opt.onDone(); } },
+    { text: G.companions.includes('odr') ? 'Karte verbessern (Odr hilft)' : 'Eine Karte verbessern', disabled: !G.deck.some(c => !c.up && CARDS[c.id].up), action: () => pickCard('Welche Karte verbesserst du?', c => !c.up && CARDS[c.id].up, i => { G.deck[i].up = true; addChronik(`Verbessert: ${CARDS[G.deck[i].id].name}.`); closeOverlay('ov-rest'); saveGame(); opt.onDone(); }) }
   ];
-  if (opt.upgrade) btns.push({ text: 'Eine Karte verbessern', action: () => pickCard('Welche Karte verbessert Odr?', c => !c.up && CARDS[c.id].up, i => { G.deck[i].up = true; addChronik(`Odr verbessert: ${CARDS[G.deck[i].id].name}.`); closeOverlay('ov-rest'); saveGame(); opt.onDone(); }) });
+  if (hasBallast) btns.push({ text: 'Ballast verbrennen', action: () => pickCard('Welchen Ballast verbrennst du?', c => CARDS[c.id].type === 'Ballast', i => { const c = G.deck.splice(i, 1)[0]; addChronik(`Ballast verbrannt: ${CARDS[c.id].name}.`); closeOverlay('ov-rest'); saveGame(); opt.onDone(); }) });
   setTimeout(() => coach('rast', TUTORIAL.rast), 50);
   overlay('ov-rest', 'Rast am Lagerfeuer', `<p>Eine Nacht an einem warmen Ort. ${EFF('Auszehrung endet')} ${EFF('Kranke −4')}</p>${nextBanter() || campfireLines().slice(0, 2).map(l => `<p class="campfire">${l}</p>`).join('')}<p>Wofür nutzt du die Rast?</p>
-    <p class="note">LP ${G.hp}/${maxHpEff()} · Deck ${G.deck.length} Karten${G.deck.some(c => CARDS[c.id].type === 'Ballast') ? ' · mit Ballast' : ''}</p>`, btns, true);
+    <p class="note">LP ${G.hp}/${maxHpEff()} · Deck ${G.deck.length} Karten${hasBallast ? ' · mit Ballast' : ''}</p>`, btns, true);
 }
 function pickCard(title, filter, fn) {
   window._pc = i => { closeOverlay('ov-pick'); fn(i); };
@@ -86,12 +138,31 @@ function pickCard(title, filter, fn) {
 // ---------- Ansichten ----------
 function openDeck() {
   const sorted = G.deck.slice().sort((a, b) => (CARDS[a.id].name > CARDS[b.id].name ? 1 : -1));
-  overlay('ov-deck', `Deck (${G.deck.length})`, `<div class="cardgrid">${sorted.map(c => cardHTML(c, 'sm')).join('')}</div>
-    <details style="margin:.4em 0"><summary class="t" style="cursor:pointer;color:var(--gold)">Regeln & Begriffe</summary>${Object.values(EXPLAIN).map(t => `<p style="margin:.3em 0;font-size:.88em">${t}</p>`).join('')}
-      <p style="margin:.3em 0;font-size:.88em">Ballast: Kommt durch Hunger, Kälte-Sucht, Zweifel oder Loki ins Deck und lässt sich nur bei einer Rast entfernen.</p>
-      <p style="margin:.3em 0;font-size:.88em">Einmalig: Die Karte ist nach dem Ausspielen für den Rest des Kampfes weg.</p>
-      <p style="margin:.3em 0;font-size:.88em">Boss-Wut: Ab Zug 5 legt ein Boss jeden Zug 3 Schaden nach.</p></details>
-    ${G.relics.length ? `<p><b class="t">Relikte:</b> ${G.relics.map(r => `<span class="effect" title="${RELICS[r].text}">${RELICS[r].name} – ${RELICS[r].text}</span>`).join(' ')}</p>` : ''}`, []);
+  overlay('ov-deck', `Deck (${G.deck.length})`, `<div class="cardgrid">${sorted.map(c => `<button class="pick" onclick="zoomCard('${c.id}',${c.up ? 1 : 0},${c.rune ? 1 : 0})">${cardHTML(c, 'sm')}</button>`).join('')}</div>
+    ${G.relics.length ? `<p class="t" style="color:var(--gold);margin:.6em 0 .2em">Relikte</p><div class="relic-list">${G.relics.map(r => `<span class="relic-chip"><b>${RELICS[r].name}</b> ${RELICS[r].text}</span>`).join('')}</div>` : ''}
+    ${G.potions.length ? `<p class="t" style="color:var(--gold);margin:.6em 0 .2em">Tränke (${G.potions.length}/${POTION_SLOTS})</p><div class="relic-list">${G.potions.map(p => `<span class="relic-chip"><b>${POTIONS[p].icon} ${POTIONS[p].name}</b> ${POTIONS[p].text}</span>`).join('')}</div>` : ''}
+    <details style="margin:.4em 0"><summary class="t" style="cursor:pointer;color:var(--gold)">Regeln & Begriffe</summary>${Object.values(KEYWORDS).map(t => `<p style="margin:.3em 0;font-size:.88em">${t}</p>`).join('')}
+      <p style="margin:.3em 0;font-size:.88em">Ballast: Kommt durch Hunger, Kälte-Sucht, Zweifel, Loki oder schwere Entscheidungen ins Deck. Bei einer Rast kannst du Ballast verbrennen, beim Händler jede Karte abgeben.</p>
+      <p style="margin:.3em 0;font-size:.88em">Boss-Wut: Ab Zug 6 legt ein Boss jeden Zug 3 Schaden nach.</p></details>`,
+    [{ text: 'Laufstatistik', action: () => openStats() }, { text: 'Kartenchronik', action: () => openCardChronik() }]);
+}
+function zoomCard(id, up, rune) {
+  const c = cardDef({ id, up: !!up, rune: !!rune });
+  const kws = cardKeywords(c);
+  overlay('ov-zoom', c.name, `<div class="zoomwrap">${cardHTML({ id, up: !!up, rune: !!rune }, 'lg')}<div class="zoomtext">
+    ${c.fl ? `<p class="flavor">„${c.fl.replace(/^„|“$/g, '')}“</p>` : ''}${kws.map(k => `<p class="kwline">${KEYWORDS[k]}</p>`).join('')}
+    ${CARDS[id].up && !up ? `<p class="kwline"><b>Verbessert:</b> ${cardDef({ id, up: true }).text(cardDef({ id, up: true }))}</p>` : ''}</div></div>`, []);
+}
+function openStats() {
+  const st = G.stats || {}, pl = Object.entries(st.played || {}).sort((a, b) => b[1] - a[1]).slice(0, 5);
+  overlay('ov-stats', 'Laufstatistik', statsHTML(), []);
+}
+function statsHTML() {
+  const st = G.stats || {}, pl = Object.entries(st.played || {}).sort((a, b) => b[1] - a[1]).slice(0, 5);
+  return `<div class="statgrid">
+    <div><b>${G.log ? G.log.fights : 0}</b><span>Kämpfe</span></div><div><b>${st.maxHit || 0}</b><span>stärkster Treffer</span></div>
+    <div><b>${st.rares || 0}</b><span>seltene Karten</span></div><div><b>${G.relics.length}</b><span>Relikte</span></div><div><b>${G.deck.length}</b><span>Karten im Deck</span></div></div>
+    ${pl.length ? `<p class="t" style="color:var(--gold);margin:.6em 0 .2em">Am häufigsten gespielt</p><p>${pl.map(([id, n]) => `<span class="effect">${CARDS[id] ? CARDS[id].name : id} · ${n}×</span>`).join(' ')}</p>` : ''}`;
 }
 function openPile(which) {
   const list = which === 'draw' ? C.draw.slice().sort((a, b) => (a.id > b.id ? 1 : -1)) : which === 'discard' ? C.discard : C.exhaust;

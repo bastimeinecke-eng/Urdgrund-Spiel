@@ -219,7 +219,7 @@ Object.assign(SCENES, {
     const ch = [];
     let html;
     if (r.p === null) {
-      html = `<p>Von ${A.name} nach <strong>${B.name}</strong> führen zwei Wege. Welchen nimmt die Karawane?</p>`;
+      html = `<p>Von ${A.name} nach <strong>${B.name}</strong> führen zwei Wege. Welchen nimmt die Karawane?</p><p class="note boss-note">☠ Boss am Ende von Akt I: <strong>Ausbruch am Spiegel-See</strong> – ein Nornen-Schildwächter mit zwei Phasen und ein Klingen-Automat.</p>`;
       legs.forEach((path, k) => ch.push({ text: `${path.name} · ${path.days} Tage`, meta: `${path.nodes.map(nd => NODE_TYPES[nd.t].icon + ' ' + NODE_TYPES[nd.t].label).join(' → ')} · ${path.text}`, red: k === 0,
         action: () => { r.p = k; go('weg'); } }));
     } else {
@@ -285,21 +285,32 @@ function daylightLine(st) {
   return `<p class="daylight">☀ ${n > 0 ? `Heute noch <strong>${n} ${n === 1 ? 'Ort' : 'Orte'}</strong>` : 'Die Sonne ist untergegangen'} · Ein weiterer Tag kostet 1 Tag Vorräte. Gespräche an einem Ort sind frei.</p>`;
 }
 
-// Händler (Hrafnvik, Weg, Unbekanntes): Vorräte sind die Währung
-function openShop(key, who, intro) {
+// Händler (Hrafnvik, Weg, Unbekanntes, Winterlauf): Vorräte sind die Währung
+// 2.0: Karten nach Seltenheit bepreist, Entfernen wird jedes Mal teurer, ein Relikt und ein Trank im Angebot
+function openShop(key, who, intro, onClose) {
   key = key || 'hrafnvik'; who = who || 'Tauschhändlerin der Sippen';
   intro = intro || 'Die Händlerin wiegt jede Ware mit der Hand. Bezahlt wird nicht in Silber, sondern in Tagen: Trockenfisch, Gerste, Robbenfett.';
   G.shops = G.shops || {};
-  const sh = G.shops[key] = G.shops[key] || { picks: rollRewards(key === 'schmugglerin'), bought: {} };
-  const cost = key === 'robbenjaeger' && G.flags.soren === 'angeklagt' ? 3 : 2;
+  let sh = G.shops[key];
+  if (!sh || !sh.picks || typeof sh.picks[0] === 'string') {
+    sh = G.shops[key] = { picks: rollRewards('shop'), bought: {}, relic: randomRelic(['common', 'uncommon']), potion: randomPotion() };
+  }
+  const extra = (key === 'robbenjaeger' && G.flags.soren === 'angeklagt' ? 1 : 0) + (G.winter && G.winter.stufe >= 4 ? 1 : 0);
+  const priceOf = id => ({ common: 2, uncommon: 3, rare: 4 }[CARDS[id].rarity] || 2) + extra;
   const can = n => G.supplies >= n;
-  window._buy = id => { if (!can(cost) || sh.bought[id]) return; G.supplies -= cost; sh.bought[id] = true; G.deck.push({ id, up: false }); addChronik(`${who}: ${CARDS[id].name} gegen Vorräte getauscht.`); saveGame(); openShop(key, who, intro); };
+  const rmCost = G.removeCost || 3;
+  window._buy = i => { const p = sh.picks[i]; const cost = priceOf(p.id); if (!can(cost) || sh.bought[i]) return; G.supplies -= cost; sh.bought[i] = true; gainCard(p.id, false, { rune: p.rune }); addChronik(`${who}: ${CARDS[p.id].name} gegen Vorräte getauscht.`); saveGame(); openShop(key, who, intro, onClose); };
+  window._buyRelic = () => { if (!sh.relic || sh.relicBought || !can(4 + extra)) return; G.supplies -= 4 + extra; sh.relicBought = true; gainRelic(sh.relic); saveGame(); openShop(key, who, intro, onClose); };
+  window._buyPotion = () => { if (!sh.potion || sh.potionBought || !can(2) || G.potions.length >= POTION_SLOTS) return; G.supplies -= 2; sh.potionBought = true; gainPotion(sh.potion); saveGame(); openShop(key, who, intro, onClose); };
   const btns = [
-    { text: 'Karte entfernen (3 Vorräte)', disabled: !can(3) || sh.removed, action: () => pickCard('Welche Karte gibst du ab?', () => true, i => { G.supplies -= 3; sh.removed = true; const c = G.deck.splice(i, 1)[0]; addChronik(`${who}: ${CARDS[c.id].name} abgegeben.`); saveGame(); openShop(key, who, intro); }) },
-    { text: 'Salbe: +12 LP (2 Vorräte)', disabled: !can(2) || sh.salve, action: () => { G.supplies -= 2; sh.salve = true; G.hp = Math.min(maxHpEff(), G.hp + 12); saveGame(); openShop(key, who, intro); } },
-    { text: 'Fertig', red: true, action: () => { closeOverlay('ov-shop'); renderScene(); } }
+    { text: `Karte abgeben (${rmCost} Vorräte)`, disabled: !can(rmCost) || sh.removed, action: () => pickCard('Welche Karte gibst du ab?', () => true, i => { G.supplies -= rmCost; G.removeCost = rmCost + 1; sh.removed = true; const c = G.deck.splice(i, 1)[0]; addChronik(`${who}: ${CARDS[c.id].name} abgegeben.`); saveGame(); openShop(key, who, intro, onClose); }) },
+    { text: 'Salbe: +12 LP (2 Vorräte)', disabled: !can(2) || sh.salve, action: () => { G.supplies -= 2; sh.salve = true; G.hp = Math.min(maxHpEff(), G.hp + 12); saveGame(); openShop(key, who, intro, onClose); } },
+    { text: 'Fertig', red: true, action: () => { closeOverlay('ov-shop'); if (onClose) onClose(); else renderScene(); } }
   ];
   setTimeout(() => coach('handel', TUTORIAL.handel), 50);
+  const R = sh.relic && RELICS[sh.relic], P = sh.potion && POTIONS[sh.potion];
   overlay('ov-shop', `${who} · Vorräte: ${G.supplies}`, `<p>${intro} Jeder Tag, den du hier ausgibst, fehlt auf dem Marsch.</p>
-    <div class="cardgrid">${sh.picks.map(id => `<button class="pick" ${sh.bought[id] || !can(cost) ? 'disabled' : ''} onclick="window._buy('${id}')">${cardHTML({ id, up: false }, 'md')}<div class="note" style="text-align:center">${sh.bought[id] ? 'getauscht' : cost + ' Vorräte'}</div></button>`).join('')}</div>`, btns, true);
+    <div class="cardgrid">${sh.picks.map((p, i) => `<button class="pick ${p.rune ? 'is-rune' : ''}" ${sh.bought[i] || !can(priceOf(p.id)) ? 'disabled' : ''} onclick="window._buy(${i})">${cardHTML({ id: p.id, up: false, rune: p.rune }, 'md')}<div class="note" style="text-align:center">${sh.bought[i] ? 'getauscht' : priceOf(p.id) + ' Vorräte'}</div></button>`).join('')}</div>
+    <div class="relic-list">${R ? `<button class="relic-pick" ${sh.relicBought || !can(4 + extra) ? 'disabled' : ''} onclick="window._buyRelic()"><b>Relikt: ${R.name}</b><span>${R.text}</span><em>${sh.relicBought ? 'getauscht' : (4 + extra) + ' Vorräte'}</em></button>` : ''}
+    ${P ? `<button class="relic-pick" ${sh.potionBought || !can(2) || G.potions.length >= POTION_SLOTS ? 'disabled' : ''} onclick="window._buyPotion()"><b>Trank: ${P.icon} ${P.name}</b><span>${P.text}</span><em>${sh.potionBought ? 'getauscht' : G.potions.length >= POTION_SLOTS ? 'kein Platz' : '2 Vorräte'}</em></button>` : ''}</div>`, btns, true);
 }

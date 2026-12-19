@@ -36,7 +36,7 @@ const SCENES = {
         <p>Die Alten sagen, deine Mutter sei mitten in die Glut gelaufen, während alle anderen flohen. Niemand weiß, warum. Manche sagen, sie habe ein Kind gehört, das in der Mulde weinte. Andere sagen, sie habe einfach nicht zugesehen, wie das Letzte, was vom Baum blieb, im Schnee erlischt.</p>`,
       choices: [
         ask('Die Hand auf den Basalt legen', 'q_mulde1', 0, () => setNote('mulde', 'Unter deiner Handfläche pocht es – langsam, im Takt deines eigenen Herzens. Für einen Atemzug glaubst du, Stimmen zu hören, sehr weit weg, wie unter Wasser. Dann ist es nur noch warmer Stein.')),
-        { text: 'Eine Handvoll Gerste von den warmen Terrassen einstecken', meta: 'Für später', echo: true, done: G.flags.gerste, disabled: G.flags.gerste, action: () => { G.flags.gerste = true; G.lastQ = 'Gerste einstecken'; setNote('mulde', 'Die Ähren am Rand der Mulde sind die letzten, die in dieser Welt noch von selbst wachsen. Du füllst einen Lederbeutel, nicht mehr als zwei Hände voll. Halfdan sieht es und sagt nichts. Er nickt nur.'); } },
+        { text: 'Eine Handvoll Gerste von den warmen Terrassen einstecken', meta: 'Für später · Relikt', echo: true, done: G.flags.gerste, disabled: G.flags.gerste, action: () => { G.flags.gerste = true; G.lastQ = 'Gerste einstecken'; gainRelic('gerstenkorn'); setNote('mulde', 'Die Ähren am Rand der Mulde sind die letzten, die in dieser Welt noch von selbst wachsen. Du füllst einen Lederbeutel, nicht mehr als zwei Hände voll. Halfdan sieht es und sagt nichts. Er nickt nur.'); } },
         ask('An deine Mutter denken', 'q_mulde2', 0, () => { changeMorale(2); setNote('mulde', 'Du kennst sie nur aus Geschichten. Torvald sagt, sie habe gelacht, wenn sie wütend war, und geschwiegen, wenn sie Angst hatte.<!--mehr-->In den letzten Monaten vor deiner Geburt habe sie sehr viel geschwiegen. Der Keim zehrte an ihr – so wie er eines Tages an dir zehren wird.'); }),
         back(null, 'skjoldvik_hub')
       ] };
@@ -157,8 +157,8 @@ const SCENES = {
       ${Q('Astrid', 'Ältestenrecht gilt hinter Mauern, Gunnar. Wir haben keine mehr. Der Keim geht dorthin, wo Kári hingeht. Also gehen wir auch dorthin.')}
       <p>Bjarni nickt zu Gunnars Worten, sieht aber zu Boden, als Astrid spricht. Die Sache ist nicht vorbei. Sie ist nur vertagt.</p>`,
     choices: [
-      { text: 'Totenwache am Feuer halten', meta: 'Moral +12 · 1 Tag Vorräte · Relikt „Torvalds Speer“', echo: true, action: () => {
-        G.supplies = Math.max(0, G.supplies - 1); changeMorale(12); G.relics.push('torvalds_speer'); G.flags.totenwache = true;
+      { text: 'Totenwache am Feuer halten', meta: 'Moral +12 · 1 Tag Vorräte · Relikt „Torvalds Speer“ · Karte „Das Saat-Lied“', echo: true, action: () => {
+        G.supplies = Math.max(0, G.supplies - 1); changeMorale(12); G.relics.push('torvalds_speer'); G.flags.totenwache = true; gainCard('saatlied', false, { where: 'Totenwache für Torvald' });
         addChronik('Etappe 1: Totenwache für Torvald. Jeder nennt einen Namen. Kári trägt jetzt seinen Speer.');
         G.leg.banterAt = 1; G.leg.banterHTML = `<div class="banter"><div class="kicker">DAS SAAT-LIED</div><p><em>Leg das Korn in kalte Erde,<br>leg den Namen in den Stein.<br>Was wir säen, wird nicht unser,<br>doch es wird nicht einsam sein.</em></p><p>Eyvind schreibt jeden Namen mit, der genannt wird. Bei Torvald fragt er, wie man ihn buchstabiert. Halfdan sagt es ihm, Buchstabe für Buchstabe.</p></div>`;
         legDone(); } },
@@ -252,10 +252,10 @@ const SCENES = {
   }),
 
   kluft_ragna: () => {
-    if (!G.flags.ragna_tot) { G.flags.ragna_tot = true; addChronik(`Tag ${G.day} · Kluft-Brücke: Ragna fiel. Grauhuf blieb.`); }
+    if (!G.flags.ragna_tot) { G.flags.ragna_tot = true; addChronik(`Tag ${G.day} · Kluft-Brücke: Ragna fiel. Grauhuf blieb.`); if (typeof gainCard === 'function') gainCard('grauhuf', false, { where: 'Kluft-Brücke, Ragnas Tod' }); }
     return { bg: 'kluft', portrait: 'ragna', kicker: 'KLUFT-BRÜCKE · NACH DEM GEFECHT', title: 'Grauhuf',
       html: `<p>Erst als es still wird, merkt ihr es. Ragna sitzt noch auf dem Bock des ersten Wagens, die Zügel in der Hand. Ein Bolzen steckt in ihrem Hals. Sie muss mitten im Fluch gestorben sein; ihr Mund ist noch offen.</p>
-        <p>Grauhuf steht ganz still und wartet auf das nächste Wort.</p>
+        <p>Grauhuf steht ganz still und wartet auf das nächste Wort.</p><p>${EFF('Neue Karte: Grauhuf')}</p>
         ${Q('Astrid', 'Sie hat gesagt, das Pferd kriegt ihren Mantel. Es friert schneller als sie.')}`,
       choices: [
         { text: 'Grauhuf ihren Mantel überlegen', meta: 'Moral +3', red: true, action: () => { changeMorale(3); G.flags.grauhuf = true; go('kluft_hub'); } },

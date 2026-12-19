@@ -136,12 +136,15 @@ function showTitle() {
       <div class="choices">
         <button class="btn red" onclick="startNew()">Neues Spiel</button>
         ${save ? '<button class="btn" onclick="continueGame()">Fortsetzen</button>' : ''}
+        ${loadWinter() ? '<button class="btn" onclick="continueWinter()">Winterlauf fortsetzen</button>' : '<button class="btn" onclick="openWinterMenu()">Winterlauf</button>'}
+        <button class="btn" onclick="openCardChronik()">Kartenchronik</button>
       </div>
       <div class="title-ver">Version 1.4 · Stich &amp; Glut</div>
     </div>`;
   startFx();
 }
 function startNew() { G = newGame('story'); playProlog(); }
+function continueWinter() { G = loadWinter(); if (!G) return openWinterMenu(); renderScene(); }
 function continueGame() { G = loadSave(); if (!G) return startNew(); if (G.scene === 'prolog') return playProlog(); renderScene(); }
 
 // ---------- Kampf starten (Brücke zwischen Story und Kampf) ----------
@@ -157,6 +160,7 @@ function afterCombat() {
   if (C.won) {
     G.log.hpLost += Math.max(0, (C.hpStart || G.hp) - G.hp); G.log.overheats += C.stats.overheats;
     C = null;
+    if (!cfg.isTraining) (G.relics || []).forEach(id => RELICS[id] && RELICS[id].win && RELICS[id].win());
     if (G.relics.includes('andvaranaut') && !cfg.isTraining) G.supplies = Math.max(0, G.supplies - 1);
     saveGame();
     const rew = cfg.rewards || 'normal';
@@ -165,6 +169,7 @@ function afterCombat() {
   }
   // Niederlage
   if (cfg.isTraining) { C = null; return (cfg.onLose || cfg.onWin)(); }
+  if (G.winter) { G.log.defeats++; C = null; G.winter.lost = true; saveGame(); return go('winter_ende'); }
   G.log.defeats++;
   // Gnade bei wiederholter Niederlage: volle Rast-LP nicht, aber Gegner jedes Mal 10 % schwächer (bis −30 %)
   cfg.retries = (cfg.retries || 0) + 1;
