@@ -304,6 +304,8 @@ Object.assign(SCENES, {
     hooks.push(G.flags.runa_trust ? 'Im Schnee hinter euch folgt eine einzelne Gestalt mit Messing-Astrolabium: Runa.' : 'Runa bleibt hinter dem Panzerglas zurück. Noch.');
     if (G.flags.took_loki) hooks.push('Loki führt ein Schuldbuch. Dein Name steht darin.');
     hooks.push('Gunnar ging mit den Überläufern in die Herz-Kuppel. Er hat sich nicht umgedreht.');
+    if (G.flags.apfel) hooks.push('In Gunnars Tasche: der letzte Apfel aus Skjoldvik. Er hat ihn immer noch nicht gegessen.');
+    if (G.flags.gerste) hooks.push('In Káris Beutel: zwei Hände voll Gerste aus der Mulde. Niemand weiß, ob sie noch keimt.');
     if (G.flags.ylva_kind) hooks.push('Vor Ylvas Sattel reitet ein Vanen-Mädchen, das sie gegen Hrimnirs Befehl mitgenommen hat.');
     if (G.flags.ylva_loki) hooks.push('Auch Ylva steht jetzt in Lokis Schuldbuch.');
     return { bg: 'spiegelsee', portrait: 'runa', kicker: `ENDE AKT I · TAG ${G.day} · ${G.km} KM`, title: 'Der Weg ins Niemandsland',

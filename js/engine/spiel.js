@@ -74,14 +74,28 @@ function renderScene() {
   if (oldLayer) { const nl = s.querySelector('.layer'); nl.replaceWith(oldLayer); }
   window._pin = i => { G.answer = null; sc.pins[i].action(); };
   const box = $('choices');
-  const renderChoices = () => sc.choices.forEach(ch => {
+  // Gespräch und Handlungen getrennt: oben Fragen als Sprechblasen, darunter Handlungen als Karten
+  const mkBtn = ch => {
     const b = document.createElement('button');
-    b.className = 'btn choice' + (ch.red ? ' red' : '') + (ch.done ? ' done' : '');
+    b.className = 'btn choice' + (ch.kind === 'ask' ? ' ask' : ch.kind === 'back' ? ' back' : ' act') + (ch.red ? ' red' : '') + (ch.done ? ' done' : '');
     b.innerHTML = `${ch.text}${ch.echo ? '<span class="echo" title="Diese Entscheidung wirkt später nach">↻ wirkt nach</span>' : ''}${ch.meta ? `<span class="meta">${ch.meta}</span>` : ''}`;
     if (ch.disabled) b.disabled = true;
     b.onclick = () => { if (ch.disabled) return; G.lastQ = ch.text; ch.action(); };
-    box.appendChild(b);
-  });
+    return b;
+  };
+  const renderChoices = () => {
+    const asks = sc.choices.filter(c => c.kind === 'ask'), rest = sc.choices.filter(c => c.kind !== 'ask');
+    const acts = rest.filter(c => c.kind !== 'back').concat(rest.filter(c => c.kind === 'back'));
+    if (!asks.length) { acts.forEach(c => box.appendChild(mkBtn(c))); return; }
+    const g1 = document.createElement('div'); g1.className = 'cgroup cg-ask';
+    g1.innerHTML = `<div class="cg-label">Fragen <span>${asks.filter(c => !c.done).length} offen</span></div>`;
+    asks.forEach(c => g1.appendChild(mkBtn(c))); box.appendChild(g1);
+    if (acts.length) {
+      const g2 = document.createElement('div'); g2.className = 'cgroup cg-act';
+      g2.innerHTML = `<div class="cg-label">${acts.some(c => c.kind !== 'back') ? 'Handeln' : 'Weiter'}</div>`;
+      acts.forEach(c => g2.appendChild(mkBtn(c))); box.appendChild(g2);
+    }
+  };
   annotateTerms($('scenetext'));
   paginateScene(sc, renderChoices);
   const t = $('scenetext'); if (t) t.scrollTop = 0;

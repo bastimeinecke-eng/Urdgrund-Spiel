@@ -7,8 +7,8 @@ const EFF = t => `<span class="effect">${t}</span>`;
 // Nachfragen: Die Antwort erscheint oben in der Szene, mit der gestellten Frage darüber.
 const note = () => '';
 const setNote = (key, html) => { G.note[key] = html; G.answer = { scene: G.scene, q: G.lastQ || '', html }; renderScene(); };
-const back = (text, scene) => ({ text: text || 'Noch etwas anderes …', action: () => { G.note = {}; G.answer = null; go(scene); } });
-const ask = (text, key, done, fn) => ({ text, done: !!G.visited[key], action: () => { G.visited[key] = true; fn(); } });
+const back = (text, scene) => ({ kind: 'back', text: text || 'Noch etwas anderes …', action: () => { G.note = {}; G.answer = null; go(scene); } });
+const ask = (text, key, done, fn) => ({ kind: 'ask', text, done: !!G.visited[key], action: () => { G.visited[key] = true; fn(); } });
 
 const SCENES = {
   // ==================== SKJOLDVIK (TAG 1) ====================
@@ -36,6 +36,7 @@ const SCENES = {
         <p>Die Alten sagen, deine Mutter sei mitten in die Glut gelaufen, während alle anderen flohen. Niemand weiß, warum. Manche sagen, sie habe ein Kind gehört, das in der Mulde weinte. Andere sagen, sie habe einfach nicht zugesehen, wie das Letzte, was vom Baum blieb, im Schnee erlischt.</p>`,
       choices: [
         ask('Die Hand auf den Basalt legen', 'q_mulde1', 0, () => setNote('mulde', 'Unter deiner Handfläche pocht es – langsam, im Takt deines eigenen Herzens. Für einen Atemzug glaubst du, Stimmen zu hören, sehr weit weg, wie unter Wasser. Dann ist es nur noch warmer Stein.')),
+        { text: 'Eine Handvoll Gerste von den warmen Terrassen einstecken', meta: 'Für später', echo: true, done: G.flags.gerste, disabled: G.flags.gerste, action: () => { G.flags.gerste = true; G.lastQ = 'Gerste einstecken'; setNote('mulde', 'Die Ähren am Rand der Mulde sind die letzten, die in dieser Welt noch von selbst wachsen. Du füllst einen Lederbeutel, nicht mehr als zwei Hände voll. Halfdan sieht es und sagt nichts. Er nickt nur.'); } },
         ask('An deine Mutter denken', 'q_mulde2', 0, () => { changeMorale(2); setNote('mulde', 'Du kennst sie nur aus Geschichten. Torvald sagt, sie habe gelacht, wenn sie wütend war, und geschwiegen, wenn sie Angst hatte.<!--mehr-->In den letzten Monaten vor deiner Geburt habe sie sehr viel geschwiegen. Der Keim zehrte an ihr – so wie er eines Tages an dir zehren wird.'); }),
         back(null, 'skjoldvik_hub')
       ] };
@@ -81,7 +82,8 @@ const SCENES = {
       choices: [
         ask('„Was ist für dich ein Notfall, Gunnar?“', 'q_g1', 0, () => setNote('speicher', 'Gunnar lächelt, wie man ein Kind anlächelt. „Wenn es so weit ist, wirst du es merken. Und dann wirst du froh sein, dass einer von uns vorgesorgt hat.“<!--mehr-->Hinter ihm flüstert Bjarni, Torvalds Speerlehrling, etwas, und beide lachen leise. Bjarni wollte Torvalds Speer immer selbst tragen. Er hat nie verstanden, warum ein Junge mit einem Ofen in der Brust ihn bekommen soll.')),
         ask('Mit Ragna reden', 'q_g2', 0, () => setNote('speicher', 'Ragna spuckt aus. „Grauhuf hier ist das einzige Wesen in Skjoldvik mit Verstand. Er frisst, er schläft, er tritt Gunnar, wenn der zu nah kommt.“ Sie klopft dem Pferd den Hals. „Wenn wir je hier wegmüssen, fahre ich vorne. Hinten sieht man nur Ärsche.“')),
-        ask('Den Jungen fragen, was er sammelt', 'q_g3', 0, () => setNote('speicher', 'Das ist <strong>Eyvind</strong>, neun Jahre, Halfdans Enkel. Auf seiner Birkenrinde stehen Namen. „Von allen, die gestorben sind, seit ich lesen kann. Großvater sagt, wer aufgeschrieben ist, friert nicht ganz.“<!--mehr-->Er sieht dich ernst an. „Wie schreibt man deinen Namen? Nur so. Für später.“')),
+        ask('Den Jungen fragen, was er sammelt', 'q_g3', 0, () => setNote('speicher', 'Das ist <strong>Eyvind</strong>, neun Jahre, Halfdans Enkel. Auf seiner Birkenrinde stehen Namen. „Von allen, die gestorben sind, seit ich lesen kann. Großvater sagt, wer aufgeschrieben ist, friert nicht ganz.“<!--mehr-->Er sieht dich ernst an. „Wie schreibt man deinen Namen? Nur so. Für später.“ Dann, leiser: „Kári, wie riecht eigentlich Grün? Großvater sagt, draußen war früher alles grün. Ich kenne nur das Moos an der Mulde.“')),
+        ask('Nach dem Apfel in Gunnars Tasche fragen', 'q_g4', 0, () => { G.flags.apfel = true; setNote('speicher', 'Gunnar legt die Hand auf die Tasche, als hätte er Angst, sie könnte weglaufen. „Der letzte Apfel aus Skjoldvik. Vom Baum hinter dem Tempel, bevor er erfroren ist. Für den Notfall.“<!--mehr-->Er ist schrumpelig und braun und riecht trotzdem nach etwas, das du nicht kennst. Die Kinder bleiben stehen, wenn er ihn herausnimmt. Er nimmt ihn oft heraus.'); }),
         back(null, 'skjoldvik_hub')
       ] };
   },

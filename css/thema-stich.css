@@ -249,3 +249,18 @@
 
 /* Zwischenspiele (Ylva / Verðandi) */
 .zs-intro { font-style: italic; color: #c8642a; letter-spacing: .02em; border-left: 2px solid #c8642a; padding-left: .7em; }
+
+/* Gespräch und Handlungen getrennt */
+.choices:has(.cgroup) { flex-direction: column; flex-wrap: nowrap; gap: .55em; }
+.cgroup { display: flex; flex-wrap: wrap; gap: .4em; align-items: stretch; }
+.cg-label { flex-basis: 100%; font-family: var(--title); font-size: .68em; letter-spacing: .16em; text-transform: uppercase; color: #6d5a43; display: flex; gap: .6em; align-items: baseline; }
+.cg-label span { letter-spacing: .04em; text-transform: none; color: #c8642a; }
+.cg-act { border-top: 1px solid rgba(40, 30, 20, .35); padding-top: .5em; }
+.choice.ask { min-height: 0; padding: .35em .85em .35em .7em; border-radius: 1.1em 1.1em 1.1em .2em; font-size: .86em; background: rgba(255, 250, 238, .55); }
+.choice.ask::before { content: '›  '; color: #c8642a; }
+.choice.ask.done { opacity: .55; }
+.choice.ask.done::before { content: '✓  '; }
+.choice.act { flex: 1 1 14em; min-height: 3.2em; }
+.choice.back { flex: 0 0 auto; min-height: 0; padding: .35em .9em; font-size: .8em; opacity: .85; }
+.choices:has(.cgroup) > .btn.small { align-self: flex-start; flex: none; }
+.choice.back:hover:not(:disabled), .choice.ask:hover:not(:disabled) { color: var(--ink-d, #1d1713); border-color: #c8642a; }
