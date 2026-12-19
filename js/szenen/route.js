@@ -299,6 +299,7 @@ function openShop(key, who, intro) {
     { text: 'Salbe: +12 LP (2 Vorräte)', disabled: !can(2) || sh.salve, action: () => { G.supplies -= 2; sh.salve = true; G.hp = Math.min(maxHpEff(), G.hp + 12); saveGame(); openShop(key, who, intro); } },
     { text: 'Fertig', red: true, action: () => { closeOverlay('ov-shop'); renderScene(); } }
   ];
+  setTimeout(() => coach('handel', TUTORIAL.handel), 50);
   overlay('ov-shop', `${who} · Vorräte: ${G.supplies}`, `<p>${intro} Jeder Tag, den du hier ausgibst, fehlt auf dem Marsch.</p>
     <div class="cardgrid">${sh.picks.map(id => `<button class="pick" ${sh.bought[id] || !can(cost) ? 'disabled' : ''} onclick="window._buy('${id}')">${cardHTML({ id, up: false }, 'md')}<div class="note" style="text-align:center">${sh.bought[id] ? 'getauscht' : cost + ' Vorräte'}</div></button>`).join('')}</div>`, btns, true);
 }

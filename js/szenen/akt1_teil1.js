@@ -21,7 +21,11 @@ const SCENES = {
       { x: 86, y: 40, label: 'Nordmauer · Astrid', done: G.visited.nordmauer_hub, new: G.knowledge.kaeltesucht_heilstube && !G.visited.astrid_brache, action: () => go('skjoldvik_nordmauer') }
     ],
     html: `<p>Rauch steigt aus den Torfdächern, auf den Terrassen dampft der Boden. Kinder jagen sich am Bootssteg, und am Hang hängt der Fischgeruch der Trockengestelle. Es ist ein Ort, an dem man vergessen kann, dass draußen die Welt stirbt. Tippe die Orte im Bild an.</p>`,
-    choices: [{ text: 'Auf den Abend warten', meta: 'Leitet die Dämmerung ein', red: true, action: () => go('skjoldvik_abend') }]
+    choices: [{ text: 'Auf den Abend warten', meta: 'Leitet die Dämmerung ein – sieh dich vorher um', red: true, action: () => {
+      const seen = ['mulde', 'heilstube_hub', 'torvald_hub', 'nordmauer_hub'].filter(k => G.visited[k]).length;
+      const go2 = () => go('schwierigkeit');
+      if (seen < 4 || !G.visited.torvald_train) return openInfo2('Schon weiter?', `<p>Du hast <b>${seen} von 4 Orten</b> besucht${G.visited.torvald_train ? '' : ' und noch nicht mit <b>Torvald geübt</b>'}.</p><p>Empfohlen: Sieh dich in Skjoldvik um. Die Gespräche erklären die Welt, und der Übungskampf zeigt dir die Kartenkämpfe – ohne Risiko.</p>`, 'Trotzdem weiter', go2, 'Weiter umsehen');
+      go2(); } }]
   }),
 
   skjoldvik_mulde: () => {
@@ -81,6 +85,16 @@ const SCENES = {
         ${Q('Astrid', 'Kein Vogel über dem Pass seit drei Tagen, Junge. Entweder friert der Himmel selbst ein – oder draußen bewegt sich etwas, das selbst die Raben scheuen.')}`,
       choices: ch };
   },
+
+  schwierigkeit: () => ({
+    bg: 'skjoldvik', portrait: 'kaelen', kicker: 'BEVOR DIE NACHT KOMMT', title: 'Wie hart soll die Reise sein?',
+    html: `<p>Gleich beginnt die Flucht. Ab dann zählen Vorräte, Menschen und jeder Kampf. Wähle, wie schwer es werden soll. Du kannst das später nicht mehr ändern.</p>`,
+    choices: [
+      { text: 'Erzählung', meta: 'Mildere Kämpfe, halbe Verluste. Für alle, die vor allem die Geschichte erleben wollen.', action: () => { G.mode = 'story'; G.hard = false; addChronik('Schwierigkeit: Erzählung.'); go('skjoldvik_abend'); } },
+      { text: 'Ausgewogen', meta: 'Empfohlen. Harte Entscheidungen, faire Kämpfe.', red: true, action: () => { G.mode = 'taktik'; G.hard = false; addChronik('Schwierigkeit: Ausgewogen.'); go('skjoldvik_abend'); } },
+      { text: 'Gnadenlos', meta: 'Stärkere Gegner, volle Verluste. Für erfahrene Deckbauer.', action: () => { G.mode = 'taktik'; G.hard = true; addChronik('Schwierigkeit: Gnadenlos.'); go('skjoldvik_abend'); } }
+    ]
+  }),
 
   skjoldvik_abend: () => ({
     bg: 'raid', portrait: 'ylva', kicker: 'TAG 1 · ABEND', title: 'Feuer im weißen Nebel',

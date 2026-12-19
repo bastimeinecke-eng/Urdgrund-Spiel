@@ -41,10 +41,16 @@ function openReward(elite, done, title) {
     if (id) { G.deck.push({ id, up: false }); addChronik(`Neue Karte: ${CARDS[id].name}.`); }
     saveGame();
     if (!id) { el.remove(); return done(); }
-    el.classList.add('chosen'); el.querySelector(`[data-id="${id}"]`).classList.add('pick-it');
-    el.insertAdjacentHTML('beforeend', `<div class="added">${CARDS[id].name.toUpperCase()} · INS DECK GELEGT</div>`);
-    setTimeout(() => { el.remove(); done(); }, 900); };
+    el.classList.add('chosen');
+    const pc = el.querySelector(`[data-id="${id}"]`); pc.classList.add('pick-it');
+    const sr = el.getBoundingClientRect(), r = pc.getBoundingClientRect();
+    const dx = sr.left + sr.width / 2 - (r.left + r.width / 2), dy = sr.top + sr.height * 0.45 - (r.top + r.height / 2);
+    pc.style.transform = `translate(${dx}px, ${dy}px) scale(1.25)`;
+    el.insertAdjacentHTML('beforeend', `<div class="burst r-${CARDS[id].rarity}"></div><div class="added">${CARDS[id].name.toUpperCase()} · INS DECK GELEGT</div>`);
+    setTimeout(() => { el.classList.add('leaving'); }, 1300);
+    setTimeout(() => { el.remove(); done(); }, 1700); };
   window._rw = finish;
+  setTimeout(() => coach('belohnung', TUTORIAL.belohnung), 700);
   el.querySelectorAll('.reward-card').forEach(b => b.onclick = () => finish(b.dataset.id));
   el.querySelector('.skip').onclick = () => finish(null);
 }
@@ -67,6 +73,7 @@ function openRest(opt) {
     { text: 'Eine Karte entfernen', action: () => pickCard('Welche Karte soll aus dem Deck?', () => true, i => { const c = G.deck.splice(i, 1)[0]; addChronik(`Karte entfernt: ${CARDS[c.id].name}.`); closeOverlay('ov-rest'); saveGame(); opt.onDone(); }) }
   ];
   if (opt.upgrade) btns.push({ text: 'Eine Karte verbessern', action: () => pickCard('Welche Karte verbessert Odr?', c => !c.up && CARDS[c.id].up, i => { G.deck[i].up = true; addChronik(`Odr verbessert: ${CARDS[G.deck[i].id].name}.`); closeOverlay('ov-rest'); saveGame(); opt.onDone(); }) });
+  setTimeout(() => coach('rast', TUTORIAL.rast), 50);
   overlay('ov-rest', 'Rast am Lagerfeuer', `<p>Eine Nacht an einem warmen Ort. ${EFF('Auszehrung endet')} ${EFF('Kranke −4')}</p>${nextBanter() || campfireLines().slice(0, 2).map(l => `<p class="campfire">${l}</p>`).join('')}<p>Wofür nutzt du die Rast?</p>
     <p class="note">LP ${G.hp}/${maxHpEff()} · Deck ${G.deck.length} Karten${G.deck.some(c => CARDS[c.id].type === 'Ballast') ? ' · mit Ballast' : ''}</p>`, btns, true);
 }

@@ -1,0 +1,275 @@
+// Hilfe für neue Spieler: Begriffe zum Antippen, Handbuch, geführtes Tutorial, Text in Seiten.
+// Grundsatz: Oberfläche einfach, Tiefe optional (Kurz erklärt → „Mehr erfahren“).
+
+// ---------- Begriffe ----------
+// w = Schreibweisen im Text, kurz = ein Satz, lang = optional mehr Hintergrund
+const LEXIKON = {
+  keim: { name: 'Urð-Keim', w: ['Urð-Keim', 'Urð-Funke', 'Urð-Funken', 'Keim'], kurz: 'Die letzte lebende Knospe des Weltenbaums. Sie schlägt in Kaelens Brust und wärmt alles um ihn herum.',
+    lang: 'Als der Weltenbaum brannte, fiel eine einzige Knospe nach Skjoldvik. Sie springt beim Tod ihres Trägers in das nächste schlagende Herz – erst in Kaelens Mutter, dann in Kaelen. Wer sie zum Wurzelstumpf im Osten trägt, kann einen neuen Baum pflanzen. Im Kampf ist sie der „Funke“: Feuerkarten, die Hitze erzeugen.' },
+  webnebel: { name: 'Weißer Webnebel', w: ['Weiße Webnebel', 'Weißen Webnebel', 'Weißer Webnebel', 'Webnebel'], kurz: 'Eine stille weiße Wand, die die Welt an ihren Rändern auslöscht.',
+    lang: 'Seit der Weltenbaum fiel, ist das Muster des Schicksals zerrissen. An den Rändern hört die Welt einfach auf. Wer zu lange in der Nähe bleibt, bekommt die Kälte-Sucht. Im Spiel ist der Nebel als leeres Papier gezeichnet: Dort ist nichts mehr.' },
+  kaelte: { name: 'Kälte-Sucht', w: ['Kälte-Sucht'], kurz: 'Eine Krankheit der Kälte: erst taube Finger, dann vergessene Namen.',
+    lang: 'Sie trifft zuerst die, die am Rand der Wärme schlafen. Im Spiel sind das die „Kranken“ in der oberen Leiste. Kranke entstehen nachts, wenn die Wärmeblase eng bleibt. Rasten senkt die Zahl.' },
+  skjoldvik: { name: 'Skjoldvik', w: ['Skjoldvik'], kurz: 'Kaelens Heimatdorf, das letzte warme Tal der Welt.',
+    lang: 'Ein Fischerdorf der Vanen am Fjord. Vierzig Jahre lang wärmte der Keim hier den Basalt, Gerste wuchs auf den Terrassen. Am ersten Tag des Spiels wird es überfallen.' },
+  vanen: { name: 'Vanen', w: ['Vanen'], kurz: 'Kaelens Volk: Fischer und Bauern an den Fjorden.',
+    lang: 'Die Vanen hüteten den Keim und wurden darüber hart. Im Kampf stehen ihre Karten für Schwüre und Speere: stark, aber man zahlt später (Schuld).' },
+  nornen: { name: 'Nornen', w: ['Nornen', 'Norne'], kurz: 'Ein Volk von Rechnern und Uhrmachern am Spiegel-See. Sie entscheiden nach Zahlen, wer leben darf.',
+    lang: 'Früher schrieben die Nornen für die Asen das Schicksal auf. Heute leben rund zweitausend von ihnen am Spiegel-See, aber nur fünfhundert passen in die warme Herz-Kuppel: eins von vier. Im Kampf: Uhrwerk-Karten, Vorschau und Kontrolle.' },
+  jotunn: { name: 'Jötunn', w: ['Jötunn', 'Riesen', 'Riese'], kurz: 'Riesen aus Stein. Sie knien an den Wurzeln des toten Baums und warten auf das Ende.',
+    lang: 'Die Jötunn stammen vom Urriesen Ymir ab, aus dessen Körper die Asen die Welt bauten. Sie hassen die Asen und misstrauen den Zwergen. Bror ist ein junger Jötunn. Im Kampf: Stein-Block, der nicht verfällt, aber zu viel Stein lässt dich versteinern.' },
+  niflheim: { name: 'Niflheim', w: ['Niflheims', 'Niflheim'], kurz: 'Das große Bergbauvolk im Norden. Es verheizt die eigenen Städte, um seine Kinder zu wärmen.',
+    lang: 'Mit rund neuntausend Menschen ist Niflheim das größte Volk. Kriegsherr Hrimnir überfällt Skjoldvik, weil seine Kessel nur noch einen Winter reichen. Sie sind keine Monster – nur verzweifelt.' },
+  asen: { name: 'Asen', w: ['Asen'], kurz: 'Die alten Götter. Sie sind tot, aber ihre Taten wirken nach.',
+    lang: 'Die Asen herrschten von Asgard aus, nahmen Geiseln aus jedem Volk und ließen sich von den Zwergen Waffen für die letzte Schlacht schmieden. In Ragnarök fielen sie. Viele Völker hassen sie bis heute.' },
+  ragnarok: { name: 'Ragnarök', w: ['Ragnarök'], kurz: 'Das Ende der Götter vor vierzig Jahren.',
+    lang: 'Die alten Lieder versprachen danach einen neuen Frühling. Er kam nie. Seitdem friert die Welt.' },
+  baum: { name: 'Weltenbaum', w: ['Yggdrasil', 'Weltenbaum', 'Wurzelstumpf'], kurz: 'Yggdrasil, der Baum, der alle Welten trug. Er verbrannte in Ragnarök.',
+    lang: 'Sein Wurzelstumpf liegt tausend Kilometer im Osten. Dorthin muss der Keim, damit ein neuer Baum wachsen kann – das ist das Ziel der ganzen Reise.' },
+  brache: { name: 'Gesetz der Brache', w: ['Gesetz der Brache'], kurz: 'Skjoldviks Regel: den Keim behalten und warten.',
+    lang: 'Offiziell hieß es: warten, bis die Welt bereit ist. In Wahrheit: warten, bis die anderen Völker erfroren sind, damit der neue Baum nur den Vanen gehört. Astrid kennt die Wahrheit.' },
+  kuppel: { name: 'Herz-Kuppel', w: ['Herz-Kuppel'], kurz: 'Die warme Glaskuppel der Nornen am Spiegel-See. Platz für fünfhundert.',
+    lang: 'Verðandi will den Keim in ihren Messing-Webstuhl spannen, um die Kuppel zu heizen. Das würde fünfhundert Nornen retten – und die Reise beenden.' },
+  spiegelsee: { name: 'Spiegel-See', w: ['Spiegel-Sees', 'Spiegel-See'], kurz: 'Der zugefrorene Kratersee der Nornen. Hier endet Akt I.',
+    lang: 'Der See liegt vierzig Meter unter seiner alten Uferlinie. Darunter liegen die ertrunkenen Hallen der Zwerge.' },
+  zwerge: { name: 'Zwerge', w: ['Niðavellir', 'Zwerge', 'Zwergen'], kurz: 'Die Schmiede der alten Welt. Ihre Städte liegen ertrunken unter dem Hochland.',
+    lang: 'Einst lebten rund dreißigtausend Zwerge in Niðavellir. Die Nornen fluteten ihre Schmieden im „Großen Dämpfer“. Heute lebt nur noch einer: Andvari.' },
+  daempfer: { name: 'Großer Dämpfer', w: ['Großen Dämpfer', 'Großer Dämpfer'], kurz: 'Die Nacht, in der die Nornen die Zwergenstädte fluteten.',
+    lang: 'Die Schmieden liefen heiß, weil die Asen Waffen bestellt hatten. Die Hitze bedrohte den Spiegel-See. Verðandi ließ die Schleusen sprengen – dreitausend Zwerge ertranken.' },
+  seidr: { name: 'Seiðr', w: ['Seiðr'], kurz: 'Alte Schattenmagie. Mächtig, aber sie fordert immer einen Preis.',
+    lang: 'Loki handelt damit. Seiðr-Karten kosten wenig, bringen aber Ballast ins Deck oder fordern später etwas ein.' },
+  hrimnir: { name: 'Hrimnir', w: ['Hrimnirs', 'Hrimnir'], kurz: 'Kriegsherr aus Niflheim. Er will den Keim für seine Kessel.',
+    lang: 'Ein Bär von einem Mann mit grauem Bart. Er befahl, den Träger lebend zu fangen und keine Wagen mit Kindern anzuzünden.' },
+  vigridr: { name: 'Vígríðr', w: ['Vígríðr'], kurz: 'Das Niemandsland im Osten, Schauplatz der letzten Götterschlacht.' },
+  waermeblase: { name: 'Wärmeblase', w: ['Wärmeblase'], kurz: 'Die warme Zone um Kaelen. Nachts entscheidest du, wie weit sie reicht.',
+    lang: 'Weit: Alle schlafen warm, aber Kaelen verliert Max-LP (Auszehrung) bis zur nächsten Rast. Eng: Kaelen schont sich, aber am Rand erkranken Menschen.' },
+  auszehrung: { name: 'Auszehrung', w: ['Auszehrung'], kurz: 'Vorübergehend weniger Max-LP, weil Kaelen sich verausgabt hat. Endet bei einer Rast.' },
+  verdandi: { name: 'Verðandi', w: ['Verðandi'], kurz: 'Die blinde Hohepriesterin der Nornen. Sie rechnet, wer leben darf.' },
+  loki: { name: 'Loki', w: ['Loki'], kurz: 'Ein gebrochener Riese, einst Gefährte der Asen. Er bietet Abkürzungen an – gegen einen Preis.' }
+};
+
+function annotateTerms(root) {
+  if (!root) return;
+  const used = new Set();
+  const entries = [];
+  Object.entries(LEXIKON).forEach(([k, v]) => v.w.forEach(w => entries.push([w, k])));
+  entries.sort((a, b) => b[0].length - a[0].length);
+  const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, { acceptNode: n => n.parentElement.closest('.term, button, .who') ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT });
+  const nodes = []; while (walker.nextNode()) nodes.push(walker.currentNode);
+  nodes.forEach(node => {
+    let text = node.nodeValue;
+    for (const [w, k] of entries) {
+      if (used.has(k)) continue;
+      const re = new RegExp(`(^|[^\\wÄÖÜäöüßðÐ-])(${w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')})(?![\\wÄÖÜäöüßðÐ])`);
+      const m = re.exec(text);
+      if (!m) continue;
+      used.add(k);
+      const start = m.index + m[1].length;
+      const before = text.slice(0, start), word = m[2], after = text.slice(start + word.length);
+      const span = document.createElement('span'); span.className = 'term'; span.dataset.k = k; span.textContent = word;
+      span.onclick = e => { e.stopPropagation(); showTerm(k); };
+      const frag = document.createDocumentFragment();
+      frag.append(document.createTextNode(before), span);
+      const rest = document.createTextNode(after); frag.append(rest);
+      node.replaceWith(frag);
+      node = rest; text = after;
+    }
+  });
+}
+function showTerm(k) {
+  const t = LEXIKON[k]; if (!t) return;
+  G.lex = G.lex || {}; G.lex[k] = true;
+  const old = document.getElementById('termpop'); if (old) old.remove();
+  const d = document.createElement('div'); d.id = 'termpop'; d.className = 'termpop panel';
+  d.innerHTML = `<div class="h">${t.name}</div><p>${t.kurz}</p>${t.lang ? `<details><summary>Mehr erfahren</summary><p>${t.lang}</p></details>` : ''}<button class="btn small">Schließen</button>`;
+  d.querySelector('button').onclick = () => d.remove();
+  stage().appendChild(d);
+}
+
+// ---------- Handbuch ----------
+const HANDBUCH = [
+  { id: 'start', t: 'Erste Schritte', html: `
+    <p><b>Worum geht es?</b> Die Götter sind tot, die Welt erfriert. Du bist <b>Kaelen</b>, und in deiner Brust schlägt der Urð-Keim, das letzte Stück Wärme der Welt. Nach einem Überfall führst du 120 Menschen nach Osten. Ziel von Akt I ist der Spiegel-See.</p>
+    <p><b>So spielst du:</b></p>
+    <ul><li><b>Orte antippen:</b> Die Schilder im Bild sind Orte und Menschen. Gespräche kosten nichts.</li>
+    <li><b>Rote Knöpfe</b> bringen die Geschichte voran. Andere Knöpfe sind Fragen oder Nebenwege.</li>
+    <li><b>↻ wirkt nach</b> heißt: Diese Entscheidung hat später Folgen.</li>
+    <li><b>Unterstrichene Wörter</b> kannst du antippen, dann werden sie erklärt.</li>
+    <li><b>Weiter ›</b> blättert lange Texte um.</li></ul>
+    <p>Die drei Säulen des Spiels: <b>Geschichte</b> (Entscheidungen), <b>Karawane</b> (Vorräte, Menschen) und <b>Kämpfe</b> (Karten).</p>` },
+  { id: 'kampf', t: 'Kampf', html: `
+    <p>Kämpfe laufen in <b>Zügen</b>. In deinem Zug spielst du Karten, dann handeln die Gegner.</p>
+    <ul><li><b>Energie</b> (Kugel links unten): 3 pro Zug. Jede Karte kostet so viel, wie oben links auf ihr steht.</li>
+    <li><b>Karten spielen:</b> Angriffe auf einen Gegner ziehen, alles andere nach oben ziehen. Oder: einmal tippen zum Anheben, nochmal tippen zum Spielen.</li>
+    <li><b>Absichten:</b> Über jedem Gegner steht, was er als Nächstes tut (⚔ Angriff, ⛨ Block). Gegner antippen zeigt die nächsten drei Züge.</li>
+    <li><b>Block</b> fängt Schaden ab und verfällt am Ende der Runde. „−12 droht“ zeigt, was dich ohne Block trifft.</li>
+    <li><b>Zug beenden:</b> Übrige Karten gehen auf die Ablage, du ziehst 5 neue. Ist der Stapel leer, wird die Ablage gemischt.</li></ul>
+    <p><b>Besondere Werte</b> (antippen im Kampf zeigt sie auch):</p>
+    <ul><li><b>Schuld:</b> Schwur-Karten sind stark, aber zu Beginn deines nächsten Zuges verlierst du so viele LP. Block hilft nicht.</li>
+    <li><b>Hitze:</b> Funke-Karten heizen auf. Ab 4 werden manche stärker. Endet dein Zug bei 5 oder mehr, verbrennst du dich: −2 Max-LP bis zur Rast.</li>
+    <li><b>Stein-Block:</b> verfällt nicht. Aber jede Wache-Karte gibt +1 Stein, und bei 4 bist du einen Zug lang versteinert.</li>
+    <li><b>Verwundbar:</b> Das Ziel nimmt 25 % mehr Schaden.</li>
+    <li><b>Gefährten</b> (Medaillen links oben) laden sich durch passende Karten auf. Bei 3/3 antippen für eine Spezialaktion.</li></ul>
+    <p><b>Niederlage:</b> Du darfst es nochmal versuchen, die Gegner werden etwas schwächer. Aber Menschen der Karawane sterben und die Moral sinkt.</p>` },
+  { id: 'karawane', t: 'Karawane & Heilen', html: `
+    <p>Nach dem Überfall führst du die Überlebenden. Oben in der Leiste stehen fünf Werte:</p>
+    <ul><li><b>LP:</b> Kaelens Leben, wichtig für Kämpfe.</li>
+    <li><b>Vorräte:</b> Essen in Tagen. Jeder Marschtag kostet 1. Bei 0 hungern die Menschen: Moral sinkt, Menschen sterben.</li>
+    <li><b>Leute:</b> die Überlebenden. Am Ende zählt, wie viele du durchbringst.</li>
+    <li><b>Kranke:</b> Menschen mit Kälte-Sucht. Sie entstehen nachts in der Kälte.</li>
+    <li><b>Moral:</b> Hoffnung. Unter 30 laufen Menschen davon. Totenwachen, Geschichten und gute Taten heben sie.</li></ul>
+    <p><b>So heilst du Kaelen:</b></p>
+    <ul><li><b>Rast</b> an Rast-Orten (Schild „Rasten“ in Orten, ♨ auf der Karte): heilt LP, beendet die Auszehrung, senkt Kranke. Statt zu heilen kannst du auch eine Karte entfernen oder verbessern.</li>
+    <li><b>Salbe</b> beim Händler: +12 LP für 2 Vorräte.</li>
+    <li><b>Warme Quellen</b> und manche Ereignisse unterwegs.</li>
+    <li>Nach dem Übungskampf mit Torvald bist du wieder ganz gesund.</li></ul>
+    <p><b>Die Nacht:</b> Jede Etappe endet mit der Wärmeblase. Weit = alle warm, aber Kaelen verliert Max-LP (Auszehrung). Eng = Kaelen schont sich, aber neue Kranke.</p>
+    <p><b>Tageslicht:</b> In Orten schaffst du zwei Besuche pro Tag. Ein weiterer Tag kostet 1 Tag Vorräte.</p>` },
+  { id: 'karte', t: 'Karte & Wege', html: `
+    <p>Zwischen zwei Orten wählst du auf der Weltkarte einen von zwei Wegen. Jeder hat zwei Stationen und eine eigene Dauer in Tagen.</p>
+    <ul><li><b>⚔ Kampf:</b> normale Gegner, Belohnung: Karte und Beute.</li>
+    <li><b>☠ Elite:</b> schwerer Kampf, bessere Belohnung.</li>
+    <li><b>✦ Ereignis:</b> eine Geschichte mit Entscheidung.</li>
+    <li><b>? Unbekannt:</b> Überraschung – Ereignis, Fund, Händler oder Kampf.</li>
+    <li><b>⚖ Händler:</b> mit Vorräten bezahlen.</li>
+    <li><b>♨ Rast:</b> heilen.</li></ul>
+    <p>Tipp: Vergleiche die Tage des Weges mit deinen Vorräten oben.</p>` },
+  { id: 'karten', t: 'Karten', html: `
+    <ul><li><b>Farbstrich oben:</b> rot = Angriff, blau = Block, grün = Fertigkeit, grau = Ballast.</li>
+    <li><b>Runensiegel unten rechts:</b> die Rune zeigt das Volk (ᚠ Vanen, ᚲ Funke, ᚦ Jötunn, ᛈ Nornen, ᛚ Loki, ᛞ Zwerge), das Material die Seltenheit (schwarz, rot, Gold).</li>
+    <li><b>Ballast</b> sind schlechte Karten (Hunger, Zweifel …), die dein Deck verstopfen. Entferne sie bei einer Rast oder beim Händler.</li>
+    <li><b>Verbessern</b> (bei Rast mit Odr, an Ambossen) macht eine Karte stärker.</li>
+    <li>Ein kleines Deck mit guten Karten ist oft stärker als ein großes.</li></ul>` },
+  { id: 'begriffe', t: 'Begriffe', html: '' }
+];
+function openHandbuch(tab) {
+  tab = tab || 'start';
+  const list = HANDBUCH.map(h => `<button class="btn small ${h.id === tab ? 'red' : ''}" onclick="openHandbuch('${h.id}')">${h.t}</button>`).join('');
+  const sec = HANDBUCH.find(h => h.id === tab);
+  const body = tab === 'begriffe'
+    ? Object.values(LEXIKON).map(t => `<details class="lexitem"><summary><b>${t.name}</b> – ${t.kurz}</summary>${t.lang ? `<p>${t.lang}</p>` : ''}</details>`).join('')
+    : sec.html;
+  closeOverlay('ov-help');
+  overlay('ov-help', 'Handbuch', `<div class="helptabs">${list}</div><div class="helpbody">${body}</div>
+    <p class="note" style="margin-top:.8em">Das Tutorial kannst du hier neu starten: <button class="btn small" onclick="restartTutorial()">Tutorial neu</button></p>`,
+    [{ text: 'Schließen', red: true, action: () => closeOverlay('ov-help') }], true);
+}
+function restartTutorial() { G.tut = {}; G.tutOff = false; saveGame(); closeOverlay('ov-help'); if (C) renderCombat(); else renderScene(); }
+
+// ---------- Geführtes Tutorial ----------
+let COACH = null;
+function coach(id, steps) {
+  if (!G || G.tutOff) return;
+  G.tut = G.tut || {};
+  if (G.tut[id] || COACH) return;
+  G.tut[id] = true; saveGame();
+  COACH = { id, steps, i: 0 };
+  drawCoach();
+}
+function drawCoach() {
+  const old = document.getElementById('coach'); if (old) old.remove();
+  if (!COACH) return;
+  const s = stage(), st = COACH.steps[COACH.i];
+  const el = st.sel ? s.querySelector(st.sel) : null;
+  const sr = s.getBoundingClientRect();
+  const d = document.createElement('div'); d.id = 'coach';
+  let ring = '', boxStyle = 'left:50%;top:50%;transform:translate(-50%,-50%)';
+  if (el) {
+    const r = el.getBoundingClientRect(), pad = 6;
+    const x = r.left - sr.left - pad, y = r.top - sr.top - pad, w = r.width + pad * 2, h = r.height + pad * 2;
+    ring = `<div class="coach-ring" style="left:${x}px;top:${y}px;width:${w}px;height:${h}px"></div>`;
+    const cx = Math.min(Math.max(x + w / 2, sr.width * 0.22), sr.width * 0.78);
+    boxStyle = (y + h / 2 > sr.height / 2) ? `left:${cx}px;bottom:${sr.height - y + 10}px;transform:translateX(-50%)` : `left:${cx}px;top:${y + h + 10}px;transform:translateX(-50%)`;
+  }
+  d.innerHTML = `${el ? ring : '<div class="coach-dim"></div>'}<div class="coach-box panel" style="${boxStyle}">
+    <div class="kicker">TUTORIAL · ${COACH.i + 1}/${COACH.steps.length}</div><div class="h">${st.t}</div><p>${st.x}</p>
+    <div class="coach-btns"><button class="btn small" id="coach-off">Tutorial aus</button><button class="btn red" id="coach-next">${COACH.i + 1 < COACH.steps.length ? 'Weiter' : 'Verstanden'}</button></div></div>`;
+  s.appendChild(d);
+  d.querySelector('#coach-next').onclick = () => { COACH.i++; if (COACH.i >= COACH.steps.length) { COACH = null; d.remove(); } else drawCoach(); };
+  d.querySelector('#coach-off').onclick = () => { G.tutOff = true; saveGame(); COACH = null; d.remove(); toast('Tutorial aus. Neu starten über „?“ → Handbuch.'); };
+}
+function coachRestore() { if (COACH) drawCoach(); }
+
+const TUTORIAL = {
+  ort: [
+    { t: 'Willkommen in Urðgrund', x: 'Du bist <b>Kaelen</b>. In deiner Brust schlägt der Urð-Keim, die letzte Wärme einer erfrierenden Welt. Dieses Tutorial zeigt dir kurz, wo alles ist.' },
+    { sel: '.pin', t: 'Orte antippen', x: 'Die Schilder im Bild sind Orte und Menschen. Tippe sie an, um dich umzusehen und Fragen zu stellen. Gespräche kosten nichts.' },
+    { sel: '#choices .btn.red', t: 'Die Geschichte geht weiter', x: 'Rote Knöpfe bringen die Geschichte voran. Sieh dich vorher um – und übe am <b>Tempelplatz mit Torvald</b> den Kampf.' },
+    { sel: '#peekbtn', t: 'Bild ansehen', x: 'Blendet den Text aus, damit du das ganze Bild siehst. Nochmal tippen holt den Text zurück.' },
+    { sel: '.stat.hp', t: 'Lebenspunkte (LP)', x: 'Kaelens Leben. Fallen sie im Kampf auf 0, ist der Kampf verloren. Heilen kannst du später bei einer <b>Rast</b>, mit Salbe beim Händler oder an warmen Quellen.' },
+    { sel: '#helpbtn', t: 'Hilfe', x: 'Hier findest du jederzeit das <b>Handbuch</b>: alle Regeln, Heilen, Karten und Begriffe. Daneben: dein <b>Deck</b> und die <b>Chronik</b> (was bisher geschah).' },
+    { sel: '#scenetext .term', t: 'Begriffe', x: 'Unterstrichene Wörter kannst du antippen. Dann gibt es eine kurze Erklärung – und auf Wunsch mehr Hintergrund.' }
+  ],
+  kampf: [
+    { t: 'Dein erster Kampf', x: 'Kämpfe laufen in Zügen: Du spielst Karten, dann handeln die Gegner. Torvald übt nur mit dir – hier kannst du nichts verlieren.' },
+    { sel: '.intent', t: 'Was der Gegner vorhat', x: 'Über jedem Gegner steht seine nächste Aktion: <b>⚔</b> Angriff mit Schaden, <b>⛨</b> Block. Tippe den Gegner an, um seine nächsten Züge zu sehen.' },
+    { sel: '.orb', t: 'Energie', x: 'Du hast <b>3 Energie</b> pro Zug. Die Zahl oben links auf jeder Karte zeigt, was sie kostet.' },
+    { sel: '#hand', t: 'Karten spielen', x: '<b>Angriffe</b> auf einen Gegner ziehen. <b>Alle anderen Karten</b> nach oben ins Feld ziehen. Oder: einmal tippen zum Anheben, nochmal tippen zum Spielen.' },
+    { sel: '.hpbox', t: 'Leben und Block', x: 'Die blaue Zahl ist dein <b>Block</b>: Er fängt Schaden ab, verfällt aber am Ende der Runde. „−11 droht“ zeigt, wie viel dich trifft, wenn du nichts tust.' },
+    { sel: '.tag.heat', t: 'Hitze und Schuld', x: 'Funke-Karten heizen auf: Endet dein Zug bei <b>5 Hitze</b>, verbrennst du dich. Schwur-Karten bringen <b>Schuld</b>: Die zahlst du nächsten Zug mit LP. Tippe die Anzeigen an, um sie erklärt zu bekommen.' },
+    { sel: '.endturn', t: 'Zug beenden', x: 'Bist du fertig, beende den Zug. Übrige Karten gehen auf die Ablage, du ziehst 5 neue.' },
+    { sel: '.pilebar.left .pile', t: 'Stapel', x: 'Links liegt dein <b>Nachziehstapel</b>, rechts die <b>Ablage</b> und „Weg“ (verbrauchte Karten). Antippen zeigt, was drin ist.' }
+  ],
+  karawane: [
+    { t: 'Die Karawane', x: 'Ab jetzt führst du <b>120 Menschen</b> nach Osten. Neben Kaelens LP zählen jetzt vier weitere Werte oben in der Leiste.' },
+    { sel: '.stat.sup', t: 'Vorräte', x: 'Essen in <b>Tagen</b>. Jeder Marschtag kostet 1. Bei 0 hungern die Menschen: Moral sinkt, Menschen sterben.' },
+    { sel: '.stat.ppl', t: 'Leute', x: 'Die Überlebenden. Hunger, verlorene Kämpfe und harte Entscheidungen kosten Menschen.' },
+    { sel: '.stat.sick', t: 'Kranke', x: 'Menschen mit Kälte-Sucht. Sie entstehen nachts in der Kälte. Rasten hilft.' },
+    { sel: '.stat.mor', t: 'Moral', x: 'Die Hoffnung der Leute. Unter 30 laufen Menschen davon. Totenwachen, Geschichten und gute Taten heben sie.' },
+    { t: 'So heilst du', x: '<b>Rast</b> an Rast-Orten heilt LP und senkt Kranke. Außerdem: <b>Salbe</b> beim Händler, <b>warme Quellen</b> unterwegs. Alles steht im Handbuch unter „?“.' }
+  ],
+  weg: [
+    { t: 'Die Weltkarte', x: 'Zwischen zwei Orten wählst du einen von <b>zwei Wegen</b>. Jeder hat zwei Stationen und kostet unterschiedlich viele Tage.' },
+    { sel: '.pin.node', t: 'Stationen', x: '<b>⚔</b> Kampf · <b>☠</b> Elite (schwer, gute Beute) · <b>✦</b> Ereignis · <b>?</b> Unbekannt · <b>⚖</b> Händler · <b>♨</b> Rast.' },
+    { sel: '#choices', t: 'Weg wählen', x: 'Hier siehst du für jeden Weg Tage und Stationen. Vergleiche die Tage mit deinen <b>Vorräten</b> oben.' }
+  ],
+  nacht: [
+    { sel: '#choices', t: 'Die Nacht', x: 'Jede Etappe endet mit dieser Wahl. <b>Weit</b>: Alle schlafen warm, aber Kaelen verliert Max-LP bis zur nächsten Rast. <b>Eng</b>: Kaelen schont sich, aber neue Kranke.' }
+  ],
+  tageslicht: [
+    { sel: '.daylight', t: 'Tageslicht', x: 'Pro Tag schaffst du <b>zwei Orte</b>. Willst du mehr sehen, bleibst du einen Tag länger – das kostet 1 Tag Vorräte. Gespräche an einem Ort sind frei.' }
+  ],
+  rast: [
+    { sel: '#ov-rest .panel', t: 'Rast', x: 'Wähle eins: <b>Heilen</b>, eine Karte <b>entfernen</b> (macht dein Deck stärker) oder – mit Odr – eine Karte <b>verbessern</b>.' }
+  ],
+  belohnung: [
+    { sel: '.reward-row', t: 'Eine neue Karte', x: 'Nach einem Sieg wählst du eine Karte oder überspringst. Weniger, aber gute Karten sind oft stärker. <b>Blauer Rand</b> = ungewöhnlich, <b>Gold</b> = selten.' }
+  ],
+  handel: [
+    { sel: '#ov-shop .panel', t: 'Händler', x: 'Bezahlt wird mit <b>Vorräten</b>. Kaufe Karten, gib schwache Karten ab oder kauf Salbe zum Heilen.' }
+  ]
+};
+
+// ---------- Text in Seiten ----------
+// Lange Szenentexte werden in Seiten geteilt: wenig Text auf einmal, „Weiter ›“ blättert.
+function paginateScene(sc, renderChoices) {
+  const t = document.getElementById('scenetext'), box = document.getElementById('choices');
+  if (!t || !box) return renderChoices();
+  const blocks = [...t.children];
+  const s = stage(), town = !!sc.pins;
+  const maxH = s.clientHeight * (town ? 0.2 : 0.3);
+  const pages = []; let cur = [], h = 0;
+  blocks.forEach(b => {
+    const bh = b.getBoundingClientRect().height + 8;
+    if (cur.length && h + bh > maxH) { pages.push(cur); cur = []; h = 0; }
+    cur.push(b); h += bh;
+  });
+  if (cur.length) pages.push(cur);
+  if (pages.length <= 1) return renderChoices();
+  let p = 0;
+  const show = () => {
+    blocks.forEach(b => { b.style.display = 'none'; });
+    pages[p].forEach(b => { b.style.display = ''; });
+    t.scrollTop = 0;
+    box.innerHTML = '';
+    if (p < pages.length - 1) {
+      if (p > 0) { const bk = document.createElement('button'); bk.className = 'btn choice small'; bk.textContent = '‹ Zurück'; bk.onclick = () => { p--; show(); }; box.appendChild(bk); }
+      const nx = document.createElement('button'); nx.className = 'btn red choice pagebtn'; nx.innerHTML = `Weiter › <span class="meta">Seite ${p + 1} von ${pages.length}</span>`;
+      nx.onclick = () => { p++; show(); }; box.appendChild(nx);
+    } else {
+      renderChoices();
+      const bk = document.createElement('button'); bk.className = 'btn choice small'; bk.textContent = '‹ Zurück'; bk.onclick = () => { p--; show(); }; box.insertBefore(bk, box.firstChild);
+    }
+  };
+  show();
+}

@@ -21,6 +21,7 @@ function topbarHTML(extra) {
       ${G.caravanActive ? '<button class="btn small" onclick="openMap()">Karte</button>' : ''}
       <button class="btn small" onclick="openDeck()">Deck ${G.deck.length}</button>
       <button class="btn small" onclick="openChronik()">Chronik</button>
+      <button class="btn small helpbtn" id="helpbtn" onclick="openHandbuch()" aria-label="Hilfe">?</button>
     </div></div>`;
 }
 
@@ -33,6 +34,7 @@ function endReveal() {
   const L = s.querySelector('.layer.kb-pan');
   if (L) { const t = getComputedStyle(L).transform; L.style.transform = t; L.classList.remove('kb-pan'); void L.offsetWidth; L.style.transition = 'transform .8s ease-out'; L.style.transform = 'none'; }
   if (r) { r.classList.add('out'); setTimeout(() => r.remove(), 600); }
+  setTimeout(() => { if (G.scene === 'skjoldvik_hub') coach('ort', TUTORIAL.ort); else if (document.querySelector('.daylight')) coach('tageslicht', TUTORIAL.tageslicht); }, 900);
 }
 function togglePeek() {
   const s = stage(); s.classList.toggle('peek');
@@ -68,7 +70,7 @@ function renderScene() {
   if (oldLayer) { const nl = s.querySelector('.layer'); nl.replaceWith(oldLayer); }
   window._pin = i => { G.answer = null; sc.pins[i].action(); };
   const box = $('choices');
-  sc.choices.forEach(ch => {
+  const renderChoices = () => sc.choices.forEach(ch => {
     const b = document.createElement('button');
     b.className = 'btn choice' + (ch.red ? ' red' : '') + (ch.done ? ' done' : '');
     b.innerHTML = `${ch.text}${ch.echo ? '<span class="echo" title="Diese Entscheidung wirkt später nach">↻ wirkt nach</span>' : ''}${ch.meta ? `<span class="meta">${ch.meta}</span>` : ''}`;
@@ -76,8 +78,21 @@ function renderScene() {
     b.onclick = () => { if (ch.disabled) return; G.lastQ = ch.text; ch.action(); };
     box.appendChild(b);
   });
+  annotateTerms($('scenetext'));
+  paginateScene(sc, renderChoices);
   const t = $('scenetext'); if (t) t.scrollTop = 0;
   startFx();
+  sceneTutorial(sc, town, reveal);
+}
+// Tutorial-Hinweise passend zur Szene (jeder nur einmal)
+function sceneTutorial(sc, town, reveal) {
+  if (COACH) return coachRestore();
+  if (reveal) return;
+  if (town && G.scene === 'skjoldvik_hub') return coach('ort', TUTORIAL.ort);
+  if (G.caravanActive) coach('karawane', TUTORIAL.karawane);
+  if (G.scene === 'weg') coach('weg', TUTORIAL.weg);
+  if (sc.title === 'Die Wärmeblase') coach('nacht', TUTORIAL.nacht);
+  if (town && document.querySelector('.daylight')) coach('tageslicht', TUTORIAL.tageslicht);
 }
 
 // ---------- Titel ----------
@@ -100,19 +115,15 @@ function showTitle() {
       <h1>URÐGRUND</h1>
       <div class="title-sub">AKT I · FLUCHT AUS DER ASCHE</div>
       <p class="title-tag">Vierzig Winter nach dem Fall der Götter. Ein Keim, ein Herz, hundertzwanzig Menschen – und tausend Kilometer Eis.</p>
-      <div class="modes">
-        <button class="mode ${selectedMode === 'story' ? 'sel' : ''}" onclick="selectedMode='story';showTitle()"><b>Story</b><span>Mildere Kämpfe und Verluste. Für die Geschichte.</span></button>
-        <button class="mode ${selectedMode === 'taktik' ? 'sel' : ''}" onclick="selectedMode='taktik';showTitle()"><b>Taktik</b><span>Volle Härte für Karawane und Deck.</span></button>
-      </div>
       <div class="choices">
         <button class="btn red" onclick="startNew()">Neues Spiel</button>
         ${save ? '<button class="btn" onclick="continueGame()">Fortsetzen</button>' : ''}
       </div>
-      <div class="title-ver">Version 1.2 · Stich &amp; Glut</div>
+      <div class="title-ver">Version 1.3 · Stich &amp; Glut</div>
     </div>`;
   startFx();
 }
-function startNew() { G = newGame(selectedMode); playProlog(); }
+function startNew() { G = newGame('story'); playProlog(); }
 function continueGame() { G = loadSave(); if (!G) return startNew(); if (G.scene === 'prolog') return playProlog(); renderScene(); }
 
 // ---------- Kampf starten (Brücke zwischen Story und Kampf) ----------

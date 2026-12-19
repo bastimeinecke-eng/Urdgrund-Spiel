@@ -19,7 +19,7 @@ function clog(msg) { if (C) { C.log.unshift(msg); if (C.log.length > 30) C.log.p
 
 // ---------- Kampfbeginn ----------
 function combatStart(cfg) {
-  const hpMult = BALANCE.hp, dmgMult = (isStory() ? 0.85 : 1) * BALANCE.dmg;
+  const hpMult = BALANCE.hp * (G.hard ? 1.15 : 1), dmgMult = (isStory() ? 0.85 : 1) * (G.hard ? 1.1 : 1) * BALANCE.dmg;
   const extra = cfg.hpBonus || 1;
   C = {
     cfg, title: cfg.title, isTraining: !!cfg.isTraining, isElite: !!cfg.isElite, isBoss: !!cfg.isBoss,
@@ -153,6 +153,7 @@ function playCard(idx, targetIdx) {
   if (typeof targetIdx === 'number' && C.enemies[targetIdx] && C.enemies[targetIdx].hp > 0) C.target = targetIdx;
   const inst = C.hand.splice(idx, 1)[0];
   const c = cardDef(inst);
+  KAMPF_HOOKS.fx({ type: 'play', inst });
   C.energy -= cardCost(c);
   const firstCard = C.played === 0;
   C.played++; C.stats.cardsPlayed++;

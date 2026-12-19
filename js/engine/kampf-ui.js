@@ -10,6 +10,7 @@ KAMPF_HOOKS.fx = ev => {
   if (!$('stage')) return;
   if (ev.type === 'hit') { const xs = ENEMY_X(C.enemies.length); spawnPop(xs[ev.i], 24, '−' + ev.v); }
   if (ev.type === 'selfdmg') spawnPop(PLAYER_X, 26, '−' + ev.v);
+  if (ev.type === 'play') setTimeout(() => playGhost(ev.inst), 0);
   if (ev.type === 'overheat') spawnPop(PLAYER_X, 18, 'Überhitzung!');
   if (ev.type === 'raub') spawnPop(70, 18, 'Vorräte geraubt!');
 };
@@ -116,6 +117,9 @@ function renderCombat() {
     ${C.hand.length && C.turn === 1 && !G.flags.dragHint ? '<div class="hint">Karten ziehen: Angriffe auf einen Gegner, alles andere nach oben</div>' : ''}`;
   startFx();
   bindDrag();
+  if (COACH) coachRestore();
+  else if (C.turn === 1) coach('kampf', TUTORIAL.kampf);
+  else if (C.debt && !(G.tut || {}).schuld) coach('schuld', [{ sel: '.tag.debt', t: 'Schuld – ein Beispiel', x: 'Du hast einen Schwur gespielt, zum Beispiel <b>„Schwur der Wacht“: 20 Schaden, Schuld 5</b>. Jetzt steht hier <b>Schuld 5</b>. Zu Beginn deines <b>nächsten</b> Zuges verlierst du 5 LP – Block schützt nicht. Starke Karten jetzt, bezahlen später.' }]);
   if (C.pending && !AUTO && !$('ov-vorschau')) openVorschau();
 }
 
@@ -218,3 +222,13 @@ const EXPLAIN = {
   verwundbar: 'Verwundbar: Das Ziel nimmt 25 % mehr Schaden. Sinkt nach jeder seiner Aktionen um 1.'
 };
 function explain(k) { toast(EXPLAIN[k]); }
+
+// Gespielte Karte: kurz groß in der Mitte, dann weg (wie in Slay the Spire)
+function playGhost(inst) {
+  const st = stage(); if (!st) return;
+  const g = document.createElement('div'); g.className = 'playghost';
+  const c = cardDef(inst);
+  g.innerHTML = cardHTML(inst, 'md') + `<div class="ghostburst t-${{ Angriff: 'atk', Block: 'blk', Fertigkeit: 'skl' }[c.type] || 'skl'}"></div>`;
+  st.appendChild(g);
+  setTimeout(() => g.remove(), 750);
+}
