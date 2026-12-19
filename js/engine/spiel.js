@@ -34,12 +34,37 @@ function endReveal() {
   const L = s.querySelector('.layer.kb-pan');
   if (L) { const t = getComputedStyle(L).transform; L.style.transform = t; L.classList.remove('kb-pan'); void L.offsetWidth; L.style.transition = 'transform .8s ease-out'; L.style.transform = 'none'; }
   if (r) { r.classList.add('out'); setTimeout(() => r.remove(), 600); }
+  fitTown();
   setTimeout(() => { if (G.scene === 'skjoldvik_hub') coach('ort', TUTORIAL.ort); else if (document.querySelector('.daylight')) coach('tageslicht', TUTORIAL.tageslicht); }, 900);
 }
 function togglePeek() {
   const s = stage(); s.classList.toggle('peek');
   const b = $('peekbtn'); if (b) b.textContent = s.classList.contains('peek') ? 'Text zeigen' : 'Bild ansehen';
+  setTimeout(fitTown, 360);
 }
+// Ortsbild und Pins gemeinsam so legen, dass alle Pins über dem Textfeld sichtbar sind.
+// Bild und Pins teilen sich ein Rechteck im Seitenverhältnis des Bildes: Pins sitzen so genau auf ihren Objekten.
+const TOWN_RATIO = 1376 / 768;
+function fitTown() {
+  const s = stage(), layer = s && s.querySelector('.layer'), box = s && s.querySelector('.pinbox');
+  if (!layer || !box || !s.classList.contains('town-view')) return;
+  const W = s.clientWidth, Hs = s.clientHeight, peek = s.classList.contains('peek');
+  const panel = s.querySelector('.scene-panel'), tb = (s.querySelector('.topbar') || { offsetHeight: 0 }).offsetHeight;
+  const bottom = peek || !panel ? Hs : panel.offsetTop - 6;
+  const ys = [...box.querySelectorAll('.pin')].map(p => parseFloat(p.style.top)).filter(v => !isNaN(v));
+  const lo = ys.length ? Math.min(...ys) : 30, hi = ys.length ? Math.max(...ys) : 60;
+  // Bild mindestens so breit wie die Bühne und hoch genug bis unter das Textfeld
+  let w = W, h = W / TOWN_RATIO;
+  if (h < bottom) { h = bottom; w = h * TOWN_RATIO; }
+  // Pins (mit Schild darüber ~ 2.4em) sollen zwischen Topbar und Textfeld liegen
+  const fs = parseFloat(getComputedStyle(s).fontSize) || 14, pad = 2.6 * fs;
+  let t = (tb + pad + bottom - 8) / 2 - ((lo + hi) / 2) * h / 100;   // Mitte der Pins in die Mitte der freien Fläche
+  t = Math.min(0, Math.max(bottom - h, t));
+  const l = (W - w) / 2;
+  [layer, box].forEach(el => Object.assign(el.style, { left: l + 'px', top: t + 'px', width: w + 'px', height: h + 'px', right: 'auto', bottom: 'auto' }));
+  box.style.transform = 'none';
+}
+window.addEventListener('resize', () => setTimeout(fitTown, 50));
 function renderScene() {
   C = null;
   const sc = (SCENES[G.scene] || SCENES.skjoldvik_hub)();
@@ -55,6 +80,7 @@ function renderScene() {
   const reveal = town && !G.seenPlace[G.scene];
   s.classList.remove('peek');
   s.classList.toggle('revealing', !!reveal);
+  s.classList.toggle('town-view', !!town);
   // Gleicher Hintergrund wie eben: Bildebene behalten statt neu zu laden (kein Flackern)
   const detail = sc.img || SCENE_IMG[G.scene];
   if (!sc.mapScene && !sc.prolog) { G.lastBg = detail && IMG_OK[detail] ? detail : sc.bg; if (sc.pins) G.lastStationBg = sc.bg; }
@@ -100,6 +126,8 @@ function renderScene() {
   paginateScene(sc, renderChoices);
   const t = $('scenetext'); if (t) t.scrollTop = 0;
   startFx();
+  if (town) { const tx = $('scenetext'); if (tx) tx.onclick = e => { if (e.target.closest('a,button,abbr,.term')) return; tx.classList.toggle('open'); fitTown(); };
+    fitTown(); requestAnimationFrame(fitTown); }
   sceneTutorial(sc, town, reveal);
 }
 // Tutorial-Hinweise passend zur Szene (jeder nur einmal)
@@ -190,7 +218,7 @@ function startFx() {
   const cv = $('fx'); if (!cv) return;
   cv.width = cv.parentElement.clientWidth; cv.height = cv.parentElement.clientHeight;
   if (fxRaf) return;
-  const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const reduce = (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) || (typeof OPT !== 'undefined' && !OPT.fx);
   const loop = () => {
     const c = $('fx');
     if (c && c.width) {

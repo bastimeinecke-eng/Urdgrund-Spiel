@@ -309,8 +309,8 @@ function openShop(key, who, intro, onClose) {
   ];
   setTimeout(() => coach('handel', TUTORIAL.handel), 50);
   const R = sh.relic && RELICS[sh.relic], P = sh.potion && POTIONS[sh.potion];
-  overlay('ov-shop', `${who} · Vorräte: ${G.supplies}`, `<p>${intro} Jeder Tag, den du hier ausgibst, fehlt auf dem Marsch.</p>
-    <div class="cardgrid">${sh.picks.map((p, i) => `<button class="pick ${p.rune ? 'is-rune' : ''}" ${sh.bought[i] || !can(priceOf(p.id)) ? 'disabled' : ''} onclick="window._buy(${i})">${cardHTML({ id: p.id, up: false, rune: p.rune }, 'md')}<div class="note" style="text-align:center">${sh.bought[i] ? 'getauscht' : priceOf(p.id) + ' Vorräte'}</div></button>`).join('')}</div>
+  overlay('ov-shop', `${who} · Vorräte: ${G.supplies}`, `<p>${intro || ''} Jeder Tag, den du hier ausgibst, fehlt auf dem Marsch.</p>
+    <div class="shopgrid"><div class="cardgrid">${sh.picks.map((p, i) => `<button class="pick ${p.rune ? 'is-rune' : ''}" ${sh.bought[i] || !can(priceOf(p.id)) ? 'disabled' : ''} onclick="window._buy(${i})">${cardHTML({ id: p.id, up: false, rune: p.rune }, 'md')}<div class="note" style="text-align:center">${sh.bought[i] ? 'getauscht' : priceOf(p.id) + ' Vorräte'}</div></button>`).join('')}</div>
     <div class="relic-list">${R ? `<button class="relic-pick" ${sh.relicBought || !can(4 + extra) ? 'disabled' : ''} onclick="window._buyRelic()"><b>Relikt: ${R.name}</b><span>${R.text}</span><em>${sh.relicBought ? 'getauscht' : (4 + extra) + ' Vorräte'}</em></button>` : ''}
-    ${P ? `<button class="relic-pick" ${sh.potionBought || !can(2) || G.potions.length >= POTION_SLOTS ? 'disabled' : ''} onclick="window._buyPotion()"><b>Trank: ${P.icon} ${P.name}</b><span>${P.text}</span><em>${sh.potionBought ? 'getauscht' : G.potions.length >= POTION_SLOTS ? 'kein Platz' : '2 Vorräte'}</em></button>` : ''}</div>`, btns, true);
+    ${P ? `<button class="relic-pick" ${sh.potionBought || !can(2) || G.potions.length >= POTION_SLOTS ? 'disabled' : ''} onclick="window._buyPotion()"><b>Trank: ${P.icon} ${P.name}</b><span>${P.text}</span><em>${sh.potionBought ? 'getauscht' : G.potions.length >= POTION_SLOTS ? 'kein Platz' : '2 Vorräte'}</em></button>` : ''}</div></div>`, btns, true);
 }

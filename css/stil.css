@@ -182,7 +182,7 @@ button { font: inherit; color: inherit; }
 
 /* Weltkarte */
 .mapwrap { display: grid; grid-template-columns: minmax(0, 1fr) 15em; gap: .6em; min-height: 0; flex: 1; }
-.mapvp { position: relative; overflow: hidden; border: 2px solid #6e5536; border-radius: 4px; background: #1a1510; cursor: grab; touch-action: none; min-height: 12em; }
+.mapvp { position: relative; overflow: hidden; border: 2px solid #6e5536; border-radius: 4px; background: #d9ccb0; cursor: grab; touch-action: none; min-height: 12em; }
 .mapstage { position: absolute; left: 0; top: 0; width: 1376px; height: 768px; transform-origin: 0 0; }
 .mapstage img { width: 1376px; height: 768px; display: block; pointer-events: none; }
 .mapstage svg { position: absolute; inset: 0; width: 1376px; height: 768px; pointer-events: none; }

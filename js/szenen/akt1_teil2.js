@@ -308,13 +308,14 @@ Object.assign(SCENES, {
     if (G.flags.gerste) hooks.push('In Káris Beutel: zwei Hände voll Gerste aus der Mulde. Niemand weiß, ob sie noch keimt.');
     if (G.flags.ylva_kind) hooks.push('Vor Ylvas Sattel reitet ein Vanen-Mädchen, das sie gegen Hrimnirs Befehl mitgenommen hat.');
     if (G.flags.ylva_loki) hooks.push('Auch Ylva steht jetzt in Lokis Schuldbuch.');
+    if (!G.flags.totenliste1) setTimeout(() => { if (G.scene === 'akt1_ende' && !G.flags.totenliste1) openTotenliste(); }, 700);
     return { bg: 'spiegelsee', portrait: 'runa', kicker: `ENDE AKT I · TAG ${G.day} · ${G.km} KM`, title: 'Der Weg ins Niemandsland',
       html: `<p>Der Schildwall bricht. Verðandi weicht ohne Panik hinter das Panzerglas der Herz-Kuppel zurück; schwere Riegel schnappen ein. Eure Karawane jagt über den Kraterrand ostwärts, hinaus nach Vígríðr, ins Niemandsland.</p>
         <div class="summary"><div><b>${G.survivors}</b>Überlebende</div><div><b>${G.flags.defection || 0}</b>Überläufer</div><div><b>${G.sick}</b>Kranke</div><div><b>${G.morale}</b>Moral</div><div><b>${G.deck.length}</b>Karten im Deck</div><div><b>${G.relics.length}</b>Relikte</div></div>
         <p>${hooks.join('<br>')}</p>
         <p class="zs-intro">Am Kraterrand steckt ein Pfeil im Schnee, mit rotem Tuch. Darum gewickelt ist eine Karte des Weges nach Osten. Um einen Ort ist ein Kreis gezogen: den Wurzelschrein. Die Schrift ist Hrimnirs. Jemand hat ihm verraten, wohin ihr wollt.</p>
         <p><em>Fortsetzung: Akt II – Der Bruch des Fadens.</em></p>`,
-      choices: [{ text: 'Weltkarte ansehen', action: () => openMap() }, { text: 'Neues Spiel', red: true, action: () => showTitle() }] };
+      choices: [{ text: 'Die Toten nennen', action: () => openTotenliste() }, { text: 'Weltkarte ansehen', action: () => openMap() }, { text: 'Neues Spiel', red: true, action: () => showTitle() }] };
   },
 
   verblassen: () => ({ bg: 'raid', portrait: 'keim', kicker: 'ENDE', title: 'Das Verblassen',
@@ -389,4 +390,24 @@ function nightDone(weit) {
   if (G.survivors <= 0) return go('verblassen');
   G.arrival = { i, lines: [weit ? 'Die Wärmeblase war weit: alle schliefen warm.' : 'Die Blase blieb eng: am Rand froren die Menschen.'].concat(lines) };
   go('ankunft');
+}
+
+// Totenliste am Akt-Ende: Stille, Namen, ein Bild (wie die Rast nach einer Schlacht in Banner Saga)
+function totenNamen() {
+  const n = [{ name: 'Torvald', was: 'Speerträger von Skjoldvik. Fiel am Tor, am ersten Tag.' }];
+  if (G.flags.ragna_tot) n.push({ name: 'Ragna', was: 'Fiel an der Kluft-Brücke. Grauhuf zieht weiter.' });
+  if (G.flags.zurueckgelassen) n.push({ name: `${G.flags.zurueckgelassen} Kranke`, was: 'Am Nebel-Kamm zurückgelassen. Niemand weiß, wie lange sie durchhielten.' });
+  return n;
+}
+function openTotenliste() {
+  G.flags.totenliste1 = true; saveGame();
+  const ohne = (G.log && G.log.dead) || 0, d = document.createElement('div');
+  d.className = 'totenliste'; d.id = 'totenliste';
+  d.innerHTML = `<img class="bg-img" src="assets/szenen/sp_ende.jpg" alt="" onerror="this.remove()"><div class="tl-shade"></div>
+    <div class="tl-body"><div class="tl-k">Akt I · Die Toten</div>
+      ${totenNamen().map((t, i) => `<div class="tl-name" style="animation-delay:${0.8 + i * 1.1}s">${t.name}<span>${t.was}</span></div>`).join('')}
+      ${ohne ? `<div class="tl-rest" style="animation-delay:${0.8 + totenNamen().length * 1.1}s">und ${ohne} weitere, deren Namen nur ihre Familien tragen.</div>` : ''}
+      <div class="tl-tap" style="animation-delay:${1.6 + totenNamen().length * 1.1}s">Tippen zum Weitergehen</div></div>`;
+  d.onclick = () => { d.classList.add('out'); setTimeout(() => d.remove(), 700); };
+  stage().appendChild(d);
 }

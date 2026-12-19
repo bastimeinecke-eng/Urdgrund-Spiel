@@ -153,7 +153,7 @@ Object.assign(SCENES, {
   winter_karte: () => {
     const W = G.winter, opts = W.floors[W.floor];
     const strip = W.floors.map((fl, i) => `<span class="${i < W.floor ? 'done' : i === W.floor ? 'now' : ''} ${fl[0].t === 'boss' ? 'boss' : ''}">${i < W.floor ? (WINTER_TYPES[W.picked[i]] || {}).icon || '·' : i === W.floor ? '◆' : fl[0].t === 'boss' ? '♛' : i + 1}</span>`).join('');
-    return { bg: W.floor > 6 ? 'nebelkamm' : 'marsch', portrait: G.companions[0] || 'kaelen', kicker: `WINTERLAUF · ETAPPE ${W.floor + 1} VON ${WINTER_FLOORS}${W.stufe ? ' · STUFE ' + W.stufe : ''}`, title: 'Der Weg durch den Winter',
+    return { bg: ['kluft', 'kluft', 'vindheimr', 'vindheimr', 'marsch', 'marsch', 'nebelkamm', 'nebelkamm', 'marsch', 'nida', 'spiegelsee', 'spiegelsee'][W.floor] || 'marsch', portrait: G.companions[0] || 'kaelen', kicker: `WINTERLAUF · ETAPPE ${W.floor + 1} VON ${WINTER_FLOORS}${W.stufe ? ' · STUFE ' + W.stufe : ''}`, title: 'Der Weg durch den Winter',
       html: `<div class="winter-strip">${strip}</div><p>LP ${G.hp}/${maxHpEff()} · Vorräte ${G.supplies} · Deck ${G.deck.length} · Relikte ${G.relics.length} · Tränke ${G.potions.length}/${POTION_SLOTS}</p>
         <p class="note boss-note">♛ Am Ende wartet: <strong>${WINTER_FIGHTS.boss[0].t}</strong> – zwei Phasen, dazu ein Klingen-Automat.</p><p>Wohin führst du die kleine Schar?</p>`,
       choices: opts.map((n, i) => ({ text: `${WINTER_TYPES[n.t].icon} ${WINTER_TYPES[n.t].label}`, red: i === 0, meta: n.t === 'elite' ? 'harter Kampf · garantiert ein Relikt' : n.t === 'kampf' ? 'Kartenbelohnung, 2 Vorräte' : n.t === 'haendler' ? 'Karten, Relikt, Trank, Karte abgeben' : n.t === 'rast' ? 'heilen oder verbessern' : n.t === 'boss' ? 'Schlusskampf' : 'ein Ereignis',
@@ -161,7 +161,7 @@ Object.assign(SCENES, {
   },
   winter_ereignis: () => { const ev = WINTER_EVENTS[G.winter.ev]; return { bg: 'marsch', portrait: G.companions[0] || 'kaelen', kicker: '? · UNBEKANNT', title: ev.title, html: ev.html, choices: ev.choices() }; },
   winter_haendler: () => ({ bg: 'hrafnvik', portrait: 'soren', kicker: '⚖ HÄNDLER', title: 'Ein Tauschplatz im Schnee', html: '<p>Zwei Schlitten, ein Feuer, eine Waage. Hier wird nicht gefeilscht, hier wird gewogen.</p>',
-    choices: [{ text: 'Handeln', red: true, action: () => openShop('winter' + G.winter.floor, 'Händler im Schnee', null, () => renderScene()) }, { text: 'Weiterziehen', action: () => winterNext() }] }),
+    choices: [{ text: 'Handeln', red: true, action: () => openShop('winter' + G.winter.floor, 'Händler im Schnee', 'Zwei Schlitten, ein Feuer, eine Waage.', () => renderScene()) }, { text: 'Weiterziehen', action: () => winterNext() }] }),
   winter_ende: () => {
     const W = G.winter, won = !!W.won, m = metaLoad();
     if (!W.closed) {

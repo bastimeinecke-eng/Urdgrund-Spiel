@@ -29,6 +29,7 @@ function prologShot() {
 }
 function prologNext() {
   if (!PRO) return;
+  if (!$('cinetext')) { clearTimeout(PRO.timer); PRO = null; return; }   // Prolog wurde verlassen
   clearTimeout(PRO.timer);
   const sh = PROLOG[PRO.shot];
   PRO.line++;

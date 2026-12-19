@@ -52,11 +52,11 @@ function randomPotion() { const ks = Object.keys(POTIONS).filter(k => !POTIONS[k
 // Beute nach dem Sieg: Elite garantiert ein Relikt, Tränke mit steigender Chance
 function rollLoot(kind) {
   const loot = [];
-  if (kind === 'elite') { const r = randomRelic(rollRelicTier()) || randomRelic(['common', 'uncommon', 'rare']); if (r && gainRelic(r)) loot.push({ t: 'Relikt', name: RELICS[r].name, text: RELICS[r].text, cls: 'relic' }); }
+  if (kind === 'elite') { const r = randomRelic(rollRelicTier()) || randomRelic(['common', 'uncommon', 'rare']); if (r && gainRelic(r)) loot.push({ t: 'Relikt', name: RELICS[r].name, text: RELICS[r].text, cls: 'l-relic' }); }
   if (kind !== 'boss') {
     if (rnd() * 100 < (G.potionChance || 40) + (kind === 'elite' ? 20 : 0)) {
       const p = randomPotion();
-      if (gainPotion(p)) loot.push({ t: 'Trank', name: POTIONS[p].name, text: POTIONS[p].text, cls: 'potion' });
+      if (gainPotion(p)) loot.push({ t: 'Trank', name: POTIONS[p].name, text: POTIONS[p].text, cls: 'l-potion' });
       G.potionChance = Math.max(10, (G.potionChance || 40) - 10);
     } else G.potionChance = Math.min(90, (G.potionChance || 40) + 10);
   }
@@ -195,10 +195,13 @@ function openMap() {
   setTimeout(mapCenter, 20);
   mapInfo((MAP_NODES.find(n => n.actOrder === st) || MAP_NODES[0]).id);
 }
-function mapApply() { const m = $('mapstage'); if (m) m.style.transform = `translate(${mapX}px,${mapY}px) scale(${mapS})`; }
-function mapZoom(f) { mapS = Math.max(.3, Math.min(2.2, mapS * f)); mapApply(); }
+// Karte nie aus dem Bild schieben: ist sie größer als das Fenster, bleibt der Rand am Rand; ist sie kleiner, sitzt sie mittig
+function mapClamp() { const vp = $('mapvp'); if (!vp) return; const W = 1376 * mapS, H = 768 * mapS, vw = vp.clientWidth, vh = vp.clientHeight;
+  mapX = W > vw ? Math.min(0, Math.max(vw - W, mapX)) : (vw - W) / 2; mapY = H > vh ? Math.min(0, Math.max(vh - H, mapY)) : (vh - H) / 2; }
+function mapApply() { mapClamp(); const m = $('mapstage'); if (m) m.style.transform = `translate(${mapX}px,${mapY}px) scale(${mapS})`; }
+function mapZoom(f) { const vp = $('mapvp'); const fit = vp ? Math.min(vp.clientWidth / 1376, vp.clientHeight / 768) : .3; mapS = Math.max(fit, Math.min(2.2, mapS * f)); mapApply(); }
 function mapCenter() { const vp = $('mapvp'); if (!vp) return; const n = MAP_NODES.find(x => x.actOrder === G.station) || MAP_NODES[0];
-  mapS = Math.max(.35, Math.min(1, vp.clientWidth / 900)); mapX = vp.clientWidth / 2 - n.x * mapS; mapY = vp.clientHeight / 2 - n.y * mapS; mapApply(); }
+  mapS = Math.max(vp.clientWidth / 1376, vp.clientHeight / 768, Math.min(1, vp.clientWidth / 900)); mapX = vp.clientWidth / 2 - n.x * mapS; mapY = vp.clientHeight / 2 - n.y * mapS; mapApply(); }
 function mapInfo(id) {
   const n = MAP_NODES.find(x => x.id === id), seen = n.actOrder <= G.station;
   $('mapside').innerHTML = `<div class="kicker">${n.actOrder === G.station ? 'AKTUELLER STANDORT' : seen ? 'BEREIST' : 'LEGENDE'}</div><div class="h">${n.name}</div>

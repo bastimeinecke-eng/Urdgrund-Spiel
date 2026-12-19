@@ -140,13 +140,29 @@ const HANDBUCH = [
     <li><b>Ballast</b> sind schlechte Karten (Hunger, Zweifel …), die dein Deck verstopfen. Entferne sie bei einer Rast oder beim Händler.</li>
     <li><b>Verbessern</b> (bei Rast mit Odr, an Ambossen) macht eine Karte stärker.</li>
     <li>Ein kleines Deck mit guten Karten ist oft stärker als ein großes.</li></ul>` },
-  { id: 'begriffe', t: 'Begriffe', html: '' }
+  { id: 'begriffe', t: 'Begriffe', html: '' },
+  { id: 'optionen', t: 'Einstellungen', html: '' }
 ];
+// Einstellungen gelten für dieses Gerät, nicht für den Spielstand
+const OPT = (() => { try { return Object.assign({ text: 1, fx: true, tempo: 1 }, JSON.parse(localStorage.getItem('urdgrund_opt') || '{}')); } catch (e) { return { text: 1, fx: true, tempo: 1 }; } })();
+function applyOpt() {
+  document.documentElement.style.setProperty('--ts', OPT.text);
+  document.documentElement.style.setProperty('--tempo', OPT.tempo);
+  document.body.classList.toggle('nofx', !OPT.fx);
+}
+function setOpt(k, v) { OPT[k] = v; try { localStorage.setItem('urdgrund_opt', JSON.stringify(OPT)); } catch (e) {} applyOpt(); openHandbuch('optionen'); }
+function optionenHTML() {
+  const row = (label, k, vals) => `<div class="optrow"><span>${label}</span><span class="optbtns">${vals.map(([v, t]) => `<button class="btn small ${OPT[k] === v ? 'red' : ''}" onclick="setOpt('${k}', ${JSON.stringify(v)})">${t}</button>`).join('')}</span></div>`;
+  return row('Textgröße', 'text', [[1, 'Normal'], [1.15, 'Groß'], [1.3, 'Sehr groß']])
+    + row('Bewegung (Schnee, Kamerafahrt, Wackeln)', 'fx', [[true, 'An'], [false, 'Aus']])
+    + '<p class="note">Gilt nur auf diesem Gerät.</p>';
+}
+applyOpt();
 function openHandbuch(tab) {
   tab = tab || 'start';
   const list = HANDBUCH.map(h => `<button class="btn small ${h.id === tab ? 'red' : ''}" onclick="openHandbuch('${h.id}')">${h.t}</button>`).join('');
   const sec = HANDBUCH.find(h => h.id === tab);
-  const body = tab === 'begriffe'
+  const body = tab === 'optionen' ? optionenHTML() : tab === 'begriffe'
     ? Object.values(LEXIKON).map(t => `<details class="lexitem"><summary><b>${t.name}</b> – ${t.kurz}</summary>${t.lang ? `<p>${t.lang}</p>` : ''}</details>`).join('')
     : sec.html;
   closeOverlay('ov-help');

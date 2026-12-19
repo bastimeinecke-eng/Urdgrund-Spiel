@@ -60,12 +60,12 @@ function slash(xPct, yPct) {
 }
 // Kampf-Hintergrund: das Bild des Ortes, an dem gekämpft wird (sonst die alte Zeichnung)
 function combatBg(mood) {
-  const keys = [G.lastBg, G.lastStationBg].filter(Boolean);
+  const keys = [G.lastBg, G.lastStationBg].filter(Boolean).map(x => BG_ALIAS[x] || x).concat(C.isBoss ? ['spiegelsee'] : [], ['prolog3']);
   const k = keys.find(x => IMG_OK[x]);
   if (k) return `<img class="bg-img" src="assets/szenen/${k}.jpg" alt=""><div class="combat-shade"></div>`;
   return bgSnowBattleSVG(mood);
 }
-function bigShake() { const st = stage(); st.classList.remove('shake-big'); void st.offsetWidth; st.classList.add('shake-big'); setTimeout(() => st.classList.remove('shake-big'), 450); }
+function bigShake() { if (typeof OPT !== 'undefined' && !OPT.fx) return; const st = stage(); st.classList.remove('shake-big'); void st.offsetWidth; st.classList.add('shake-big'); setTimeout(() => st.classList.remove('shake-big'), 450); }
 function keyFlash() { const f = document.createElement('div'); f.className = 'keyflash'; stage().appendChild(f); setTimeout(() => f.remove(), 700); }
 function banner(t) { const b = document.createElement('div'); b.className = 'phase-banner'; b.textContent = t; stage().appendChild(b); setTimeout(() => b.remove(), 2600); }
 function spawnPop(xPct, yPct, txt, cls) {
@@ -124,6 +124,30 @@ function potionUI(i) {
 }
 const needsTarget = c => (c.type === 'Angriff' && !c.aoe) || !!c.cut;
 
+
+// Status-Symbole: kleine Stich-Zeichen statt Wörter (antippen erklärt)
+const ICO = {
+  blk: '<path d="M8 1.5 L14 3.5 V8 C14 11.5 11 13.8 8 14.8 C5 13.8 2 11.5 2 8 V3.5 Z"/>',
+  stn: '<path d="M8 1.5 L14 6 L11.5 14 H4.5 L2 6 Z"/><path d="M2 6 H14 M8 1.5 L6 6 L8 14 M8 1.5 L10 6 L8 14" stroke-width="1"/>',
+  debt: '<path d="M8 2 V14 M4 14 H12 M2.5 5 H13.5"/><path d="M2.5 5 L1 9.5 H4 Z M13.5 5 L12 9.5 H15 Z"/>',
+  heat: '<path d="M8 1.5 C11 5 12.5 7 12.5 10 A4.5 4.5 0 0 1 3.5 10 C3.5 7.5 5 6.5 6 4.5 C6.5 6.5 7.5 7 8 7 C8.2 5 8 3.5 8 1.5 Z"/>',
+  stein: '<path d="M1 14 L6 4 L9 9 L11 6 L15 14 Z"/>',
+  mut: '<path d="M3 13 L13 3 M9.5 3 H13 V6.5 M3 9 L7 13"/>',
+  ruhe: '<circle cx="8" cy="8" r="5.5"/><circle cx="8" cy="8" r="1.5"/>',
+  weak: '<path d="M2 14 L6.5 9.5 M8.5 7.5 L14 2 M5 6 L10 11"/>',
+  vul: '<path d="M8 1.5 L14 3.5 V8 C14 11.5 11 13.8 8 14.8 C5 13.8 2 11.5 2 8 V3.5 Z"/><path d="M8 3 L6.5 7 L9.5 8.5 L7.5 13" stroke-width="1.2"/>',
+  frost: '<path d="M8 1 V15 M2 4.5 L14 11.5 M2 11.5 L14 4.5 M6 2.5 L8 4 L10 2.5 M6 13.5 L8 12 L10 13.5"/>',
+  faden: '<rect x="4" y="2" width="8" height="12" rx="1.5"/><path d="M4 5 H12 M4 8 H12 M4 11 H12" stroke-width="1"/>',
+  oath: '<path d="M8 1.5 V11 M5 11 H11 M8 11 V14.5"/><path d="M5.5 4 H10.5" stroke-width="1"/>',
+  trait: '<path d="M8 1.5 L9.8 6 L14.5 6.2 L10.8 9.2 L12 14 L8 11.3 L4 14 L5.2 9.2 L1.5 6.2 L6.2 6 Z"/>',
+  pet: '<path d="M2 14 H14 L12 6 L8 3 L4 6 Z"/><path d="M5 9 H11" stroke-width="1"/>',
+  power: '<path d="M8 1 L9.5 6.5 L15 8 L9.5 9.5 L8 15 L6.5 9.5 L1 8 L6.5 6.5 Z"/>'
+};
+function ico(k) { return `<svg class="ico" viewBox="0 0 16 16" aria-hidden="true">${ICO[k]}</svg>`; }
+// Ein Status-Chip: Symbol + Zahl. Der Name steht im Tooltip und kommt beim Antippen.
+function chip(cls, k, n, what, label) {
+  return `<span class="tag st ${cls}" title="${label}" aria-label="${label}" onclick="event.stopPropagation();${what}">${ico(k)}${n === '' ? '' : `<b>${n}</b>`}</span>`;
+}
 function renderCombat() {
   if (!C || DRAG) return;
   const s = stage();
@@ -157,16 +181,16 @@ function renderCombat() {
         <div class="bar"><div class="fillr" style="width:${Math.max(0, G.hp / maxHpEff() * 100)}%"></div><div class="lbl">${G.hp} / ${maxHpEff()}</div></div></div>
       <div class="tags">
         ${incoming ? `<span class="tag ${net ? 'vul' : 'blk'}">${net ? '−' + net + ' droht' : 'geblockt'}</span>` : ''}
-        ${C.stoneBlock ? `<span class="tag stn" onclick="explain('steinblock')">Stein-Block ${C.stoneBlock}</span>` : ''}
-        ${C.debt ? `<span class="tag debt" onclick="explain('schuld')">Schuld ${C.debt}</span>` : ''}
-        <span class="tag heat" onclick="explain('hitze')">Hitze ${pips(C.heat, 6)}</span>
-        ${G.companions.includes('bror') || C.stone ? `<span class="tag stn" onclick="explain('stein')">Stein ${pips(C.stone, 4)}</span>` : ''}
-        ${C.petrified ? '<span class="tag pet">Versteinert</span>' : ''}${C.petrifyNext ? '<span class="tag pet">Bald versteinert</span>' : ''}
-        ${C.oath ? `<span class="tag heat">Angriffe +${C.oath}</span>` : ''}
-        ${C.mut ? `<span class="tag mut" onclick="explain('mut')">Mut ${C.mut}</span>` : ''}${C.ruhe ? `<span class="tag blk" onclick="explain('ruhe')">Ruhe ${C.ruhe}</span>` : ''}
-        ${C.weak ? `<span class="tag weak" onclick="explain('schwaeche')">Schwäche ${C.weak}</span>` : ''}${C.vuln ? `<span class="tag vul" onclick="explain('verwundbar')">Verwundbar ${C.vuln}</span>` : ''}
-        ${C.frost ? `<span class="tag frost" onclick="explain('frost')">Frost ${C.frost}</span>` : ''}${C.drawMalus ? `<span class="tag weak" onclick="explain('faden')">Faden ${C.drawMalus}</span>` : ''}
-        ${Object.keys(C.powers).map(k => `<span class="tag power" onclick="explainPower('${k}')">✦ ${powerName(k)}${C.powers[k] > 1 ? ' ×' + C.powers[k] : ''}</span>`).join('')}
+        ${C.stoneBlock ? chip('stn', 'stn', C.stoneBlock, "explain('steinblock')", 'Stein-Block ' + C.stoneBlock) : ''}
+        ${C.debt ? chip('debt', 'debt', C.debt, "explain('schuld')", 'Schuld ' + C.debt) : ''}
+        <span class="tag st heat" title="Hitze ${C.heat}" aria-label="Hitze ${C.heat}" onclick="explain('hitze')">${ico('heat')}${pips(C.heat, 6)}</span>
+        ${G.companions.includes('bror') || C.stone ? `<span class="tag st stn" title="Stein ${C.stone} von 4" aria-label="Stein ${C.stone} von 4" onclick="explain('stein')">${ico('stein')}${pips(C.stone, 4)}</span>` : ''}
+        ${C.petrified ? chip('pet', 'pet', '', "explain('stein')", 'Versteinert') : ''}${C.petrifyNext ? chip('pet soon', 'pet', '!', "explain('stein')", 'Im nächsten Zug versteinert') : ''}
+        ${C.oath ? chip('heat', 'oath', '+' + C.oath, "toast('Deine Angriffe in diesem Zug: +" + C.oath + " Schaden')", 'Angriffe +' + C.oath) : ''}
+        ${C.mut ? chip('mut', 'mut', C.mut, "explain('mut')", 'Mut ' + C.mut) : ''}${C.ruhe ? chip('blk', 'ruhe', C.ruhe, "explain('ruhe')", 'Ruhe ' + C.ruhe) : ''}
+        ${C.weak ? chip('weak', 'weak', C.weak, "explain('schwaeche')", 'Schwäche ' + C.weak) : ''}${C.vuln ? chip('vul', 'vul', C.vuln, "explain('verwundbar')", 'Verwundbar ' + C.vuln) : ''}
+        ${C.frost ? chip('frost', 'frost', C.frost, "explain('frost')", 'Frost ' + C.frost) : ''}${C.drawMalus ? chip('weak', 'faden', C.drawMalus, "explain('faden')", 'Faden ' + C.drawMalus) : ''}
+        ${Object.keys(C.powers).map(k => chip('power', 'power', C.powers[k] > 1 ? C.powers[k] : '', `explainPower('${k}')`, powerName(k)) .replace('</span>', `<em>${powerName(k)}</em></span>`)).join('')}
       </div>
     </div>
 
@@ -180,7 +204,7 @@ function renderCombat() {
         <div class="hpbox" data-enemy="${i}" style="left:${x}%;top:51%" onclick="enemyInfo(${i})">
           <div class="hpname"><span>${e.name}</span>${pd ? `<span style="color:var(--gold)">${pd >= e.hp ? 'tödlich' : '−' + pd}</span>` : ''}</div>
           <div class="bar"><div class="fillr" style="width:${e.hp / e.maxHp * 100}%"></div>${pd ? `<div class="prev" style="left:${(e.hp - pd) / e.maxHp * 100}%;width:${pd / e.maxHp * 100}%"></div>` : ''}<div class="lbl">${e.hp}/${e.maxHp}</div></div>
-          <div class="tags">${e.block ? `<span class="tag blk">Block ${e.block}</span>` : ''}${e.vuln ? `<span class="tag vul" onclick="event.stopPropagation();explain('verwundbar')">Verwundbar ${e.vuln}</span>` : ''}${e.weak ? `<span class="tag weak" onclick="event.stopPropagation();explain('schwaeche')">Schwäche ${e.weak}</span>` : ''}${e.frost ? `<span class="tag frost" onclick="event.stopPropagation();explain('frost')">Frost ${e.frost}</span>` : ''}${e.mut ? `<span class="tag mut" onclick="event.stopPropagation();explain('mut')">Mut ${e.mut}</span>` : ''}${e.trait ? `<span class="tag trait" onclick="event.stopPropagation();toast('${(e.traitText || '').replace(/'/g, '’')}')">${{ raub: 'Raub', wut: 'Wut', auge: 'Adlerauge' }[e.trait] || 'Eigenart'}</span>` : ''}${e.phase2 ? `<span class="tag trait">Phase ${e.phase}/2</span>` : ''}</div>
+          <div class="tags">${e.block ? chip('blk', 'blk', e.block, "explain('block')", 'Block ' + e.block) : ''}${e.vuln ? chip('vul', 'vul', e.vuln, "explain('verwundbar')", 'Verwundbar ' + e.vuln) : ''}${e.weak ? chip('weak', 'weak', e.weak, "explain('schwaeche')", 'Schwäche ' + e.weak) : ''}${e.frost ? chip('frost', 'frost', e.frost, "explain('frost')", 'Frost ' + e.frost) : ''}${e.mut ? chip('mut', 'mut', e.mut, "explain('mut')", 'Mut ' + e.mut) : ''}${e.trait ? chip('trait', 'trait', '', `toast('${(e.traitText || '').replace(/'/g, '’')}')`, { raub: 'Raub', wut: 'Wut', auge: 'Adlerauge' }[e.trait] || 'Eigenart') : ''}${e.phase2 ? chip('trait', 'trait', e.phase + '/2', "toast('Phase 2 beginnt bei halber Lebenskraft.')", 'Phase ' + e.phase + '/2') : ''}</div>
         </div>` : ''}`;
     }).join('')}
 
@@ -308,6 +332,7 @@ const EXPLAIN = {
   hitze: 'Hitze: Endet dein Zug bei 5 oder mehr, überhitzt der Funke: −2 Max-LP bis zur nächsten Rast. Manche Funke-Karten werden ab Hitze 4 stärker. Wärmeblase, Funke dämpfen und Funke entfesseln senken die Hitze.',
   stein: 'Stein: Jede Wache-Karte gibt +1. Bei 4 bist du im nächsten Zug versteinert: keine Angriffe, aber 10 Stein-Block.',
   steinblock: 'Stein-Block verfällt nicht am Zugende. Er wird nach deinem normalen Block verbraucht.',
+  block: 'Block: fängt Schaden ab, bevor er die Lebenskraft trifft. Verfällt zu Beginn des eigenen Zuges.',
   verwundbar: 'Verwundbar: Das Ziel nimmt 25 % mehr Schaden. Sinkt nach jeder seiner Aktionen um 1.'
 };
 function explain(k) { toast(EXPLAIN[k]); }

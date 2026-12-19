@@ -286,7 +286,7 @@
 .loot { display: flex; gap: .6em; justify-content: center; flex-wrap: wrap; margin: .2em 0 .4em; }
 .loot-item { font: 600 .78em var(--body, serif); padding: .3em .7em; border: 1px solid #8a6a3a; background: rgba(20,14,8,.9); color: #f3e3c4; border-radius: 4px; animation: dealin .5s both; }
 .loot-item i { display: block; font-style: normal; font-weight: 400; font-size: .9em; color: #cdb892; }
-.loot-item.relic { border-color: #ffd36a; } .loot-item.potion { border-color: #7ec8f0; }
+.loot-item.l-relic { border-color: #ffd36a; } .loot-item.l-potion { border-color: #7ec8f0; }
 .relic-row, .relic-list { display: flex; gap: .6em; flex-wrap: wrap; justify-content: center; margin: .5em 0; }
 .relic-pick { display: flex; flex-direction: column; gap: .2em; max-width: 15em; text-align: left; padding: .6em .8em; background: rgba(25,18,10,.95); border: 1px solid #b08a4a; color: #f3e3c4; border-radius: 5px; cursor: pointer; font: inherit; }
 .relic-pick b { color: #ffd36a; } .relic-pick span { font-size: .85em; } .relic-pick em { font-style: normal; font-size: .8em; color: #cdb892; }
@@ -325,3 +325,62 @@
   border: 2px solid #2a2118; outline: 1px solid rgba(232,216,176,.55); outline-offset: 2px; box-shadow: 0 6px 18px rgba(0,0,0,.6); background: #efe8da; }
 .actor .spr.hat-bild > svg { visibility: hidden; }
 .actor.dead .gegner-bild { filter: grayscale(1) brightness(.5); }
+
+/* ===== UX 2.0: Status-Symbole statt Wörter ===== */
+.tag.st { display: inline-flex; align-items: center; gap: .2em; padding: .1em .35em .1em .25em; border-radius: 1em; font-size: .72em; line-height: 1.2; cursor: pointer; min-height: 1.6em; }
+.tag.st .ico { width: 1.15em; height: 1.15em; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linejoin: round; stroke-linecap: round; flex: none; }
+.tag.st b { font-weight: 800; font-variant-numeric: tabular-nums; }
+.tag.st em { font-style: normal; font-weight: 600; font-size: .9em; max-width: 7em; overflow: hidden; text-overflow: ellipsis; }
+.tag.st .pips { margin-left: .1em; }
+.tag.st.pet.soon { animation: petpulse 1.2s ease-in-out infinite; }
+@keyframes petpulse { 50% { box-shadow: 0 0 0 3px rgba(159,176,187,.45); } }
+.hpbox .tags { gap: .2em; max-width: 15em; }
+/* Hand: auf kurzen Bildschirmen etwas größer und weiter oben, damit Name und Kosten lesbar sind */
+@media (max-height: 520px) {
+  .hand { bottom: -.4em; }
+  .hand .cardslot:not(.sel) { transform: translateY(var(--yd)) rotate(var(--rot)) scale(1.12); }
+  .cardslot.sel { transform: translateY(-4.4em) scale(1.65) !important; }
+}
+/* Namen lesbar auf hellem Stich: kleines Papierschild statt Schatten */
+.hpbox .hpname span:first-child { background: rgba(22,16,11,.82); color: #f3ead6; padding: .05em .45em; border-radius: 2px; text-shadow: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+.combat-layer .bg-img { filter: saturate(.75) contrast(1.05) brightness(.96); }
+/* Orte: Bild + Pins über dem Textfeld (Lage rechnet fitTown). Auf kurzen Bildschirmen wird das Textfeld zum Band. */
+#stage.town-view > .layer { inset: auto; }
+#stage.town-view .peekbtn { bottom: auto; top: 2.6em; }
+@media (max-height: 520px) {
+  .scene-panel.town { max-height: 34%; padding: .45em .7em; gap: .7em; }
+  .scene-panel.town .portrait { width: 3.2em; height: 3.2em; }
+  .scene-panel.town .kicker { font-size: .62em; }
+  .scene-panel.town .h { font-size: 1.05em; }
+  .scene-panel.town .text { font-size: .8em; line-height: 1.35; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; cursor: pointer; }
+  .scene-panel.town .text.open { -webkit-line-clamp: unset; display: block; max-height: 9em; overflow-y: auto; }
+  .scene-panel.town .choices .btn .meta { display: none; }
+}
+/* Einstellungen */
+.optrow { display: flex; justify-content: space-between; align-items: center; gap: 1em; padding: .5em 0; border-bottom: 1px solid rgba(110,85,54,.3); }
+.optbtns { display: flex; gap: .4em; flex-wrap: wrap; }
+body.nofx .layer.kb-pan, body.nofx .shake-big, body.nofx #stage.shake, body.nofx .keyflash { animation: none !important; }
+body.nofx .scene-panel { transition: none; }
+/* Textgröße aus den Einstellungen: nur Lesetext, nicht das Layout */
+.scene-panel .text, .scene-panel .choices, .overlay > .panel .ov-body { font-size: calc(1em * var(--ts, 1)); }
+/* Totenliste */
+.totenliste { position: absolute; inset: 0; z-index: 300; background: #0c0a08; display: flex; align-items: center; justify-content: center; animation: tlin 1.2s both; cursor: pointer; }
+.totenliste .bg-img { filter: grayscale(1) brightness(.35) contrast(1.1); }
+.totenliste .tl-shade { position: absolute; inset: 0; background: radial-gradient(ellipse at 50% 50%, rgba(12,10,8,.35), rgba(12,10,8,.9)); }
+.totenliste .tl-body { position: relative; text-align: center; color: #efe4cc; font-family: var(--title); max-width: 34em; padding: 1em; }
+.tl-k { font-size: .75em; letter-spacing: .4em; text-transform: uppercase; color: #c9a66b; margin-bottom: 1.6em; }
+.tl-name { font-size: 1.9em; letter-spacing: .08em; margin: .3em 0 .7em; opacity: 0; animation: tlname 1.4s both; }
+.tl-name span { display: block; font-family: var(--body, serif); font-size: .42em; letter-spacing: 0; color: #bfae8e; font-style: italic; margin-top: .2em; }
+.tl-rest { font-size: 1em; color: #d8c9a8; font-style: italic; opacity: 0; animation: tlname 1.4s both; margin-top: .8em; }
+.tl-tap { margin-top: 2.2em; font-size: .7em; letter-spacing: .3em; text-transform: uppercase; color: #8d7b5c; opacity: 0; animation: tlname 1s both; }
+.totenliste.out { animation: tlout .7s both; }
+@keyframes tlin { from { opacity: 0; } } @keyframes tlout { to { opacity: 0; } }
+@keyframes tlname { from { opacity: 0; transform: translateY(.4em); } to { opacity: 1; transform: none; } }
+body.nofx .tl-name, body.nofx .tl-rest, body.nofx .tl-tap { animation-duration: .01s; }
+/* Händler: im Querformat Karten links, Relikt und Trank rechts – alles auf einen Blick */
+@media (min-aspect-ratio: 3/2) {
+  .shopgrid { display: grid; grid-template-columns: minmax(0, 1fr) 14em; gap: .8em; align-items: center; }
+  .shopgrid .relic-list { flex-direction: column; display: flex; gap: .5em; }
+  .shopgrid .relic-pick { width: 100%; }
+}
+@media (max-height: 520px) { #ov-shop .cardgrid .card, #ov-reward .cardgrid .card { font-size: .86em; } }
