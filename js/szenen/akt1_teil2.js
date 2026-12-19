@@ -6,11 +6,11 @@ Object.assign(SCENES, {
   kluft_hub: () => ({
     bg: 'kluft', portrait: G.flags.saved_bror ? 'bror' : 'astrid', kicker: `KLUFT-BRÜCKE · TAG ${G.day}`, title: 'Die Kluft-Brücke — Nach dem Gefecht',
     pins: daylightPins('kluft', [
-      G.flags.saved_bror ? { x: 13, y: 46, label: 'Brors Lager', action: () => go('kluft_bror') } : { x: 13, y: 46, label: 'Die Geröllhalde', action: () => go('kluft_geroell') },
-      { x: 32, y: 44, label: G.flags.rest_k ? 'Seilerhütte ✓' : 'Seilerhütte · Rasten', done: G.flags.rest_k, action: () => { if (G.flags.rest_k) return toast('Ihr habt hier schon gerastet.'); openRest({ heal: 18, upgrade: false, onDone: () => { G.flags.rest_k = true; renderScene(); } }); } },
-      { x: 45, y: 50, label: 'Die toten Späher', done: G.knowledge.hrimnir_befehl, action: () => go('kluft_spaeher') },
-      { x: 71, y: 50, label: 'Rune am Pfeiler', done: G.knowledge.zwergen_rune, action: () => go('kluft_rune') },
-      { x: 88, y: 48, label: G.flags.schlucht ? 'Eisschlucht ✓' : 'Abstieg in die Eisschlucht', done: G.flags.schlucht, action: () => go('kluft_schlucht') }
+      G.flags.saved_bror ? { x: 14, y: 56, label: 'Brors Lager', action: () => go('kluft_bror') } : { x: 14, y: 56, label: 'Die Geröllhalde', action: () => go('kluft_geroell') },
+      { x: 28, y: 38, label: G.flags.rest_k ? 'Seilerhütte ✓' : 'Seilerhütte · Rasten', done: G.flags.rest_k, action: () => { if (G.flags.rest_k) return toast('Ihr habt hier schon gerastet.'); openRest({ heal: 18, upgrade: false, onDone: () => { G.flags.rest_k = true; renderScene(); } }); } },
+      { x: 42, y: 64, label: 'Die toten Späher', done: G.knowledge.hrimnir_befehl, action: () => go('kluft_spaeher') },
+      { x: 74, y: 24, label: 'Rune am Pfeiler', done: G.knowledge.zwergen_rune, action: () => go('kluft_rune') },
+      { x: 88, y: 50, label: G.flags.schlucht ? 'Eisschlucht ✓' : 'Abstieg in die Eisschlucht', done: G.flags.schlucht, action: () => go('kluft_schlucht') }
     ]),
     html: `<p>Der Wind pfeift durch die Seile der Brücke. Die Karawane sammelt sich im Windschatten des Pfeilers, Verwundete werden verbunden. Die Späher sind tot oder geflohen – für den Moment seid ihr sicher.</p>${daylightLine('kluft')}`,
     choices: [{ text: 'Weiter nach Vindheimr', meta: 'Wegwahl auf der Karte', red: true, action: () => departOrWarn(2, () => startRoute(2), 'rest_k') }]
@@ -61,13 +61,13 @@ Object.assign(SCENES, {
   vindheimr_hub: () => ({
     bg: 'vindheimr', portrait: 'odr', kicker: `VINDHEIMR · TAG ${G.day}`, title: 'Vindheimr — Das Ticken im Wind',
     pins: daylightPins('vindheimr', [
-      { x: 17, y: 38, label: 'Mittlere Mühle · Odr', done: G.companions.includes('odr'), action: () => go('vindheimr_odr') },
-      { x: 37, y: 50, label: G.flags.speicher ? 'Speicher ✓' : 'Mühlenspeicher', done: G.flags.speicher, action: () => { if (G.flags.speicher) return toast('Der Speicher ist leer.'); G.flags.speicher = true; G.supplies += 6; G.lastQ = 'Den Mühlenspeicher öffnen'; setNote('vind', 'Unter den Mahlsteinen liegt alte Gerste, sorgfältig in Wachstuch geschlagen. Jemand hat hier für einen Winter gespart, der nie kam. ' + EFF('+6 Tage Vorräte')); } },
-      { x: 52, y: 48, label: G.flags.rest_v ? 'Mühlenfeuer ✓' : 'Mühlenfeuer · Rasten', done: G.flags.rest_v, action: () => { if (G.flags.rest_v) return toast('Ihr habt hier schon gerastet.');
+      { x: 20, y: 44, label: 'Mittlere Mühle · Odr', done: G.companions.includes('odr'), action: () => go('vindheimr_odr') },
+      { x: 36, y: 42, label: G.flags.speicher ? 'Speicher ✓' : 'Mühlenspeicher', done: G.flags.speicher, action: () => { if (G.flags.speicher) return toast('Der Speicher ist leer.'); G.flags.speicher = true; G.supplies += 6; G.lastQ = 'Den Mühlenspeicher öffnen'; setNote('vind', 'Unter den Mahlsteinen liegt alte Gerste, sorgfältig in Wachstuch geschlagen. Jemand hat hier für einen Winter gespart, der nie kam. ' + EFF('+6 Tage Vorräte')); } },
+      { x: 56, y: 58, label: G.flags.rest_v ? 'Mühlenfeuer ✓' : 'Mühlenfeuer · Rasten', done: G.flags.rest_v, action: () => { if (G.flags.rest_v) return toast('Ihr habt hier schon gerastet.');
         openRest({ heal: 25, upgrade: G.companions.includes('odr'), onDone: () => { G.flags.rest_v = true; changeMorale(G.flags.saved_bror ? 10 : 6);
           G.lastQ = 'Am Mühlenfeuer'; setNote('vind', G.flags.saved_bror ? 'Bror versucht, eine Suppenschale mit zwei riesigen Fingern zu halten, ohne sie zu zerdrücken. Zum ersten Mal seit Skjoldvik lachen die Kinder.' : 'Astrid verteilt den letzten heißen Gerstenbrei. Für eine Nacht weicht die Schwere aus euren Knochen.'); } }); } },
-      { x: 72, y: 44, label: 'Friedhof der Müller', done: G.knowledge.quote_eins_von_vier && G.visited.friedhof, action: () => go('vindheimr_friedhof') },
-      { x: 88, y: 40, label: 'Uhrwerk-Werkstatt', done: G.flags.werkstatt, action: () => go('vindheimr_werkstatt') }
+      { x: 71, y: 68, label: 'Friedhof der Müller', done: G.knowledge.quote_eins_von_vier && G.visited.friedhof, action: () => go('vindheimr_friedhof') },
+      { x: 86, y: 48, label: 'Uhrwerk-Werkstatt', done: G.flags.werkstatt, action: () => go('vindheimr_werkstatt') }
     ]),
     html: `<p>Die eingefrorenen Flügel von <strong>Vindheimr</strong> ragen aus dem Nebel, sieben Mühlen auf einem Hügel. Einst mahlten sie Gerste für die Außen-Kuppeln der Nornen; jetzt drehen sie sich nur noch, wenn der Sturm sie zwingt. Aus der mittleren Mühle kommt ein feines, regelmäßiges Ticken.</p>${daylightLine('vindheimr')}`,
     choices: [{ text: 'Aufstieg zum Nebel-Kamm', meta: 'Wegwahl auf der Karte', red: true, action: () => departOrWarn(3, () => startRoute(3), 'rest_v') }]
@@ -123,11 +123,11 @@ Object.assign(SCENES, {
   nebelkamm_hub: () => ({
     bg: 'nebelkamm', portrait: 'astrid', kicker: `NEBEL-KAMM · TAG ${G.day}`, title: 'Nebel-Kamm — Zwischen den Geister-Kuppeln',
     pins: daylightPins('nebelkamm', [
-      { x: 26, y: 30, label: 'In der Geister-Kuppel', done: G.knowledge.geister_kuppeln, action: () => go('nebelkamm_kuppel') },
-      { x: 46, y: 38, label: G.flags.nadeln ? 'Messing-Nadeln ✓' : 'Die Messing-Nadeln', done: G.flags.nadeln, action: () => go('nebelkamm_nadeln') },
-      { x: 57, y: 56, label: G.flags.rest_n ? 'Windschatten ✓' : 'Windschatten · Rasten', done: G.flags.rest_n, action: () => { if (G.flags.rest_n) return toast('Ihr habt hier schon gerastet.'); openRest({ heal: 15, upgrade: G.companions.includes('odr'), onDone: () => { G.flags.rest_n = true; renderScene(); } }); } },
-      { x: 74, y: 60, label: 'Hrimnirs Feuerstelle', done: G.knowledge.hrimnir_spur, action: () => go('nebelkamm_feuer') },
-      { x: 88, y: 38, label: 'Am Nebelrand', done: G.flags.nebelrand, action: () => go('nebelkamm_rand') }
+      { x: 28, y: 28, label: 'In der Geister-Kuppel', done: G.knowledge.geister_kuppeln, action: () => go('nebelkamm_kuppel') },
+      { x: 45, y: 34, label: G.flags.nadeln ? 'Messing-Nadeln ✓' : 'Die Messing-Nadeln', done: G.flags.nadeln, action: () => go('nebelkamm_nadeln') },
+      { x: 63, y: 46, label: G.flags.rest_n ? 'Windschatten ✓' : 'Windschatten · Rasten', done: G.flags.rest_n, action: () => { if (G.flags.rest_n) return toast('Ihr habt hier schon gerastet.'); openRest({ heal: 15, upgrade: G.companions.includes('odr'), onDone: () => { G.flags.rest_n = true; renderScene(); } }); } },
+      { x: 69, y: 68, label: 'Hrimnirs Feuerstelle', done: G.knowledge.hrimnir_spur, action: () => go('nebelkamm_feuer') },
+      { x: 88, y: 40, label: 'Am Nebelrand', done: G.flags.nebelrand, action: () => go('nebelkamm_rand') }
     ]),
     html: `<p>Der Nebel-Kamm liegt neunhundert Meter über den Fjorden. Hier oben ist die Luft so dünn, dass die Kinder beim Laufen keuchen. Zwischen den Messing-Skeletten der aufgegebenen Kuppeln liegt Schnee, der nie taut. Und im Norden, zum Greifen nah, steht die weiße Wand.</p>${daylightLine('nebelkamm')}`,
     choices: [{ text: 'Weiter zum Spiegel-See', meta: 'Wegwahl auf der Karte', red: true, action: () => departOrWarn(4, () => startRoute(4), 'rest_n') }]
@@ -166,10 +166,10 @@ Object.assign(SCENES, {
   nida_hub: () => ({
     bg: 'nida', portrait: G.flags.andvari ? 'andvari' : 'keim', kicker: 'NIÐAVELLIR · DIE TORHALLE', title: 'Niðavellir — Die ertrunkene Stadt',
     pins: [
-      { x: 17, y: 34, label: 'Halle der tausend Säulen', done: G.visited.nida_halle, action: () => go('nida_halle') },
-      { x: 42, y: 38, label: 'Runenarchiv · Dvalinsheim', done: G.knowledge.asen_auftrag, action: () => go('nida_archiv') },
-      { x: 64, y: 48, label: G.flags.esse ? 'Brokkrs Esse ✓' : 'Brokkrs Esse', done: G.flags.esse, action: () => go('nida_esse') },
-      { x: 86, y: 42, label: 'Das Schleusentor', done: G.flags.andvari, new: !G.visited.andvari, action: () => go('nida_andvari') }
+      { x: 12, y: 42, label: 'Halle der tausend Säulen', done: G.visited.nida_halle, action: () => go('nida_halle') },
+      { x: 40, y: 34, label: 'Runenarchiv · Dvalinsheim', done: G.knowledge.asen_auftrag, action: () => go('nida_archiv') },
+      { x: 60, y: 46, label: G.flags.esse ? 'Brokkrs Esse ✓' : 'Brokkrs Esse', done: G.flags.esse, action: () => go('nida_esse') },
+      { x: 84, y: 48, label: 'Das Schleusentor', done: G.flags.andvari, new: !G.visited.andvari, action: () => go('nida_andvari') }
     ],
     html: `<p>Die Stufen enden in einer Halle, so groß, dass das Licht deiner Fackel die Decke nicht erreicht. Säulen, dick wie Türme, verschwinden nach oben im Dunkel. Auf dem Boden steht schwarzes Wasser, knöcheltief, glatt wie ein Spiegel. Hier unten ist es warm.</p>
       <p>Dies war einmal die Torhalle von Niðavellir. Viertausend Zwerge lebten allein auf dieser Ebene. Unter dir liegen zwölf weitere.</p>`,
@@ -225,10 +225,10 @@ Object.assign(SCENES, {
   spiegelsee_hub: () => ({
     bg: 'spiegelsee', portrait: 'runa', kicker: `SPIEGEL-SEE · TAG ${G.day}`, title: 'Der Spiegel-See — Das eisige Becken der Nornen',
     pins: [
-      { x: 10, y: 40, label: 'Pilzkeller · Runa', done: G.visited.runa, action: () => go('spiegelsee_runa') },
-      { x: 88, y: 36, label: 'Nornen-Heilstube', done: G.visited.triage, action: () => go('spiegelsee_heilstube') },
-      { x: 40, y: 52, label: 'Die Eislöcher', done: G.visited.eisloch, action: () => go('spiegelsee_eisloch') },
-      { x: 59, y: 30, label: 'Herz-Kuppel · Verðandi', new: true, action: () => go('spiegelsee_verdandi') }
+      { x: 9, y: 54, label: 'Pilzkeller · Runa', done: G.visited.runa, action: () => go('spiegelsee_runa') },
+      { x: 86, y: 48, label: 'Nornen-Heilstube', done: G.visited.triage, action: () => go('spiegelsee_heilstube') },
+      { x: 33, y: 64, label: 'Die Eislöcher', done: G.visited.eisloch, action: () => go('spiegelsee_eisloch') },
+      { x: 62, y: 32, label: 'Herz-Kuppel · Verðandi', new: true, action: () => go('spiegelsee_verdandi') }
     ],
     html: `<p>Unter euch öffnet sich der Kessel des <strong>Spiegel-Sees</strong> – vierzig Meter unter seiner alten Uferlinie, vollständig zugefroren. An den Hängen sieht man noch die Linie, wo einmal das Wasser stand. Zwischen Eislöchern für Tiefenfische und Schächten zu den Pilzkellern erhebt sich die <strong>Herz-Kuppel</strong> aus Panzerglas und Messing. Rund zweitausend Nornen leben noch hier. Für fünfhundert ist Platz unter dem Glas.</p>`,
     choices: []

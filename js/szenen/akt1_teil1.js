@@ -15,11 +15,11 @@ const SCENES = {
   skjoldvik_hub: () => ({
     bg: 'skjoldvik', portrait: 'keim', kicker: 'AKT I · SKJOLDVIK · TAG 1', title: 'Skjoldvik — Das letzte warme Tal',
     pins: [
-      { x: 17, y: 38, label: 'Einschlag-Mulde', done: G.visited.mulde, action: () => go('skjoldvik_mulde') },
-      { x: 38, y: 50, label: 'Heilstube · Halfdan', done: G.visited.heilstube_hub, action: () => go('skjoldvik_heilstube') },
-      { x: 65, y: 50, label: G.visited.torvald_train ? 'Tempelplatz · Torvald ✓' : 'Tempelplatz · Torvald', done: G.visited.torvald_hub, action: () => go('skjoldvik_torvald') },
-      { x: 50, y: 66, label: 'Kornspeicher · Gunnar', done: G.visited.speicher_hub, action: () => go('skjoldvik_speicher') },
-      { x: 86, y: 40, label: 'Nordmauer · Astrid', done: G.visited.nordmauer_hub, new: G.knowledge.kaeltesucht_heilstube && !G.visited.astrid_brache, action: () => go('skjoldvik_nordmauer') }
+      { x: 14, y: 32, label: 'Einschlag-Mulde', done: G.visited.mulde, action: () => go('skjoldvik_mulde') },
+      { x: 19, y: 58, label: 'Heilstube · Halfdan', done: G.visited.heilstube_hub, action: () => go('skjoldvik_heilstube') },
+      { x: 66, y: 56, label: G.visited.torvald_train ? 'Tempelplatz · Torvald ✓' : 'Tempelplatz · Torvald', done: G.visited.torvald_hub, action: () => go('skjoldvik_torvald') },
+      { x: 48, y: 62, label: 'Kornspeicher · Gunnar', done: G.visited.speicher_hub, action: () => go('skjoldvik_speicher') },
+      { x: 84, y: 52, label: 'Nordmauer · Astrid', done: G.visited.nordmauer_hub, new: G.knowledge.kaeltesucht_heilstube && !G.visited.astrid_brache, action: () => go('skjoldvik_nordmauer') }
     ],
     html: `<p>Rauch steigt aus den Torfdächern, auf den Terrassen dampft der Boden. Kinder jagen sich am Bootssteg, und am Hang hängt der Fischgeruch der Trockengestelle. Es ist ein Ort, an dem man vergessen kann, dass draußen die Welt stirbt. Tippe die Orte im Bild an.</p>`,
     choices: [{ text: 'Auf den Abend warten', meta: 'Leitet die Dämmerung ein – sieh dich vorher um', red: true, action: () => {
@@ -170,11 +170,11 @@ const SCENES = {
   hrafnvik_hub: () => ({
     bg: 'hrafnvik', portrait: 'soren', kicker: `HRAFNVIK · TAG ${G.day}`, title: 'Hrafnvik — Nervöse Blicke am Fjord',
     pins: daylightPins('hrafnvik', [
-      { x: 12, y: 40, label: G.flags.rest_h ? 'Bootshaus ✓' : 'Bootshaus · Rasten', done: G.flags.rest_h, action: () => { if (G.flags.rest_h) return toast('Ihr habt hier schon gerastet.'); openRest({ heal: 20, upgrade: false, onDone: () => { G.flags.rest_h = true; changeMorale(5); renderScene(); } }); } },
-      { x: 30, y: 52, label: 'Steg · Händler Soren', done: !!G.flags.soren, action: () => go('hrafnvik_soren') },
-      { x: 53, y: 44, label: 'Nebelsteg · Der Fremde', done: G.visited.loki, action: () => go('hrafnvik_loki') },
-      { x: 70, y: 38, label: 'Zelt der Tauschhändlerin', done: false, action: () => G.flags.soren === 'angeklagt' ? toast('Die Sippen verweigern dir jeden Handel.') : openShop() },
-      { x: 88, y: 50, label: G.flags.trade_h ? 'Trockengestelle ✓' : 'Trockengestelle · Vorräte', done: G.flags.trade_h, action: () => {
+      { x: 17, y: 56, label: G.flags.rest_h ? 'Bootshaus ✓' : 'Bootshaus · Rasten', done: G.flags.rest_h, action: () => { if (G.flags.rest_h) return toast('Ihr habt hier schon gerastet.'); openRest({ heal: 20, upgrade: false, onDone: () => { G.flags.rest_h = true; changeMorale(5); renderScene(); } }); } },
+      { x: 34, y: 48, label: 'Steg · Händler Soren', done: !!G.flags.soren, action: () => go('hrafnvik_soren') },
+      { x: 52, y: 62, label: 'Nebelsteg · Der Fremde', done: G.visited.loki, action: () => go('hrafnvik_loki') },
+      { x: 69, y: 60, label: 'Zelt der Tauschhändlerin', done: false, action: () => G.flags.soren === 'angeklagt' ? toast('Die Sippen verweigern dir jeden Handel.') : openShop() },
+      { x: 90, y: 50, label: G.flags.trade_h ? 'Trockengestelle ✓' : 'Trockengestelle · Vorräte', done: G.flags.trade_h, action: () => {
         if (G.flags.soren === 'angeklagt') return toast('Die Sippen verweigern dir jeden Handel.');
         if (G.flags.trade_h) return toast('Hier gibt es nichts mehr zu tauschen.');
         G.flags.trade_h = true; G.supplies += 8; G.lastQ = 'Gerste und Werkzeug gegen Trockenfisch'; setNote('hrafn', 'Trockenfisch und Robbenfett wechseln den Besitzer, Gerste und Nägel aus Skjoldvik gehen in die andere Richtung. ' + EFF('+8 Tage Vorräte')); } }
