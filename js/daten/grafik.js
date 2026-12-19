@@ -102,13 +102,28 @@ function bgNidaSVG() {
 }
 
 // Szenen-Hintergrund nach Schlüssel. Liegt assets/szenen/<key>.jpg vor, wird das Bild darüber gelegt.
+// Eigene Bilder für einzelne Szenen (Unterorte, Ereignisse). Fehlt ein Bild, bleibt das Bild des Ortes.
+const SCENE_IMG = {
+  skjoldvik_mulde: 'skj_mulde', skjoldvik_heilstube: 'skj_heilstube', skjoldvik_torvald: 'skj_tempel', skjoldvik_ylva: 'skj_suedhang', skjoldvik_flucht: 'skj_flucht',
+  hrafnvik_soren: 'hr_steg', hrafnvik_loki: 'hr_nebelsteg',
+  kluft_arrival: 'kl_verschuettet', kluft_bror: 'kl_lager', kluft_spaeher: 'kl_spaeher', kluft_rune: 'kl_rune', kluft_schlucht: 'kl_schlucht', kluft_geroell: 'kl_geroell',
+  vindheimr_odr: 'vi_muehle', vindheimr_friedhof: 'vi_friedhof', vindheimr_werkstatt: 'vi_werkstatt',
+  nebelkamm_arrival: 'ne_ankunft', nebelkamm_kuppel: 'ne_kuppel', nebelkamm_nadeln: 'ne_nadeln', nebelkamm_feuer: 'ne_feuer', nebelkamm_rand: 'ne_rand',
+  nida_halle: 'ni_halle', nida_archiv: 'ni_archiv', nida_esse: 'ni_esse', nida_andvari: 'ni_andvari',
+  spiegelsee_runa: 'sp_runa', spiegelsee_heilstube: 'sp_heilstube', spiegelsee_eisloch: 'sp_eisloch', spiegelsee_verdandi: 'sp_verdandi', akt1_ende: 'sp_ende'
+};
 // Szenenbilder vorab laden, damit beim Wechsel nichts nachlädt
 const IMG_OK = {};
 function preloadScenes() {
   ['skjoldvik', 'hrafnvik', 'kluft', 'vindheimr', 'nebelkamm', 'spiegelsee', 'nida', 'raid', 'nordmauer', 'marsch',
-   'prolog1', 'prolog2', 'prolog3', 'prolog4', 'prolog5'].forEach(k => {
+   'prolog1', 'prolog2', 'prolog3', 'prolog4', 'prolog5'].concat(Object.values(SCENE_IMG), ['ev_koehler', 'ev_eisfischen', 'ev_baer', 'ev_sturm', 'ev_kraterspalt', 'ev_quelle']).forEach(k => {
     const im = new Image(); im.onload = () => { IMG_OK[k] = true; }; im.src = `assets/szenen/${k}.jpg`;
   });
+}
+// Detailbild über dem Ortsbild: erscheint nur, wenn die Datei existiert
+function bgDetail(base, detail) {
+  if (IMG_OK[detail]) return `<img class="bg-img" src="assets/szenen/${detail}.jpg" alt="">`;
+  return bgFor(base) + `<img class="bg-img" src="assets/szenen/${detail}.jpg" alt="" onload="IMG_OK['${detail}']=true" onerror="this.remove()">`;
 }
 function bgFor(key) {
   let svg;

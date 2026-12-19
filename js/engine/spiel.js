@@ -56,9 +56,10 @@ function renderScene() {
   s.classList.remove('peek');
   s.classList.toggle('revealing', !!reveal);
   // Gleicher Hintergrund wie eben: Bildebene behalten statt neu zu laden (kein Flackern)
-  const bgKey = sc.bgHTML ? '' : sc.bg;
+  const detail = sc.img || SCENE_IMG[G.scene];
+  const bgKey = sc.bgHTML ? '' : sc.bg + (detail ? '|' + detail : '');
   const oldLayer = bgKey && !reveal ? s.querySelector(`.layer[data-bg="${bgKey}"]`) : null;
-  s.innerHTML = `<div class="layer ${reveal ? 'kb-pan' : ''}" data-bg="${bgKey}">${sc.bgHTML || bgFor(sc.bg)}</div><canvas id="fx"></canvas>${sc.prolog ? '' : topbarHTML()}${town ? `<div class="pinbox">${pins}</div>` : pins}
+  s.innerHTML = `<div class="layer ${reveal ? 'kb-pan' : ''}" data-bg="${bgKey}">${sc.bgHTML || (detail ? bgDetail(sc.bg, detail) : bgFor(sc.bg))}</div><canvas id="fx"></canvas>${sc.prolog ? '' : topbarHTML()}${town ? `<div class="pinbox">${pins}</div>` : pins}
     ${town ? `<button class="btn small peekbtn" id="peekbtn" onclick="togglePeek()">Bild ansehen</button>` : ''}
     ${reveal ? `<div class="place-reveal" id="reveal" onclick="endReveal()"><div class="k">${sc.kicker || ''}</div><div class="t">${sc.title.split(' — ')[0]}</div>${sc.title.includes(' — ') ? `<div class="s">${sc.title.split(' — ')[1]}</div>` : ''}<div class="tap">Tippen zum Betreten</div></div>` : ''}
     <div class="scene-panel panel ${sc.pins ? 'town' : ''} ${sc.mapScene ? 'mapscene' : ''} ${sc.prolog ? 'prolog' : ''}">

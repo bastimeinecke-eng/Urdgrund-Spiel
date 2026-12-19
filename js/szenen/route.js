@@ -242,7 +242,7 @@ Object.assign(SCENES, {
     let t = nd.t;
     if (t === '?') {
       const id = resolveUnknown(nd), ev = EVENTS[id].run();
-      return Object.assign({ bg: ev.bg || 'marsch', kicker: '? · UNBEKANNT' }, ev);
+      return Object.assign({ bg: ev.bg || 'marsch', kicker: '? · UNBEKANNT', img: 'ev_' + id }, ev);
     }
     if (t === 'kampf' || t === 'elite') {
       const f = ROUTE_FIGHTS[nd.id];
@@ -250,15 +250,15 @@ Object.assign(SCENES, {
         action: () => startFight({ title: f.title, enemies: f.enemies, isElite: t === 'elite', rewards: t === 'elite' ? 'elite' : 'normal', hpBonus: f.hpBonus,
           onWin: () => { if (nd.id !== 'baer') { G.supplies += 2; toast('Beute: +2 Tage Vorräte'); } if (nd.id === 'baer') { G.flags.baer = 'erlegt'; G.supplies += 5; G.relics.push('baerenzahn'); addChronik('Packeis-Wrack: Der Frost-Bär ist erlegt.'); } nodeDone(); } }) }];
       if (t === 'elite') ch.push({ text: 'Der Spur ausweichen', action: () => { G.flags.baer = 'gemieden'; nodeDone(); } });
-      return { bg: 'marsch', portrait: f.portrait, kicker: `${NODE_TYPES[t].icon} ${NODE_TYPES[t].label.toUpperCase()}`, title: f.title, html: typeof f.html === 'function' ? f.html() : f.html, choices: ch };
+      return { bg: 'marsch', img: 'ev_' + nd.id, portrait: f.portrait, kicker: `${NODE_TYPES[t].icon} ${NODE_TYPES[t].label.toUpperCase()}`, title: f.title, html: typeof f.html === 'function' ? f.html() : f.html, choices: ch };
     }
-    if (t === 'ereignis') return Object.assign({ bg: 'marsch', kicker: '✦ EREIGNIS' }, EVENTS[nd.id].run());
+    if (t === 'ereignis') return Object.assign({ bg: 'marsch', kicker: '✦ EREIGNIS', img: 'ev_' + nd.id }, EVENTS[nd.id].run());
     if (t === 'haendler') {
       const s = ROUTE_SHOPS[nd.id];
       return { bg: 'marsch', portrait: s.portrait, kicker: '⚖ HÄNDLER', title: s.title, html: typeof s.html === 'function' ? s.html() : s.html,
         choices: [{ text: 'Handeln', action: () => openShop(nd.id, s.who, s.intro) }, { text: 'Weiterziehen', red: true, action: () => nodeDone() }] };
     }
-    if (t === 'rast') return { bg: 'marsch', portrait: 'keim', kicker: '♨ RAST', title: 'Die warme Quelle im Geröll',
+    if (t === 'rast') return { bg: 'marsch', img: 'ev_quelle', portrait: 'keim', kicker: '♨ RAST', title: 'Die warme Quelle im Geröll',
       html: `<p>Zwischen den Felsblöcken dampft eine Quelle, warm genug für eine ganze Nacht. Zum ersten Mal seit Tagen schläft die Karawane, ohne sich aneinanderzudrängen.</p>`,
       choices: [{ text: 'Rasten', red: true, action: () => openRest({ heal: 18, upgrade: G.companions.includes('odr'), onDone: () => nodeDone() }) }] };
   }
