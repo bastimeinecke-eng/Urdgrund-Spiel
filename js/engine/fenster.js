@@ -51,6 +51,7 @@ function openReward(elite, done, title) {
     setTimeout(() => { el.remove(); done(); }, 1700); };
   window._rw = finish;
   setTimeout(() => coach('belohnung', TUTORIAL.belohnung), 700);
+  sfx('reward');
   el.querySelectorAll('.reward-card').forEach(b => b.onclick = () => finish(b.dataset.id));
   el.querySelector('.skip').onclick = () => finish(null);
 }

@@ -192,23 +192,15 @@ function coachRestore() { if (COACH) drawCoach(); }
 
 const TUTORIAL = {
   ort: [
-    { t: 'Willkommen in Urðgrund', x: 'Du bist <b>Kaelen</b>. In deiner Brust schlägt der Urð-Keim, die letzte Wärme einer erfrierenden Welt. Dieses Tutorial zeigt dir kurz, wo alles ist.' },
-    { sel: '.pin', t: 'Orte antippen', x: 'Die Schilder im Bild sind Orte und Menschen. Tippe sie an, um dich umzusehen und Fragen zu stellen. Gespräche kosten nichts.' },
-    { sel: '#choices .btn.red', t: 'Die Geschichte geht weiter', x: 'Rote Knöpfe bringen die Geschichte voran. Sieh dich vorher um – und übe am <b>Tempelplatz mit Torvald</b> den Kampf.' },
-    { sel: '#peekbtn', t: 'Bild ansehen', x: 'Blendet den Text aus, damit du das ganze Bild siehst. Nochmal tippen holt den Text zurück.' },
-    { sel: '.stat.hp', t: 'Lebenspunkte (LP)', x: 'Kaelens Leben. Fallen sie im Kampf auf 0, ist der Kampf verloren. Heilen kannst du später bei einer <b>Rast</b>, mit Salbe beim Händler oder an warmen Quellen.' },
-    { sel: '#helpbtn', t: 'Hilfe', x: 'Hier findest du jederzeit das <b>Handbuch</b>: alle Regeln, Heilen, Karten und Begriffe. Daneben: dein <b>Deck</b> und die <b>Chronik</b> (was bisher geschah).' },
-    { sel: '#scenetext .term', t: 'Begriffe', x: 'Unterstrichene Wörter kannst du antippen. Dann gibt es eine kurze Erklärung – und auf Wunsch mehr Hintergrund.' }
+    { sel: '.pin', t: 'Orte antippen', x: 'Die Schilder im Bild sind Orte und Menschen. Tippe sie an, um dich umzusehen. Gespräche kosten nichts. <b>Unterstrichene Wörter</b> erklären sich beim Antippen.' },
+    { sel: '#choices .btn.red', t: 'Weiter geht es mit Rot', x: 'Rote Knöpfe bringen die Geschichte voran. Sieh dich vorher um und übe am <b>Tempelplatz mit Torvald</b> den Kampf – ohne Risiko.' },
+    { sel: '#helpbtn', t: 'Hilfe', x: 'Unter <b>?</b> findest du jederzeit das Handbuch: Regeln, Heilen, Karten, Begriffe.' }
   ],
   kampf: [
-    { t: 'Dein erster Kampf', x: 'Kämpfe laufen in Zügen: Du spielst Karten, dann handeln die Gegner. Torvald übt nur mit dir – hier kannst du nichts verlieren.' },
-    { sel: '.intent', t: 'Was der Gegner vorhat', x: 'Über jedem Gegner steht seine nächste Aktion: <b>⚔</b> Angriff mit Schaden, <b>⛨</b> Block. Tippe den Gegner an, um seine nächsten Züge zu sehen.' },
-    { sel: '.orb', t: 'Energie', x: 'Du hast <b>3 Energie</b> pro Zug. Die Zahl oben links auf jeder Karte zeigt, was sie kostet.' },
-    { sel: '#hand', t: 'Karten spielen', x: '<b>Angriffe</b> auf einen Gegner ziehen. <b>Alle anderen Karten</b> nach oben ins Feld ziehen. Oder: einmal tippen zum Anheben, nochmal tippen zum Spielen.' },
-    { sel: '.hpbox', t: 'Leben und Block', x: 'Die blaue Zahl ist dein <b>Block</b>: Er fängt Schaden ab, verfällt aber am Ende der Runde. „−11 droht“ zeigt, wie viel dich trifft, wenn du nichts tust.' },
-    { sel: '.tag.heat', t: 'Hitze und Schuld', x: 'Funke-Karten heizen auf: Endet dein Zug bei <b>5 Hitze</b>, verbrennst du dich. Schwur-Karten bringen <b>Schuld</b>: Die zahlst du nächsten Zug mit LP. Tippe die Anzeigen an, um sie erklärt zu bekommen.' },
-    { sel: '.endturn', t: 'Zug beenden', x: 'Bist du fertig, beende den Zug. Übrige Karten gehen auf die Ablage, du ziehst 5 neue.' },
-    { sel: '.pilebar.left .pile', t: 'Stapel', x: 'Links liegt dein <b>Nachziehstapel</b>, rechts die <b>Ablage</b> und „Weg“ (verbrauchte Karten). Antippen zeigt, was drin ist.' }
+    { sel: '.intent', t: 'Was der Gegner vorhat', x: '<b>⚔ 10</b> heißt: Er greift nächsten Zug mit 10 an. Gegner antippen zeigt seine nächsten Züge.' },
+    { sel: '.orb', t: 'Energie', x: '3 Energie pro Zug. Die Zahl oben links auf einer Karte ist ihr Preis.' },
+    { sel: '#hand', t: 'Karten spielen', x: '<b>Angriffe</b> auf den Gegner ziehen, <b>alle anderen</b> nach oben. Oder: zweimal tippen. Block fängt Schaden ab, verfällt aber am Rundenende.' },
+    { sel: '.endturn', t: 'Zug beenden', x: 'Fertig? Zug beenden. Du ziehst 5 neue Karten. Hitze, Schuld und Stapel erklären sich, sobald sie wichtig werden.' }
   ],
   karawane: [
     { t: 'Die Karawane', x: 'Ab jetzt führst du <b>120 Menschen</b> nach Osten. Neben Kaelens LP zählen jetzt vier weitere Werte oben in der Leiste.' },
@@ -265,7 +257,7 @@ function paginateScene(sc, renderChoices) {
     if (p < pages.length - 1) {
       if (p > 0) { const bk = document.createElement('button'); bk.className = 'btn choice small'; bk.textContent = '‹ Zurück'; bk.onclick = () => { p--; show(); }; box.appendChild(bk); }
       const nx = document.createElement('button'); nx.className = 'btn red choice pagebtn'; nx.innerHTML = `Weiter › <span class="meta">Seite ${p + 1} von ${pages.length}</span>`;
-      nx.onclick = () => { p++; show(); }; box.appendChild(nx);
+      nx.onclick = () => { p++; sfx('page'); show(); }; box.appendChild(nx);
     } else {
       renderChoices();
       const bk = document.createElement('button'); bk.className = 'btn choice small'; bk.textContent = '‹ Zurück'; bk.onclick = () => { p--; show(); }; box.insertBefore(bk, box.firstChild);

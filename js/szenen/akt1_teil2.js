@@ -224,10 +224,10 @@ Object.assign(SCENES, {
   spiegelsee_hub: () => ({
     bg: 'spiegelsee', portrait: 'runa', kicker: `SPIEGEL-SEE · TAG ${G.day}`, title: 'Der Spiegel-See — Das eisige Becken der Nornen',
     pins: [
-      { x: 14, y: 50, label: 'Pilzkeller · Runa', done: G.visited.runa, action: () => go('spiegelsee_runa') },
-      { x: 34, y: 44, label: 'Nornen-Heilstube', done: G.visited.triage, action: () => go('spiegelsee_heilstube') },
-      { x: 57, y: 60, label: 'Die Eislöcher', done: G.visited.eisloch, action: () => go('spiegelsee_eisloch') },
-      { x: 80, y: 34, label: 'Herz-Kuppel · Verðandi', new: true, action: () => go('spiegelsee_verdandi') }
+      { x: 10, y: 40, label: 'Pilzkeller · Runa', done: G.visited.runa, action: () => go('spiegelsee_runa') },
+      { x: 88, y: 36, label: 'Nornen-Heilstube', done: G.visited.triage, action: () => go('spiegelsee_heilstube') },
+      { x: 40, y: 52, label: 'Die Eislöcher', done: G.visited.eisloch, action: () => go('spiegelsee_eisloch') },
+      { x: 59, y: 30, label: 'Herz-Kuppel · Verðandi', new: true, action: () => go('spiegelsee_verdandi') }
     ],
     html: `<p>Unter euch öffnet sich der Kessel des <strong>Spiegel-Sees</strong> – vierzig Meter unter seiner alten Uferlinie, vollständig zugefroren. An den Hängen sieht man noch die Linie, wo einmal das Wasser stand. Zwischen Eislöchern für Tiefenfische und Schächten zu den Pilzkellern erhebt sich die <strong>Herz-Kuppel</strong> aus Panzerglas und Messing. Rund zweitausend Nornen leben noch hier. Für fünfhundert ist Platz unter dem Glas.</p>`,
     choices: []

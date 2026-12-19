@@ -17,7 +17,7 @@ function topbarHTML(extra) {
       <span class="stat mor${warn(G.morale < 30)}">Moral <b>${G.morale}</b></span>` : ''}
     </div>
     <div class="loc">Tag ${G.day} · ${G.km} km</div>
-    <div class="btns">${fsButton()}${extra || ''}
+    <div class="btns">${soundButton()}${fsButton()}${extra || ''}
       ${G.caravanActive ? '<button class="btn small" onclick="openMap()">Karte</button>' : ''}
       <button class="btn small" onclick="openDeck()">Deck ${G.deck.length}</button>
       <button class="btn small" onclick="openChronik()">Chronik</button>
@@ -57,6 +57,7 @@ function renderScene() {
   s.classList.toggle('revealing', !!reveal);
   // Gleicher Hintergrund wie eben: Bildebene behalten statt neu zu laden (kein Flackern)
   const detail = sc.img || SCENE_IMG[G.scene];
+  if (!sc.mapScene && !sc.prolog) { G.lastBg = detail && IMG_OK[detail] ? detail : sc.bg; if (sc.pins) G.lastStationBg = sc.bg; }
   const bgKey = sc.bgHTML ? '' : sc.bg + (detail ? '|' + detail : '');
   const oldLayer = bgKey && !reveal ? s.querySelector(`.layer[data-bg="${bgKey}"]`) : null;
   s.innerHTML = `<div class="layer ${reveal ? 'kb-pan' : ''}" data-bg="${bgKey}">${sc.bgHTML || (detail ? bgDetail(sc.bg, detail) : bgFor(sc.bg))}</div><canvas id="fx"></canvas>${sc.prolog ? '' : topbarHTML()}${town ? `<div class="pinbox">${pins}</div>` : pins}
@@ -122,7 +123,7 @@ function showTitle() {
         <button class="btn red" onclick="startNew()">Neues Spiel</button>
         ${save ? '<button class="btn" onclick="continueGame()">Fortsetzen</button>' : ''}
       </div>
-      <div class="title-ver">Version 1.3 · Stich &amp; Glut</div>
+      <div class="title-ver">Version 1.4 · Stich &amp; Glut</div>
     </div>`;
   startFx();
 }

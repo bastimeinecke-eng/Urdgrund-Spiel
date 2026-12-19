@@ -115,10 +115,13 @@ const SCENE_IMG = {
 // Szenenbilder vorab laden, damit beim Wechsel nichts nachlädt
 const IMG_OK = {};
 function preloadScenes() {
-  ['skjoldvik', 'hrafnvik', 'kluft', 'vindheimr', 'nebelkamm', 'spiegelsee', 'nida', 'raid', 'nordmauer', 'marsch',
-   'prolog1', 'prolog2', 'prolog3', 'prolog4', 'prolog5'].concat(Object.values(SCENE_IMG), ['ev_koehler', 'ev_eisfischen', 'ev_baer', 'ev_sturm', 'ev_kraterspalt', 'ev_quelle']).forEach(k => {
-    const im = new Image(); im.onload = () => { IMG_OK[k] = true; }; im.src = `assets/szenen/${k}.jpg`;
-  });
+  // Erst das, was man sofort sieht; der Rest lädt einzeln im Hintergrund (schneller Start am Handy)
+  const first = ['skjoldvik', 'prolog1', 'prolog2', 'prolog3', 'prolog4', 'prolog5', 'skj_mulde', 'skj_heilstube', 'skj_tempel', 'nordmauer'];
+  const rest = ['raid', 'hrafnvik', 'kluft', 'vindheimr', 'nebelkamm', 'spiegelsee', 'nida', 'marsch'].concat(Object.values(SCENE_IMG),
+    ['ev_koehler', 'ev_eisfischen', 'ev_baer', 'ev_sturm', 'ev_kraterspalt', 'ev_quelle']).filter(k => !first.includes(k));
+  const load = k => new Promise(res => { const im = new Image(); im.onload = () => { IMG_OK[k] = true; res(); }; im.onerror = res; im.src = `assets/szenen/${k}.jpg`; });
+  first.forEach(load);
+  setTimeout(async () => { for (const k of rest) await load(k); }, 2500);
 }
 // Detailbild über dem Ortsbild: erscheint nur, wenn die Datei existiert
 function bgDetail(base, detail) {

@@ -6,14 +6,59 @@ const isTouch = () => window.matchMedia && window.matchMedia('(hover: none)').ma
 const ENEMY_X = n => n === 1 ? [72] : n === 2 ? [62, 83] : [56, 71, 86];
 const PLAYER_X = 26;
 
+// Effekte werden gesammelt und nach dem Neuzeichnen abgespielt (sonst löscht das Neuzeichnen sie sofort)
+let FXQ = [];
 KAMPF_HOOKS.fx = ev => {
   if (!$('stage')) return;
-  if (ev.type === 'hit') { const xs = ENEMY_X(C.enemies.length); spawnPop(xs[ev.i], 24, '−' + ev.v); }
-  if (ev.type === 'selfdmg') spawnPop(PLAYER_X, 26, '−' + ev.v);
-  if (ev.type === 'play') setTimeout(() => playGhost(ev.inst), 0);
-  if (ev.type === 'overheat') spawnPop(PLAYER_X, 18, 'Überhitzung!');
-  if (ev.type === 'raub') spawnPop(70, 18, 'Vorräte geraubt!');
+  FXQ.push(ev);
+  if (FXQ.length === 1) requestAnimationFrame(flushFx);
 };
+function flushFx() {
+  const q = FXQ; FXQ = [];
+  const st = stage(); if (!st || !C) return;
+  const xs = ENEMY_X(C.enemies.length);
+  q.forEach(ev => {
+    if (ev.type === 'hit') {
+      spawnPop(xs[ev.i], 24, '−' + ev.v);
+      const a = st.querySelector(`.actor.enemy[data-enemy="${ev.i}"]`);
+      if (a) { a.classList.remove('hit'); void a.offsetWidth; a.classList.add('hit'); }
+      sparks(xs[ev.i], 38, ev.v >= 15 ? 14 : 8); slash(xs[ev.i], 36);
+      sfx(ev.v >= 15 ? 'hitBig' : 'hit');
+    }
+    if (ev.type === 'selfdmg') {
+      spawnPop(PLAYER_X, 26, '−' + ev.v);
+      st.classList.remove('shake'); void st.offsetWidth; st.classList.add('shake');
+      const f = document.createElement('div'); f.className = 'dmgflash'; st.appendChild(f); setTimeout(() => f.remove(), 500);
+      sfx('hurt');
+    }
+    if (ev.type === 'play') { playGhost(ev.inst); sfx('card'); }
+    if (ev.type === 'overheat') { spawnPop(PLAYER_X, 18, 'Überhitzung!'); sparks(PLAYER_X, 36, 16); sfx('fire'); }
+    if (ev.type === 'raub') spawnPop(70, 18, 'Vorräte geraubt!');
+    if (ev.type === 'duo') { sparks(PLAYER_X, 34, 18); sfx('chime'); }
+  });
+}
+function sparks(xPct, yPct, n) {
+  const st = stage();
+  for (let k = 0; k < n; k++) {
+    const s = document.createElement('i'); s.className = 'spark';
+    const ang = Math.random() * Math.PI * 2, dist = 2 + Math.random() * 5;
+    s.style.left = xPct + '%'; s.style.top = yPct + '%';
+    s.style.setProperty('--dx', (Math.cos(ang) * dist) + 'em'); s.style.setProperty('--dy', (Math.sin(ang) * dist - 1.5) + 'em');
+    st.appendChild(s); setTimeout(() => s.remove(), 700);
+  }
+}
+function slash(xPct, yPct) {
+  const s = document.createElement('i'); s.className = 'slash'; s.style.left = xPct + '%'; s.style.top = yPct + '%';
+  s.style.setProperty('--rot', (-35 + Math.random() * 20) + 'deg');
+  stage().appendChild(s); setTimeout(() => s.remove(), 400);
+}
+// Kampf-Hintergrund: das Bild des Ortes, an dem gekämpft wird (sonst die alte Zeichnung)
+function combatBg(mood) {
+  const keys = [G.lastBg, G.lastStationBg].filter(Boolean);
+  const k = keys.find(x => IMG_OK[x]);
+  if (k) return `<img class="bg-img" src="assets/szenen/${k}.jpg" alt=""><div class="combat-shade"></div>`;
+  return bgSnowBattleSVG(mood);
+}
 function spawnPop(xPct, yPct, txt) {
   const d = document.createElement('div'); d.className = 'pop'; d.style.left = xPct + '%'; d.style.top = yPct + '%'; d.textContent = txt;
   stage().appendChild(d); setTimeout(() => d.remove(), 850);
@@ -62,7 +107,7 @@ function renderCombat() {
   const incoming = incomingDamage(), net = Math.max(0, incoming - C.block - C.stoneBlock);
   const mood = C.isBoss || C.title.includes('Geister') ? 'mirror' : (C.title.includes('Südtor') ? 'fire' : 'pass');
 
-  s.innerHTML = `<div class="layer">${bgSnowBattleSVG(mood)}</div><canvas id="fx"></canvas>
+  s.innerHTML = `<div class="layer combat-layer">${combatBg(mood)}</div><canvas id="fx"></canvas>
     ${topbarHTML(`<span class="t" style="color:var(--gold)">Zug ${C.turn}</span><button class="btn small" onclick="SHOWLOG=!SHOWLOG;renderCombat()">Protokoll</button><button class="btn small ${AUTO ? 'red glow' : ''}" onclick="toggleAuto()">${AUTO ? 'Auto: an' : 'Auto'}</button>`)}
     ${SHOWLOG ? `<div class="logbox panel">${C.log.slice(0, 14).map(l => `<div>${esc(l)}</div>`).join('')}</div>` : (C.log[0] ? `<div class="toast">${esc(C.log[0])}</div>` : '')}
     <div id="playfield" class="playfield"></div>
@@ -70,10 +115,10 @@ function renderCombat() {
 
     <div class="companions">${activeCompanions().map(k => {
       const cp = COMPANIONS[k], r = C.res[k];
-      return `<div class="medal-wrap"><button class="medal ${r >= 3 ? 'ready' : ''}" onclick="duo('${k}')" aria-label="${cp.name}: ${cp.duo}">${PORTRAITS[cp.portrait]}</button>
+      return `<div class="medal-wrap"><button class="medal ${r >= 3 ? 'ready' : ''}" onclick="duo('${k}')" aria-label="${cp.name}: ${cp.duo}">${portraitHTML(cp.portrait)}</button>
         <span class="medal-lbl">${r >= 3 ? 'BEREIT' : r + '/3'}</span></div>`; }).join('')}</div>
 
-    <div class="actor" style="left:${PLAYER_X}%;top:50%;width:11%;height:26%"><div class="spr">${SPRITES.kaelen}</div></div>
+    <div class="actor hero" style="left:${PLAYER_X}%;top:50%;width:11%;height:26%"><div class="spr">${SPRITES.kaelen}</div><i class="ember"></i></div>
     <div class="hpbox" style="left:${PLAYER_X}%;top:51%">
       <div style="position:relative"><div class="pblock">${C.block}</div>
         <div class="bar"><div class="fillr" style="width:${Math.max(0, G.hp / maxHpEff() * 100)}%"></div><div class="lbl">${G.hp} / ${maxHpEff()}</div></div></div>
@@ -119,6 +164,8 @@ function renderCombat() {
   bindDrag();
   if (COACH) coachRestore();
   else if (C.turn === 1) coach('kampf', TUTORIAL.kampf);
+  else if (C.heat >= 3 && !(G.tut || {}).hitze) coach('hitze', [{ sel: '.tag.heat', t: 'Hitze', x: 'Funke-Karten heizen auf. Ab <b>4</b> werden manche stärker. Endet dein Zug bei <b>5 oder mehr</b>, verbrennst du dich: −2 Max-LP bis zur Rast. Wärmeblase und Funke dämpfen kühlen.' }]);
+  else if (C.turn === 3 && !(G.tut || {}).stapel) coach('stapel', [{ sel: '.pilebar.left .pile', t: 'Stapel', x: 'Links dein <b>Nachziehstapel</b>, rechts die <b>Ablage</b>. Ist der Stapel leer, wird die Ablage neu gemischt. Antippen zeigt, was drin ist.' }]);
   else if (C.debt && !(G.tut || {}).schuld) coach('schuld', [{ sel: '.tag.debt', t: 'Schuld – ein Beispiel', x: 'Du hast einen Schwur gespielt, zum Beispiel <b>„Schwur der Wacht“: 20 Schaden, Schuld 5</b>. Jetzt steht hier <b>Schuld 5</b>. Zu Beginn deines <b>nächsten</b> Zuges verlierst du 5 LP – Block schützt nicht. Starke Karten jetzt, bezahlen später.' }]);
   if (C.pending && !AUTO && !$('ov-vorschau')) openVorschau();
 }
