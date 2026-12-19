@@ -45,7 +45,9 @@ function renderScene() {
   const sc = (SCENES[G.scene] || SCENES.skjoldvik_hub)();
   const s = stage();
   // Antwort auf eine Nachfrage steht oben, nicht versteckt am Textende
-  const ans = G.answer && G.answer.scene === G.scene ? `<div class="answer"><div class="q">${esc(G.answer.q)}</div>${G.answer.html}</div>` : '';
+  // Antwort kurz – mehr Hintergrund nur auf Wunsch („Mehr erfahren“)
+  const ansHtml = G.answer && G.answer.html.includes('<!--mehr-->') ? (([k, t]) => `${k}<details class="more"><summary>Mehr erfahren</summary>${t}</details>`)(G.answer.html.split('<!--mehr-->')) : (G.answer ? G.answer.html : '');
+  const ans = G.answer && G.answer.scene === G.scene ? `<div class="answer"><div class="q">${esc(G.answer.q)}</div>${ansHtml}</div>` : '';
   const pins = (sc.pins || []).map((p, i) => `<button class="pin ${p.done ? 'done' : ''} ${p.new ? 'new' : ''} ${p.cls || ''}" style="left:${p.x}%;top:${p.y}%" onclick="window._pin(${i})">${p.icon ? `<b>${p.icon}</b>` : ''}<span>${p.done && !p.icon ? '✓ ' : ''}${p.label}</span><i></i></button>`).join('');
   // Ortsbilder: beim ersten Betreten erst das Bild zeigen, dann den Text. Jederzeit „Bild ansehen“.
   const town = sc.pins && !sc.mapScene;
@@ -63,7 +65,7 @@ function renderScene() {
       ${sc.portrait && PORTRAITS[sc.portrait] ? `<div class="portrait">${portraitHTML(sc.portrait)}</div>` : ''}
       <div class="body">
         <div><div class="kicker">${sc.kicker || ''}</div><div class="h">${sc.title}</div></div>
-        <div class="text" id="scenetext">${ans}${sc.html}</div>
+        <div class="text" id="scenetext">${ans ? ans + `<details class="more again"><summary>Beschreibung nochmal lesen</summary>${sc.html}</details>` : sc.html}</div>
         <div class="choices" id="choices"></div>
       </div>
     </div>`;
