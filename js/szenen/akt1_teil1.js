@@ -75,7 +75,7 @@ const SCENES = {
 
   skjoldvik_speicher: () => {
     G.visited.speicher_hub = true;
-    return { bg: 'skjoldvik', portrait: 'kaelen', kicker: 'SKJOLDVIK · KORNSPEICHER', title: 'Am Kornspeicher',
+    return { bg: 'skjoldvik', portrait: 'gunnar', kicker: 'SKJOLDVIK · KORNSPEICHER', title: 'Am Kornspeicher',
       html: `<p>Vor dem steinernen Speicher drängen sich die Leute. Die Tür ist verriegelt. Davor steht <strong>Gunnar</strong>, der Speicherwart, in einem Pelz, der besser ist als jeder andere im Dorf. Den Schlüsselbund trägt er am Gürtel, als wäre er festgewachsen.</p>
         ${Q('Gunnar', 'Ich denke an die Familien, Kári. Irgendwer muss an morgen denken, während alle anderen an heute denken. Der Speicher bleibt zu. Für den Notfall.')}
         <p>Daneben streiten zwei Alte, <strong>Thorgest und Ulla</strong>, ob man Hering mit grobem oder feinem Salz einlegt, seit vermutlich fünfzig Jahren. Auf dem ersten Wagen sitzt <strong>Ragna</strong> und erklärt ihrem Pferd, warum sie heute schlechte Laune hat. Ein Junge mit Birkenrinde unter dem Arm sieht dich an, als hätte er eine Frage.</p>`,
@@ -150,7 +150,7 @@ const SCENES = {
 
   // ==================== ETAPPE 1 ====================
   marsch1: () => legScene(0, {
-    title: 'Torvalds Speer', portrait: 'kaelen',
+    title: 'Torvalds Speer', portrait: 'eyvind',
     html: `<p>In der zweiten Nacht bringt dir Eyvind Torvalds Eschenspeer. Er hat ihn am Südtor aus dem Schnee gezogen, bevor die Lawine kam. Die Leute sehen dich an. Niemand hat Torvald verabschiedet. Niemand hat überhaupt jemanden verabschiedet.</p>
       <p>Dann räuspert sich Gunnar. Er steht nicht auf, er bleibt am wärmsten Platz sitzen.</p>
       ${Q('Gunnar', 'Bei allem Respekt vor dem Jungen: Nach Ältestenrecht führt der Älteste im Rat. Das wäre ich. Ich sage nur, was alle denken. Irgendjemand muss es ja sagen.')}
@@ -253,7 +253,7 @@ const SCENES = {
 
   kluft_ragna: () => {
     if (!G.flags.ragna_tot) { G.flags.ragna_tot = true; addChronik(`Tag ${G.day} · Kluft-Brücke: Ragna fiel. Grauhuf blieb.`); }
-    return { bg: 'kluft', portrait: 'astrid', kicker: 'KLUFT-BRÜCKE · NACH DEM GEFECHT', title: 'Grauhuf',
+    return { bg: 'kluft', portrait: 'ragna', kicker: 'KLUFT-BRÜCKE · NACH DEM GEFECHT', title: 'Grauhuf',
       html: `<p>Erst als es still wird, merkt ihr es. Ragna sitzt noch auf dem Bock des ersten Wagens, die Zügel in der Hand. Ein Bolzen steckt in ihrem Hals. Sie muss mitten im Fluch gestorben sein; ihr Mund ist noch offen.</p>
         <p>Grauhuf steht ganz still und wartet auf das nächste Wort.</p>
         ${Q('Astrid', 'Sie hat gesagt, das Pferd kriegt ihren Mantel. Es friert schneller als sie.')}`,
