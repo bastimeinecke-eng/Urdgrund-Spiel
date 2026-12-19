@@ -2,7 +2,12 @@
 // Texte aus Kanon v8.0, erweitert. Jede Szene ist eine Funktion, die bei jeder Anzeige neu gebaut wird.
 // pins = antippbare Orte im Bild (x/y in Prozent). echo = Entscheidung wirkt später nach.
 
-const Q = (who, text) => `<div class="quote"><span class="who">${who}</span>„${text}“</div>`;
+// Wer spricht, sieht man am Gesicht (wie in Banner Saga): kleines Porträt neben jedem Zitat
+const SPRECHER = { 'Kári': 'kaelen', 'Astrid': 'astrid', 'Halfdan': 'halfdan', 'Torvald': 'torvald', 'Soren': 'soren', 'Loki': 'loki', 'Runa': 'runa',
+  'Verðandi': 'verdandi', 'Bror': 'bror', 'Odr': 'odr', 'Andvari': 'andvari', 'Ylva': 'ylva', 'Toke': 'toke', 'Hrimnir': 'hrimnir', 'Ketill': 'ketill',
+  'Maren': 'maren', 'Freja': 'freja', 'Gunnar': 'gunnar', 'Ragna': 'ragna', 'Eyvind': 'eyvind' };
+const Q = (who, text) => { const id = SPRECHER[who];
+  return `<div class="quote${id ? ' mit-bild' : ''}">${id ? `<span class="qbild">${portraitHTML(id)}</span>` : ''}<span class="who">${who}</span>„${text}“</div>`; };
 const EFF = t => `<span class="effect">${t}</span>`;
 // Nachfragen: Die Antwort erscheint oben in der Szene, mit der gestellten Frage darüber.
 const note = () => '';

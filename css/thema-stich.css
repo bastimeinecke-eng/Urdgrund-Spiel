@@ -396,3 +396,24 @@ body.nofx .tl-name, body.nofx .tl-rest, body.nofx .tl-tap { animation-duration: 
 .actor.hero .gegner-fig { height: 120%; }
 .actor .spr.hat-bild > .ember { display: none; }
 body.nofx .gegner-fig { animation: none !important; }
+
+/* ===== Akt II: Regie, Briefe, ausgekratzte Namen, Echo ===== */
+.scene-panel .regie { font-style: italic; color: #6b5a44; margin: .4em 0; }
+.scene-panel blockquote.brief { margin: .6em 0; padding: .5em .8em; border-left: 3px solid #a82626; background: rgba(168,38,38,.06); font-style: italic; }
+.scene-panel .armbrust { font-weight: 700; color: #7a1f1f; letter-spacing: .04em; }
+.scene-panel .kreuz { border-left: 2px solid #6d8ca8; padding-left: .6em; }
+.scene-panel .uebergabe { font-size: 1.25em; line-height: 1.5; font-style: italic; text-align: center; margin: .8em 0; }
+.scene-panel .echo { font-size: 1.15em; font-style: italic; color: #8a5a1a; text-align: center; }
+.scene-panel .titelkarte { text-align: center; font-family: var(--title); letter-spacing: .12em; font-size: 1.1em; margin-top: 1em; }
+.scene-panel .titelkarte span { display: block; font-size: .7em; letter-spacing: .05em; color: #7a6a52; font-style: italic; }
+.vergessen { text-decoration: line-through; text-decoration-thickness: 2px; color: #9a8f80; filter: blur(.6px); }
+.zurueck { color: #5a4a2a; border-bottom: 1px dotted #a88a52; }
+.chronik.mini p { font-size: .82em; margin: .15em 0; }
+.totenliste .tl-name.tl-held { color: #f0c27a; font-size: 2.3em; }
+.totenliste.akt2 .tl-k { color: #d9a64a; }
+/* Sprecher-Porträt am Zitat */
+.quote.mit-bild { position: relative; padding-left: 3.3em; min-height: 2.9em; }
+.quote .qbild { position: absolute; left: .4em; top: .4em; width: 2.3em; height: 2.3em; border-radius: 50%; overflow: hidden; border: 1px solid var(--ink-d, #3a2f22); background: #2a221a; }
+.quote .qbild svg, .quote .qbild .bg-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+/* Funkengabe: die eine Karte */
+.card[data-id="funkengabe"], .cardslot .card.key { }

@@ -124,7 +124,7 @@ function preloadScenes() {
   const first = ['skjoldvik', 'prolog1', 'prolog2', 'prolog3', 'prolog4', 'prolog5', 'skj_mulde', 'skj_heilstube', 'skj_tempel', 'nordmauer'];
   const rest = ['raid', 'hrafnvik', 'kluft', 'vindheimr', 'nebelkamm', 'spiegelsee', 'nida', 'zs_lager'].concat(Object.values(SCENE_IMG),
     ['ev_koehler', 'ev_eisfischen', 'ev_baer', 'ev_sturm', 'ev_kraterspalt', 'ev_quelle'],
-    ['skjoldvik', 'fjord', 'kluft', 'hochland', 'grat', 'nida', 'spiegelsee', 'schneefeld', 'boss'].map(r => 'kampf_' + r)).filter(k => !first.includes(k));
+    ['skjoldvik', 'fjord', 'kluft', 'hochland', 'grat', 'nida', 'spiegelsee', 'schneefeld', 'boss', 'aquaedukt', 'vigridr', 'asenwacht', 'moor', 'hoehle', 'kliff', 'schrein'].map(r => 'kampf_' + r)).filter(k => !first.includes(k));
   const load = k => new Promise(res => { const im = new Image(); im.onload = () => { IMG_OK[k] = true; res(); }; im.onerror = res; im.src = `assets/szenen/${k}.jpg`; });
   first.forEach(load);
   setTimeout(async () => { for (const k of rest) await load(k); }, 2500);
@@ -137,6 +137,8 @@ function bgDetail(base, detail) {
 // Orte ohne eigenes Bild leihen sich einen passenden Stich (Marsch = die Karawane im Weiß)
 const BG_ALIAS = { marsch: 'prolog3', lager: 'zs_lager' };
 function bgFor(key) {
+  // Akt II: eigenes Bild, solange es fehlt, liegt der Ersatz darunter
+  if (typeof A2_BG !== 'undefined' && A2_BG[key]) return bgFor(A2_BG[key]) + `<img class="bg-img" src="assets/szenen/${key}.jpg" alt="" onload="IMG_OK['${key}']=true" onerror="this.remove()">`;
   if (BG_ALIAS[key]) key = BG_ALIAS[key];
   let svg;
   if (key === 'skjoldvik' || key === 'nordmauer') svg = bgFjordSVG();

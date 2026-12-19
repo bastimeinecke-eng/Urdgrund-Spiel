@@ -57,6 +57,7 @@ function resolveUnknown(node) {
   if (node.fix && !G.flags['seen_' + node.fix]) return (r.res[key] = node.fix);
   G.usedUnknown = G.usedUnknown || [];
   let pool = UNKNOWN_POOL.filter(id => !G.usedUnknown.includes(id) && (!EVENTS[id].when || EVENTS[id].when()));
+  if (G.station >= 5) { const a2 = pool.filter(id => id.startsWith('u_a2_')); if (a2.length) pool = a2; }
   if (!pool.length) pool = ['u_schlitten'];
   const id = pool[Math.floor(rnd() * pool.length)];
   G.usedUnknown.push(id);
@@ -219,7 +220,7 @@ Object.assign(SCENES, {
     const ch = [];
     let html;
     if (r.p === null) {
-      html = `<p>Von ${A.name} nach <strong>${B.name}</strong> führen zwei Wege. Welchen nimmt die Karawane?</p><p class="note boss-note">☠ Boss am Ende von Akt I: <strong>Ausbruch am Spiegel-See</strong> – ein Nornen-Schildwächter mit zwei Phasen und ein Klingen-Automat.</p>`;
+      html = `<p>Von ${A.name} nach <strong>${B.name}</strong> führen zwei Wege. Welchen nimmt die Karawane?</p>${r.i < 5 ? '<p class="note boss-note">☠ Boss am Ende von Akt I: <strong>Ausbruch am Spiegel-See</strong> – ein Nornen-Schildwächter mit zwei Phasen und ein Klingen-Automat.</p>' : '<p class="note boss-note">☠ Boss von Akt II: <strong>Der Ring der Plünderer</strong> am Kliff der Sturmtöchter – ein Hauptmann mit Riesenhammer, der Block ignoriert.</p>'}`;
       legs.forEach((path, k) => ch.push({ text: `${path.name} · ${path.days} Tage`, meta: `${path.nodes.map(nd => NODE_TYPES[nd.t].icon + ' ' + NODE_TYPES[nd.t].label).join(' → ')} · ${path.text}`, red: k === 0,
         action: () => { r.p = k; go('weg'); } }));
     } else {
@@ -258,8 +259,9 @@ Object.assign(SCENES, {
       return { bg: 'marsch', portrait: s.portrait, kicker: '⚖ HÄNDLER', title: s.title, html: typeof s.html === 'function' ? s.html() : s.html,
         choices: [{ text: 'Handeln', action: () => openShop(nd.id, s.who, s.intro) }, { text: 'Weiterziehen', red: true, action: () => nodeDone() }] };
     }
-    if (t === 'rast') return { bg: 'marsch', img: 'ev_quelle', portrait: 'keim', kicker: '♨ RAST', title: 'Die warme Quelle im Geröll',
-      html: `<p>Zwischen den Felsblöcken dampft eine Quelle, warm genug für eine ganze Nacht. Zum ersten Mal seit Tagen schläft die Karawane, ohne sich aneinanderzudrängen.</p>`,
+    const RS = (typeof A2_RESTS !== 'undefined' && A2_RESTS[nd.id]) || null;
+    if (t === 'rast') return { bg: 'marsch', img: RS ? RS.img : 'ev_quelle', portrait: 'keim', kicker: '♨ RAST', title: RS ? RS.title : 'Die warme Quelle im Geröll',
+      html: RS ? RS.html : `<p>Zwischen den Felsblöcken dampft eine Quelle, warm genug für eine ganze Nacht. Zum ersten Mal seit Tagen schläft die Karawane, ohne sich aneinanderzudrängen.</p>`,
       choices: [{ text: 'Rasten', red: true, action: () => openRest({ heal: 18, upgrade: G.companions.includes('odr'), onDone: () => nodeDone() }) }] };
   }
 });

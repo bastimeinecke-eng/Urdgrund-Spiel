@@ -255,7 +255,7 @@ function paginateScene(sc, renderChoices) {
   if (!t || !box) return renderChoices();
   const blocks = [...t.children];
   const s = stage(), town = !!sc.pins;
-  const maxH = s.clientHeight * (town ? 0.2 : 0.3);
+  const maxH = s.clientHeight * (town ? 0.22 : 0.4);
   const pages = []; let cur = [], h = 0;
   blocks.forEach(b => {
     const bh = b.getBoundingClientRect().height + 8;

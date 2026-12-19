@@ -182,7 +182,7 @@ function openMap() {
   const paths = ROUTE_SEGMENTS.slice(0, st).map(r => `<path d="${r.path}" fill="none" stroke="rgba(255,235,195,.55)" stroke-width="7" stroke-linecap="round"/><path d="${r.path}" fill="none" stroke="#a82626" stroke-width="4" stroke-dasharray="10 6" stroke-linecap="round"/>`).join('');
   const pins = MAP_NODES.map(n => { const cls = n.actOrder === st ? 'current' : n.actOrder < st ? 'visited' : '';
     return `<button class="mpin ${cls}" style="left:${n.x}px;top:${n.y}px" onclick="mapInfo('${n.id}')"><i></i><span>${n.name}</span></button>`; }).join('');
-  overlay('ov-map', `Weltkarte · Tag ${G.day} · ${G.km} von 380 km`, `<div class="mapwrap"><div class="mapvp" id="mapvp"><div class="mapstage" id="mapstage"><img src="${MAP_IMAGE_SRC}" alt="Weltkarte von Urðgrund"><svg viewBox="0 0 1376 768">${paths}</svg>${pins}</div>
+  overlay('ov-map', `Weltkarte · Tag ${G.day} · ${G.km} km von etwa 1.350`, `<div class="mapwrap"><div class="mapvp" id="mapvp"><div class="mapstage" id="mapstage"><img src="${MAP_IMAGE_SRC}" alt="Weltkarte von Urðgrund"><svg viewBox="0 0 1376 768">${paths}</svg>${pins}</div>
     <div class="mapctl"><button class="btn small" onclick="mapZoom(1.25)">+</button><button class="btn small" onclick="mapZoom(.8)">−</button><button class="btn small" onclick="mapCenter()">Zentrieren</button></div></div>
     <div class="mapside panel" id="mapside"></div></div>`, []);
   const ov = $('ov-map'); ov.querySelector('.panel').style.maxWidth = '70em'; ov.querySelector('.panel').style.height = '100%';

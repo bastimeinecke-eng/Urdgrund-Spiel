@@ -164,10 +164,11 @@ function showTitle() {
       <div class="choices">
         <button class="btn red" onclick="startNew()">Neues Spiel</button>
         ${save ? '<button class="btn" onclick="continueGame()">Fortsetzen</button>' : ''}
+        <button class="btn" onclick="openAkt2Start()">Akt II</button>
         ${loadWinter() ? '<button class="btn" onclick="continueWinter()">Winterlauf fortsetzen</button>' : '<button class="btn" onclick="openWinterMenu()">Winterlauf</button>'}
         <button class="btn" onclick="openCardChronik()">Kartenchronik</button>
       </div>
-      <div class="title-ver">Version 2.0 · Karten &amp; Kampffeld</div>
+      <div class="title-ver">Version 2.1 · Akt II: Der Bruch des Fadens</div>
     </div>`;
   startFx();
 }
@@ -179,7 +180,7 @@ function continueGame() { G = loadSave(); if (!G) return startNew(); if (G.scene
 let FIGHT = null; // aktuelle Kampf-Konfiguration inkl. Rückrufen
 function startFight(cfg) {
   FIGHT = cfg; G.log.fights += cfg.isTraining ? 0 : 1;
-  combatStart({ title: cfg.title, enemies: cfg.enemies, isTraining: cfg.isTraining, isElite: cfg.isElite, isBoss: cfg.isBoss, hpBonus: cfg.hpBonus, hpEach: cfg.hpEach });
+  combatStart({ title: cfg.title, enemies: cfg.enemies, isTraining: cfg.isTraining, isElite: cfg.isElite, isBoss: cfg.isBoss, hpBonus: cfg.hpBonus, hpEach: cfg.hpEach, scripted: cfg.scripted, gedaempft: cfg.gedaempft });
   C.hpStart = G.hp;
   renderCombat();
 }
@@ -229,4 +230,14 @@ function startFx() {
     fxRaf = requestAnimationFrame(loop);
   };
   loop();
+}
+
+// Akt II: aus dem Spielstand am Ende von Akt I weiter, oder direkt mit typischen Entscheidungen
+function openAkt2Start() {
+  const sv = loadSave();
+  const amEnde = sv && (sv.scene === 'akt1_ende' || (sv.flags && sv.flags.akt2));
+  openInfo2('Akt II – Der Bruch des Fadens', amEnde
+    ? `<p>Dein Spielstand ist ${sv.flags && sv.flags.akt2 ? 'schon in Akt II' : 'am Ende von Akt I'}. Akt II übernimmt alle deine Entscheidungen.</p>`
+    : `<p>Akt II übernimmt die Entscheidungen aus Akt I. Ohne Spielstand beginnt er mit einer typischen Reise: Bror, Odr und Runa halten zu dir, Ylva hat nicht geschossen, Soren hat gestanden.</p>`,
+    amEnde ? 'Weiter mit meinem Spielstand' : 'Akt II direkt beginnen', () => { if (amEnde) { G = sv; if (G.scene === 'akt1_ende') go('a2_titel'); else renderScene(); } else startAkt2Direkt(selectedMode); }, 'Zurück');
 }

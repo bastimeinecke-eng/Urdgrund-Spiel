@@ -314,8 +314,8 @@ Object.assign(SCENES, {
         <div class="summary"><div><b>${G.survivors}</b>Überlebende</div><div><b>${G.flags.defection || 0}</b>Überläufer</div><div><b>${G.sick}</b>Kranke</div><div><b>${G.morale}</b>Moral</div><div><b>${G.deck.length}</b>Karten im Deck</div><div><b>${G.relics.length}</b>Relikte</div></div>
         <p>${hooks.join('<br>')}</p>
         <p class="zs-intro">Am Kraterrand steckt ein Pfeil im Schnee, mit rotem Tuch. Darum gewickelt ist eine Karte des Weges nach Osten. Um einen Ort ist ein Kreis gezogen: den Wurzelschrein. Die Schrift ist Hrimnirs. Jemand hat ihm verraten, wohin ihr wollt.</p>
-        <p><em>Fortsetzung: Akt II – Der Bruch des Fadens.</em></p>`,
-      choices: [{ text: 'Die Toten nennen', action: () => openTotenliste() }, { text: 'Weltkarte ansehen', action: () => openMap() }, { text: 'Neues Spiel', red: true, action: () => showTitle() }] };
+        `,
+      choices: [{ text: 'Weiter: Akt II', meta: 'Der Bruch des Fadens', red: true, action: () => go('a2_titel') }, { text: 'Die Toten nennen', action: () => openTotenliste() }, { text: 'Weltkarte ansehen', action: () => openMap() }, { text: 'Neues Spiel', action: () => showTitle() }] };
   },
 
   verblassen: () => ({ bg: 'raid', portrait: 'keim', kicker: 'ENDE', title: 'Das Verblassen',
@@ -393,21 +393,30 @@ function nightDone(weit) {
 }
 
 // Totenliste am Akt-Ende: Stille, Namen, ein Bild (wie die Rast nach einer Schlacht in Banner Saga)
-function totenNamen() {
+function totenNamen(akt) {
+  if (akt === 2) {
+    const n = (G.a2tote || []).filter(t => t.name !== 'Kári');
+    const verloren = (G.chronik || []).filter(e => e.includes('class="vergessen"')).length;
+    if (verloren) n.push({ name: `${verloren} Namen`, was: 'Im Nebel der Moore verloren. Ihre Zeilen in der Chronik sind ausgekratzt.' });
+    if (G.a2 && G.a2.schreinStart && G.a2.schreinStart > G.survivors) n.push({ name: `${G.a2.schreinStart - G.survivors} an den Wagen`, was: 'Am Wurzelschrein, als Hrimnirs Männer über die Wagen herfielen.' });
+    n.push({ name: 'Kári', was: 'Träger des Urð-Keims. Er gab den Funken weiter, für einen Jungen, der ein Wort vergessen hatte.' });
+    return n;
+  }
   const n = [{ name: 'Torvald', was: 'Speerträger von Skjoldvik. Fiel am Tor, am ersten Tag.' }];
   if (G.flags.ragna_tot) n.push({ name: 'Ragna', was: 'Fiel an der Kluft-Brücke. Grauhuf zieht weiter.' });
   if (G.flags.zurueckgelassen) n.push({ name: `${G.flags.zurueckgelassen} Kranke`, was: 'Am Nebel-Kamm zurückgelassen. Niemand weiß, wie lange sie durchhielten.' });
   return n;
 }
-function openTotenliste() {
-  G.flags.totenliste1 = true; saveGame();
-  const ohne = (G.log && G.log.dead) || 0, d = document.createElement('div');
-  d.className = 'totenliste'; d.id = 'totenliste';
-  d.innerHTML = `<img class="bg-img" src="assets/szenen/sp_ende.jpg" alt="" onerror="this.remove()"><div class="tl-shade"></div>
-    <div class="tl-body"><div class="tl-k">Akt I · Die Toten</div>
-      ${totenNamen().map((t, i) => `<div class="tl-name" style="animation-delay:${0.8 + i * 1.1}s">${t.name}<span>${t.was}</span></div>`).join('')}
-      ${ohne ? `<div class="tl-rest" style="animation-delay:${0.8 + totenNamen().length * 1.1}s">und ${ohne} weitere, deren Namen nur ihre Familien tragen.</div>` : ''}
-      <div class="tl-tap" style="animation-delay:${1.6 + totenNamen().length * 1.1}s">Tippen zum Weitergehen</div></div>`;
+function openTotenliste(akt) {
+  akt = akt === 2 ? 2 : 1;
+  G.flags['totenliste' + akt] = true; saveGame();
+  const namen = totenNamen(akt), ohne = akt === 1 ? ((G.log && G.log.dead) || 0) : 0, d = document.createElement('div');
+  d.className = 'totenliste' + (akt === 2 ? ' akt2' : ''); d.id = 'totenliste';
+  d.innerHTML = `<img class="bg-img" src="assets/szenen/${akt === 2 ? 'key_wurzelschrein' : 'sp_ende'}.jpg" alt="" onerror="this.src='assets/szenen/sp_ende.jpg';this.onerror=null"><div class="tl-shade"></div>
+    <div class="tl-body"><div class="tl-k">Akt ${akt === 2 ? 'II' : 'I'} · Die Toten</div>
+      ${namen.map((t, i) => `<div class="tl-name${t.name === 'Kári' ? ' tl-held' : ''}" style="animation-delay:${0.8 + i * 1.1}s">${t.name}<span>${t.was}</span></div>`).join('')}
+      ${ohne ? `<div class="tl-rest" style="animation-delay:${0.8 + namen.length * 1.1}s">und ${ohne} weitere, deren Namen nur ihre Familien tragen.</div>` : ''}
+      <div class="tl-tap" style="animation-delay:${1.6 + namen.length * 1.1}s">Tippen zum Weitergehen</div></div>`;
   d.onclick = () => { d.classList.add('out'); setTimeout(() => d.remove(), 700); };
   stage().appendChild(d);
 }

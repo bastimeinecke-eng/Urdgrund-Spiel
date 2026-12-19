@@ -49,7 +49,7 @@ function combatStart(cfg) {
         phase2: t.phase2 ? { at: t.phase2.at, text: t.phase2.text, mut: t.phase2.mut || 0, pattern: t.phase2.pattern.map(scale) } : null,
         pattern: t.pattern.map(scale) };
     }),
-    target: 0, res: { astrid: 0, bror: 0, odr: 0 }, log: [], over: false, won: false, lost: false, pending: null,
+    target: 0, res: { astrid: 0, bror: 0, odr: 0, runa: 0, freja: 0 }, log: [], over: false, won: false, lost: false, pending: null,
     stats: { dmgTaken: 0, debtPaid: 0, overheats: 0, cardsPlayed: 0, turns: 0 }
   };
   if (hasRelic('baerenzahn')) C.stoneBlock += 6;
@@ -78,8 +78,13 @@ function gainDebt(n) {
 }
 function addHeat(h) {
   const before = C.heat;
+  if (h > 0 && C.cfg && C.cfg.gedaempft) h *= 2;   // Gedämpft: am Aquädukt zählt jede Hitze doppelt
   C.heat = Math.max(0, Math.min(HEAT_MAX, C.heat + h));
   if (C.heat < before && power('saatfeuer')) gainBlock(4 * power('saatfeuer'));
+  if (C.heat < before && power('runas_tafel') && (C.tafel || 0) < 2) { C.tafel = (C.tafel || 0) + 1; drawCards(power('runas_tafel')); }
+  if (C.cfg && C.cfg.gedaempft && C.heat > 3 && h > 0) {
+    C.rohre = (C.rohre || 0) + 1; G.flags.a2_rohre = (G.flags.a2_rohre || 0) + 1; clog('Ein Rohr platzt. Irgendwo am anderen Ende wird es kalt.'); KAMPF_HOOKS.fx({ type: 'rohr' });
+  }
 }
 function heal(n) { G.hp = Math.min(maxHpEff(), G.hp + n); }
 function applyEnemyStatus(e, k, n) {
@@ -89,6 +94,10 @@ function applyEnemyStatus(e, k, n) {
   KAMPF_HOOKS.fx({ type: 'status', i: e.i, k, v: n });
 }
 function hotAt() { return hasRelic('surts_glut') ? 3 : 4; }
+function overheatAt() { return OVERHEAT_AT + (hasRelic('runas_rechenstab') ? 1 : 0) - (G.flags && G.flags.a2_hitzegrenze ? 1 : 0); }
+// Akt II · Finale am Wurzelschrein: ein Kampf, den man nicht gewinnen kann (siehe akt2.js)
+function isSchrein() { return C && C.cfg && C.cfg.scripted === 'schrein'; }
+function schreinFloor() { if (isSchrein() && G.hp < 1) G.hp = 1; }
 
 // ---------- Zugbeginn ----------
 function startTurn(first) {
@@ -99,11 +108,12 @@ function startTurn(first) {
     if (power('schwurbruder')) { C.mut += power('schwurbruder'); clog(`Schwurbruder: Mut +${power('schwurbruder')}.`); }
     if (G.hp <= 0) { G.hp = 0; return combatDefeat(); }
   }
-  C.energy = C.maxEnergy + (first && hasRelic('andvaranaut') ? 1 : 0); C.oath = 0; C.schwurFree = false; C.played = 0; C.skillsThisTurn = 0;
+  C.energy = C.maxEnergy + (first && hasRelic('andvaranaut') ? 1 : 0); C.oath = 0; C.schwurFree = false; C.played = 0; C.skillsThisTurn = 0; C.tafel = 0;
   if (!power('eiserne_ruhe')) C.block = 0; else C.block = Math.floor(C.block / 2);
   relicHook('turn', first);
   if (power('ahnen')) gainStone(power('ahnen'), 0);
   if (power('saatlied')) heal(power('saatlied'));
+  if (power('sturmgesang')) gainBlock(2 * power('sturmgesang') * Math.max(1, G.companions.length));
   if (power('glutkern')) { addHeat(power('glutkern')); if (C.heat >= hotAt()) { C.mut += power('glutkern'); clog(`Glutkern: Mut +${power('glutkern')}.`); } }
   C.petrified = C.petrifyNext; C.petrifyNext = false;
   if (C.petrified) {
@@ -117,6 +127,7 @@ function startTurn(first) {
     if (G.morale >= 70) n += 1;
     if (G.morale < 30) n -= 1;
   }
+  if (isSchrein() && schreinTurn()) { KAMPF_HOOKS.changed(); return; }
   drawCards(n);
   if (C.sliceNext > 0 && C.hand.length) {
     for (let k = 0; k < C.sliceNext && C.hand.length; k++) {
@@ -147,7 +158,7 @@ function attackValue(e, it, h) {
   if (C.vuln > 0) v *= 1.25;
   return Math.max(0, Math.round(v));
 }
-const ATTACK_INTENTS = ['atk', 'purge', 'net', 'ember', 'slice'];
+const ATTACK_INTENTS = ['atk', 'purge', 'net', 'ember', 'slice', 'pierce'];
 function intentDamage(e) {
   if (e.hp <= 0 || e.skip) return 0;
   const it = currentIntent(e);
@@ -155,6 +166,11 @@ function intentDamage(e) {
   return 0;
 }
 function incomingDamage() { return C.enemies.reduce((s, e) => s + intentDamage(e), 0) + C.frost; }
+// Schaden, gegen den normaler Block nicht hilft (Riesenhammer, Frost)
+function pierceDamage() { return C.enemies.reduce((s, e) => s + (e.hp > 0 && !e.skip && currentIntent(e).t === 'pierce' ? intentDamage(e) : 0), 0) + C.frost; }
+// Was nach Block und Stein-Block übrig bleibt
+function netIncoming() { const p = pierceDamage(), n = incomingDamage() - p; const restBlock = Math.max(0, C.block - n);
+  return Math.max(0, n - C.block) + p - Math.min(C.stoneBlock, Math.max(0, n - C.block) + p) * 1 + (restBlock ? 0 : 0); }
 function purgeComing() { return C.enemies.some(e => e.hp > 0 && !e.skip && currentIntent(e).t === 'purge'); }
 function getTarget() {
   if (C.enemies[C.target] && C.enemies[C.target].hp > 0) return C.enemies[C.target];
@@ -251,6 +267,17 @@ function playCard(idx, targetIdx) {
   const aoe = c.aoe || (c.type === 'Angriff' && C.nextAoe);
   if (c.type === 'Angriff' && C.nextAoe) C.nextAoe = false;
 
+  // Finale am Wurzelschrein
+  if (c.special === 'dazwischen') {
+    C.discard = C.discard.concat(C.hand.filter(x => x.id !== 'dazwischenwerfen')); C.hand = [];
+    G.hp = 1; C.block = 999; C.dazwischen = true;
+    clog('Kári wirft sich vor Tokes Wagen. Der Bolzen trifft ihn statt den Jungen.'); KAMPF_HOOKS.fx({ type: 'selfdmg', v: 0 });
+    KAMPF_HOOKS.changed(); return true;
+  }
+  if (c.special === 'funkengabe') {
+    C.hand = []; C.over = true; C.won = true; C.funkengabe = true;
+    clog('Kári legt die Hand auf Ylvas Brust.'); KAMPF_HOOKS.changed(); return true;
+  }
   // Kräfte
   if (c.type === 'Kraft') {
     C.powers[c.power] = (C.powers[c.power] || 0) + (c.amount || 1);
@@ -379,7 +406,13 @@ function triggerDuo(k) {
   } else if (k === 'odr') {
     C.energy += 1; drawCards(2);
     if (t) { t.skip = true; }
-    clog('★ Odr: Uhrwerk-Faden!');
+    clog('★ Odr: Uhrwerk-Faden!');  } else if (k === 'runa') {
+    const h = C.heat; addHeat(-h); gainBlock(4 * h);
+    livingEnemies().forEach(e => hitEnemy(e, dmgCalc(3 * h, e, false)));
+    clog(`★ Runa: Gegenrechnung! Hitze ${h} → 0.`);
+  } else if (k === 'freja') {
+    livingEnemies().forEach(e => { hitEnemy(e, dmgCalc(8, e, false)); applyEnemyStatus(e, 'weak', 2); });
+    gainBlock(8); clog('★ Freja: Ruder der Sippen!');
   }
   KAMPF_HOOKS.fx({ type: 'duo', k });
   checkWin();
@@ -399,10 +432,15 @@ function usePotion(i) {
 }
 
 // ---------- Zugende & Gegnerzug ----------
-function damagePlayer(d, src) {
+function damagePlayer(d, src, pierce) {
   let rem = d;
-  const a = Math.min(C.block, rem); C.block -= a; rem -= a;
+  if (!pierce || C.block >= 999) { const a = Math.min(C.block, rem); C.block -= a; rem -= a; }
   const s = Math.min(C.stoneBlock, rem); C.stoneBlock -= s; rem -= s;
+  if (rem > 0 && isSchrein()) {
+    // Im Finale trifft jeder nicht geblockte Schlag die Wagen, nicht Kári
+    const tote = Math.max(1, Math.round(rem / 4)); loseSurvivors(tote, 'Hrimnirs Männer fallen über die Wagen am Schrein her');
+    C.schreinTote = (C.schreinTote || 0) + tote; clog(`${src}: ${tote} Menschen an den Wagen sterben.`); KAMPF_HOOKS.fx({ type: 'raub' }); return;
+  }
   if (rem > 0) { G.hp -= rem; C.stats.dmgTaken += rem; KAMPF_HOOKS.fx({ type: 'selfdmg', v: rem }); }
   clog(rem > 0 ? `${src}: ${rem} Schaden.` : `${src}: geblockt.`);
   if (rem > 0 && hasRelic('hrimnirs_talisman') && !C.talisman && G.hp > 0 && G.hp <= maxHpEff() / 2) { C.talisman = true; C.mut += 2; clog('Kinder-Talisman: Mut +2.'); }
@@ -424,7 +462,7 @@ function endTurn() {
   relicHook('end');
   if (power('schildmauer') && C.debt === 0) gainBlock(6 * power('schildmauer'));
   // Hitze
-  if (C.heat >= OVERHEAT_AT) {
+  if (C.heat >= overheatAt()) {
     C.stats.overheats++;
     if (power('brennendes_herz')) {
       livingEnemies().forEach(e => hitEnemy(e, 15 * power('brennendes_herz')));
@@ -444,6 +482,7 @@ function endTurn() {
   if (C.frost > 0) { G.hp -= C.frost; C.stats.dmgTaken += C.frost; clog(`Frost: −${C.frost} LP.`); KAMPF_HOOKS.fx({ type: 'selfdmg', v: C.frost }); C.frost--; }
   if (C.weak > 0) C.weak--;
   if (C.vuln > 0) C.vuln--;
+  schreinFloor();
   if (G.hp <= 0) { G.hp = 0; return combatDefeat(); }
 
   // Gegner handeln
@@ -462,7 +501,7 @@ function endTurn() {
       else if (it.t !== 'debuff') {
         if (it.t === 'purge') { C.block = 0; clog(`${e.name}: Dein Block verfällt.`); }
         const hits = it.hits || 1;
-        for (let h = 0; h < hits; h++) { damagePlayer(attackValue(e, it, h), e.name); if (G.hp <= 0) break; }
+        for (let h = 0; h < hits; h++) { damagePlayer(attackValue(e, it, h), e.name, it.t === 'pierce'); if (G.hp <= 0) break; }
         e.aimed = false;
         if (it.t === 'net') C.drawMalus += 1;
         if (it.t === 'ember') addHeat(1);
@@ -483,6 +522,7 @@ function endTurn() {
     }
     if (G.hp <= 0) break;
   }
+  schreinFloor();
   if (G.hp <= 0) { G.hp = 0; return combatDefeat(); }
   checkWin(); if (C.over) return KAMPF_HOOKS.changed();
   startTurn(false);
@@ -496,3 +536,25 @@ function checkWin() {
   }
 }
 function combatDefeat() { C.over = true; C.lost = true; clog('Niederlage.'); KAMPF_HOOKS.changed(); }
+
+// ---------- Das Finale am Wurzelschrein (Akt II) ----------
+// Zug 1: normale Hand, ungeblockte Schläge treffen die Wagen. Zug 2: Die Wärmeblase schrumpft (−5 Max-LP je Zug).
+// Zug 3: Die ganze Hand wird „Dazwischenwerfen“. Zug 4: nur noch „Funkengabe“. Mit Lokis Pfad fällt Zug 2 weg.
+function schreinTurn() {
+  const loki = G.flags.a2_loki_pfad === true, t = C.turn;
+  const phase = loki ? (t >= 3 ? 4 : t >= 2 ? 3 : 1) : Math.min(4, t);
+  if (C.schreinPhase !== phase) KAMPF_HOOKS.fx({ type: 'phase', text: ['', 'Die Nebelwand rückt einen Schritt vor. Hrimnirs Männer greifen die Wagen an.', 'Der Nebel erreicht den Schrein. Die Wärmeblase schrumpft.', 'Ein Bolzen fliegt auf Tokes Wagen.', 'Stille.'][phase] });
+  C.schreinPhase = phase;
+  if (phase >= 2) { G.maxHp = Math.max(20, G.maxHp - 5); G.hp = Math.max(1, Math.min(G.hp, maxHpEff())); clog('Der Nebel drückt die Wärmeblase zusammen: −5 Max-LP.'); }
+  if (phase === 3 && !C.dazwischen) {
+    C.discard = C.discard.concat(C.hand); C.hand = Array.from({ length: 5 }, () => ({ id: 'dazwischenwerfen', up: false }));
+    C.enemies.forEach(e => { e.pattern = [{ t: 'atk', v: 30, n: 'Ein Bolzen auf Tokes Wagen' }]; e.pIdx = 0; });
+    clog('Ein Bolzen fliegt auf den Wagen, in dem Toke sitzt.'); return true;
+  }
+  if (phase >= 4 || (phase === 3 && C.dazwischen)) {
+    C.discard = C.discard.concat(C.hand); C.hand = [{ id: 'funkengabe', up: false }]; C.energy = 0;
+    C.enemies.forEach(e => { e.pattern = [{ t: 'blk', v: 0, n: 'Stille' }]; e.pIdx = 0; });
+    clog('Stille. Nur noch eine Karte.'); return true;
+  }
+  return false;
+}

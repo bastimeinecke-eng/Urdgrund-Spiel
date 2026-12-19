@@ -12,7 +12,8 @@ function aiPickTarget() {
 function aiScore(c, style) {
   const t = getTarget();
   const cost = cardCost(c);
-  const unblocked = Math.max(0, incomingDamage() - C.block - C.stoneBlock);
+  const unblocked = netIncoming();
+  const blockable = Math.max(0, incomingDamage() - pierceDamage() - C.block - C.stoneBlock);
   const dmg = previewDamage(c, t);
   const totalDmg = c.aoe ? livingEnemies().reduce((s, e) => s + Math.min(e.hp + e.block, previewDamage(c, e)), 0)
                          : Math.min(t ? t.hp + t.block : 0, dmg);
@@ -25,7 +26,7 @@ function aiScore(c, style) {
   if (t && !c.aoe && dmg >= t.hp + t.block && dmg > 0) s += 25 + intentDamage(t) * 1.5; // Kill
   const pb = previewBlock(c);
   const purge = purgeComing();
-  const blockUseful = purge ? 0 : Math.min(unblocked, pb.block);
+  const blockUseful = purge ? 0 : Math.min(blockable, pb.block);
   const stoneUseful = Math.min(Math.max(0, unblocked - (purge ? 0 : pb.block)), pb.stone);
   s += blockUseful * danger + (pb.block - blockUseful) * 0.1;
   s += stoneUseful * danger + (pb.stone - stoneUseful) * 0.45;
@@ -41,7 +42,7 @@ function aiScore(c, style) {
   if (c.heat) {
     const h = C.heat + c.heat;
     const canVent = C.hand.some(x => x.id === 'entfesseln' || x.id === 'daempfen');
-    if (c.heat > 0 && h >= OVERHEAT_AT && !canVent) s += power('brennendes_herz') ? 8 : -9;
+    if (c.heat > 0 && h >= overheatAt() && !canVent) s += power('brennendes_herz') ? 8 : -9;
     if (c.heat < 0) s += C.heat >= 4 ? 8 : -2;
   }
   if (c.special === 'entfesseln' && C.heat < 3) s -= 12;

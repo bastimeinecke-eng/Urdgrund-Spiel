@@ -35,6 +35,7 @@ function flushFx() {
     if (ev.type === 'play') { playGhost(ev.inst); sfx('card'); if (ev.key) { keyFlash(); sfx('chime'); } }
     if (ev.type === 'overheat') { spawnPop(PLAYER_X, 18, 'Überhitzung!'); sparks(PLAYER_X, 36, 16); sfx('fire'); }
     if (ev.type === 'raub') spawnPop(70, 18, 'Vorräte geraubt!');
+    if (ev.type === 'rohr') { spawnPop(50, 30, 'Ein Rohr platzt!', 'status s-frost'); sfx('fire'); }
     if (ev.type === 'duo') { sparks(PLAYER_X, 34, 18); sfx('chime'); bigShake(); }
     if (ev.type === 'status') { const lbl = { vuln: 'Verwundbar', weak: 'Schwäche', frost: 'Frost', mut: 'Mut' }[ev.k] || ev.k; spawnPop(xs[ev.i], 14, `${lbl} +${ev.v}`, 'status s-' + ev.k); }
     if (ev.type === 'pstatus') { const lbl = { vuln: 'Verwundbar', weak: 'Schwäche', frost: 'Frost', faden: 'Faden' }[ev.k] || ev.k; spawnPop(PLAYER_X, 16, `${lbl} +${ev.v}`, 'status s-' + ev.k); }
@@ -61,8 +62,12 @@ function slash(xPct, yPct) {
 // Kampffeld: eigene Schlachtfeld-Bilder (assets/szenen/kampf_<region>.jpg) mit freier Fläche vorne.
 // Region nach dem Ort, an dem gerade gekämpft wird; Bosse am Spiegel-See haben ihr eigenes Feld.
 const KAMPF_REGION = { skjoldvik: 'skjoldvik', nordmauer: 'skjoldvik', raid: 'skjoldvik', hrafnvik: 'fjord', kluft: 'kluft', vindheimr: 'hochland', nebelkamm: 'grat', nida: 'nida', spiegelsee: 'spiegelsee', marsch: 'schneefeld', prolog3: 'schneefeld' };
+const A2_FELD = { a2_aquaedukt: 'aquaedukt', a2_vigridr: 'vigridr', a2_asenwacht: 'asenwacht', a2_geiselhalle: 'asenwacht', a2_saftkammer: 'asenwacht', a2_wachturm: 'asenwacht',
+  a2_moor: 'moor', a2_hoehle: 'hoehle', key_hoehle_nacht2: 'hoehle', key_hoehle_nacht3: 'hoehle', a2_kliff: 'kliff', a2_kliff_halle: 'kliff', a2_lager_voelker: 'schneefeld', key_wurzelschrein: 'schrein', a2_marsch: 'schneefeld' };
 function kampfFeld() {
-  if (C && C.isBoss) return 'kampf_boss';
+  if (C && C.cfg && C.cfg.scripted === 'schrein') return 'kampf_schrein';
+  if (C && C.isBoss) return G.station >= 5 ? 'kampf_kliff' : 'kampf_boss';
+  for (const b of [G.lastBg, G.lastStationBg]) if (b && A2_FELD[b]) return 'kampf_' + A2_FELD[b];
   const base = [G.lastStationBg, G.lastBg].filter(Boolean).map(x => x.split('_')[0]);
   const pre = { skj: 'skjoldvik', hr: 'hrafnvik', kl: 'kluft', vi: 'vindheimr', ne: 'nebelkamm', ni: 'nida', sp: 'spiegelsee', ev: 'marsch', zs: 'marsch' };
   for (const b of base) { const r = KAMPF_REGION[b] || KAMPF_REGION[pre[b]]; if (r) return 'kampf_' + r; }
@@ -71,14 +76,15 @@ function kampfFeld() {
 // Kampf-Hintergrund: das Bild des Ortes, an dem gekämpft wird (sonst die alte Zeichnung)
 function combatBg(mood) {
   const field = kampfFeld();
-  const keys = [field].concat([G.lastBg, G.lastStationBg].filter(Boolean).map(x => BG_ALIAS[x] || x), C.isBoss ? ['spiegelsee'] : [], ['prolog3']);
+  const A2 = typeof A2_BG !== 'undefined' ? A2_BG : {};
+  const keys = [field].concat([G.lastBg, G.lastStationBg].filter(Boolean).map(x => IMG_OK[x] ? x : (A2[x] || BG_ALIAS[x] || x)), C.isBoss ? ['spiegelsee'] : [], ['prolog3']);
   const k = keys.find(x => IMG_OK[x]);
   if (k) return `<img class="bg-img" src="assets/szenen/${k}.jpg" alt=""><div class="combat-shade"></div>`;
   return bgSnowBattleSVG(mood);
 }
 function bigShake() { if (typeof OPT !== 'undefined' && !OPT.fx) return; const st = stage(); st.classList.remove('shake-big'); void st.offsetWidth; st.classList.add('shake-big'); setTimeout(() => st.classList.remove('shake-big'), 450); }
 function keyFlash() { const f = document.createElement('div'); f.className = 'keyflash'; stage().appendChild(f); setTimeout(() => f.remove(), 700); }
-function banner(t) { const b = document.createElement('div'); b.className = 'phase-banner'; b.textContent = t; stage().appendChild(b); setTimeout(() => b.remove(), 2600); }
+function banner(t) { stage().querySelectorAll('.phase-banner').forEach(x => x.remove()); const b = document.createElement('div'); b.className = 'phase-banner'; b.textContent = t; stage().appendChild(b); setTimeout(() => b.remove(), 2600); }
 function spawnPop(xPct, yPct, txt, cls) {
   const d = document.createElement('div'); d.className = 'pop' + (cls ? ' ' + cls : '') + (/^−\d/.test(txt) && parseInt(txt.slice(1)) >= 20 ? ' big' : ''); d.style.left = xPct + '%'; d.style.top = yPct + '%'; d.textContent = txt;
   stage().appendChild(d); setTimeout(() => d.remove(), 850);
@@ -183,7 +189,7 @@ function renderCombat() {
   let overlap = -0.5 * fs;
   if (total > 1 && total * cardW + (total - 1) * overlap > safeW) overlap = (safeW - total * cardW) / (total - 1);
   const pips = (n, max) => `<span class="pips">${Array.from({ length: max }, (_, i) => `<i class="pip ${i < n ? 'on' : ''}"></i>`).join('')}</span>`;
-  const incoming = incomingDamage(), net = Math.max(0, incoming - C.block - C.stoneBlock);
+  const incoming = incomingDamage(), net = netIncoming();
   const mood = C.isBoss || C.title.includes('Geister') ? 'mirror' : (C.title.includes('Südtor') ? 'fire' : 'pass');
 
   s.innerHTML = `<div class="layer combat-layer">${combatBg(mood)}</div><canvas id="fx"></canvas>
@@ -225,7 +231,7 @@ function renderCombat() {
         ${e.hp > 0 ? `<div class="intent ${it.cls}" style="left:${x}%;top:15%" onclick="enemyInfo(${i})"><span class="ico">${it.cls === 'atk' ? '⚔' : it.cls === 'def' ? '⛨' : '◎'}</span> ${it.txt}</div>
         <div class="hpbox" data-enemy="${i}" style="left:${x}%;top:51%" onclick="enemyInfo(${i})">
           <div class="hpname"><span>${e.name}</span>${pd ? `<span style="color:var(--gold)">${pd >= e.hp ? 'tödlich' : '−' + pd}</span>` : ''}</div>
-          <div class="bar"><div class="fillr" style="width:${e.hp / e.maxHp * 100}%"></div>${pd ? `<div class="prev" style="left:${(e.hp - pd) / e.maxHp * 100}%;width:${pd / e.maxHp * 100}%"></div>` : ''}<div class="lbl">${e.hp}/${e.maxHp}</div></div>
+          <div class="bar"><div class="fillr" style="width:${e.hp / e.maxHp * 100}%"></div>${pd ? `<div class="prev" style="left:${(e.hp - pd) / e.maxHp * 100}%;width:${pd / e.maxHp * 100}%"></div>` : ''}<div class="lbl">${e.trait === 'unbesiegbar' ? 'zu viele' : e.hp + '/' + e.maxHp}</div></div>
           <div class="tags">${e.block ? chip('blk', 'blk', e.block, "explain('block')", 'Block ' + e.block) : ''}${e.vuln ? chip('vul', 'vul', e.vuln, "explain('verwundbar')", 'Verwundbar ' + e.vuln) : ''}${e.weak ? chip('weak', 'weak', e.weak, "explain('schwaeche')", 'Schwäche ' + e.weak) : ''}${e.frost ? chip('frost', 'frost', e.frost, "explain('frost')", 'Frost ' + e.frost) : ''}${e.mut ? chip('mut', 'mut', e.mut, "explain('mut')", 'Mut ' + e.mut) : ''}${e.trait ? chip('trait', 'trait', '', `toast('${(e.traitText || '').replace(/'/g, '’')}')`, { raub: 'Raub', wut: 'Wut', auge: 'Adlerauge' }[e.trait] || 'Eigenart') : ''}${e.phase2 ? chip('trait', 'trait', e.phase + '/2', "toast('Phase 2 beginnt bei halber Lebenskraft.')", 'Phase ' + e.phase + '/2') : ''}</div>
         </div>` : ''}`;
     }).join('')}

@@ -1,0 +1,198 @@
+// Akt II – Der Bruch des Fadens: Daten (Karten, Relikte, Gegner, Gefährten, Weltkarte, Etappen, Wege)
+// Wird nach route.js geladen, damit LEGS, ROUTES und ROUTE_SEGMENTS schon da sind.
+
+// ==================== Karten ====================
+Object.assign(CARDS, {
+  // ---------- Runa (Gefährtin ab dem Aquädukt) ----------
+  gegenrechnung: { name: 'Gegenrechnung', cost: 0, type: 'Fertigkeit', faction: 'nornen', rarity: 'common', comp: 'runa',
+    heat: -2, draw: 1, up: { draw: 2 }, text: c => `Hitze −2. Ziehe ${c.draw}.`, fl: '„Du rechnest mit dem Feuer. Ich rechne dagegen.“' },
+  messing_lot: { name: 'Messing-Lot', cost: 1, type: 'Block', faction: 'nornen', rarity: 'common', comp: 'runa',
+    block: 7, hotBlock: 6, up: { block: 10 }, text: c => `${c.block} Block. Bist du heiß: +${c.hotBlock} Block.`, fl: 'Das Lot hängt gerade, auch wenn der Berg schief steht.' },
+  runas_tafel: { name: 'Runas Tafel', cost: 1, type: 'Kraft', faction: 'nornen', rarity: 'rare', comp: 'runa', power: 'runas_tafel', amount: 1,
+    up: { cost: 0 }, text: () => `Immer wenn deine Hitze sinkt: ziehe 1 (höchstens zweimal pro Zug).`, fl: 'Verðandi warf sie ins Wasser. Runa hat sie neu geritzt.' },
+
+  // ---------- Freja (Gefährtin ab dem Kliff) und die Küsten-Sippen ----------
+  ruderschlag: { name: 'Ruderschlag', cost: 1, type: 'Angriff', faction: 'kueste', rarity: 'common', comp: 'freja',
+    dmg: 7, block: 5, up: { dmg: 10, block: 6 }, text: c => `${c.dmg} Schaden. ${c.block} Block.`, fl: 'Jedes Ruder in Frejas Halle trägt einen Namen.' },
+  sturmtoechter_gesang: { name: 'Sturmtöchter-Gesang', cost: 1, type: 'Kraft', faction: 'kueste', rarity: 'uncommon', comp: 'freja', power: 'sturmgesang', amount: 1,
+    up: { cost: 0 }, text: () => `Zu Beginn jedes Zuges: 2 Block für jeden Gefährten an deiner Seite.`, fl: 'Sie singen gegen den Wind, damit die Boote heimfinden.' },
+  netzwurf: { name: 'Netzwurf', cost: 1, type: 'Fertigkeit', faction: 'kueste', rarity: 'common',
+    weak: 2, draw: 1, up: { weak: 3 }, text: c => `${c.weak} Schwäche. Ziehe ${c.draw}.` },
+  robbenspeer: { name: 'Robbenspeer', cost: 1, type: 'Angriff', faction: 'kueste', rarity: 'common',
+    dmg: 9, frost: 2, up: { dmg: 12, frost: 3 }, text: c => `${c.dmg} Schaden. ${c.frost} Frost.` },
+  brandung: { name: 'Brandung', cost: 2, type: 'Angriff', faction: 'kueste', rarity: 'uncommon', aoe: true,
+    dmg: 8, vuln: 1, up: { dmg: 11 }, text: c => `${c.dmg} Schaden an alle Gegner. ${c.vuln} Verwundbar.` },
+  tranlampe: { name: 'Tranlampe', cost: 0, type: 'Fertigkeit', faction: 'kueste', rarity: 'common',
+    heat: 1, block: 5, up: { block: 8 }, text: c => `Hitze +1. ${c.block} Block.`, fl: 'Robbenfett brennt schwarz und stinkt. Es brennt.' },
+  kieloben: { name: 'Kieloben', cost: 2, type: 'Block', faction: 'kueste', rarity: 'uncommon',
+    block: 16, retain: true, up: { block: 21 }, text: c => `${c.block} Block. Bewahren.`, fl: 'Ein umgedrehtes Boot ist ein Dach. Ein Dach ist ein Schild.' },
+  sturmflut: { name: 'Sturmflut', cost: 2, type: 'Angriff', faction: 'kueste', rarity: 'rare', key: true, aoe: true,
+    dmg: 6, hits: 3, weak: 1, weakAll: true, up: { dmg: 8 }, text: c => `${c.dmg} Schaden an alle Gegner, dreimal. Alle Gegner ${c.weak} Schwäche.`, fl: 'Die Küste hat lange gewartet.' },
+
+  // ---------- Story-Karten aus Akt II ----------
+  harz_siegel: { name: 'Harz-Siegel', cost: 1, type: 'Fertigkeit', faction: 'reise', rarity: 'story', retain: true,
+    heat: -3, block: 8, heal: 3, up: { block: 12 }, text: c => `Hitze −3. ${c.block} Block. Heile ${c.heal} LP. Bewahren.`, fl: 'Runa: „Das Harz kühlt ihn. Der Baum wusste, was er tut.“' },
+  zweite_rechnung: { name: 'Zweite Rechnung', cost: 1, type: 'Fertigkeit', faction: 'reise', rarity: 'story', exhaust: true,
+    draw: 3, heat: -1, up: { cost: 0 }, text: c => `Ziehe ${c.draw}. Hitze −1. Einmalig.`, fl: 'Odr und Runa, zum ersten Mal an einem Tisch.' },
+  halfdans_leder: { name: 'Halfdans Leder', cost: 0, type: 'Fertigkeit', faction: 'reise', rarity: 'story', exhaust: true,
+    block: 6, draw: 1, up: { block: 9 }, text: c => `${c.block} Block. Ziehe ${c.draw}. Einmalig.`, fl: 'Das Moor kann die Chronik fressen. Sein Leder nicht.' },
+  hallvards_pfand: { name: 'Hallvards Pfand', cost: 1, type: 'Angriff', faction: 'reise', rarity: 'story', schwur: true,
+    dmg: 12, debt: 2, up: { dmg: 16 }, text: c => `${c.dmg} Schaden. Schuld +${c.debt}.`, fl: 'Pfand für den Saat-Eid. Er kam nie zurück.' },
+
+  // ---------- Ballast ----------
+  brandnarbe: { name: 'Brandnarbe', cost: null, type: 'Ballast', faction: 'reise', rarity: 'ballast', unplayable: true,
+    endInHand: 1, text: () => `Nicht spielbar. Am Zugende auf der Hand: 1 Schaden.`, fl: 'Die Haut über dem Keim heilt nicht mehr.' },
+  namenlos: { name: 'Namenlos', cost: 1, type: 'Ballast', faction: 'reise', rarity: 'ballast', ethereal: true,
+    text: () => `Bewirkt nichts. Flüchtig.`, fl: 'Wer war das noch?' },
+
+  // ---------- Der Wurzelschrein (nur im Finale) ----------
+  dazwischenwerfen: { name: 'Dazwischenwerfen', cost: 0, type: 'Fertigkeit', faction: 'reise', rarity: 'story', special: 'dazwischen',
+    text: () => `Wirf dich vor Tokes Wagen.`, fl: 'Es gibt keinen anderen Knopf.' },
+  funkengabe: { name: 'Funkengabe', cost: 0, type: 'Fertigkeit', faction: 'reise', rarity: 'story', special: 'funkengabe', key: true,
+    text: () => `Gib Ylva den Funken.` }
+});
+FACTION_LABEL.kueste = 'Küste';
+
+// ==================== Relikte ====================
+Object.assign(RELICS, {
+  runas_rechenstab: { name: 'Runas Rechenstab', tier: 'start', story: true, text: 'Du überhitzt erst bei Hitze 6 statt bei 5.' },
+  hallvards_ring: { name: 'Hallvards Ring', tier: 'start', story: true, text: 'Jede Karte, die Schuld macht, gibt dir 3 Block.',
+    play: c => { if (c && c.debt) gainBlock(3); } },
+  thryms_hammer: { name: 'Ein Hammer, zu groß', tier: 'start', story: true, text: 'Zu groß für einen Menschen. Jemand wird ihn erkennen.' },
+  frejas_ruder: { name: 'Frejas Ruder', tier: 'start', story: true, text: 'Jeder Kampf beginnt mit 6 Block und Ruhe 1.',
+    turn: first => { if (first) C.block += 6; }, start: () => { C.ruhe += 1; } },
+  einherjar_gold: { name: 'Gold der Einherjar', tier: 'uncommon', text: 'Nach jedem Sieg: +1 Tag Vorräte.', win: () => { G.supplies += 1; } },
+  nebelstein: { name: 'Nebelstein', tier: 'uncommon', text: 'Gegner mit Heil-Absicht verlieren zu Kampfbeginn 10 % ihrer Lebenskraft.',
+    start: () => C.enemies.forEach(e => { if (e.pattern.some(p => p.t === 'heal')) { e.hp = Math.max(1, Math.round(e.hp * 0.9)); } }) }
+});
+
+// ==================== Gegner ====================
+Object.assign(ENEMIES, {
+  messingwaechter: { name: 'Messing-Wächter', sprite: 'waechter', hp: 56,
+    pattern: [{ t: 'atk', v: 12, n: 'Lampenblick', fa: 1 }, { t: 'blk', v: 12, n: 'Rohr schützen', vu: 1 }, { t: 'ember', v: 10, n: 'Dampfstoß (Hitze +1)' }] },
+  einherjar: { name: 'Asen-Einherjar', sprite: 'waechter', hp: 118, elite: true, trait: 'gold',
+    traitText: 'Gold: Er heilt sich an den Goldringen in der Mauer.',
+    pattern: [{ t: 'atk', v: 16, n: 'Ewiger Hieb', w: 1 }, { t: 'atk', v: 9, hits: 2, n: 'Goldener Doppelschlag', vu: 1 }, { t: 'heal', v: 15, n: 'Am Gold genesen', blk: 10 }, { t: 'buff', v: 3, blk: 12, n: 'Schildgruß der Asen' }] },
+  nebelgaenger: { name: 'Nebelgänger', sprite: 'raider', hp: 34, trait: 'namen',
+    traitText: 'Namen: Er heilt sich mit den Namen der Verlorenen.',
+    pattern: [{ t: 'atk', v: 9, n: 'Namenlos greifen', fa: 1 }, { t: 'heal', v: 25, n: 'Einen Namen trinken' }, { t: 'atk', v: 12, n: 'Kälte der Toten', fr: 1 }] },
+  kampfhund: { name: 'Ketills Kampfhund', sprite: 'wolf', hp: 28,
+    pattern: [{ t: 'atk', v: 6, hits: 2, n: 'Schnappen' }, { t: 'atk', v: 9, n: 'Reißen', fr: 1 }] },
+  hrimnirs_jaeger: { name: 'Hrimnirs Jäger', sprite: 'schuetze', hp: 38,
+    pattern: [{ t: 'aim', v: 0, n: 'Fährte lesen' }, { t: 'atk', v: 11, n: 'Jagdbolzen', w: 1 }, { t: 'atk', v: 7, hits: 2, n: 'Hetzschuss' }] },
+  messing_brille: { name: 'Messing-Brille', sprite: 'schuetze', hp: 40,
+    pattern: [{ t: 'slice', v: 9, n: 'Taschengriff (stiehlt 1 Karte)' }, { t: 'blk', v: 9, n: 'Hinter die Brille' }, { t: 'atk', v: 12, n: 'Messerwurf', w: 1 }] },
+  pluenderer_hauptmann: { name: 'Plünderer-Hauptmann', sprite: 'raider', hp: 104, trait: 'hammer',
+    traitText: 'Der Hammer: Ein Schlag mit dem Riesenhammer ignoriert deinen Block.',
+    pattern: [{ t: 'atk', v: 12, n: 'Ringbrecher', w: 1 }, { t: 'blk', v: 14, n: 'Brillenwall' }, { t: 'pierce', v: 12, n: 'Riesenhammer (ignoriert Block)' }],
+    phase2: { at: 0.5, mut: 2, text: 'Der Hauptmann reißt die Brille vom Gesicht und nimmt den Hammer in beide Hände.',
+      pattern: [{ t: 'atk', v: 8, hits: 2, n: 'Kettenwirbel', vu: 1 }, { t: 'pierce', v: 11, n: 'Riesenhammer (ignoriert Block)' }, { t: 'buff', v: 2, blk: 12, n: 'Brüllen' }] } },
+  hrimnirs_garde: { name: 'Hrimnirs Garde', sprite: 'raider', hp: 999, trait: 'unbesiegbar',
+    traitText: 'Es sind zu viele. Du kannst sie aufhalten, nicht besiegen.',
+    pattern: [{ t: 'atk', v: 12, n: 'Auf die Wagen' }, { t: 'atk', v: 8, hits: 2, n: 'Speere' }] }
+});
+
+// ==================== Gefährten ====================
+Object.assign(COMPANIONS, {
+  runa: { name: 'Runa', title: 'Zweiflerin', portrait: 'runa',
+    charges: c => (c.heat || 0) < 0 || c.faction === 'nornen' || c.special === 'abkuehlen',
+    hint: 'Lädt bei Nornen-Karten und Karten, die Hitze senken.',
+    duo: 'Gegenrechnung', duoText: 'Hitze auf 0. Je gesenkter Hitze 4 Block und 3 Schaden an alle.' },
+  freja: { name: 'Freja', title: 'Sturmtochter', portrait: 'freja',
+    charges: c => c.faction === 'kueste' || c.type === 'Angriff',
+    hint: 'Lädt bei Küsten-Karten und Angriffen.',
+    duo: 'Ruder der Sippen', duoText: '8 Schaden an alle, 2 Schwäche an alle, 8 Block.' }
+});
+
+// ==================== Porträts für neue Figuren (bis Bilder kommen) ====================
+if (typeof PORTRAITS !== 'undefined') ['freja', 'maren', 'ketill', 'sigrun', 'thorgest'].forEach(k => {
+  if (!PORTRAITS[k]) PORTRAITS[k] = PORTRAITS.ragna;
+});
+
+// ==================== Ortsbilder: Ersatz, bis die Akt-II-Stiche da sind ====================
+// bgFor nimmt das eigene Bild, sobald es geladen ist; sonst den Ersatz.
+const A2_BG = {
+  a2_aquaedukt: 'ne_nadeln', a2_vigridr: 'kluft', a2_asenwacht: 'nordmauer', a2_geiselhalle: 'ni_archiv', a2_saftkammer: 'ni_esse',
+  a2_wachturm: 'ne_rand', a2_moor: 'ne_rand', a2_hoehle: 'ni_halle', key_hoehle_nacht2: 'ni_halle', key_hoehle_nacht3: 'ni_halle',
+  a2_kliff: 'hrafnvik', a2_kliff_halle: 'hr_steg', a2_lager_voelker: 'zs_lager', key_wurzelschrein: 'skj_tempel',
+  key_uebergabe_1: 'skj_tempel', key_uebergabe_2: 'skj_tempel', key_uebergabe_3: 'ne_rand', key_uebergabe_4: 'ne_rand',
+  zs_a2_drill: 'zs_lager', zs_a2_zelt: 'zs_lager', zs_a2_webstuhl: 'ne_kuppel', a2_marsch: 'prolog3'
+};
+
+// ==================== Weltkarte: Orte von Akt II ====================
+if (typeof MAP_NODES !== 'undefined') (function () {
+  const v = MAP_NODES.find(n => n.id === 'vigridr');
+  if (v) Object.assign(v, { name: 'Vígríðr-Brücke', x: 509, y: 384, actOrder: 7, day: 'Tag 37', dist: '480 km', region: 'Niemandsland · Feld des Endes',
+    dossierVisited: 'Das Feld, auf dem Ragnarök hätte stattfinden sollen. Verrostete Schwerter in Reihen, als hätte jemand die Schlacht aufgestellt und vergessen. Die Asen-Brücke über den gefrorenen Fluss ist in der Mitte eingestürzt.' });
+  const add = [
+    { id: 'gletschertal', name: 'Gletschertal', x: 413, y: 353, actOrder: 6, day: 'Tag 33', dist: '430 km', region: 'Aquädukt der Nornen',
+      dossierVisited: 'Ein Messing-Aquädukt auf Basaltpfeilern quer über ein Gletschertal. Die Rohre tragen Wärme zu Kammer neun, fünfhundert Menschen hängen daran.',
+      dossierUnknown: 'Ein Tal mit einem summenden Messingrohr darüber.' },
+    { id: 'asenwacht', name: 'Alte Asen-Wacht', x: 550, y: 399, actOrder: 8, day: 'Tag 42', dist: '510 km', region: 'Grenzfeste der Asen',
+      dossierVisited: 'Eine Festung aus grauem Stein mit goldenen Ringen in den Mauern, halb im Eis. In der Geisel-Halle stehen die Namen der Pfänder, in der Saft-Kammer die Wahrheit über Ragnarök.',
+      dossierUnknown: 'Eine Festung der Asen, älter als der Wurzelkrieg.' },
+    { id: 'moore', name: 'Fensalir-Moore', x: 619, y: 445, actOrder: 9, day: 'Tag 44', dist: '570 km', region: 'Gefrorenes Moor',
+      dossierVisited: 'Grasbulten wie Köpfe unter Reif, dazwischen schwarze Wasserlöcher. Wer stehen bleibt, versinkt. Wer weitergeht, hört Namen aus dem Nebel.',
+      dossierUnknown: 'Ein Moor, über dem der Nebel flach liegt.' },
+    { id: 'hoehle', name: 'Basalthöhle', x: 674, y: 449, actOrder: 10, day: 'Tag 48', dist: '600 km', region: 'Zuflucht im Sturm',
+      dossierVisited: 'Eine Höhle aus sechseckigen Säulen. Drei Nächte, zwei Feuer, die sich erst am Ende berühren.',
+      dossierUnknown: 'Auf Hrimnirs Jagdkarten und auf Astrids alter Pässekarte: eine Höhle.' },
+    { id: 'kliff', name: 'Kliff der Sturmtöchter', x: 716, y: 495, actOrder: 11, day: 'Tag 52', dist: '660 km', region: 'Küste am Eismeer',
+      dossierVisited: 'Eine Siedlung aus kieloben liegenden Booten auf einem Kliff über dem Eismeer. Hier hat Torvald vor vierzehn Jahren die Boote angezündet.',
+      dossierUnknown: 'Die Küsten-Sippen, die man in Skjoldvik nur „die Verbannten“ nennt.' },
+    { id: 'senke', name: 'Lager der vier Völker', x: 752, y: 452, actOrder: 12, day: 'Tag 57', dist: '700 km', region: 'Senke vor dem Schrein',
+      dossierVisited: 'Vanen-Wagen, umgedrehte Küstenboote als Windschutz, ein Jötunn am Rand wie ein dunkler Fels, eine Messinglampe bei Runa.',
+      dossierUnknown: 'Eine geschützte Senke.' },
+    { id: 'wurzelschrein', name: 'Der Wurzelschrein', x: 776, y: 404, actOrder: 13, day: 'Tag 61', dist: '730 km', region: 'Heiligtum der Vanen',
+      dossierVisited: 'Eine einzige, riesige Wurzel, die aus dem Eis bricht wie ein erstarrter Wal. Hier legten die Vanen einst ihren Saat-Eid ab. Hier gab Kári den Funken weiter.',
+      dossierUnknown: 'Hier legten die Vanen einst ihren Saat-Eid ab. Auf Hrimnirs Karte ist der Ort eingekreist.' }
+  ];
+  add.forEach(n => { if (!MAP_NODES.some(m => m.id === n.id)) MAP_NODES.push(n); });
+  ROUTE_SEGMENTS.push(
+    { from: 'spiegelsee', to: 'gletschertal', path: 'M 322 358 Q 372 344 413 353' },
+    { from: 'gletschertal', to: 'vigridr', path: 'M 413 353 Q 462 382 509 384' },
+    { from: 'vigridr', to: 'asenwacht', path: 'M 509 384 Q 530 396 550 399' },
+    { from: 'asenwacht', to: 'moore', path: 'M 550 399 Q 586 432 619 445' },
+    { from: 'moore', to: 'hoehle', path: 'M 619 445 Q 648 452 674 449' },
+    { from: 'hoehle', to: 'kliff', path: 'M 674 449 Q 704 470 716 495' },
+    { from: 'kliff', to: 'senke', path: 'M 716 495 Q 744 480 752 452' },
+    { from: 'senke', to: 'wurzelschrein', path: 'M 752 452 Q 770 430 776 404' }
+  );
+})();
+
+// ==================== Etappen von Akt II ====================
+// Tag 33 → 62, ca. 350 km. Index 5–12 schließt an Akt I an (G.station = Index + 1).
+if (typeof LEGS !== 'undefined') LEGS.push(
+  { from: 'spiegelsee', to: 'gletschertal', days: 4, km: 50, scene: 'a2_nacht1' },
+  { from: 'gletschertal', to: 'vigridr', days: 4, km: 50, scene: 'a2_nacht2' },
+  { from: 'vigridr', to: 'asenwacht', days: 3, km: 30, scene: 'a2_nacht3' },
+  { from: 'asenwacht', to: 'moore', days: 2, km: 60, scene: 'a2_nacht4' },
+  { from: 'moore', to: 'hoehle', days: 1, km: 30, scene: null },
+  { from: 'hoehle', to: 'kliff', days: 4, km: 60, scene: 'a2_nacht5' },
+  { from: 'kliff', to: 'senke', days: 1, km: 40, scene: null },
+  { from: 'senke', to: 'wurzelschrein', days: 1, km: 30, scene: null }
+);
+
+// Wege zwischen den Stationen (je zwei, wie in Akt I)
+if (typeof ROUTES !== 'undefined') {
+ROUTES[5] = [
+  { name: 'Kraterabstieg', days: 4, text: 'Steil hinunter, an Verðandis letzten Wachen vorbei.', nodes: [{ t: 'kampf', id: 'a2_restwache' }, { t: '?' }] },
+  { name: 'Schmelzwasser-Rinne', days: 5, text: 'Ein Tag mehr in einer Rinne, in der warmes Wasser aus dem Krater läuft.', nodes: [{ t: 'ereignis', id: 'a2_rinne' }, { t: 'haendler', id: 'a2_ueberlaeufer' }] }
+];
+ROUTES[6] = [
+  { name: 'Rohrtrasse', days: 4, text: 'Am Aquädukt entlang. Warm, aber Hrimnirs Jäger kennen den Weg auch.', nodes: [{ t: 'kampf', id: 'a2_jaeger' }, { t: '?' }] },
+  { name: 'Wolfsgrund', days: 5, text: 'Durch einen Talgrund voller Spuren. Ein Rudel zieht hier, größer als in Akt I.', nodes: [{ t: '?' }, { t: 'elite', id: 'a2_rudel' }] }
+];
+ROUTES[7] = [
+  { name: 'Schwertreihen', days: 3, text: 'Quer über Vígríðr, zwischen den verrosteten Reihen hindurch.', nodes: [{ t: 'ereignis', id: 'a2_schwerter' }, { t: '?' }] },
+  { name: 'Pfahlwald', days: 3, text: 'Am Fluss entlang zu den Pfählen vor der Asen-Wacht. Es klirrt, wenn der Wind geht.', nodes: [{ t: '?' }, { t: 'kampf', id: 'a2_nebelvorhut' }] }
+];
+ROUTES[8] = [
+  { name: 'Bohlenweg', days: 2, text: 'Der alte Weg über Holzbohlen. Schnell, aber offen.', nodes: [{ t: 'kampf', id: 'a2_moorjaeger' }, { t: '?' }] },
+  { name: 'Torfstiche', days: 3, text: 'Durch die alten Torfstiche. Langsam, aber dort sitzt jemand, der handelt.', nodes: [{ t: 'ereignis', id: 'a2_torf' }, { t: 'haendler', id: 'a2_torfhaendler' }] }
+];
+ROUTES[10] = [
+  { name: 'Küstenpfad', days: 4, text: 'Hoch über dem Eismeer. Messing-Schlitten haben hier Spuren hinterlassen.', nodes: [{ t: '?' }, { t: 'kampf', id: 'a2_brillen' }] },
+  { name: 'Eismeer-Ufer', days: 5, text: 'Unten am Eis, ein Tag länger. Ein Wal liegt dort, sagen die Späher.', nodes: [{ t: 'ereignis', id: 'a2_wal' }, { t: 'rast', id: 'a2_bootshaus' }] }
+];
+}
