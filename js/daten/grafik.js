@@ -142,4 +142,25 @@ function bgFor(key) {
 }
 
 // Porträt: SVG, darüber ein Bild aus assets/portraits/<id>.jpg, falls vorhanden (z. B. aus Gemini)
-function portraitHTML(id) { return (PORTRAITS[id] || '') + `<img class="bg-img" src="assets/portraits/${id}.jpg" alt="" onerror="this.remove()">`; }
+// Figuren verändern sich im Lauf der Reise: je nach Fortschritt und Entscheidungen gibt es Stufen.
+// Datei assets/portraits/<id>_<stufe>.jpg; fehlt sie, wird die nächst niedrigere Stufe gezeigt.
+function portraitStage(id) {
+  if (typeof G === 'undefined' || !G) return 1;
+  const f = G.flags || {}, k = G.knowledge || {}, far = (G.station || 0) >= 4;
+  if (id === 'kaelen') return far ? 3 : (G.caravanActive ? 2 : 1);
+  if (id === 'astrid') return f.astrid_rede ? 3 : (G.relics.includes('schildbuckel') ? 2 : 1);
+  if (id === 'bror') return far ? 3 : (f.saved_bror ? 2 : 1);
+  if (id === 'odr') return G.companions.includes('odr') && far ? 2 : 1;
+  if (id === 'ylva') return f.ylva === 'verschont' && (k.hrimnir_spur || far) ? 2 : 1;
+  if (id === 'runa') return f.runa_trust ? 2 : 1;
+  if (id === 'andvari') return f.andvari ? 2 : 1;
+  return 1;
+}
+const PORTRAIT_OK = {};
+function portraitHTML(id) {
+  const st = portraitStage(id);
+  let src = `assets/portraits/${id}.jpg`;
+  for (let n = st; n >= 2; n--) if (PORTRAIT_OK[`${id}_${n}`] !== false) { src = `assets/portraits/${id}_${n}.jpg`; break; }
+  const fb = `assets/portraits/${id}.jpg`;
+  return (PORTRAITS[id] || '') + `<img class="bg-img" src="${src}" alt="" onload="PORTRAIT_OK['${src.split('/').pop().replace('.jpg', '')}']=true" onerror="if(this.src.indexOf('${fb}')<0){PORTRAIT_OK['${src.split('/').pop().replace('.jpg', '')}']=false;this.src='${fb}'}else this.remove()">`;
+}
