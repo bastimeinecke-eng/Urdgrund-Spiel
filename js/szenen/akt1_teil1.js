@@ -114,7 +114,7 @@ const SCENES = {
   }),
 
   skjoldvik_abend: () => ({
-    bg: 'raid', portrait: 'ylva', kicker: 'TAG 1 · ABEND', title: 'Feuer im weißen Nebel',
+    bg: 'raid', portrait: 'hrimnir', kicker: 'TAG 1 · ABEND', title: 'Feuer im weißen Nebel',
     html: `<p>Kaum sinkt die Sonne, heulen die Hörner von der Nordmauer. Schlitten jagen den Hang herab, gezogen von rußschwarzen Hunden: <strong>Krieger aus Niflheim</strong>, dem kalten Bergbauvolk im Norden. Sie wollen den Keim – für ihre frierenden Kinder.</p>
       <p>Vorne reitet ihr Anführer <strong>Hrimnir</strong>, ein Bär von einem Mann. Sie kennen den geheimen Schmugglerpass. Jemand hat Skjoldvik verraten.</p>
       ${Q('Torvald', 'Lauf, Kári! Der Keim darf nicht in ihre Asche-Kessel fallen! Astrid – bring ihn und die Leute über den Südhang!')}`,

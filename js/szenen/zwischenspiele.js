@@ -101,7 +101,7 @@ Object.assign(SCENES, {
   },
 
   // ---------- 6 · Nach dem Spiegel-See: Hrimnir kommt selbst ----------
-  zs_ylva5: () => ({ bg: 'spiegelsee', img: 'zs_hrimnir', portrait: 'ylva', kicker: `ZWISCHENSPIEL · YLVA · TAG ${G.day}`, title: 'Hrimnir',
+  zs_ylva5: () => ({ bg: 'spiegelsee', img: 'key_hrimnir', portrait: 'hrimnir', kicker: `ZWISCHENSPIEL · YLVA · TAG ${G.day}`, title: 'Hrimnir',
     html: ZS_INTRO('Auf dem Kraterrand über dem Spiegel-See, während die Karawane nach Osten flieht.') +
       `<p>Durch ein Fernrohr hat Ylva alles gesehen: die Quote, die Schildwand, ${G.flags.defection ? `die ${G.flags.defection} Vanen, die zu den Nornen hinübergingen,` : 'den Bruch der Schildwand,'} und einen jungen Mann, der zu viel trägt.</p>
        <p>Dann knirschen Kufen hinter ihr. Hrimnir ist selbst gekommen. Breite Schultern unter einem Mantel aus Robbenfell, ein eiserner Kragen. Am Gürtel klappern kleine Holzfiguren: Kinder-Talismane aus den Asche-Hallen, jeder mit einem Namen.</p>
