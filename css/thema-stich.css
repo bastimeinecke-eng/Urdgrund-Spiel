@@ -1,0 +1,155 @@
+/* Thema „Stich & Glut“ (1.2): Papier, Tusche, Stahlstich – Glut-Orange ist die einzige warme Farbe.
+   Wird nach stil.css geladen und überschreibt nur das Aussehen. */
+@import url('https://fonts.googleapis.com/css2?family=IM+Fell+English+SC&family=IM+Fell+English:ital@0;1&display=swap');
+
+:root {
+  --paper: #ebe1ca; --paper2: #dfd2b4; --paper3: #f3ecdb; --ink-d: #1c1813; --ink-m: #4c4336; --ink-l: #8a7d68;
+  --ember: #e0632c; --ember2: #ff9a4a; --stamp: #a3261b; --cobalt: #2c4f86; --leaf: #c79a2e;
+  --title: 'IM Fell English SC', 'Cinzel', Georgia, serif; --body: 'Alegreya', 'IM Fell English', Georgia, serif;
+  --bg: #12100c;
+}
+/* Papierstruktur: feine Fasern + leichte Schraffur + vergilbte Ränder */
+.panel, .scene-panel, .overlay > .panel, .pin span, .btn, .card, .summary div, .effect {
+  background-color: var(--paper);
+  background-image:
+    radial-gradient(ellipse at 50% 40%, rgba(255,250,235,.55), transparent 70%),
+    repeating-linear-gradient(115deg, rgba(60,45,25,.035) 0 1px, transparent 1px 4px),
+    radial-gradient(ellipse at 50% 50%, transparent 60%, rgba(120,90,40,.22) 100%);
+}
+/* In Papierflächen wird die Schrift zu Tusche */
+.panel, .scene-panel, .card, .pin span, .btn {
+  --ink: #221d16; --ink2: #5a4e3e; --dim: #7c6f5b; --gold: #221a12; --gold2: #a3261b; --green: #2f5f44; --frost: #2c4f86;
+  color: var(--ink);
+}
+.panel, .scene-panel { border: 1.5px solid var(--ink-d); border-radius: 2px;
+  box-shadow: inset 0 0 0 3px var(--paper), inset 0 0 0 4px rgba(28,24,19,.55), 0 10px 30px rgba(0,0,0,.75); }
+.kicker { color: var(--stamp); letter-spacing: .2em; font-weight: 400; }
+.h { font-weight: 400; letter-spacing: .04em; color: var(--ink-d); font-size: 1.22em; }
+.scene-panel .text { color: #2a231b; }
+.scene-panel .portrait { border: 1.5px solid var(--ink-d); border-radius: 0; box-shadow: 3px 3px 0 rgba(28,24,19,.25); background: var(--paper2); }
+.quote { border-left: 2px solid var(--ink-d); background: rgba(28,24,19,.05); }
+.quote .who { color: var(--stamp); font-weight: 400; }
+.answer { border-left: 3px solid var(--ember); background: rgba(224,99,44,.07); }
+.effect { color: var(--ink-d); border: 1px solid var(--ink-m); border-radius: 0; }
+.campfire { color: #3a2e22; border-left-color: var(--ember); }
+.banter { background: rgba(224,99,44,.06); border: 1px solid rgba(163,38,27,.35); border-radius: 0; }
+.banter b { color: var(--stamp); }
+.daylight { color: var(--ink-m); border-top-color: rgba(28,24,19,.25); }
+.summary div { border: 1px solid var(--ink-m); border-radius: 0; color: var(--ink-d); }
+.summary b { color: var(--stamp); }
+.ov-head { border-bottom: 1px solid var(--ink-m); }
+.note { color: #2f5f44; }
+
+/* Knöpfe: Papierschild mit Tuschrand; rote Knöpfe sind Siegelstempel */
+.btn { border: 1.5px solid var(--ink-d); border-radius: 1px; color: var(--ink-d); font-family: var(--title); font-weight: 400; letter-spacing: .03em;
+  box-shadow: 2px 2px 0 rgba(28,24,19,.35); }
+.btn:hover { background-color: var(--paper3); }
+.btn.red { background: var(--stamp); background-image: repeating-linear-gradient(115deg, rgba(0,0,0,.06) 0 1px, transparent 1px 4px);
+  color: #f6ecd8; border: 1.5px solid #3b0f0a; box-shadow: 2px 2px 0 rgba(28,24,19,.5), inset 0 0 0 2px rgba(246,236,216,.25); }
+.btn.red .meta { color: #f0d9c2 !important; }
+.btn:disabled { opacity: .45; }
+.choice.done::before { color: #2f5f44; }
+
+/* Kopfleiste: Tuschestreifen */
+#topbar { background: linear-gradient(180deg, #16130f, rgba(22,19,15,.92)); border-bottom: 1px solid rgba(235,225,202,.25); }
+#topbar .btn { background: transparent; background-image: none; color: #ebe1ca; border-color: rgba(235,225,202,.5); box-shadow: none; }
+
+/* Orte im Bild: Papieretiketten wie Kartenbeschriftungen */
+.pin span { border: 1px solid var(--ink-d); border-radius: 0; color: var(--ink-d); font-family: var(--title); font-weight: 400; box-shadow: 2px 2px 0 rgba(0,0,0,.5); }
+.pin i { background: var(--ink-d); }
+.pin.new span { border-color: var(--ember); box-shadow: 0 0 0 2px var(--ember), 2px 2px 0 rgba(0,0,0,.5); }
+.pin.node b { border-color: var(--paper); }
+
+/* ---------- Karten: kostbare Drucke ---------- */
+.card { border: 1.5px solid var(--ink-d) !important; border-radius: 2px; color: var(--ink-d); padding: .26em; box-shadow: 0 5px 12px rgba(0,0,0,.8) !important; }
+.card.t-atk, .card.t-blk, .card.t-skl, .card.t-bal { background-color: var(--paper); }
+.card::before { content: ''; position: absolute; left: .26em; right: .26em; top: .26em; height: .2em; z-index: 2; }
+.card.t-atk::before { background: var(--stamp); } .card.t-blk::before { background: var(--cobalt); }
+.card.t-skl::before { background: #3c6b4a; } .card.t-bal::before { background: #6d675c; }
+.card .name { background: none !important; border: 0; border-bottom: 1px solid var(--ink-d); border-radius: 0; color: var(--ink-d);
+  font-family: var(--title); font-weight: 400; letter-spacing: .02em; margin-top: .25em; }
+.card.r-rare .name::after { display: none; }
+.card .art { border: 1px solid var(--ink-d); border-radius: 0; filter: sepia(.35) contrast(1.05); }
+.card .type { color: var(--ink-m); font-family: var(--title); letter-spacing: .08em; }
+.card .desc { background: rgba(255,250,235,.55); border: 0; border-top: 1px dotted var(--ink-l); border-radius: 0; color: #231d16; }
+.card .desc b, .card .desc strong { color: var(--stamp); }
+.card .cost { background: var(--ink-d) !important; color: #f3ead6 !important; border: 1.5px solid var(--paper) !important; box-shadow: 0 0 0 1px var(--ink-d); font-family: var(--title); }
+.card .cost.free { background: var(--ember) !important; color: #1c1813 !important; }
+.card .gem { display: none; }
+/* Runensiegel: Rune = Fraktion, Material = Seltenheit */
+.card .seal { position: absolute; right: .25em; bottom: .25em; width: 1.15em; height: 1.15em; display: grid; place-items: center; z-index: 3;
+  font: 700 .72em/1 Georgia, serif; color: #f6ecd8; transform: rotate(-4deg); border-radius: 1px; box-shadow: inset 0 0 0 1px rgba(246,236,216,.35); }
+.card.r-basis .seal { background: #5f584d; }
+.card.r-common .seal { background: var(--ink-d); }
+.card.r-uncommon .seal { background: var(--stamp); }
+.card.r-rare .seal { background: linear-gradient(135deg, #f7dd8c, #c79a2e 45%, #8a6416); color: #2a1d08; box-shadow: 0 0 6px rgba(240,190,80,.8); }
+.card.r-ballast .seal { background: #8a8478; }
+.card.md .seal { font-size: .9em; }
+/* Seltenheit am Rand: blau = ungewöhnlich, Blattgold = selten */
+.card.r-uncommon { box-shadow: 0 0 0 2px var(--cobalt), 0 5px 12px rgba(0,0,0,.8) !important; }
+.card.r-rare { box-shadow: 0 0 0 2px var(--leaf), 0 0 14px rgba(240,190,80,.55), 0 5px 12px rgba(0,0,0,.8) !important; }
+/* Glut: Funke-Karten glühen durchs Papier */
+.card.f-funke .art::after { content: ''; position: absolute; inset: 0; background: radial-gradient(circle at 50% 70%, rgba(255,130,50,.55), transparent 60%); mix-blend-mode: screen; animation: emberpulse 2.4s ease-in-out infinite; }
+@keyframes emberpulse { 50% { opacity: .45; } }
+
+/* Belohnung: Druckbögen auf dunklem Tisch */
+.reward-screen h2 { font-family: var(--title); font-weight: 400; color: #ebe1ca; letter-spacing: .25em; }
+.reward-screen::before { background: repeating-conic-gradient(from 0deg, rgba(224,99,44,.05) 0 5deg, transparent 5deg 18deg); }
+
+/* Titel */
+.title-box h1 { font-family: var(--title); font-weight: 400; background: none; color: #ebe1ca; -webkit-text-fill-color: #ebe1ca; letter-spacing: .16em;
+  text-shadow: 0 0 18px rgba(224,99,44,.45), 0 3px 10px #000; }
+.title-sub { font-family: var(--title); color: var(--ember); font-weight: 400; border-top-color: rgba(235,225,202,.4); }
+.title-rune { color: var(--ember); }
+.title-tag { color: #d6cab2; }
+.title-box .btn { min-width: 14em; }
+.cine-title .t1 { font-family: var(--title); font-weight: 400; background: none; color: #ebe1ca; -webkit-text-fill-color: #ebe1ca; text-shadow: 0 0 24px rgba(224,99,44,.6); }
+.cine-text p { font-family: var(--title); }
+
+/* Kampf: Zahlen in Stichschrift */
+.hpbox, .intent, .orb { font-family: var(--title); }
+
+/* Nachträge: Kartenflächen ganz auf Papier, fette Wörter in Tusche */
+.card.t-atk, .card.t-blk, .card.t-skl, .card.t-bal {
+  background-image: radial-gradient(ellipse at 50% 40%, rgba(255,250,235,.55), transparent 70%),
+    repeating-linear-gradient(115deg, rgba(60,45,25,.035) 0 1px, transparent 1px 4px),
+    radial-gradient(ellipse at 50% 50%, transparent 60%, rgba(120,90,40,.22) 100%) !important; }
+.panel strong, .panel b, .scene-panel .text strong, .scene-panel strong, .scene-panel b { color: var(--ink-d); }
+.scene-panel .text em { color: #4a3b2a; }
+.panel em, .scene-panel em { color: #4a3b2a; }
+
+/* Ortsbilder: Textfeld kompakter, damit mehr vom Bild zu sehen ist */
+.scene-panel.town { max-height: 38%; padding: .6em .8em; }
+.scene-panel.town .portrait { width: 4.2em; height: 4.2em; }
+.scene-panel.town .text { font-size: .88em; }
+
+/* Prolog mit Bildern: Bild hell lassen, unten abdunkeln, damit der Filmtext lesbar bleibt */
+.cine-bg .kb { filter: none; }
+.cine-bg .kb svg { filter: brightness(.62) saturate(.9); }
+.cine-bg::after { content: ''; position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(0deg, rgba(8,6,4,.92) 0%, rgba(8,6,4,.6) 30%, transparent 55%), radial-gradient(ellipse at 50% 45%, transparent 55%, rgba(8,6,4,.55) 100%); }
+
+/* Ort zuerst sehen: Titelkarte über dem Bild, Text kommt danach */
+.place-reveal { position: absolute; inset: 0; z-index: 40; display: flex; flex-direction: column; align-items: center; justify-content: flex-end;
+  padding-bottom: 9%; cursor: pointer; background: linear-gradient(0deg, rgba(10,8,6,.75), rgba(10,8,6,.15) 40%, transparent 60%);
+  transition: opacity .6s; animation: fadein 1.2s ease-out both; }
+.place-reveal.out { opacity: 0; }
+.place-reveal .k { font-family: var(--title); color: #ffb27a; text-shadow: 0 1px 8px #000, 0 0 2px #000; letter-spacing: .35em; font-size: .8em; animation: linein 1.4s .3s both; }
+.place-reveal .t { font-family: var(--title); color: #f3ead6; font-size: 2.6em; letter-spacing: .12em; text-shadow: 0 2px 16px #000; animation: linein 1.6s .6s both; }
+.place-reveal .s { font-family: var(--title); color: #d8ccb2; font-size: 1em; font-style: italic; letter-spacing: .06em; text-shadow: 0 2px 10px #000; animation: linein 1.6s 1s both; }
+.place-reveal .tap { margin-top: 1.2em; color: rgba(243,234,214,.55); font-size: .62em; letter-spacing: .25em; text-transform: uppercase; animation: linein 1.6s 1.8s both; }
+#stage.revealing .scene-panel, #stage.revealing .pin, #stage.revealing .peekbtn { opacity: 0; pointer-events: none; }
+#stage .scene-panel, #stage .pin { transition: opacity .6s, transform .5s; }
+/* Bild ansehen: Textfeld gleitet weg, Orte bleiben antippbar */
+.peekbtn { position: absolute; right: 1.2em; bottom: calc(38% + 1.6em); z-index: 25; background: rgba(20,17,13,.75) !important; color: #ebe1ca !important; border-color: rgba(235,225,202,.6) !important; box-shadow: none !important; }
+#stage.peek .scene-panel { transform: translateY(115%); }
+#stage.peek .peekbtn { bottom: 1em; }
+
+/* Kamerafahrt beim ersten Betreten eines Ortes */
+.layer.kb-pan { animation: kbpan 7s cubic-bezier(.25,.6,.3,1) both; transform-origin: 60% 40%; }
+@keyframes kbpan { from { transform: scale(1.18) translate(4%, 3%); } to { transform: none; } }
+
+/* Orte sitzen im Bildrahmen, nicht im Bildschirm: so passen sie auf Handy, iPad und Computer */
+.pinbox { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 15; pointer-events: none;
+  width: max(100cqw, calc(100cqh * 16 / 9)); height: max(100cqh, calc(100cqw * 9 / 16)); }
+.pinbox .pin { pointer-events: auto; }

@@ -1,0 +1,170 @@
+// Navigation, Kopfleiste, Szenen-Anzeige, Titelbildschirm
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+let selectedMode = 'story';
+
+function stage() { return $('stage'); }
+
+function topbarHTML(extra) {
+  const warn = v => v ? ' warn' : '';
+  const c = G.caravanActive;
+  return `<div id="topbar">
+    <div class="stats">
+      <span class="stat hp">LP <b>${G.hp}/${maxHpEff()}</b></span>
+      ${c ? `<span class="stat sup${warn(G.supplies <= 3)}">Vorräte <b>${G.supplies}</b></span>
+      <span class="stat ppl">Leute <b>${G.survivors}</b></span>
+      <span class="stat sick${warn(G.sick >= 10)}">Kranke <b>${G.sick}</b></span>
+      <span class="stat mor${warn(G.morale < 30)}">Moral <b>${G.morale}</b></span>` : ''}
+    </div>
+    <div class="loc">Tag ${G.day} · ${G.km} km</div>
+    <div class="btns">${fsButton()}${extra || ''}
+      ${G.caravanActive ? '<button class="btn small" onclick="openMap()">Karte</button>' : ''}
+      <button class="btn small" onclick="openDeck()">Deck ${G.deck.length}</button>
+      <button class="btn small" onclick="openChronik()">Chronik</button>
+    </div></div>`;
+}
+
+function go(id) { G.scene = id; G.answer = null; saveGame(); renderScene(); }
+
+function endReveal() {
+  G.seenPlace = G.seenPlace || {}; G.seenPlace[G.scene] = true; saveGame();
+  const s = stage(), r = $('reveal'); s.classList.remove('revealing');
+  // Kamerafahrt sanft beenden, damit die Orte genau auf dem Bild sitzen
+  const L = s.querySelector('.layer.kb-pan');
+  if (L) { const t = getComputedStyle(L).transform; L.style.transform = t; L.classList.remove('kb-pan'); void L.offsetWidth; L.style.transition = 'transform .8s ease-out'; L.style.transform = 'none'; }
+  if (r) { r.classList.add('out'); setTimeout(() => r.remove(), 600); }
+}
+function togglePeek() {
+  const s = stage(); s.classList.toggle('peek');
+  const b = $('peekbtn'); if (b) b.textContent = s.classList.contains('peek') ? 'Text zeigen' : 'Bild ansehen';
+}
+function renderScene() {
+  C = null;
+  const sc = (SCENES[G.scene] || SCENES.skjoldvik_hub)();
+  const s = stage();
+  // Antwort auf eine Nachfrage steht oben, nicht versteckt am Textende
+  const ans = G.answer && G.answer.scene === G.scene ? `<div class="answer"><div class="q">${esc(G.answer.q)}</div>${G.answer.html}</div>` : '';
+  const pins = (sc.pins || []).map((p, i) => `<button class="pin ${p.done ? 'done' : ''} ${p.new ? 'new' : ''} ${p.cls || ''}" style="left:${p.x}%;top:${p.y}%" onclick="window._pin(${i})">${p.icon ? `<b>${p.icon}</b>` : ''}<span>${p.done && !p.icon ? '✓ ' : ''}${p.label}</span><i></i></button>`).join('');
+  // Ortsbilder: beim ersten Betreten erst das Bild zeigen, dann den Text. Jederzeit „Bild ansehen“.
+  const town = sc.pins && !sc.mapScene;
+  G.seenPlace = G.seenPlace || {};
+  const reveal = town && !G.seenPlace[G.scene];
+  s.classList.remove('peek');
+  s.classList.toggle('revealing', !!reveal);
+  // Gleicher Hintergrund wie eben: Bildebene behalten statt neu zu laden (kein Flackern)
+  const bgKey = sc.bgHTML ? '' : sc.bg;
+  const oldLayer = bgKey && !reveal ? s.querySelector(`.layer[data-bg="${bgKey}"]`) : null;
+  s.innerHTML = `<div class="layer ${reveal ? 'kb-pan' : ''}" data-bg="${bgKey}">${sc.bgHTML || bgFor(sc.bg)}</div><canvas id="fx"></canvas>${sc.prolog ? '' : topbarHTML()}${town ? `<div class="pinbox">${pins}</div>` : pins}
+    ${town ? `<button class="btn small peekbtn" id="peekbtn" onclick="togglePeek()">Bild ansehen</button>` : ''}
+    ${reveal ? `<div class="place-reveal" id="reveal" onclick="endReveal()"><div class="k">${sc.kicker || ''}</div><div class="t">${sc.title.split(' — ')[0]}</div>${sc.title.includes(' — ') ? `<div class="s">${sc.title.split(' — ')[1]}</div>` : ''}<div class="tap">Tippen zum Betreten</div></div>` : ''}
+    <div class="scene-panel panel ${sc.pins ? 'town' : ''} ${sc.mapScene ? 'mapscene' : ''} ${sc.prolog ? 'prolog' : ''}">
+      ${sc.portrait && PORTRAITS[sc.portrait] ? `<div class="portrait">${portraitHTML(sc.portrait)}</div>` : ''}
+      <div class="body">
+        <div><div class="kicker">${sc.kicker || ''}</div><div class="h">${sc.title}</div></div>
+        <div class="text" id="scenetext">${ans}${sc.html}</div>
+        <div class="choices" id="choices"></div>
+      </div>
+    </div>`;
+  if (oldLayer) { const nl = s.querySelector('.layer'); nl.replaceWith(oldLayer); }
+  window._pin = i => { G.answer = null; sc.pins[i].action(); };
+  const box = $('choices');
+  sc.choices.forEach(ch => {
+    const b = document.createElement('button');
+    b.className = 'btn choice' + (ch.red ? ' red' : '') + (ch.done ? ' done' : '');
+    b.innerHTML = `${ch.text}${ch.echo ? '<span class="echo" title="Diese Entscheidung wirkt später nach">↻ wirkt nach</span>' : ''}${ch.meta ? `<span class="meta">${ch.meta}</span>` : ''}`;
+    if (ch.disabled) b.disabled = true;
+    b.onclick = () => { if (ch.disabled) return; G.lastQ = ch.text; ch.action(); };
+    box.appendChild(b);
+  });
+  const t = $('scenetext'); if (t) t.scrollTop = 0;
+  startFx();
+}
+
+// ---------- Titel ----------
+function fsCan() { const d = document.documentElement; return !!(document.fullscreenEnabled || document.webkitFullscreenEnabled) && !!(d.requestFullscreen || d.webkitRequestFullscreen); }
+function fsOn() { return !!(document.fullscreenElement || document.webkitFullscreenElement); }
+function fsButton() { return fsCan() ? `<button class="btn small" onclick="toggleFs()">${fsOn() ? 'Fenster' : 'Vollbild'}</button>` : ''; }
+function toggleFs() {
+  const d = document.documentElement;
+  if (fsOn()) (document.exitFullscreen || document.webkitExitFullscreen).call(document);
+  else { const p = (d.requestFullscreen || d.webkitRequestFullscreen).call(d); if (p && p.then) p.then(() => { try { screen.orientation.lock('landscape').catch(() => {}); } catch (e) {} }).catch(() => {}); }
+}
+function showTitle() {
+  C = null; G = null;
+  const s = stage();
+  const save = loadSave();
+  s.innerHTML = `<div class="layer title-bg">${bgFor('skjoldvik')}</div><div class="title-vignette"></div><canvas id="fx"></canvas>
+    ${fsCan() ? `<button class="btn small fsbtn" onclick="toggleFs()">${fsOn() ? 'Fenster' : 'Vollbild'}</button>` : ''}
+    <div class="title-box">
+      <div class="title-rune">ᚢ ᚱ ᛞ</div>
+      <h1>URÐGRUND</h1>
+      <div class="title-sub">AKT I · FLUCHT AUS DER ASCHE</div>
+      <p class="title-tag">Vierzig Winter nach dem Fall der Götter. Ein Keim, ein Herz, hundertzwanzig Menschen – und tausend Kilometer Eis.</p>
+      <div class="modes">
+        <button class="mode ${selectedMode === 'story' ? 'sel' : ''}" onclick="selectedMode='story';showTitle()"><b>Story</b><span>Mildere Kämpfe und Verluste. Für die Geschichte.</span></button>
+        <button class="mode ${selectedMode === 'taktik' ? 'sel' : ''}" onclick="selectedMode='taktik';showTitle()"><b>Taktik</b><span>Volle Härte für Karawane und Deck.</span></button>
+      </div>
+      <div class="choices">
+        <button class="btn red" onclick="startNew()">Neues Spiel</button>
+        ${save ? '<button class="btn" onclick="continueGame()">Fortsetzen</button>' : ''}
+      </div>
+      <div class="title-ver">Version 1.2 · Stich &amp; Glut</div>
+    </div>`;
+  startFx();
+}
+function startNew() { G = newGame(selectedMode); playProlog(); }
+function continueGame() { G = loadSave(); if (!G) return startNew(); if (G.scene === 'prolog') return playProlog(); renderScene(); }
+
+// ---------- Kampf starten (Brücke zwischen Story und Kampf) ----------
+let FIGHT = null; // aktuelle Kampf-Konfiguration inkl. Rückrufen
+function startFight(cfg) {
+  FIGHT = cfg; G.log.fights += cfg.isTraining ? 0 : 1;
+  combatStart({ title: cfg.title, enemies: cfg.enemies, isTraining: cfg.isTraining, isElite: cfg.isElite, isBoss: cfg.isBoss, hpBonus: cfg.hpBonus, hpEach: cfg.hpEach });
+  C.hpStart = G.hp;
+  renderCombat();
+}
+function afterCombat() {
+  const cfg = FIGHT;
+  if (C.won) {
+    G.log.hpLost += Math.max(0, (C.hpStart || G.hp) - G.hp); G.log.overheats += C.stats.overheats;
+    C = null;
+    if (G.relics.includes('andvaranaut') && !cfg.isTraining) G.supplies = Math.max(0, G.supplies - 1);
+    saveGame();
+    const rew = cfg.rewards || 'normal';
+    if (rew === 'none') return cfg.onWin();
+    return openReward(rew === 'elite', () => cfg.onWin());
+  }
+  // Niederlage
+  if (cfg.isTraining) { C = null; return (cfg.onLose || cfg.onWin)(); }
+  G.log.defeats++;
+  // Gnade bei wiederholter Niederlage: volle Rast-LP nicht, aber Gegner jedes Mal 10 % schwächer (bis −30 %)
+  cfg.retries = (cfg.retries || 0) + 1;
+  cfg.hpBonus = (cfg.hpBonusBase || (cfg.hpBonusBase = cfg.hpBonus || 1)) * Math.max(0.7, 1 - 0.1 * cfg.retries);
+  G.hp = Math.max(G.hp, Math.round(maxHpEff() * (cfg.retries >= 2 ? 0.8 : 0.6)));
+  if (G.caravanActive) loseSurvivors(Math.min(G.mode === 'story' ? 5 : 8, Math.max(0, G.survivors - 5)), `Niederlage im Kampf: ${cfg.title}`);
+  changeMorale(-10);
+  C = null; saveGame();
+  if (G.survivors <= 0) return go('verblassen');
+  openInfo('Niedergeschlagen', `<p>Deine Gefährten ziehen dich aus dem Kampf. Die Karawane zahlt dafür. Auch die Gegner sind angeschlagen (−${Math.round((1 - Math.max(0.7, 1 - 0.1 * cfg.retries)) * 100)} % Lebenskraft).</p><p>${EFF(`LP auf ${G.hp}`)}${G.caravanActive ? EFF(`−${G.mode === 'story' ? 5 : 8} Überlebende`) : ''}${EFF('Moral −10')}</p>`,
+    'Erneut versuchen', () => startFight(cfg));
+}
+
+// ---------- Schnee ----------
+let fxRaf = null;
+const flakes = Array.from({ length: 55 }, () => ({ x: Math.random(), y: Math.random(), r: 1 + Math.random() * 1.8, vy: .0008 + Math.random() * .0014, vx: -.0004 - Math.random() * .0007, a: .3 + Math.random() * .45 }));
+function startFx() {
+  const cv = $('fx'); if (!cv) return;
+  cv.width = cv.parentElement.clientWidth; cv.height = cv.parentElement.clientHeight;
+  if (fxRaf) return;
+  const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const loop = () => {
+    const c = $('fx');
+    if (c && c.width) {
+      const ctx = c.getContext('2d'); ctx.clearRect(0, 0, c.width, c.height);
+      flakes.forEach(f => { if (!reduce) { f.x += f.vx; f.y += f.vy; } if (f.y > .97) { f.y = 0; f.x = Math.random(); } if (f.x < 0) f.x = 1;
+        ctx.fillStyle = `rgba(240,246,252,${f.a})`; ctx.beginPath(); ctx.arc(f.x * c.width, f.y * c.height, f.r, 0, 6.29); ctx.fill(); });
+    }
+    fxRaf = requestAnimationFrame(loop);
+  };
+  loop();
+}

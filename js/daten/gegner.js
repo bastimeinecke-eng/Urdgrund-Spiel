@@ -1,0 +1,38 @@
+// Gegner Akt I. pattern = Absichten im Wechsel.
+// Absicht-Typen: atk (Schaden), blk (Block), aim (nächster Angriff doppelt), purge (dein normaler Block verfällt, dann Schaden),
+// net (Schaden, du ziehst im nächsten Zug 1 weniger), ember (Schaden, deine Hitze +1),
+// slice (Schaden, zu Beginn deines Zuges wird 1 zufällige Handkarte abgeworfen).
+// trait: Sonderregel des Gegners (Text erscheint im Kampf).
+
+const ENEMIES = {
+  torvald: { name: 'Torvald (Übungsspeer)', sprite: 'raider', hp: 36,
+    pattern: [{ t: 'atk', v: 8, n: 'Speer-Stoß' }, { t: 'blk', v: 8, n: 'Parieren' }, { t: 'atk', v: 11, n: 'Feger' }] },
+  pluenderer: { name: 'Schlittenplünderer', sprite: 'raider', hp: 38, trait: 'raub',
+    traitText: 'Raub: Lebt er nach seiner 3. Aktion noch, stiehlt er 2 Tage Vorräte.',
+    pattern: [{ t: 'atk', v: 9, n: 'Asche-Beil' }, { t: 'atk', v: 12, n: 'Kettenhieb' }, { t: 'blk', v: 8, n: 'Eisenschild' }] },
+  fackel: { name: 'Ruß-Fackelträger', sprite: 'raider', hp: 30,
+    pattern: [{ t: 'blk', v: 7, n: 'Schlacken-Deckung' }, { t: 'ember', v: 10, n: 'Kessel-Brand (Hitze +1)' }] },
+  schuetze: { name: 'Niflheim-Armbrustschütze', sprite: 'schuetze', hp: 36,
+    pattern: [{ t: 'atk', v: 9, n: 'Eisbolzen' }, { t: 'aim', v: 0, n: 'Zielen' }, { t: 'atk', v: 9, n: 'Gezielter Schuss' }] },
+  hundemeister: { name: 'Kessel-Hundemeister', sprite: 'wolf', hp: 44,
+    pattern: [{ t: 'blk', v: 9, n: 'Ketten-Deckung' }, { t: 'net', v: 10, n: 'Fangnetz' }, { t: 'atk', v: 13, n: 'Ansturm' }] },
+  baer: { name: 'Frost-Bär (Elite)', sprite: 'bear', hp: 88, elite: true,
+    pattern: [{ t: 'atk', v: 15, n: 'Prankenhieb' }, { t: 'blk', v: 14, n: 'Eispanzer' }, { t: 'atk', v: 20, n: 'Zermalmen' }] },
+  laeuterer: { name: 'Messing-Läuterer', sprite: 'automat', hp: 46,
+    pattern: [{ t: 'blk', v: 12, n: 'Kupfer-Platten' }, { t: 'purge', v: 8, n: 'Läutern (Block verfällt)' }, { t: 'atk', v: 13, n: 'Dampf-Stoß' }] },
+  sonde: { name: 'Faden-Sonde', sprite: 'automat', hp: 34,
+    pattern: [{ t: 'atk', v: 9, n: 'Schneide-Faden' }, { t: 'atk', v: 12, n: 'Spannungs-Entladung' }] },
+  frostwolf: { name: 'Frostwolf', sprite: 'wolf', hp: 22,
+    pattern: [{ t: 'atk', v: 6, n: 'Biss' }, { t: 'atk', v: 9, n: 'Sprung an die Kehle' }] },
+  schleusenwaechter: { name: 'Schleusenwächter', sprite: 'automat', hp: 44,
+    pattern: [{ t: 'blk', v: 10, n: 'Messingriegel' }, { t: 'purge', v: 9, n: 'Druckwelle (Block weg)' }, { t: 'atk', v: 12, n: 'Kolbenstoß' }] },
+  schmiedeautomat: { name: 'Ertrunkener Schmiedeautomat', sprite: 'automat', hp: 36,
+    pattern: [{ t: 'ember', v: 9, n: 'Glutzange (Hitze +1)' }, { t: 'atk', v: 11, n: 'Hammerarm' }] },
+  schildwaechter: { name: 'Nornen-Schildwächter', sprite: 'waechter', hp: 56,
+    pattern: [{ t: 'blk', v: 14, n: 'Messing-Phalanx' }, { t: 'atk', v: 13, n: 'Hellebarden-Stoß' }, { t: 'atk', v: 16, n: 'Eiserner Durchstoß' }] },
+  klingenautomat: { name: 'Klingen-Automat', sprite: 'automat', hp: 48,
+    pattern: [{ t: 'slice', v: 11, n: 'Faden-Klinge (schneidet 1 Karte)' }, { t: 'atk', v: 14, n: 'Rotations-Schnitt' }, { t: 'blk', v: 10, n: 'Dampf-Schleier' }] }
+};
+
+// Globale Stellschrauben (per Simulation eingestellt, siehe tests/)
+const BALANCE = { hp: 1.6, dmg: 1.4 };
