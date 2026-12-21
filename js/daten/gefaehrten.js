@@ -8,7 +8,7 @@ const COMPANIONS = {
     charges: c => !!c.wache,
     hint: 'Lädt bei Wache-Karten.',
     duo: 'Erdstoß der Erstgeborenen', duoText: 'Stein +2, Schaden = dein Block (ohne ihn zu halbieren).' },
-  odr: { name: 'Odr', title: 'Räder-Schmied', portrait: 'odr',
+  odr: { name: 'Odd', title: 'Räder-Schmied', portrait: 'odr',
     charges: c => c.faction === 'funke' || c.faction === 'nornen',
     hint: 'Lädt bei Funke- und Nornen-Karten.',
     duo: 'Uhrwerk-Faden', duoText: '+1 Energie, ziehe 2, Faden-Schnitt auf das Ziel.' }

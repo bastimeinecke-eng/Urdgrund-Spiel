@@ -61,7 +61,7 @@ const WINTER_FIGHTS = {
     { t: 'Aschewanderer', e: ['aschenwanderer', 'frostwolf'] }],
   mittel: [{ t: 'Kesselhunde', e: ['schuetze', 'hundemeister'] }, { t: 'Läuterer und Sonde', e: ['laeuterer', 'sonde'] }, { t: 'Ruß-Trupp', e: ['pluenderer', 'schuetze', 'fackel'], each: [0.8, 0.8, 0.8] },
     { t: 'Ertrunkene Wächter', e: ['schleusenwaechter', 'schmiedeautomat'] }, { t: 'Aschewanderer-Rotte', e: ['aschenwanderer', 'aschenwanderer', 'frostwolf'], each: [0.85, 0.85, 0.85] }],
-  elite: [{ t: 'Ketill, Armbrust-Hauptmann', e: ['ketill'] }, { t: 'Das Rudel', e: ['leitwolf', 'frostwolf'] }, { t: 'Die Frost-Läuterin', e: ['laeuterin'] }, { t: 'Der Frost-Bär', e: ['baer'] }],
+  elite: [{ t: 'Egil, Armbrust-Hauptmann', e: ['ketill'] }, { t: 'Das Rudel', e: ['leitwolf', 'frostwolf'] }, { t: 'Die Frost-Läuterin', e: ['laeuterin'] }, { t: 'Der Frost-Bär', e: ['baer'] }],
   boss: [{ t: 'Der Schildwächter vom Spiegel-See', e: ['schildwaechter', 'klingenautomat'] }]
 };
 const WINTER_TYPES = { kampf: { icon: '⚔', label: 'Kampf' }, elite: { icon: '☠', label: 'Elite' }, '?': { icon: '?', label: 'Unbekannt' }, haendler: { icon: '⚖', label: 'Händler' }, rast: { icon: '♨', label: 'Rast' }, boss: { icon: '♛', label: 'Boss' } };
@@ -135,7 +135,7 @@ const WINTER_EVENTS = {
     choices: () => [{ text: 'Baden', meta: `heile ${Math.round(maxHpEff() * 0.25)} LP`, red: true, action: () => { G.hp = Math.min(maxHpEff(), G.hp + Math.round(maxHpEff() * 0.25)); winterNext(); } },
       { text: 'Wasser abfüllen', meta: 'Trank: Heilkraut', action: () => { gainPotion('heilkraut'); winterNext(); } }] },
   loki: { title: 'Ein Fremder auf einem Pfahl', html: `<p>Er hat ein grünes und ein graues Auge und wirft Knochenwürfel in den Schnee.</p>${typeof Q === 'function' ? Q('Der Fremde', 'Gerade gewinnt, ungerade lernt. Beides ist billiger als Hoffnung.') : ''}`,
-    choices: () => [{ text: 'Würfeln', meta: 'seltene Karte oder ein Fluch', red: true, action: () => { if (rnd() < 0.5) { const pool = rewardPool().filter(id => CARDS[id].rarity === 'rare'); const id = pool.length ? pickOf(pool) : 'kein_zurueck'; gainCard(id, false); toast(`Gerade! ${CARDS[id].name}`); } else { G.deck.push({ id: 'hintere_wagen', up: false }); toast('Ungerade. Ein Fluch: Die hinteren Wagen.'); } winterNext(); } },
+    choices: () => [{ text: 'Würfeln', meta: 'seltene Karte oder ein Fluch', red: true, action: () => { if (rnd() < 0.5) { const pool = rewardPool().filter(id => CARDS[id].rarity === 'rare'); const id = pool.length ? pickOf(pool) : 'kein_zurueck'; gainCard(id, false); toast(`Gerade! ${CARDS[id].name}`); } else { G.deck.push({ id: 'hintere_wagen', up: false }); toast('Ungerade. Ein Fluch: Die hinteren Schlitten.'); } winterNext(); } },
       { text: 'Vorbeigehen', action: () => winterNext() }] },
   schmiede: { title: 'Eine kalte Zwergenschmiede', html: '<p>Ein Amboss, größer als ein Ochse. Wer hier etwas wegschmiedet, verbrennt sich daran.</p>',
     choices: () => [{ text: 'Eine Karte einschmelzen', meta: '−8 LP, entferne eine Karte', red: true, disabled: G.hp <= 8, action: () => { G.hp -= 8; pickCard('Welche Karte schmilzt du ein?', () => true, i => { G.deck.splice(i, 1); winterNext(); }); } },
@@ -146,8 +146,8 @@ Object.assign(SCENES, {
   winter_start: () => ({ bg: 'marsch', portrait: 'astrid', kicker: `WINTERLAUF${G.winter.stufe ? ' · STUFE ' + G.winter.stufe : ''}`, title: 'Wer geht mit dir?',
     html: `<p>Ein Winter, ein Weg, zwölf Etappen bis zum Schildwächter am Spiegel-See. Astrid geht immer mit. Wer kommt dazu? Mit dem Gefährten kommen seine Karten und sein Volk.</p>`,
     choices: [
-      { text: 'Bror, der junge Riese', meta: 'Stein und Wache · Jötunn-Karten · Brors Kiesel', red: true, action: () => winterBegin('bror') },
-      { text: 'Odr, der Räder-Schmied', meta: 'Weben und Ziehen · Nornen-Karten · Odrs Eule', action: () => winterBegin('odr') },
+      { text: 'Bror, der junge Riese', meta: 'Stein und Wache · Jotunn-Karten · Brors Kiesel', red: true, action: () => winterBegin('bror') },
+      { text: 'Odd, der Räder-Schmied', meta: 'Weben und Ziehen · Nornen-Karten · Odds Eule', action: () => winterBegin('odr') },
       { text: 'Niemand. Nur Astrid und ich.', meta: 'Schwur und Schuld · dafür ein zusätzliches Relikt', action: () => winterBegin(null) }
     ] }),
   winter_karte: () => {
@@ -171,7 +171,7 @@ Object.assign(SCENES, {
       W.unlocks = metaUnlockNext(won ? 4 : 3); metaSave(); saveGame();
     }
     return { bg: won ? 'spiegelsee' : 'marsch', portrait: G.companions[0] || 'kaelen', kicker: won ? 'WINTERLAUF GEWONNEN' : 'WINTERLAUF VERLOREN', title: won ? 'Der Schildwächter fällt' : 'Der Winter war stärker',
-      html: `<p>${won ? 'Hinter dem Messing liegt nur Schnee. Aber es ist euer Schnee.' : `Etappe ${W.floor + 1} von ${WINTER_FLOORS}. Der Nebel nimmt den Weg, nicht den Namen.`}</p>${statsHTML()}
+      html: `<p>${won ? 'Hinter dem Brising liegt nur Schnee. Aber es ist euer Schnee.' : `Etappe ${W.floor + 1} von ${WINTER_FLOORS}. Der Nebel nimmt den Weg, nicht den Namen.`}</p>${statsHTML()}
         ${W.unlocks && W.unlocks.length ? `<p class="t" style="color:var(--gold);margin:.6em 0 .2em">Neu freigeschaltet</p><p>${W.unlocks.map(id => `<span class="effect">${unlockName(id)}</span>`).join(' ')}</p>` : '<p class="note">Alles ist freigeschaltet.</p>'}`,
       choices: [{ text: 'Neuer Winterlauf', red: true, action: () => { try { localStorage.removeItem(WINTER_KEY); } catch (e) {} openWinterMenu(); } },
         { text: 'Kartenchronik', action: () => openCardChronik() }, { text: 'Zum Titel', action: () => { try { localStorage.removeItem(WINTER_KEY); } catch (e) {} showTitle(); } }] };

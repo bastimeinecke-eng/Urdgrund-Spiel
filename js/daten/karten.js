@@ -11,7 +11,7 @@ const CARDS = {
     dmg: 11, up: { dmg: 15 }, text: c => `${c.dmg} Schaden.` },
   schildwall: { name: 'Schildwall', cost: 1, type: 'Block', faction: 'vanen', rarity: 'basis',
     block: 10, up: { block: 14 }, text: c => `${c.block} Block.` },
-  urdfunke: { name: 'Urð-Funke entfachen', cost: 1, type: 'Angriff', faction: 'funke', rarity: 'basis',
+  urdfunke: { name: 'Urd-Funke entfachen', cost: 1, type: 'Angriff', faction: 'funke', rarity: 'basis',
     dmg: 9, vuln: 1, heat: 2, hotDmg: 6, up: { dmg: 12, vuln: 2 }, text: c => `${c.dmg} Schaden, ${c.vuln} Verwundbar. Ab Hitze 4: +${c.hotDmg}. Hitze +${c.heat}.` },
   waermeblase: { name: 'Wärmeblase', cost: 1, type: 'Block', faction: 'funke', rarity: 'basis',
     block: 8, heal: 3, heat: -1, up: { block: 11, heal: 4 }, text: c => `${c.block} Block, heile ${c.heal} LP. Hitze −1.` },
@@ -60,7 +60,7 @@ const CARDS = {
   totenschuld: { name: 'Totenschuld', cost: 2, type: 'Angriff', faction: 'vanen', rarity: 'rare', key: true, schwur: true,
     special: 'totenschuld', dmg: 12, mult: 3, up: { mult: 4 }, text: c => `${c.dmg} Schaden + ${c.mult} × alle Schuld dieses Kampfes, bezahlt und offen.`, fl: 'Wer genug gezahlt hat, darf einmal einfordern.' },
 
-  // ================= Urð-Funke · Hitze =================
+  // ================= Urd-Funke · Hitze =================
   glutatem: { name: 'Glutatem', cost: 1, type: 'Angriff', faction: 'funke', rarity: 'common',
     dmg: 6, aoe: true, heat: 2, hotMult: 2, up: { dmg: 9 }, text: c => `${c.dmg} Schaden an alle Gegner, ab Hitze 4 doppelt. Hitze +${c.heat}.` },
   entfesseln: { name: 'Funke entfesseln', cost: 2, type: 'Angriff', faction: 'funke', rarity: 'uncommon',
@@ -92,7 +92,7 @@ const CARDS = {
   kesselatem: { name: 'Kesselatem', cost: 2, type: 'Block', faction: 'funke', rarity: 'uncommon',
     block: 18, heat: -3, up: { block: 24 }, text: c => `${c.block} Block. Hitze −3.` },
   saatfeuer: { name: 'Saatfeuer', cost: 1, type: 'Kraft', faction: 'funke', rarity: 'uncommon', power: 'saatfeuer', amount: 1,
-    up: { cost: 0 }, text: () => `Immer wenn deine Hitze sinkt: 4 Block.`, fl: 'Halfdan sagt, Glut, die man zähmt, wärmt am längsten.' },
+    up: { cost: 0 }, text: () => `Immer wenn deine Hitze sinkt: 4 Block.`, fl: 'Jon sagt, Glut, die man zähmt, wärmt am längsten.' },
   glutkern: { name: 'Glutkern', cost: 1, type: 'Kraft', faction: 'funke', rarity: 'rare', key: true, power: 'glutkern', amount: 1, heat: 1,
     up: { cost: 0 }, text: () => `Hitze +1. Zu Beginn jedes Zuges Hitze +1. Bist du dann heiß, Mut +1.`, fl: 'Gyda trug ihn einundzwanzig Jahre. Er wurde nie kalt.' },
   brennendes_herz: { name: 'Brennendes Herz', cost: 1, type: 'Kraft', faction: 'funke', rarity: 'rare', key: true, power: 'brennendes_herz', amount: 1, heat: 2,
@@ -100,7 +100,7 @@ const CARDS = {
   weltenbrand: { name: 'Weltenbrand', cost: 2, type: 'Angriff', faction: 'funke', rarity: 'rare', key: true, aoe: true,
     special: 'weltenbrand', dmg: 12, heatMult: 4, up: { dmg: 16 }, text: c => `${c.dmg} + ${c.heatMult} × Hitze Schaden an alle Gegner. Danach Hitze 0.`, fl: 'Drei Nächte brannte die Krone. Das hier ist ein Funke davon.' },
 
-  // ================= Jötunn · Stein und Wache =================
+  // ================= Jotunn · Stein und Wache =================
   basaltwache: { name: 'Basalt-Wache', cost: 1, type: 'Block', faction: 'jotunn', rarity: 'common', wache: true,
     stone: 12, up: { stone: 16 }, text: c => `${c.stone} Stein-Block. Stein +1.` },
   steinhaut: { name: 'Steinhaut', cost: 2, type: 'Block', faction: 'jotunn', rarity: 'uncommon', wache: true, stoneGain: 2,
@@ -131,7 +131,7 @@ const CARDS = {
   frostbasalt: { name: 'Frostbasalt', cost: 1, type: 'Angriff', faction: 'jotunn', rarity: 'common',
     dmg: 7, frost: 4, up: { frost: 6 }, text: c => `${c.dmg} Schaden, ${c.frost} Frost.` },
   grabstein: { name: 'Grabstein', cost: 1, type: 'Block', faction: 'jotunn', rarity: 'uncommon', wache: true, retain: true,
-    stone: 12, up: { stone: 16 }, text: c => `${c.stone} Stein-Block. Stein +1. Bewahren.`, fl: 'Die Jötunn setzen keine Grabsteine. Sie werden welche.' },
+    stone: 12, up: { stone: 16 }, text: c => `${c.stone} Stein-Block. Stein +1. Bewahren.`, fl: 'Die Jotunn setzen keine Grabsteine. Sie werden welche.' },
   eiserne_ruhe: { name: 'Eiserne Ruhe', cost: 2, type: 'Kraft', faction: 'jotunn', rarity: 'uncommon', power: 'eiserne_ruhe', amount: 1,
     up: { cost: 1 }, text: () => `Dein Block verfällt zu Beginn des Zuges nur zur Hälfte.` },
   lawine: { name: 'Lawine', cost: 1, type: 'Kraft', faction: 'jotunn', rarity: 'rare', key: true, power: 'lawine', amount: 1, stone: 6, stoneGain: 0,
@@ -167,16 +167,16 @@ const CARDS = {
   webtakt: { name: 'Webstuhl-Takt', cost: 1, type: 'Fertigkeit', faction: 'nornen', rarity: 'uncommon',
     special: 'webtakt', draw: 1, up: { cost: 0 }, text: c => `Dein nächster Angriff in diesem Zug trifft alle Gegner. Ziehe ${c.draw}.` },
 
-  // ================= Loki · Seiðr =================
-  schlupfloch: { name: 'Seiðr-Schlupfloch', cost: 0, type: 'Angriff', faction: 'loki', rarity: 'uncommon',
-    dmg: 12, block: 6, seidr: 1, up: { dmg: 16 }, text: c => `${c.dmg} Schaden, ${c.block} Block. Mische 1 Seiðr-Schuld ins Deck.` },
+  // ================= Loki · Seidr =================
+  schlupfloch: { name: 'Seidr-Schlupfloch', cost: 0, type: 'Angriff', faction: 'loki', rarity: 'uncommon',
+    dmg: 12, block: 6, seidr: 1, up: { dmg: 16 }, text: c => `${c.dmg} Schaden, ${c.block} Block. Mische 1 Seidr-Schuld ins Deck.` },
   wechselbalg: { name: 'Wechselbalg', cost: 0, type: 'Fertigkeit', faction: 'loki', rarity: 'uncommon',
     special: 'wechselbalg', seidr: 1, up: { extra: 2 }, extra: 1,
-    text: c => `Lege deine Hand ab, ziehe ${c.extra} mehr als abgelegt. Mische 1 Seiðr-Schuld ins Deck.` },
+    text: c => `Lege deine Hand ab, ziehe ${c.extra} mehr als abgelegt. Mische 1 Seidr-Schuld ins Deck.` },
   wuerfel: { name: 'Lokis Würfel', cost: 0, type: 'Fertigkeit', faction: 'loki', rarity: 'uncommon',
-    special: 'wuerfel', seidr: 1, up: { seidr: 0 }, text: c => `Wurf: gerade +2 Energie, ungerade ziehe 2.${c.seidr ? ' Mische 1 Seiðr-Schuld ins Deck.' : ''}` },
+    special: 'wuerfel', seidr: 1, up: { seidr: 0 }, text: c => `Wurf: gerade +2 Energie, ungerade ziehe 2.${c.seidr ? ' Mische 1 Seidr-Schuld ins Deck.' : ''}` },
 
-  // ================= Zwerge (nach Niðavellir) =================
+  // ================= Zwerge (nach Nidavellir) =================
   ambossschlag: { name: 'Ambossschlag', cost: 2, type: 'Angriff', faction: 'zwerge', rarity: 'uncommon',
     dmg: 18, block: 8, up: { dmg: 24 }, text: c => `${c.dmg} Schaden, ${c.block} Block.` },
   schleusenbruch: { name: 'Schleusenbruch', cost: 1, type: 'Angriff', faction: 'zwerge', rarity: 'common',
@@ -197,7 +197,7 @@ const CARDS = {
     stone: 8, weak: 1, weakAll: true, up: { stone: 11 }, text: c => `${c.stone} Stein-Block, Stein +1. Alle Gegner ${c.weak} Schwäche.` },
   bror_brotkanten: { name: 'Brors Brotkanten', cost: 0, type: 'Fertigkeit', faction: 'jotunn', rarity: 'common', comp: 'bror',
     draw: 1, heal: 2, up: { draw: 2 }, text: c => `Ziehe ${c.draw}. Heile ${c.heal} LP.`, fl: 'Er isst jeden Tag. Er schämt sich dafür.' },
-  odr_zahnwerk: { name: 'Odrs Zahnwerk', cost: 0, type: 'Fertigkeit', faction: 'nornen', rarity: 'common', comp: 'odr', ethereal: true,
+  odr_zahnwerk: { name: 'Odds Zahnwerk', cost: 0, type: 'Fertigkeit', faction: 'nornen', rarity: 'common', comp: 'odr', ethereal: true,
     energy: 1, up: { draw: 1 }, text: c => `+${c.energy} Energie.${c.draw ? ` Ziehe ${c.draw}.` : ''} Flüchtig.` },
   odr_eulensturz: { name: 'Eulensturz', cost: 1, type: 'Angriff', faction: 'nornen', rarity: 'uncommon', comp: 'odr',
     dmg: 5, hits: 2, vorschau: 2, up: { dmg: 7 }, text: c => `${c.dmg} Schaden, zweimal. Vorschau ${c.vorschau}.` },
@@ -206,14 +206,14 @@ const CARDS = {
 
   // ================= Story- und Vermächtniskarten (nie als Belohnung) =================
   grauhuf: { name: 'Grauhuf', cost: 0, type: 'Fertigkeit', faction: 'reise', rarity: 'story', retain: true,
-    draw: 2, block: 4, up: { draw: 3 }, text: c => `Ziehe ${c.draw}. ${c.block} Block. Bewahren.`, fl: 'Ragna fiel an der Kluft. Die Stute zieht weiter.' },
+    draw: 2, block: 4, up: { draw: 3 }, text: c => `Ziehe ${c.draw}. ${c.block} Block. Bewahren.`, fl: 'Dagny fiel an der Kluft. Die Stute zieht weiter.' },
   saatlied: { name: 'Das Saat-Lied', cost: 1, type: 'Kraft', faction: 'reise', rarity: 'story', power: 'saatlied', amount: 1,
     up: { cost: 0 }, text: () => `Zu Beginn jedes Zuges: heile 1 LP.`, fl: 'Gesungen bei der Totenwache für Torvald.' },
   verm_astrid: { name: 'Astrids Schild', cost: 0, type: 'Block', faction: 'reise', rarity: 'story', retain: true,
     block: 10, up: { block: 14 }, text: c => `${c.block} Block. Bewahren.`, fl: 'Ein Schild ohne Buckel. Er hielt trotzdem.' },
   verm_bror: { name: 'Brors Fußstapfen', cost: 0, type: 'Angriff', faction: 'reise', rarity: 'story',
     special: 'beben', exhaust: true, up: { retain: true }, text: c => `Schaden = Block + Stein-Block. Einmalig.${c.retain ? ' Bewahren.' : ''}` },
-  verm_odr: { name: 'Odrs letzte Feder', cost: 0, type: 'Fertigkeit', faction: 'reise', rarity: 'story', exhaust: true,
+  verm_odr: { name: 'Odds letzte Feder', cost: 0, type: 'Fertigkeit', faction: 'reise', rarity: 'story', exhaust: true,
     energy: 2, up: { draw: 2 }, text: c => `+${c.energy} Energie.${c.draw ? ` Ziehe ${c.draw}.` : ''} Einmalig.` },
   verm_andvari: { name: 'Andvaris Chronik', cost: 0, type: 'Fertigkeit', faction: 'reise', rarity: 'story', exhaust: true,
     draw: 3, up: { draw: 4 }, text: c => `Ziehe ${c.draw}. Einmalig.`, fl: 'Die erste Seite ist seine Warnung.' },
@@ -225,16 +225,16 @@ const CARDS = {
     endInHand: 2, text: () => `Nicht spielbar. Am Zugende auf der Hand: 2 Schaden.` },
   zweifel: { name: 'Zweifel', cost: 1, type: 'Ballast', faction: 'reise', rarity: 'ballast', exhaust: true,
     text: () => `Bewirkt nichts. Einmalig.` },
-  seidr_schuld: { name: 'Seiðr-Schuld', cost: null, type: 'Ballast', faction: 'reise', rarity: 'ballast', unplayable: true,
+  seidr_schuld: { name: 'Seidr-Schuld', cost: null, type: 'Ballast', faction: 'reise', rarity: 'ballast', unplayable: true,
     text: () => `Nicht spielbar. Verschwindet erst am Kampfende.` },
-  hintere_wagen: { name: 'Die hinteren Wagen', cost: null, type: 'Ballast', faction: 'reise', rarity: 'ballast', unplayable: true,
+  hintere_wagen: { name: 'Die hinteren Schlitten', cost: null, type: 'Ballast', faction: 'reise', rarity: 'ballast', unplayable: true,
     endDebt: 3, text: () => `Nicht spielbar. Am Zugende auf der Hand: Schuld +3.`, fl: 'Man hört sie noch, wenn der Wind dreht.' }
 };
 
 const START_DECK = ['speerhieb', 'speerhieb', 'speerhieb', 'schildwall', 'schildwall', 'schildwall',
   'urdfunke', 'waermeblase', 'blutschwur', 'saateid'];
 
-const FACTION_LABEL = { vanen: 'Vanen', funke: 'Urð-Funke', jotunn: 'Jötunn', nornen: 'Nornen', loki: 'Loki', zwerge: 'Zwerge', reise: 'Reise' };
+const FACTION_LABEL = { vanen: 'Vanen', funke: 'Urd-Funke', jotunn: 'Jotunn', nornen: 'Nornen', loki: 'Loki', zwerge: 'Zwerge', reise: 'Reise' };
 
 // Schlüsselwörter mit Erklärung (Tooltip auf der Karte)
 const KEYWORDS = {
@@ -242,7 +242,7 @@ const KEYWORDS = {
   Flüchtig: 'Flüchtig: Ist die Karte am Zugende noch auf der Hand, verfliegt sie für den Rest des Kampfes.',
   Bewahren: 'Bewahren: Die Karte bleibt am Zugende auf der Hand.',
   Schwur: 'Schwur: Starke Vanen-Karten, die oft Schuld kosten.',
-  Wache: 'Wache: Jötunn-Karten, die Stein aufbauen. Bei 4 Stein versteinerst du.',
+  Wache: 'Wache: Jotunn-Karten, die Stein aufbauen. Bei 4 Stein versteinerst du.',
   Schuld: 'Schuld: Zu Beginn deines nächsten Zuges verlierst du so viele LP. Block schützt nicht.',
   Hitze: 'Hitze: Ab 4 werden Funke-Karten stärker. Endet dein Zug bei 5 oder mehr, überhitzt du.',
   'Stein-Block': 'Stein-Block: Block, der nicht verfällt.',

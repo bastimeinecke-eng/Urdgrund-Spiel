@@ -11,7 +11,7 @@ function newGame(mode) {
     supplies: 12, survivors: 120, sick: 0, morale: 60, caravanActive: false,
     day: 1, km: 0, station: 0, scene: 'skjoldvik_hub',
     visited: {}, knowledge: {}, flags: {}, note: {},
-    chronik: ['Tag 1 · Skjoldvik: Vierzig Jahre lang wärmte der Urð-Keim das Fjordtal. Doch der Weiße Webnebel kriecht näher an die Nordmauer.'],
+    chronik: ['Tag 1 · Skjoldvik: Vierzig Jahre lang wärmte der Urd-Keim das Fjordtal. Doch der Weiße Webnebel kriecht näher an die Nordmauer.'],
     log: { fights: 0, defeats: 0, hpLost: 0, overheats: 0, hunger: 0, dead: 0 },
     potions: [], pity: -5, potionChance: 40, removeCost: 3,
     stats: { played: {}, maxHit: 0, rares: 0, relicsFound: 0, cardsFound: [] }
@@ -78,7 +78,7 @@ const LEGS = [
   { from: 'nebelkamm', to: 'spiegelsee', days: 5, km: 60, scene: 'marsch5' }
 ];
 
-// Nachtlager: Wärmeblase weit (Kári zehrt sich aus) oder eng (hintere Wagen erkranken)
+// Nachtlager: Wärmeblase weit (Kari zehrt sich aus) oder eng (hintere Schlitten erkranken)
 function applyNight(weit) {
   if (weit) { G.auszehrung = Math.min(30, G.auszehrung + half(3)); G.hp = Math.min(G.hp, maxHpEff()); }
   else G.sick += half(5);
@@ -123,7 +123,7 @@ function defectors() {
 // Vorschau für Aufbruch-Knöpfe: reicht das Essen?
 function supplyMeta(legIdx, extra) {
   const days = LEGS[legIdx].days + (extra || 0);
-  return G.supplies >= days ? `${days} Tage · Vorräte reichen` : `${days} Tage · Vorräte nur für ${G.supplies} – ${days - G.supplies} Tage Hunger`;
+  return G.supplies >= days ? `${days} Tage · Vorräte reichen` : `⚠\uFE0E ${days} Tage · Vorräte nur für ${G.supplies} – ${days - G.supplies} Tage Hunger`;
 }
 function departOrWarn(legIdx, fn, restFlag) {
   const days = LEGS[legIdx].days;

@@ -1,7 +1,7 @@
 // Ton ohne Dateien: kleine Klänge werden mit WebAudio erzeugt (Wind, Schläge, Karten, Glocke).
-// Ton ist standardmäßig an, Schalter oben in der Leiste. Startet erst nach dem ersten Tippen (Browser-Regel).
+// Ton ist standardmäßig AUS (Prototyp: erzeugte Klänge sind noch Platzhalter), Schalter im Menü. Startet erst nach dem ersten Tippen (Browser-Regel).
 let AC = null, WIND = null;
-let SOUND_ON = (() => { try { return localStorage.getItem('urd_ton') !== 'aus'; } catch (e) { return true; } })();
+let SOUND_ON = (() => { try { return localStorage.getItem('urd_ton') === 'an'; } catch (e) { return false; } })();
 function audio() {
   if (!SOUND_ON) return null;
   if (!AC) { try { AC = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { return null; } }

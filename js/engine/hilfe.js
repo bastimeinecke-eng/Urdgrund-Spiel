@@ -4,20 +4,20 @@
 // ---------- Begriffe ----------
 // w = Schreibweisen im Text, kurz = ein Satz, lang = optional mehr Hintergrund
 const LEXIKON = {
-  keim: { name: 'Urð-Keim', w: ['Urð-Keim', 'Urð-Funke', 'Urð-Funken', 'Keim'], kurz: 'Die letzte lebende Knospe des Weltenbaums. Sie schlägt in Káris Brust und wärmt alles um ihn herum.',
-    lang: 'Als der Weltenbaum brannte, fiel eine einzige Knospe nach Skjoldvik. Sie springt beim Tod ihres Trägers in das nächste schlagende Herz – erst in Káris Mutter, dann in Kári. Wer sie zum Wurzelstumpf im Osten trägt, kann einen neuen Baum pflanzen. Im Kampf ist sie der „Funke“: Feuerkarten, die Hitze erzeugen.' },
+  keim: { name: 'Urd-Keim', w: ['Urd-Keim', 'Urd-Funke', 'Urd-Funken', 'Keim'], kurz: 'Die letzte lebende Knospe des Weltenbaums. Sie schlägt in Karis Brust und wärmt alles um ihn herum.',
+    lang: 'Als der Weltenbaum brannte, fiel eine einzige Knospe nach Skjoldvik. Sie springt beim Tod ihres Trägers in das nächste schlagende Herz – erst in Karis Mutter, dann in Kari. Wer sie zum Wurzelstumpf im Osten trägt, kann einen neuen Baum pflanzen. Im Kampf ist sie der „Funke“: Feuerkarten, die Hitze erzeugen.' },
   webnebel: { name: 'Weißer Webnebel', w: ['Weiße Webnebel', 'Weißen Webnebel', 'Weißer Webnebel', 'Webnebel'], kurz: 'Eine stille weiße Wand, die die Welt an ihren Rändern auslöscht.',
     lang: 'Seit der Weltenbaum fiel, ist das Muster des Schicksals zerrissen. An den Rändern hört die Welt einfach auf. Wer zu lange in der Nähe bleibt, bekommt die Kälte-Sucht. Im Spiel ist der Nebel als leeres Papier gezeichnet: Dort ist nichts mehr.' },
   kaelte: { name: 'Kälte-Sucht', w: ['Kälte-Sucht'], kurz: 'Eine Krankheit der Kälte: erst taube Finger, dann vergessene Namen.',
     lang: 'Sie trifft zuerst die, die am Rand der Wärme schlafen. Im Spiel sind das die „Kranken“ in der oberen Leiste. Kranke entstehen nachts, wenn die Wärmeblase eng bleibt. Rasten senkt die Zahl.' },
-  skjoldvik: { name: 'Skjoldvik', w: ['Skjoldvik'], kurz: 'Káris Heimatdorf, das letzte warme Tal der Welt.',
+  skjoldvik: { name: 'Skjoldvik', w: ['Skjoldvik'], kurz: 'Karis Heimatdorf, das letzte warme Tal der Welt.',
     lang: 'Ein Fischerdorf der Vanen am Fjord. Vierzig Jahre lang wärmte der Keim hier den Basalt, Gerste wuchs auf den Terrassen. Am ersten Tag des Spiels wird es überfallen.' },
-  vanen: { name: 'Vanen', w: ['Vanen'], kurz: 'Káris Volk: Fischer und Bauern an den Fjorden.',
+  vanen: { name: 'Vanen', w: ['Vanen'], kurz: 'Karis Volk: Fischer und Bauern an den Fjorden.',
     lang: 'Die Vanen hüteten den Keim und wurden darüber hart. Im Kampf stehen ihre Karten für Schwüre und Speere: stark, aber man zahlt später (Schuld).' },
   nornen: { name: 'Nornen', w: ['Nornen', 'Norne'], kurz: 'Ein Volk von Rechnern und Uhrmachern am Spiegel-See. Sie entscheiden nach Zahlen, wer leben darf.',
-    lang: 'Früher hüteten die Nornen Urðs Brunnen unter dem Weltenbaum und sahen das Schicksal voraus. Seit der Baum verbrannt ist, sind sie blind und rechnen stattdessen. Heute leben rund zweitausend von ihnen am Spiegel-See, aber nur fünfhundert passen in die warme Herz-Kuppel: eins von vier. Im Kampf: Uhrwerk-Karten, Vorschau und Kontrolle.' },
-  jotunn: { name: 'Jötunn', w: ['Jötunn', 'Riesen', 'Riese'], kurz: 'Riesen aus Stein. Sie knien an den Wurzeln des toten Baums und warten auf das Ende.',
-    lang: 'Die Jötunn stammen vom Urriesen Ymir ab, aus dessen Körper die Asen die Welt bauten. Sie hassen die Asen und misstrauen den Zwergen. Bror ist ein junger Jötunn. Im Kampf: Stein-Block, der nicht verfällt, aber zu viel Stein lässt dich versteinern.' },
+    lang: 'Früher hüteten die Nornen Urds Brunnen unter dem Weltenbaum und sahen das Schicksal voraus. Seit der Baum verbrannt ist, sind sie blind und rechnen stattdessen. Heute leben rund zweitausend von ihnen am Spiegel-See, aber nur fünfhundert passen in die warme Herz-Kuppel: eins von vier. Im Kampf: Uhrwerk-Karten, Vorschau und Kontrolle.' },
+  jotunn: { name: 'Jotunn', w: ['Jotunn', 'Riesen', 'Riese'], kurz: 'Riesen aus Stein. Sie knien an den Wurzeln des toten Baums und warten auf das Ende.',
+    lang: 'Die Jotunn stammen vom Urriesen Ymir ab, aus dessen Körper die Asen die Welt bauten. Sie hassen die Asen und misstrauen den Zwergen. Bror ist ein junger Jotunn. Im Kampf: Stein-Block, der nicht verfällt, aber zu viel Stein lässt dich versteinern.' },
   niflheim: { name: 'Niflheim', w: ['Niflheims', 'Niflheim'], kurz: 'Das große Bergbauvolk im Norden. Es verheizt die eigenen Städte, um seine Kinder zu wärmen.',
     lang: 'Mit rund neuntausend Menschen ist Niflheim das größte Volk. Kriegsherr Hrimnir überfällt Skjoldvik, weil seine Kessel nur noch einen Winter reichen. Sie sind keine Monster – nur verzweifelt.' },
   asen: { name: 'Asen', w: ['Asen'], kurz: 'Die alten Götter. Sie sind tot, aber ihre Taten wirken nach.',
@@ -29,22 +29,22 @@ const LEXIKON = {
   brache: { name: 'Gesetz der Brache', w: ['Gesetz der Brache'], kurz: 'Skjoldviks Regel: den Keim behalten und warten.',
     lang: 'Offiziell hieß es: warten, bis die Welt bereit ist. In Wahrheit: warten, bis die anderen Völker erfroren sind, damit der neue Baum nur den Vanen gehört. Astrid kennt die Wahrheit.' },
   kuppel: { name: 'Herz-Kuppel', w: ['Herz-Kuppel'], kurz: 'Die warme Glaskuppel der Nornen am Spiegel-See. Platz für fünfhundert.',
-    lang: 'Verðandi will den Keim in ihren Messing-Webstuhl spannen, um die Kuppel zu heizen. Das würde fünfhundert Nornen retten – und die Reise beenden.' },
+    lang: 'Verdandi will den Keim in ihren Brising-Webstuhl spannen, um die Kuppel zu heizen. Das würde fünfhundert Nornen retten – und die Reise beenden.' },
   spiegelsee: { name: 'Spiegel-See', w: ['Spiegel-Sees', 'Spiegel-See'], kurz: 'Der zugefrorene Kratersee der Nornen. Hier endet Akt I.',
-    lang: 'Der See liegt vierzig Meter unter seiner alten Uferlinie. Die weiße Linie an den Wänden zeigt, wie hoch einst das heilige Wasser stand. Die warme Quelle im Norden nennen die Nornen Urðs Brunnen. Darunter liegen die ertrunkenen Hallen der Zwerge.' },
-  zwerge: { name: 'Zwerge', w: ['Niðavellir', 'Zwerge', 'Zwergen'], kurz: 'Die Schmiede der alten Welt. Ihre Städte liegen ertrunken unter dem Hochland.',
-    lang: 'Einst lebten rund dreißigtausend Zwerge in Niðavellir. Die Nornen fluteten ihre Schmieden im „Großen Dämpfer“. Die übrigen zerstreuten sich in die Minen von Niflheim oder verhungerten in den ersten Wintern. Andvari ist der letzte Meister von Niðavellir.' },
+    lang: 'Der See liegt vierzig Meter unter seiner alten Uferlinie. Die weiße Linie an den Wänden zeigt, wie hoch einst das heilige Wasser stand. Die warme Quelle im Norden nennen die Nornen Urds Brunnen. Darunter liegen die ertrunkenen Hallen der Zwerge.' },
+  zwerge: { name: 'Zwerge', w: ['Nidavellir', 'Zwerge', 'Zwergen'], kurz: 'Die Schmiede der alten Welt. Ihre Städte liegen ertrunken unter dem Hochland.',
+    lang: 'Einst lebten rund dreißigtausend Zwerge in Nidavellir. Die Nornen fluteten ihre Schmieden im „Großen Dämpfer“. Die übrigen zerstreuten sich in die Minen von Niflheim oder verhungerten in den ersten Wintern. Andvari ist der letzte Meister von Nidavellir.' },
   daempfer: { name: 'Großer Dämpfer', w: ['Großen Dämpfer', 'Großer Dämpfer'], kurz: 'Die Nacht, in der die Nornen die Zwergenstädte fluteten.',
-    lang: 'Die Schmieden liefen heiß, weil die Asen Waffen bestellt hatten. Die Hitze dörrte die Wurzel des Weltenbaums unter dem See. Verðandi ließ die Schleusen sprengen, obwohl sie wusste, dass die Asen ohne Waffen verlieren würden. Dreitausend Zwerge ertranken.' },
-  seidr: { name: 'Seiðr', w: ['Seiðr'], kurz: 'Alte Schattenmagie. Mächtig, aber sie fordert immer einen Preis.',
-    lang: 'Loki handelt damit. Seiðr-Karten kosten wenig, bringen aber Ballast ins Deck oder fordern später etwas ein.' },
+    lang: 'Die Schmieden liefen heiß, weil die Asen Waffen bestellt hatten. Die Hitze dörrte die Wurzel des Weltenbaums unter dem See. Verdandi ließ die Schleusen sprengen, obwohl sie wusste, dass die Asen ohne Waffen verlieren würden. Dreitausend Zwerge ertranken.' },
+  seidr: { name: 'Seidr', w: ['Seidr'], kurz: 'Alte Schattenmagie. Mächtig, aber sie fordert immer einen Preis.',
+    lang: 'Loki handelt damit. Seidr-Karten kosten wenig, bringen aber Ballast ins Deck oder fordern später etwas ein.' },
   hrimnir: { name: 'Hrimnir', w: ['Hrimnirs', 'Hrimnir'], kurz: 'Kriegsherr aus Niflheim. Er will den Keim für seine Kessel.',
-    lang: 'Ein Bär von einem Mann mit grauem Bart. Er befahl, den Träger lebend zu fangen und keine Wagen mit Kindern anzuzünden.' },
-  vigridr: { name: 'Vígríðr', w: ['Vígríðr'], kurz: 'Das Niemandsland im Osten, Schauplatz der letzten Götterschlacht.' },
-  waermeblase: { name: 'Wärmeblase', w: ['Wärmeblase'], kurz: 'Die warme Zone um Kári. Nachts entscheidest du, wie weit sie reicht.',
-    lang: 'Weit: Alle schlafen warm, aber Kári verliert Max-LP (Auszehrung) bis zur nächsten Rast. Eng: Kári schont sich, aber am Rand erkranken Menschen.' },
-  auszehrung: { name: 'Auszehrung', w: ['Auszehrung'], kurz: 'Vorübergehend weniger Max-LP, weil Kári sich verausgabt hat. Endet bei einer Rast.' },
-  verdandi: { name: 'Verðandi', w: ['Verðandi'], kurz: 'Die blinde Hohepriesterin der Nornen. Sie rechnet, wer leben darf.' },
+    lang: 'Ein Bär von einem Mann mit grauem Bart. Er befahl, den Träger lebend zu fangen und keine Schlitten mit Kindern anzuzünden.' },
+  vigridr: { name: 'Vigrid', w: ['Vigrid'], kurz: 'Das Niemandsland im Osten, Schauplatz der letzten Götterschlacht.' },
+  waermeblase: { name: 'Wärmeblase', w: ['Wärmeblase'], kurz: 'Die warme Zone um Kari. Nachts entscheidest du, wie weit sie reicht.',
+    lang: 'Weit: Alle schlafen warm, aber Kari verliert Max-LP (Auszehrung) bis zur nächsten Rast. Eng: Kari schont sich, aber am Rand erkranken Menschen.' },
+  auszehrung: { name: 'Auszehrung', w: ['Auszehrung'], kurz: 'Vorübergehend weniger Max-LP, weil Kari sich verausgabt hat. Endet bei einer Rast.' },
+  verdandi: { name: 'Verdandi', w: ['Verdandi'], kurz: 'Die blinde Hohepriesterin der Nornen. Sie rechnet, wer leben darf.' },
   loki: { name: 'Loki', w: ['Loki'], kurz: 'Ein gebrochener Riese, einst Gefährte der Asen. Er bietet Abkürzungen an – gegen einen Preis.' }
 };
 
@@ -89,7 +89,7 @@ function showTerm(k) {
 // ---------- Handbuch ----------
 const HANDBUCH = [
   { id: 'start', t: 'Erste Schritte', html: `
-    <p><b>Worum geht es?</b> Die Götter sind tot, die Welt erfriert. Du bist <b>Kári</b>, und in deiner Brust schlägt der Urð-Keim, das letzte Stück Wärme der Welt. Nach einem Überfall führst du 120 Menschen nach Osten. Ziel von Akt I ist der Spiegel-See.</p>
+    <p><b>Worum geht es?</b> Die Götter sind tot, die Welt erfriert. Du bist <b>Kari</b>, und in deiner Brust schlägt der Urd-Keim, das letzte Stück Wärme der Welt. Nach einem Überfall führst du 120 Menschen nach Osten. Ziel von Akt I ist der Spiegel-See.</p>
     <p><b>So spielst du:</b></p>
     <ul><li><b>Orte antippen:</b> Die Schilder im Bild sind Orte und Menschen. Gespräche kosten nichts.</li>
     <li><b>Rote Knöpfe</b> bringen die Geschichte voran. Andere Knöpfe sind Fragen oder Nebenwege.</li>
@@ -113,17 +113,17 @@ const HANDBUCH = [
     <p><b>Niederlage:</b> Du darfst es nochmal versuchen, die Gegner werden etwas schwächer. Aber Menschen der Karawane sterben und die Moral sinkt.</p>` },
   { id: 'karawane', t: 'Karawane & Heilen', html: `
     <p>Nach dem Überfall führst du die Überlebenden. Oben in der Leiste stehen fünf Werte:</p>
-    <ul><li><b>LP:</b> Káris Leben, wichtig für Kämpfe.</li>
+    <ul><li><b>LP:</b> Karis Leben, wichtig für Kämpfe.</li>
     <li><b>Vorräte:</b> Essen in Tagen. Jeder Marschtag kostet 1. Bei 0 hungern die Menschen: Moral sinkt, Menschen sterben.</li>
     <li><b>Leute:</b> die Überlebenden. Am Ende zählt, wie viele du durchbringst.</li>
     <li><b>Kranke:</b> Menschen mit Kälte-Sucht. Sie entstehen nachts in der Kälte.</li>
     <li><b>Moral:</b> Hoffnung. Unter 30 laufen Menschen davon. Totenwachen, Geschichten und gute Taten heben sie.</li></ul>
-    <p><b>So heilst du Kári:</b></p>
+    <p><b>So heilst du Kari:</b></p>
     <ul><li><b>Rast</b> an Rast-Orten (Schild „Rasten“ in Orten, ♨ auf der Karte): heilt LP, beendet die Auszehrung, senkt Kranke. Statt zu heilen kannst du auch eine Karte entfernen oder verbessern.</li>
     <li><b>Salbe</b> beim Händler: +12 LP für 2 Vorräte.</li>
     <li><b>Warme Quellen</b> und manche Ereignisse unterwegs.</li>
     <li>Nach dem Übungskampf mit Torvald bist du wieder ganz gesund.</li></ul>
-    <p><b>Die Nacht:</b> Jede Etappe endet mit der Wärmeblase. Weit = alle warm, aber Kári verliert Max-LP (Auszehrung). Eng = Kári schont sich, aber neue Kranke.</p>
+    <p><b>Die Nacht:</b> Jede Etappe endet mit der Wärmeblase. Weit = alle warm, aber Kari verliert Max-LP (Auszehrung). Eng = Kari schont sich, aber neue Kranke.</p>
     <p><b>Tageslicht:</b> In Orten schaffst du zwei Besuche pro Tag. Ein weiterer Tag kostet 1 Tag Vorräte.</p>` },
   { id: 'karte', t: 'Karte & Wege', html: `
     <p>Zwischen zwei Orten wählst du auf der Weltkarte einen von zwei Wegen. Jeder hat zwei Stationen und eine eigene Dauer in Tagen.</p>
@@ -136,9 +136,9 @@ const HANDBUCH = [
     <p>Tipp: Vergleiche die Tage des Weges mit deinen Vorräten oben.</p>` },
   { id: 'karten', t: 'Karten', html: `
     <ul><li><b>Farbstrich oben:</b> rot = Angriff, blau = Block, grün = Fertigkeit, grau = Ballast.</li>
-    <li><b>Runensiegel unten rechts:</b> die Rune zeigt das Volk (ᚠ Vanen, ᚲ Funke, ᚦ Jötunn, ᛈ Nornen, ᛚ Loki, ᛞ Zwerge), das Material die Seltenheit (schwarz, rot, Gold).</li>
+    <li><b>Runensiegel unten rechts:</b> die Rune zeigt das Volk (ᚠ Vanen, ᚲ Funke, ᚦ Jotunn, ᛈ Nornen, ᛚ Loki, ᛞ Zwerge), das Material die Seltenheit (schwarz, rot, Gold).</li>
     <li><b>Ballast</b> sind schlechte Karten (Hunger, Zweifel …), die dein Deck verstopfen. Entferne sie bei einer Rast oder beim Händler.</li>
-    <li><b>Verbessern</b> (bei Rast mit Odr, an Ambossen) macht eine Karte stärker.</li>
+    <li><b>Verbessern</b> (bei Rast mit Odd, an Ambossen) macht eine Karte stärker.</li>
     <li>Ein kleines Deck mit guten Karten ist oft stärker als ein großes.</li></ul>` },
   { id: 'begriffe', t: 'Begriffe', html: '' },
   { id: 'optionen', t: 'Einstellungen', html: '' }
@@ -179,7 +179,7 @@ function coach(id, steps) {
   G.tut = G.tut || {};
   if (G.tut[id] || COACH) return;
   G.tut[id] = true; saveGame();
-  COACH = { id, steps, i: 0 };
+  COACH = { id, steps, i: 0, ctx: coachCtx() };
   drawCoach();
 }
 function drawCoach() {
@@ -201,16 +201,37 @@ function drawCoach() {
     <div class="kicker">TUTORIAL · ${COACH.i + 1}/${COACH.steps.length}</div><div class="h">${st.t}</div><p>${st.x}</p>
     <div class="coach-btns"><button class="btn small" id="coach-off">Tutorial aus</button><button class="btn red" id="coach-next">${COACH.i + 1 < COACH.steps.length ? 'Weiter' : 'Verstanden'}</button></div></div>`;
   s.appendChild(d);
+  // Fenster immer ganz im Bild halten (sonst ragt es oben oder unten heraus)
+  const bx = d.querySelector('.coach-box'), br = bx.getBoundingClientRect();
+  if (br.top < sr.top + 4) { bx.style.top = '4px'; bx.style.bottom = 'auto'; }
+  else if (br.bottom > sr.bottom - 4) { bx.style.top = 'auto'; bx.style.bottom = '4px'; }
   d.querySelector('#coach-next').onclick = () => { COACH.i++; if (COACH.i >= COACH.steps.length) { COACH = null; d.remove(); } else drawCoach(); };
-  d.querySelector('#coach-off').onclick = () => { G.tutOff = true; saveGame(); COACH = null; d.remove(); toast('Tutorial aus. Neu starten über „?“ → Handbuch.'); };
+  // „Tutorial aus“ braucht zwei Tipps, damit ein Fehltipp nicht alles abschaltet
+  const off = d.querySelector('#coach-off');
+  off.onclick = () => {
+    if (!off.dataset.sure) { off.dataset.sure = '1'; off.textContent = 'Wirklich aus?'; return; }
+    G.tutOff = true; saveGame(); COACH = null; d.remove(); toast('Tutorial aus. Neu starten über „?“ → Handbuch.');
+  };
 }
-function coachRestore() { if (COACH) drawCoach(); }
+// Ein Hinweis gehört entweder zum Kampf oder zur Welt. Wechselt der Bildschirm, verschwindet er
+// und darf beim nächsten passenden Moment noch einmal kommen.
+function coachCtx() { return (typeof C !== 'undefined' && C && !C.over) ? 'kampf' : 'welt'; }
+function coachRestore() {
+  if (!COACH) return;
+  if (COACH.ctx !== coachCtx()) {
+    if (G.tut) { delete G.tut[COACH.id]; saveGame(); }
+    COACH = null; const o = document.getElementById('coach'); if (o) o.remove();
+    return;
+  }
+  drawCoach();
+}
 
 const TUTORIAL = {
   ort: [
-    { sel: '.pin', t: 'Orte antippen', x: 'Die Schilder im Bild sind Orte und Menschen. Tippe sie an, um dich umzusehen. Gespräche kosten nichts. <b>Unterstrichene Wörter</b> erklären sich beim Antippen.' },
-    { sel: '#choices .btn.red', t: 'Weiter geht es mit Rot', x: 'Rote Knöpfe bringen die Geschichte voran. Sieh dich vorher um und übe am <b>Tempelplatz mit Torvald</b> den Kampf – ohne Risiko.' },
-    { sel: '#helpbtn', t: 'Hilfe', x: 'Unter <b>?</b> findest du jederzeit das Handbuch: Regeln, Heilen, Karten, Begriffe.' }
+    { sel: '.pin.start', t: 'Fang bei Torvald an', x: 'Die Schilder im Bild sind Orte und Menschen – tippe sie an. Beginne bei <b>Torvald</b>: Er bringt dir den Kampf bei, ohne Risiko.' }
+  ],
+  rot: [
+    { sel: '#choices .btn.red', t: 'Weiter geht es mit Rot', x: 'Rote Knöpfe bringen die Geschichte voran. Sieh dich ruhig noch um – Gespräche kosten nichts. Unter <b>≡</b> findest du jederzeit das Handbuch.' }
   ],
   kampf: [
     { sel: '.intent', t: 'Was der Gegner vorhat', x: '<b>⚔ 10</b> heißt: Er greift nächsten Zug mit 10 an. Gegner antippen zeigt seine nächsten Züge.' },
@@ -219,12 +240,7 @@ const TUTORIAL = {
     { sel: '.endturn', t: 'Zug beenden', x: 'Fertig? Zug beenden. Du ziehst 5 neue Karten. Hitze, Schuld und Stapel erklären sich, sobald sie wichtig werden.' }
   ],
   karawane: [
-    { t: 'Die Karawane', x: 'Ab jetzt führst du <b>120 Menschen</b> nach Osten. Neben Káris LP zählen jetzt vier weitere Werte oben in der Leiste.' },
-    { sel: '.stat.sup', t: 'Vorräte', x: 'Essen in <b>Tagen</b>. Jeder Marschtag kostet 1. Bei 0 hungern die Menschen: Moral sinkt, Menschen sterben.' },
-    { sel: '.stat.ppl', t: 'Leute', x: 'Die Überlebenden. Hunger, verlorene Kämpfe und harte Entscheidungen kosten Menschen.' },
-    { sel: '.stat.sick', t: 'Kranke', x: 'Menschen mit Kälte-Sucht. Sie entstehen nachts in der Kälte. Rasten hilft.' },
-    { sel: '.stat.mor', t: 'Moral', x: 'Die Hoffnung der Leute. Unter 30 laufen Menschen davon. Totenwachen, Geschichten und gute Taten heben sie.' },
-    { t: 'So heilst du', x: '<b>Rast</b> an Rast-Orten heilt LP und senkt Kranke. Außerdem: <b>Salbe</b> beim Händler, <b>warme Quellen</b> unterwegs. Alles steht im Handbuch unter „?“.' }
+    { sel: '.stat.sup', t: 'Die Karawane', x: 'Ab jetzt führst du <b>120 Menschen</b> (<b>Leute</b>) nach Osten. <b>Vorräte</b> sind Essen in Tagen: Jeder Marschtag kostet 1, bei 0 hungern alle. Die anderen Werte erklären sich, sobald sie sich ändern.' }
   ],
   weg: [
     { t: 'Die Weltkarte', x: 'Zwischen zwei Orten wählst du einen von <b>zwei Wegen</b>. Jeder hat zwei Stationen und kostet unterschiedlich viele Tage.' },
@@ -232,13 +248,13 @@ const TUTORIAL = {
     { sel: '#choices', t: 'Weg wählen', x: 'Hier siehst du für jeden Weg Tage und Stationen. Vergleiche die Tage mit deinen <b>Vorräten</b> oben.' }
   ],
   nacht: [
-    { sel: '#choices', t: 'Die Nacht', x: 'Jede Etappe endet mit dieser Wahl. <b>Weit</b>: Alle schlafen warm, aber Kári verliert Max-LP bis zur nächsten Rast. <b>Eng</b>: Kári schont sich, aber neue Kranke.' }
+    { sel: '#choices', t: 'Die Nacht', x: 'Jede Etappe endet mit dieser Wahl. <b>Weit</b>: Alle schlafen warm, aber Kari verliert Max-LP bis zur nächsten Rast. <b>Eng</b>: Kari schont sich, aber neue Kranke.' }
   ],
   tageslicht: [
     { sel: '.daylight', t: 'Tageslicht', x: 'Pro Tag schaffst du <b>zwei Orte</b>. Willst du mehr sehen, bleibst du einen Tag länger – das kostet 1 Tag Vorräte. Gespräche an einem Ort sind frei.' }
   ],
   rast: [
-    { sel: '#ov-rest .panel', t: 'Rast', x: 'Wähle eins: <b>Heilen</b>, eine Karte <b>entfernen</b> (macht dein Deck stärker) oder – mit Odr – eine Karte <b>verbessern</b>.' }
+    { sel: '#ov-rest .panel', t: 'Rast', x: 'Wähle eins: <b>Heilen</b>, eine Karte <b>entfernen</b> (macht dein Deck stärker) oder – mit Odd – eine Karte <b>verbessern</b>.' }
   ],
   belohnung: [
     { sel: '.reward-row', t: 'Eine neue Karte', x: 'Nach einem Sieg wählst du eine Karte oder überspringst. Weniger, aber gute Karten sind oft stärker. <b>Blauer Rand</b> = ungewöhnlich, <b>Gold</b> = selten.' }
@@ -274,6 +290,8 @@ function paginateScene(sc, renderChoices) {
       if (p > 0) { const bk = document.createElement('button'); bk.className = 'btn choice small'; bk.textContent = '‹ Zurück'; bk.onclick = () => { p--; show(); }; box.appendChild(bk); }
       const nx = document.createElement('button'); nx.className = 'btn red choice pagebtn'; nx.innerHTML = `Weiter › <span class="meta">Seite ${p + 1} von ${pages.length}</span>`;
       nx.onclick = () => { p++; sfx('page'); show(); }; box.appendChild(nx);
+      // UX-13: Ein Tipp auf den Text blättert weiter (Begriffe und Knöpfe im Text ausgenommen)
+      t.onclick = e => { if (e.target.closest('button, a, [onclick], .term, .kw, details')) return; if (p < pages.length - 1) { p++; sfx('page'); show(); } };
     } else {
       renderChoices();
       const bk = document.createElement('button'); bk.className = 'btn choice small'; bk.textContent = '‹ Zurück'; bk.onclick = () => { p--; show(); }; box.insertBefore(bk, box.firstChild);

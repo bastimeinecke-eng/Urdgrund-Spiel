@@ -10,19 +10,30 @@ function topbarHTML(extra) {
   const c = G.caravanActive;
   return `<div id="topbar">
     <div class="stats">
-      <span class="stat hp">LP <b>${G.hp}/${maxHpEff()}</b></span>
+      <span class="stat hp" onclick="toast('LP: deine Lebenskraft. Die zweite Zahl ist dein Maximum (Max-LP). Auszehrung und Überhitzung senken es bis zur nächsten Rast.')">LP <b>${G.hp}/${maxHpEff()}</b></span>
       ${c ? `<span class="stat sup${warn(G.supplies <= 3)}">Vorräte <b>${G.supplies}</b></span>
-      <span class="stat ppl">Leute <b>${G.survivors}</b></span>
+      <span class="stat ppl" onclick="toast('Leute: die Überlebenden deiner Karawane. Szenen sagen oft „Überlebende“ – gemeint ist dieselbe Zahl.')">Leute <b>${G.survivors}</b></span>
       <span class="stat sick${warn(G.sick >= 10)}">Kranke <b>${G.sick}</b></span>
       <span class="stat mor${warn(G.morale < 30)}">Moral <b>${G.morale}</b></span>` : ''}
     </div>
     <div class="loc">Tag ${G.day} · ${G.km} km</div>
-    <div class="btns">${soundButton()}${fsButton()}${extra || ''}
+    <div class="btns">${extra || ''}
       ${G.caravanActive ? '<button class="btn small" onclick="openMap()">Karte</button>' : ''}
       <button class="btn small" onclick="openDeck()">Deck ${G.deck.length}</button>
-      <button class="btn small" onclick="openChronik()">Chronik</button>
-      <button class="btn small helpbtn" id="helpbtn" onclick="openHandbuch()" aria-label="Hilfe">?</button>
+      <button class="btn small menubtn" id="helpbtn" onclick="openMenu()" aria-label="Menü und Hilfe">≡</button>
     </div></div>`;
+}
+// Alles, was man selten braucht, liegt im Menü – die Kopfleiste bleibt frei für große Daumen-Knöpfe.
+function openMenu() {
+  const inFight = typeof C !== 'undefined' && C && !C.over;
+  const b = (text, fn) => ({ text, action: () => { closeOverlay('ov-menu'); fn(); } });
+  const btns = [b('Handbuch & Begriffe', () => openHandbuch()), b('Chronik der Karawane', () => openChronik())];
+  if (inFight) btns.push(b('Kampfprotokoll ' + (SHOWLOG ? 'aus' : 'an'), () => { SHOWLOG = !SHOWLOG; renderCombat(); }), b(AUTO ? 'Auto-Kampf aus' : 'Auto-Kampf an', () => toggleAuto()));
+  btns.push(b(SOUND_ON ? 'Ton aus' : 'Ton an', () => { toggleSound(); if (inFight) renderCombat(); else if (G) renderScene(); }));
+  if (fsCan()) btns.push(b(fsOn() ? 'Vollbild verlassen' : 'Vollbild', () => toggleFs()));
+  overlay('ov-menu', 'Menü', '<div class="menu-list"></div>', []);
+  const list = document.querySelector('#ov-menu .menu-list');
+  btns.forEach(x => { const el = document.createElement('button'); el.className = 'btn'; el.textContent = x.text; el.onclick = x.action; list.appendChild(el); });
 }
 
 function go(id) { G.scene = id; G.answer = null; saveGame(); renderScene(); }
@@ -80,14 +91,24 @@ function renderScene() {
   const reveal = town && !G.seenPlace[G.scene];
   s.classList.remove('peek');
   s.classList.toggle('revealing', !!reveal);
+  if (reveal) { const sid = G.scene; setTimeout(() => { if ($('reveal') && G.scene === sid) endReveal(); }, 2400); }   // UX-25: Ortstitel endet von selbst
   s.classList.toggle('town-view', !!town);
+  // UX-9/10 · Bild zuerst: ein neues Schlüsselbild ist kurz frei zu sehen, dann gleitet der Text hoch (Tippen überspringt)
+  const pic = sc.img || SCENE_IMG[G.scene];
+  G.seenImg = G.seenImg || {};
+  const imgFirst = !reveal && !sc.prolog && !sc.mapScene && pic && IMG_OK[pic] && !G.seenImg[pic];
+  if (imgFirst) { G.seenImg[pic] = true; const sid = G.scene; setTimeout(() => { if (G.scene === sid) s.classList.remove('imgfirst'); }, 1500); }
+  s.classList.toggle('imgfirst', !!imgFirst);
+  // Ausblend-Kante am Text nur, solange noch etwas darunter liegt
+  setTimeout(() => { const t = $('scenetext'); if (!t) return; const upd = () => t.classList.toggle('at-end', t.scrollTop + t.clientHeight >= t.scrollHeight - 4); upd(); t.addEventListener('scroll', upd, { passive: true }); }, 60);
+  if (imgFirst) s.addEventListener('pointerdown', function skip() { s.classList.remove('imgfirst'); s.removeEventListener('pointerdown', skip); });
   // Gleicher Hintergrund wie eben: Bildebene behalten statt neu zu laden (kein Flackern)
   const detail = sc.img || SCENE_IMG[G.scene];
   if (!sc.mapScene && !sc.prolog) { G.lastBg = detail && IMG_OK[detail] ? detail : sc.bg; if (sc.pins) G.lastStationBg = sc.bg; }
   const bgKey = sc.bgHTML ? '' : sc.bg + (detail ? '|' + detail : '');
   const oldLayer = bgKey && !reveal ? s.querySelector(`.layer[data-bg="${bgKey}"]`) : null;
   s.innerHTML = `<div class="layer ${reveal ? 'kb-pan' : ''}" data-bg="${bgKey}">${sc.bgHTML || (detail ? bgDetail(sc.bg, detail) : bgFor(sc.bg))}</div><canvas id="fx"></canvas>${sc.prolog ? '' : topbarHTML()}${town ? `<div class="pinbox">${pins}</div>` : pins}
-    ${town ? `<button class="btn small peekbtn" id="peekbtn" onclick="togglePeek()">Bild ansehen</button>` : ''}
+    ${town || (!sc.prolog && !sc.mapScene && pic && IMG_OK[pic]) ? `<button class="btn small peekbtn" id="peekbtn" onclick="togglePeek()">Bild ansehen</button>` : ''}
     ${reveal ? `<div class="place-reveal" id="reveal" onclick="endReveal()"><div class="k">${sc.kicker || ''}</div><div class="t">${sc.title.split(' — ')[0]}</div>${sc.title.includes(' — ') ? `<div class="s">${sc.title.split(' — ')[1]}</div>` : ''}<div class="tap">Tippen zum Betreten</div></div>` : ''}
     <div class="scene-panel panel ${sc.pins ? 'town' : ''} ${sc.mapScene ? 'mapscene' : ''} ${sc.prolog ? 'prolog' : ''}">
       ${sc.portrait && PORTRAITS[sc.portrait] ? `<div class="portrait">${portraitHTML(sc.portrait)}</div>` : ''}
@@ -107,6 +128,8 @@ function renderScene() {
     b.innerHTML = `${ch.text}${ch.echo ? '<span class="echo" title="Diese Entscheidung wirkt später nach">↻ wirkt nach</span>' : ''}${ch.meta ? `<span class="meta">${ch.meta}</span>` : ''}`;
     if (ch.disabled) b.disabled = true;
     b.onclick = () => { if (ch.disabled) return; G.lastQ = ch.text; ch.action(); };
+    // UX-13: „↻ wirkt nach“ erklärt sich beim ersten Auftauchen einmal selbst
+    if (ch.echo && !G.tutOff && !(G.tut || {}).echo) { G.tut = G.tut || {}; G.tut.echo = true; saveGame(); setTimeout(() => toast('↻ wirkt nach: Diese Entscheidung hat später Folgen – manchmal erst Tage später.'), 600); }
     return b;
   };
   const renderChoices = () => {
@@ -132,9 +155,16 @@ function renderScene() {
 }
 // Tutorial-Hinweise passend zur Szene (jeder nur einmal)
 function sceneTutorial(sc, town, reveal) {
-  if (COACH) return coachRestore();
+  if (COACH) { coachRestore(); if (COACH) return; }
   if (reveal) return;
-  if (town && G.scene === 'skjoldvik_hub') return coach('ort', TUTORIAL.ort);
+  if (town && G.scene === 'skjoldvik_hub') return G.visited.torvald_train ? coach('rot', TUTORIAL.rot) : coach('ort', TUTORIAL.ort);
+  // UX-20: Karawanen-Werte erklären sich einzeln, wenn sie zum ersten Mal wichtig werden
+  if (G.caravanActive && !G.tutOff && (G.tut || {}).karawane) {
+    const once = (k, cond, txt) => { if (cond && !G.tut[k]) { G.tut[k] = true; saveGame(); setTimeout(() => toast(txt), 700); return true; } };
+    once('kw_kranke', G.sick > 0, 'Kranke: Menschen mit Kälte-Sucht. Sie entstehen nachts in der Kälte. Rasten senkt sie.')
+      || once('kw_moral', G.morale !== 60, 'Moral: die Hoffnung der Leute. Unter 30 laufen Menschen davon. Totenwachen, Geschichten und gute Taten heben sie.')
+      || once('kw_heilen', G.hp < maxHpEff() * 0.6, 'So heilst du: Rast an Rast-Orten, Salbe beim Händler, warme Quellen unterwegs.');
+  }
   if (G.caravanActive) coach('karawane', TUTORIAL.karawane);
   if (G.scene === 'weg') coach('weg', TUTORIAL.weg);
   if (sc.title === 'Die Wärmeblase') coach('nacht', TUTORIAL.nacht);
@@ -158,16 +188,20 @@ function showTitle() {
     ${fsCan() ? `<button class="btn small fsbtn" onclick="toggleFs()">${fsOn() ? 'Fenster' : 'Vollbild'}</button>` : ''}
     <div class="title-box">
       <div class="title-rune">ᚢ ᚱ ᛞ</div>
-      <h1>URÐGRUND</h1>
+      <h1>URDGRUND</h1>
       <div class="title-sub">AKT I · FLUCHT AUS DER ASCHE</div>
       <p class="title-tag">Vierzig Winter nach dem Fall der Götter. Ein Keim, ein Herz, hundertzwanzig Menschen – und tausend Kilometer Eis.</p>
-      <div class="choices">
-        <button class="btn red" onclick="startNew()">Neues Spiel</button>
-        ${save ? '<button class="btn" onclick="continueGame()">Fortsetzen</button>' : ''}
-        <button class="btn" onclick="openAkt2Start()">Akt II</button>
-        ${loadWinter() ? '<button class="btn" onclick="continueWinter()">Winterlauf fortsetzen</button>' : '<button class="btn" onclick="openWinterMenu()">Winterlauf</button>'}
-        <button class="btn" onclick="openCardChronik()">Kartenchronik</button>
+      <div class="choices title-main">
+        ${save ? '<button class="btn red big" onclick="continueGame()">Fortsetzen</button><button class="btn" onclick="startNew()">Neues Spiel</button>' : '<button class="btn red big" onclick="startNew()">Neues Spiel</button>'}
       </div>
+      <details class="title-more"><summary>Weitere Wege ›</summary>
+        <div class="choices">
+          <button class="btn" onclick="openAkt2Start()">Akt II direkt</button>
+          ${loadWinter() ? '<button class="btn" onclick="continueWinter()">Winterlauf fortsetzen</button>' : '<button class="btn" onclick="openWinterMenu()">Winterlauf</button>'}
+          <button class="btn" onclick="openCardChronik()">Kartenchronik</button>
+        </div>
+        <p class="note">Winterlauf: jedes Mal ein neuer Weg durch denselben Winter, ohne deine Saga zu berühren.</p>
+      </details>
       <div class="title-ver">Version 2.1 · Akt II: Der Bruch des Fadens</div>
     </div>`;
   startFx();
@@ -182,7 +216,24 @@ function startFight(cfg) {
   FIGHT = cfg; G.log.fights += cfg.isTraining ? 0 : 1;
   combatStart({ title: cfg.title, enemies: cfg.enemies, isTraining: cfg.isTraining, isElite: cfg.isElite, isBoss: cfg.isBoss, hpBonus: cfg.hpBonus, hpEach: cfg.hpEach, scripted: cfg.scripted, gedaempft: cfg.gedaempft });
   C.hpStart = G.hp;
+  if (cfg.lern && !G.tutOff) lernkampfSetup();
   renderCombat();
+}
+// UX-4: Geführter Lernkampf gegen Torvald. Feste Ziehreihenfolge, je Zug eine neue Sache:
+// Zug 1 Angriff und Block, Zug 2 Schuld, Zug 3 Hitze. Hinweise als Torvalds Sprechzeilen, ohne Fenster.
+function lernkampfSetup() {
+  const all = C.hand.concat(C.draw), take = id => { const k = all.findIndex(c => c.id === id); return k < 0 ? null : all.splice(k, 1)[0]; };
+  C.hand = ['speerhieb', 'speerhieb', 'speerhieb', 'schildwall', 'schildwall'].map(take).filter(Boolean);
+  C.draw = all;
+  C.lern = true; G.tut = G.tut || {}; G.tut.kampf = G.tut.schuld = G.tut.hitze = G.tut.stapel = true; saveGame();
+}
+// Zu Beginn von Zug 2 und 3 bekommt der Lernkampf eine feste Hand (UX-14): je Zug genau eine neue Sache.
+const LERN_HAND = { 2: ['blutschwur', 'saateid', 'schildwall', 'speerhieb', 'speerhieb'], 3: ['urdfunke', 'waermeblase', 'speerhieb', 'schildwall', 'schildwall'] };
+function lernkampfHand() {
+  if (!C || !C.lern || C.over || !LERN_HAND[C.turn]) return;
+  const pool = C.hand.concat(C.draw, C.discard); C.hand = []; C.draw = []; C.discard = [];
+  LERN_HAND[C.turn].forEach(id => { const k = pool.findIndex(c => c.id === id); if (k >= 0) C.hand.push(pool.splice(k, 1)[0]); });
+  C.discard = pool;
 }
 function afterCombat() {
   const cfg = FIGHT;
@@ -238,6 +289,6 @@ function openAkt2Start() {
   const amEnde = sv && (sv.scene === 'akt1_ende' || (sv.flags && sv.flags.akt2));
   openInfo2('Akt II – Der Bruch des Fadens', amEnde
     ? `<p>Dein Spielstand ist ${sv.flags && sv.flags.akt2 ? 'schon in Akt II' : 'am Ende von Akt I'}. Akt II übernimmt alle deine Entscheidungen.</p>`
-    : `<p>Akt II übernimmt die Entscheidungen aus Akt I. Ohne Spielstand beginnt er mit einer typischen Reise: Bror, Odr und Runa halten zu dir, Ylva hat nicht geschossen, Soren hat gestanden.</p>`,
+    : `<p>Akt II übernimmt die Entscheidungen aus Akt I. Ohne Spielstand beginnt er mit einer typischen Reise: Bror, Odd und Runa halten zu dir, Ylva hat nicht geschossen, Soren hat gestanden.</p>`,
     amEnde ? 'Weiter mit meinem Spielstand' : 'Akt II direkt beginnen', () => { if (amEnde) { G = sv; if (G.scene === 'akt1_ende') go('a2_titel'); else renderScene(); } else startAkt2Direkt(selectedMode); }, 'Zurück');
 }

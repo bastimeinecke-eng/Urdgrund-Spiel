@@ -5,11 +5,13 @@
 const RELICS = {
   // ---------- Aus der Geschichte ----------
   torvalds_speer: { name: 'Torvalds Speer', tier: 'start', story: true, text: 'Dein erster Angriff in jedem Kampf macht +6 Schaden.' },
-  odrs_eule: { name: 'Odrs Messing-Eule', tier: 'start', story: true, text: 'Im ersten Zug jedes Kampfes ziehst du 1 Karte mehr.' },
+  odrs_eule: { name: 'Odds Brising-Eule', tier: 'start', story: true, text: 'Im ersten Zug jedes Kampfes ziehst du 1 Karte mehr.' },
   schildbuckel: { name: 'Astrids Schildbuckel', tier: 'start', story: true, text: 'Astrid beginnt jeden Kampf mit 1 Resonanz.' },
   baerenzahn: { name: 'Bärenzahn', tier: 'common', text: 'Jeder Kampf beginnt mit 6 Stein-Block.' },
   brors_kiesel: { name: 'Brors Kiesel', tier: 'uncommon', text: 'Du versteinerst erst bei 5 Stein statt bei 4.' },
   andvaranaut: { name: 'Andvaranaut', tier: 'rare', story: true, text: 'Im ersten Zug jedes Kampfes +1 Energie. Der Ring zieht Gier an: nach jedem Sieg −1 Tag Vorräte.' },
+  hundepfeife: { name: 'Hundepfeife', tier: 'uncommon', story: true, text: 'Einmal pro Kampf: Das erste Tier unter den Gegnern verliert seine nächste Aktion.',
+    start: () => { const t = C.enemies.find(e => /wolf|hund|baer/.test(e.key)); if (t) { t.skip = true; clog(`Hundepfeife: ${t.name} setzt aus.`); } } },
   gerstenkorn: { name: 'Gerste von den Terrassen', tier: 'common', story: true, text: 'Die Wärme der Terrassen im Beutel: Zu Beginn jedes Kampfes heilst du 3 LP.',
     start: () => heal(3) },
 
@@ -33,13 +35,13 @@ const RELICS = {
   nornenwaage: { name: 'Nornen-Waage', tier: 'uncommon', text: 'Jede Schuld, die du erhältst, ist um 1 kleiner (mindestens 1).' },
   basaltring: { name: 'Basaltring', tier: 'uncommon', text: 'Jedes Mal, wenn du Stein-Block erhältst: +2 mehr.' },
   frostsplitter: { name: 'Frostsplitter', tier: 'uncommon', text: 'Gibst du einem Gegner Verwundbar, erhält er auch 2 Frost.' },
-  runenstab: { name: 'Runas Messingstab', tier: 'uncommon', text: 'Die erste Fertigkeit in jedem Zug kostet 0.' },
+  runenstab: { name: 'Runas Brisingstab', tier: 'uncommon', text: 'Die erste Fertigkeit in jedem Zug kostet 0.' },
   wolfspelz: { name: 'Wolfspelz', tier: 'uncommon', text: 'Tötest du einen Gegner: 6 Block und ziehe 1.',
     kill: () => { C.block += 6; drawCards(1); } },
 
   // ---------- Selten ----------
   gungnir_splitter: { name: 'Splitter von Gungnir', tier: 'rare', lock: true, text: 'Nach jedem 5. Angriff im Kampf: +1 Energie.' },
-  idunns_kern: { name: 'Iðunns Apfelkern', tier: 'rare', lock: true, text: 'Jedes Mal, wenn du eine Kraft spielst: heile 4 LP.' },
+  idunns_kern: { name: 'Idunns Apfelkern', tier: 'rare', lock: true, text: 'Jedes Mal, wenn du eine Kraft spielst: heile 4 LP.' },
   surts_glut: { name: 'Surts letzte Glut', tier: 'rare', lock: true, text: 'Funke-Karten werden schon ab Hitze 3 stärker.' },
   hammerstiel: { name: 'Thryms Hammerstiel', tier: 'rare', lock: true, text: 'Angriffe mit Kosten 2 oder mehr machen +8 Schaden.' },
   helvegs_obolus: { name: 'Münze vom Helweg', tier: 'rare', lock: true, text: 'Tötest du einen Gegner: +1 Energie.',
@@ -50,7 +52,7 @@ const RELICS = {
   // ---------- Boss ----------
   fimbulherz: { name: 'Fimbulherz', tier: 'boss', text: '+1 Energie in jedem Zug. Rasten heilt nur noch halb so viel.',
     turn: () => { C.energy += 1; } },
-  verdandis_band: { name: 'Verðandis Messingband', tier: 'boss', text: '+1 Energie in jedem Zug. Im ersten Zug ziehst du 2 Karten weniger.',
+  verdandis_band: { name: 'Verdandis Brisingband', tier: 'boss', text: '+1 Energie in jedem Zug. Im ersten Zug ziehst du 2 Karten weniger.',
     turn: () => { C.energy += 1; } },
   lokis_fessel: { name: 'Lokis Fessel', tier: 'boss', text: '+1 Energie in jedem Zug. Nach jedem Sieg kommt 1 Zweifel ins Deck.',
     turn: () => { C.energy += 1; }, win: () => { G.deck.push({ id: 'zweifel', up: false }); } },
@@ -60,7 +62,7 @@ const RELICS = {
 
 // Tränke: drei Plätze. use(target) wirkt sofort im Kampf.
 const POTIONS = {
-  heilkraut: { name: 'Halfdans Heilkraut', icon: '❦', text: 'Heile 15 LP.', use: () => heal(15) },
+  heilkraut: { name: 'Jons Heilkraut', icon: '❦', text: 'Heile 15 LP.', use: () => heal(15) },
   bernstein: { name: 'Bernstein-Amulett', icon: '◈', text: '14 Block.', use: () => { C.block += 14; } },
   kohle: { name: 'Glühende Kohle', icon: '✹', text: '+2 Energie. Hitze +2.', use: () => { C.energy += 2; addHeat(2); } },
   thurisaz: { name: 'Runenstein Thurisaz', icon: 'ᚦ', text: '20 Schaden an das Ziel.', use: t => { if (t) hitEnemy(t, 20); } },

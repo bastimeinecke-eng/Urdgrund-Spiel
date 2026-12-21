@@ -417,3 +417,172 @@ body.nofx .gegner-fig { animation: none !important; }
 .quote .qbild svg, .quote .qbild .bg-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 /* Funkengabe: die eine Karte */
 .card[data-id="funkengabe"], .cardslot .card.key { }
+
+/* UX-1: Handkarten lesbar (Text ≥ 10 px am Handy quer, nichts abgeschnitten) */
+.hand { bottom: 1.5em; }
+.hand .card { width: 7.2em; height: 9.2em; }
+.hand .card .art { height: 24%; }
+.hand .card .type { display: none; }
+.hand .card .name { font-size: .6em; }
+.hand .card .desc { font-size: .84em; line-height: 1.12; padding: .1em .15em; }
+.hand .card .cost { width: 1.75em; height: 1.75em; font-size: .9em; }
+.hint { top: 58.5%; left: 27%; }
+/* Vorräte reichen nicht: Warnung in Glut */
+.warn-supply { color: var(--ember); font-weight: 800; font-variant-emoji: text; }
+
+/* UX-2: Daumen-taugliche Bedienung (Tippflächen ≥ 40–44 px am Handy quer) */
+#topbar { height: max(40px, 2.6em); }
+#topbar .btn { min-height: 34px; min-width: 44px; padding: 0 .7em; font-size: max(12px, .85em); }
+#topbar .menubtn { font-size: max(18px, 1.2em); line-height: 1; }
+#topbar .stat { font-size: max(12px, .9em); }
+#topbar .turnlbl { color: var(--ember2); font-weight: 800; font-size: max(12px, .9em); }
+#topbar .potion { min-width: 34px; min-height: 34px; font-size: max(15px, 1em); }
+.endturn { min-width: 120px; min-height: 46px; font-size: max(14px, 1em) !important; }
+.pile { min-width: 44px; min-height: 44px; font-size: max(11px, .75em); }
+.pile .n { font-size: max(12px, .9em); }
+.menu-list { display: flex; flex-direction: column; gap: .5em; min-width: 16em; }
+.menu-list .btn { min-height: 44px; text-align: left; }
+
+/* UX-3: Ersatz-Kampfgrund – Ortsbild als ferne Kulisse, Mitte ruhig */
+.combat-layer .bg-img.bg-far { filter: blur(3.5px) grayscale(.7) brightness(1.08) contrast(.7); transform: scale(1.06); }
+.combat-shade.far { background: radial-gradient(ellipse 60% 45% at 50% 50%, rgba(240,232,214,.55), rgba(240,232,214,.25) 70%, transparent), linear-gradient(180deg, transparent 60%, rgba(14,11,8,.45)); }
+
+/* UX-8: Gewählte Karte hebt sich mittig an und verdeckt Káris Lebensleiste nicht */
+.cardslot.sel { transform: translate(var(--dx, 0px), -4.2em) scale(1.5) !important; margin: 0 !important; }
+@media (max-height: 520px) { .cardslot.sel { transform: translate(var(--dx, 0px), -3.6em) scale(1.45) !important; } }
+@media (hover: hover) { .cardslot:hover:not(.sel) { transform: translateY(-1.2em) rotate(var(--rot)) scale(1.12); margin: 0 !important; } }
+
+/* UX-7: Gegnerzug und Kartenziehen sichtbar */
+.turn-band { position: absolute; left: 0; right: 0; top: 30%; z-index: 60; text-align: center; font-family: var(--title); font-size: max(16px, 1.3em); letter-spacing: .3em; color: #f3ead6; background: linear-gradient(90deg, transparent, rgba(22,16,11,.85) 25%, rgba(22,16,11,.85) 75%, transparent); padding: .25em 0; pointer-events: none; animation: bandIn .7s ease-out both; }
+@keyframes bandIn { 0% { opacity: 0; transform: scaleY(.3); } 25%, 70% { opacity: 1; transform: none; } 100% { opacity: 0; } }
+.actor.enemy.lunge .spr { animation: lunge .34s ease-out; }
+@keyframes lunge { 0% { transform: none; } 40% { transform: translateX(-28%) scale(1.06); } 100% { transform: none; } }
+.cardslot.deal .card { animation: dealIn .38s cubic-bezier(.2,.8,.25,1) both; animation-delay: calc(var(--i, 0) * 70ms + 650ms); }
+@keyframes dealIn { 0% { opacity: 0; transform: translate(-60vw, 20px) rotate(-25deg) scale(.5); } 100% { opacity: 1; transform: none; } }
+.endturn.glow { animation: endglow 1.1s ease-in-out infinite; }
+@keyframes endglow { 50% { box-shadow: 0 0 0 3px var(--ember), 0 0 18px rgba(224,99,44,.8); } }
+
+/* UX-4: Lernkampf – Torvalds Sprechzeile und leuchtende Karte */
+.teach-line { position: absolute; left: max(58px, 4em); top: max(44px, 3em); z-index: 45; width: min(26em, 44%); text-align: left; pointer-events: none;
+  background: rgba(243,234,214,.96); color: #231d16; border: 1.5px solid var(--ink-d); padding: .35em .7em; font-size: max(12.5px, .9em); line-height: 1.35; box-shadow: 0 4px 12px rgba(0,0,0,.5); animation: teachIn .35s ease-out both; }
+.teach-line b { font-family: var(--title); color: var(--stamp); margin-right: .3em; }
+.teach-line span { display: block; font-size: .85em; color: #5a4c3a; margin-top: .15em; }
+@keyframes teachIn { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
+.cardslot.teach::after { content: ''; position: absolute; inset: -4px; border: 3px solid var(--ember); border-radius: 4px; box-shadow: 0 0 16px rgba(224,99,44,.9); pointer-events: none; z-index: 6; animation: teachGlow 1.1s ease-in-out infinite; }
+@keyframes teachGlow { 50% { opacity: .35; } }
+
+/* UX-5: Torvald als klarer Startpunkt im Dorf */
+.pin.start { animation: startPulse 1.4s ease-in-out infinite; }
+.pin.start span { background: var(--ember) !important; color: #1c1813 !important; font-weight: 800; }
+@keyframes startPulse { 50% { filter: drop-shadow(0 0 8px rgba(224,99,44,.95)); } }
+/* UX-12: Titel mit einem Hauptknopf */
+.title-main .btn.big { min-width: 12em; min-height: 46px; font-size: max(15px, 1.1em); }
+.title-more { margin-top: .6em; }
+.title-more summary { cursor: pointer; color: #dfd0b8; font-size: max(12px, .85em); list-style: none; padding: .4em; min-height: 32px; }
+.title-more .choices { margin-top: .3em; }
+
+/* UX-6: Schlagwort-Zettel neben der gewählten Karte */
+.kw-notes { position: absolute; right: calc(50% + 6.4em); bottom: 3%; z-index: 85; display: flex; flex-direction: column; gap: .3em; width: min(15em, 28%); pointer-events: none; }
+.kw-note { background: rgba(243,234,214,.97); color: #231d16; border: 1.5px solid var(--ink-d); padding: .3em .5em; font-size: max(11.5px, .8em); line-height: 1.3; box-shadow: 0 3px 10px rgba(0,0,0,.5); animation: teachIn .25s ease-out both; }
+.kw-note b { display: block; font-family: var(--title); color: var(--stamp); }
+
+/* UX-11: Deck-Ansicht */
+.deck-tabs { display: flex; gap: .35em; flex-wrap: wrap; margin-bottom: .5em; }
+.deck-tabs .btn { min-height: 36px; }
+.deckgrid .pick { position: relative; }
+.stackn { position: absolute; right: -.2em; top: -.3em; z-index: 5; background: var(--ink-d); color: #f3ead6; border: 1.5px solid var(--paper); font-family: var(--title); font-weight: 800; font-size: max(12px, .85em); padding: .05em .4em; }
+.pick.is-ballast .card { outline: 2.5px solid var(--ember); outline-offset: 2px; }
+.balnote { display: block; text-align: center; font-size: max(11px, .72em); color: var(--ember); font-weight: 700; margin-top: .25em; }
+
+/* UX-10: Webnebel über der Weltkarte */
+.mapfog { position: absolute; inset: 0; width: 1376px; height: 768px; pointer-events: none; }
+.mapstage > svg:not(.mapfog) { position: absolute; inset: 0; }
+.mpin.next i { background: var(--ember) !important; animation: startPulse 1.4s ease-in-out infinite; }
+.mpin span { font-size: max(12px, 13px); }
+
+/* UX-9: Farbdisziplin „Stich & Glut“ – Tusche, Papier, Stempel-Rot, Kobalt; Glut nur für „jetzt handeln“ und Warnungen */
+#topbar .stat b, #topbar .stat.hp b, #topbar .stat.sup b, #topbar .stat.ppl b, #topbar .stat.sick b, #topbar .stat.mor b { color: #f3ead6; }
+#topbar .stat.warn b { color: var(--ember2); }
+.pin.tkampf b { background: radial-gradient(circle at 35% 30%, #b53b2e, #5e140f); border-color: #f3ead6; }
+.pin.telite b { background: radial-gradient(circle at 35% 30%, #3a332b, #14110d); border-color: var(--ember); box-shadow: 0 0 0 1.5px var(--ember); }
+.pin.tq b { background: #efe6d2; color: #231d16; border-color: #6d675c; }
+.pin.tereignis b { background: radial-gradient(circle at 35% 30%, #5a5248, #231d16); border-color: #f3ead6; }
+.pin.thaendler b { background: radial-gradient(circle at 35% 30%, #5a5248, #231d16); border-color: #f3ead6; }
+.pin.trast b { background: radial-gradient(circle at 35% 30%, var(--ember2), #7a3a0c); }
+.tag.power { border-color: #f3ead6; color: #f3ead6; background: rgba(22,16,11,.9); }
+.tag.mut { border-color: #f3ead6; color: #f3ead6; }
+.pop.s-weak, .pop.s-power { color: #f3ead6; } .pop.s-mut { color: var(--ember2); }
+
+/* UX-19: Sieg-Moment */
+.turn-band.win { color: #1c1813; background: linear-gradient(90deg, transparent, rgba(243,234,214,.95) 25%, rgba(243,234,214,.95) 75%, transparent); animation: bandIn 1s ease-out both; }
+.actor.enemy.dead .spr { animation: ash .6s ease-in forwards; }
+@keyframes ash { 0% { filter: none; } 40% { filter: brightness(.6) sepia(1) saturate(4) hue-rotate(-20deg); } 100% { opacity: 0; transform: translateY(10%) scaleY(.6); filter: blur(3px) brightness(2) sepia(1) saturate(5); } }
+
+/* UX-21: Torvalds Zeile kompakt (max. 2 Zeilen, verdeckt Kári nicht) */
+.teach-line { width: min(36em, 56%); font-size: max(12px, .8em); line-height: 1.25; padding: .25em .6em; }
+.teach-line span { display: inline; margin: 0 0 0 .35em; font-size: .92em; }
+
+.sub-help { display: block; font-size: .78em; opacity: .85; margin-top: .2em; }
+.panel-help { background: rgba(243,234,214,.12); border-left: 3px solid var(--ember); padding: .3em .5em; margin: .4em 0 0; }
+
+/* UX-17: Tippflächen ≥ 40–44 px überall */
+.choices .btn, .choice, .overlay .btn, .ov-head .btn, .reward-screen .btn, .title-more summary { min-height: 40px; }
+.choice.ask { min-height: 40px; padding-top: .35em; padding-bottom: .35em; }
+.ov-head .btn { min-width: 64px; }
+.pin { padding: 6px; margin: -6px; }
+.pin span { min-height: 30px; display: inline-flex; align-items: center; }
+.mapctl .btn { min-width: 40px; min-height: 40px; }
+.mpin.visited i { width: 14px; height: 14px; }
+#stage.town-view .peekbtn { top: max(46px, 3.4em); min-height: 36px; }
+.fsbtn { min-height: 36px; min-width: 64px; }
+/* UX-18: Kampfschrift lesbar */
+.hand .card .name { font-size: .74em; }
+.hpname { font-size: max(11px, .82em); }
+.intent { font-size: max(13px, .95em) !important; min-height: 30px; min-width: 44px; display: inline-flex; align-items: center; justify-content: center; gap: .25em; padding: .1em .6em !important; }
+.intent.atk { border-color: var(--ember) !important; }
+.intent .ico { font-size: 1.15em; }
+.tag.st { font-size: max(11px, .8em); min-height: 22px; }
+/* UX-22: Gehobene Karte kleiner, verdeckt keine Ziel-Leisten */
+.cardslot.sel { transform: translate(var(--dx, 0px), -3.2em) scale(1.32) !important; }
+@media (max-height: 520px) { .cardslot.sel { transform: translate(var(--dx, 0px), -2.8em) scale(1.3) !important; } }
+
+/* UX-9/10 · Belohnung: Kampfhand ganz ausblenden, Überspringen als echter Knopf */
+.reward-screen { background: radial-gradient(ellipse at 50% 45%, rgba(48,34,20,.88), rgba(8,6,4,.985) 72%); }
+.reward-screen .btn.skip { background: transparent; color: #ebe1ca; border: 1px solid rgba(235,225,202,.45); padding: .45em 1.6em; font: .9em var(--title); letter-spacing: .08em; }
+.reward-screen .btn.skip:hover { border-color: #ebe1ca; background: rgba(235,225,202,.08); }
+/* UX-9/10 · Wegkarte: helles Papier statt dunkler Folie, damit die neue Karte lesbar ist */
+.maplayer { background: #ece4d2; }
+.maplayer img { filter: saturate(.95) contrast(1.02); }
+.maplayer .mapshade { background: radial-gradient(ellipse at 50% 38%, transparent 55%, rgba(40,30,20,.28) 100%), linear-gradient(180deg, rgba(20,15,10,.25), transparent 14%, transparent 60%, rgba(20,15,10,.55)); }
+/* UX-9/10 · Bild zuerst */
+.scene-panel { transition: transform .45s cubic-bezier(.2,.8,.2,1), opacity .35s; }
+.imgfirst .scene-panel { transform: translateY(110%); opacity: 0; }
+.imgfirst .peekbtn { opacity: 0; }
+#stage .peekbtn { bottom: auto; top: max(46px, 3.4em); right: .8em; min-height: 36px; }
+#stage.peek .peekbtn { top: auto; bottom: 1em; }
+
+/* UX-9/10 · Textfeld am Handy: höchstens ~60 % der Höhe, Text scrollt, Entscheidungen bleiben immer sichtbar */
+@media (max-height: 520px) {
+  #stage:not(.town-view) .scene-panel:not(.prolog):not(.mapscene) { max-height: 60%; padding: .55em .8em; gap: .75em; }
+  #stage:not(.town-view) .scene-panel:not(.prolog):not(.mapscene) .portrait { width: 4.2em; height: 4.2em; }
+  .scene-panel .body { min-height: 0; gap: .35em; }
+  .scene-panel .text { flex: 1 1 auto; min-height: 2.6em; overscroll-behavior: contain;
+    -webkit-mask-image: linear-gradient(180deg, #000 calc(100% - 1.4em), transparent); mask-image: linear-gradient(180deg, #000 calc(100% - 1.4em), transparent); }
+  .scene-panel .text.at-end { -webkit-mask-image: none; mask-image: none; }
+  .scene-panel .choices { flex: none; }
+  .scene-panel .text .quote, .scene-panel .text blockquote { margin: .35em 0; }
+}
+@media (max-height: 520px) {
+  #stage:not(.town-view) .scene-panel:not(.prolog):not(.mapscene) { max-height: 64%; }
+  /* Fragen und Weiter kompakt: Etikett in derselben Zeile, eine Zeile für alles, wenn es passt */
+  .choices:has(.cgroup) { flex-direction: row; flex-wrap: wrap; gap: .4em .9em; align-items: center; }
+  .cgroup { flex-wrap: wrap; align-items: center; gap: .35em; }
+  .cg-label { flex-basis: auto; font-size: .62em; }
+  .cg-act { border-top: 0; padding-top: 0; border-left: 1px solid rgba(40,30,20,.3); padding-left: .8em; }
+  .choice.ask { min-height: 36px; padding: .25em .75em .25em .6em; }
+  .choice.act { flex: 0 1 auto; min-height: 40px; }
+}
+/* UX-9/10 · Belohnung: Hintergrund sofort deckend, Karten drehen sich ein statt durchsichtig einzublenden */
+.reward-screen { animation: fadein .15s ease-out both; }
+@keyframes rewardin { from { transform: translateY(18%) rotateY(80deg) scale(.75); } to { transform: none; } }
+.reward-screen .reward-card { animation-name: rewardin; animation-duration: .45s; }

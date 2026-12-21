@@ -52,6 +52,10 @@ function combatStart(cfg) {
     target: 0, res: { astrid: 0, bror: 0, odr: 0, runa: 0, freja: 0 }, log: [], over: false, won: false, lost: false, pending: null,
     stats: { dmgTaken: 0, debtPaid: 0, overheats: 0, cardsPlayed: 0, turns: 0 }
   };
+  // Sonderregeln der Ausbau-Kämpfe (Story 1.0): Schlitten/Abschnitte, Halten, Alarm, Überleben
+  if (cfg.sleds) { C.sleds = cfg.sleds.hp.slice(); C.sledNames = cfg.sleds.names || C.sleds.map((_, k) => `Schlitten ${k + 1}`); }
+  C.alarm = cfg.alarmStart || 0; C.haltenFail = 0;
+  G.kampf = { verlust: 0, halten: 0, alarm: C.alarm };
   if (hasRelic('baerenzahn')) C.stoneBlock += 6;
   if (hasRelic('schildbuckel') && G.companions.includes('astrid')) C.res.astrid = 1;
   C.petrifyAt = hasRelic('brors_kiesel') ? 5 : PETRIFY_AT; C.nextAoe = false;
@@ -60,7 +64,7 @@ function combatStart(cfg) {
   startTurn(true);
 }
 
-function activeCompanions() { return Object.keys(COMPANIONS).filter(k => G.companions.includes(k)); }
+function activeCompanions() { if (C && C.lern) return []; return Object.keys(COMPANIONS).filter(k => G.companions.includes(k)); }   // im Lernkampf ohne Gefährten (eine Sache pro Moment)
 
 // ---------- Gewinne mit Kraft- und Relikt-Wirkung ----------
 function gainBlock(n) { if (n <= 0) return; C.block += n + C.ruhe; }
@@ -120,7 +124,9 @@ function startTurn(first) {
     if (power('berg_ohne_zeit')) { C.petrified = false; gainStone(15, 0); C.mut += 2; clog('Berg ohne Zeit: Der Stein trägt dich. 15 Stein-Block, Mut +2.'); }
     else { gainStone(10, 0); clog('Versteinert: In diesem Zug keine Angriffe, aber 10 Stein-Block.'); }
   }
+  C.missedRound = false;
   let n = 5 - C.drawMalus; C.drawMalus = 0;
+  if (C.cfg && C.cfg.handShrink && !first) n = Math.max(2, n - (C.turn - 1));
   if (first) {
     if (hasRelic('odrs_eule')) n += 1;
     if (hasRelic('verdandis_band')) n -= 2;
@@ -261,6 +267,7 @@ function playCard(idx, targetIdx) {
   C.energy -= spent;
   const firstCard = C.played === 0;
   C.played++; C.stats.cardsPlayed++; C.cardsTotal++;
+  if (C.cfg && C.cfg.alarm && C.played === 4) { C.alarm++; G.kampf.alarm = C.alarm; clog(`Zu laut: Alarm ${C.alarm}.`); }
   if (c.type === 'Fertigkeit') C.skillsThisTurn++;
   if (typeof G.stats === 'object' && G.stats) { G.stats.played = G.stats.played || {}; G.stats.played[c.id] = (G.stats.played[c.id] || 0) + 1; }
   const hot = hotNow();
@@ -271,12 +278,12 @@ function playCard(idx, targetIdx) {
   if (c.special === 'dazwischen') {
     C.discard = C.discard.concat(C.hand.filter(x => x.id !== 'dazwischenwerfen')); C.hand = [];
     G.hp = 1; C.block = 999; C.dazwischen = true;
-    clog('Kári wirft sich vor Tokes Wagen. Der Bolzen trifft ihn statt den Jungen.'); KAMPF_HOOKS.fx({ type: 'selfdmg', v: 0 });
+    clog('Kari wirft sich vor Pelles Schlitten. Der Bolzen trifft ihn statt den Jungen.'); KAMPF_HOOKS.fx({ type: 'selfdmg', v: 0 });
     KAMPF_HOOKS.changed(); return true;
   }
   if (c.special === 'funkengabe') {
     C.hand = []; C.over = true; C.won = true; C.funkengabe = true;
-    clog('Kári legt die Hand auf Ylvas Brust.'); KAMPF_HOOKS.changed(); return true;
+    clog('Kari legt die Hand auf Ylvas Brust.'); KAMPF_HOOKS.changed(); return true;
   }
   // Kräfte
   if (c.type === 'Kraft') {
@@ -406,13 +413,13 @@ function triggerDuo(k) {
   } else if (k === 'odr') {
     C.energy += 1; drawCards(2);
     if (t) { t.skip = true; }
-    clog('★ Odr: Uhrwerk-Faden!');  } else if (k === 'runa') {
+    clog('★ Odd: Uhrwerk-Faden!');  } else if (k === 'runa') {
     const h = C.heat; addHeat(-h); gainBlock(4 * h);
     livingEnemies().forEach(e => hitEnemy(e, dmgCalc(3 * h, e, false)));
     clog(`★ Runa: Gegenrechnung! Hitze ${h} → 0.`);
   } else if (k === 'freja') {
     livingEnemies().forEach(e => { hitEnemy(e, dmgCalc(8, e, false)); applyEnemyStatus(e, 'weak', 2); });
-    gainBlock(8); clog('★ Freja: Ruder der Sippen!');
+    gainBlock(8); clog('★ Freya: Ruder der Sippen!');
   }
   KAMPF_HOOKS.fx({ type: 'duo', k });
   checkWin();
@@ -436,10 +443,17 @@ function damagePlayer(d, src, pierce) {
   let rem = d;
   if (!pierce || C.block >= 999) { const a = Math.min(C.block, rem); C.block -= a; rem -= a; }
   const s = Math.min(C.stoneBlock, rem); C.stoneBlock -= s; rem -= s;
+  if (rem > 0 && C.sleds && C.sleds.some(h => h > 0)) {
+    let j = C.sleds.length - 1; while (j >= 0 && C.sleds[j] <= 0) j--;
+    if (C.cfg.sleds.order === 'mitte') { const lebend = C.sleds.map((h, k) => h > 0 ? k : -1).filter(k => k >= 0); j = lebend[Math.floor(rnd() * lebend.length)]; }
+    C.sleds[j] -= rem; clog(`${src} trifft ${C.sledNames[j]} (${Math.max(0, C.sleds[j])} übrig).`);
+    if (C.sleds[j] <= 0) { clog(`${C.sledNames[j]} ist verloren.`); G.kampf.verlust++; }
+    KAMPF_HOOKS.fx({ type: 'raub' }); return;
+  }
   if (rem > 0 && isSchrein()) {
-    // Im Finale trifft jeder nicht geblockte Schlag die Wagen, nicht Kári
-    const tote = Math.max(1, Math.round(rem / 4)); loseSurvivors(tote, 'Hrimnirs Männer fallen über die Wagen am Schrein her');
-    C.schreinTote = (C.schreinTote || 0) + tote; clog(`${src}: ${tote} Menschen an den Wagen sterben.`); KAMPF_HOOKS.fx({ type: 'raub' }); return;
+    // Im Finale trifft jeder nicht geblockte Schlag die Schlitten, nicht Kari
+    const tote = Math.max(1, Math.round(rem / 4)); loseSurvivors(tote, 'Hrimnirs Männer fallen über die Schlitten am Schrein her');
+    C.schreinTote = (C.schreinTote || 0) + tote; clog(`${src}: ${tote} Menschen an den Schlitten sterben.`); KAMPF_HOOKS.fx({ type: 'raub' }); return;
   }
   if (rem > 0) { G.hp -= rem; C.stats.dmgTaken += rem; KAMPF_HOOKS.fx({ type: 'selfdmg', v: rem }); }
   clog(rem > 0 ? `${src}: ${rem} Schaden.` : `${src}: geblockt.`);
@@ -448,6 +462,12 @@ function damagePlayer(d, src, pierce) {
 
 function endTurn() {
   if (!C || C.over || C.pending) return;
+  const sc = C.cfg || {};
+  if (sc.halten && C.turn <= sc.halten.rounds && C.block < sc.halten.block) { C.haltenFail++; G.kampf.halten++; clog('Der Schildwall wankt: ein Name wird aus dem Buch gestrichen.'); }
+  if (sc.alarm && C.heat > 6) { C.alarm++; G.kampf.alarm = C.alarm; clog(`Zu heiß: Alarm ${C.alarm}.`); }
+  if (sc.heatGoal && C.heat > 6) { const d = 2 * (C.heat - 6); G.hp = Math.max(1, G.hp - d); C.stats.dmgTaken += d; clog(`Das Feuer frisst an Kari: −${d} LP.`); }
+  if (sc.heatGoal && C.heat >= sc.heatGoal) { C.goalRounds = (C.goalRounds || 0) + 1; clog(`Die Hitze hält (${C.goalRounds}/1). Das Eis knackt.`); if (C.goalRounds >= 1) { C.over = true; C.won = true; clog('Das Eis reißt in einem Stern aus Licht.'); return KAMPF_HOOKS.changed(); } }
+  if (sc.sectionDecay && C.sleds) C.sleds = C.sleds.map(h => h > 0 ? h - sc.sectionDecay : h);
   // Ballast und Flüchtiges auf der Hand
   const keep = [];
   C.hand.forEach(inst => {
@@ -501,7 +521,8 @@ function endTurn() {
       else if (it.t !== 'debuff') {
         if (it.t === 'purge') { C.block = 0; clog(`${e.name}: Dein Block verfällt.`); }
         const hits = it.hits || 1;
-        for (let h = 0; h < hits; h++) { damagePlayer(attackValue(e, it, h), e.name, it.t === 'pierce'); if (G.hp <= 0) break; }
+        if (C.cfg && C.cfg.firstMiss && !C.missedRound) { C.missedRound = true; clog(`${e.name} verliert den Funken im Sturm und schlägt ins Leere.`); }
+        else for (let h = 0; h < hits; h++) { damagePlayer(attackValue(e, it, h) + (C.cfg && C.cfg.heatHunt ? 2 * Math.max(0, C.heat - 5) : 0), e.name, it.t === 'pierce'); if (G.hp <= 0) break; }
         e.aimed = false;
         if (it.t === 'net') C.drawMalus += 1;
         if (it.t === 'ember') addHeat(1);
@@ -525,6 +546,7 @@ function endTurn() {
   schreinFloor();
   if (G.hp <= 0) { G.hp = 0; return combatDefeat(); }
   checkWin(); if (C.over) return KAMPF_HOOKS.changed();
+  if (C.cfg && C.cfg.survive && C.turn >= C.cfg.survive - (C.cfg.alarm && C.alarm >= 3 ? 1 : 0)) { C.over = true; C.won = true; clog(C.cfg.surviveText || 'Ihr habt durchgehalten.'); return KAMPF_HOOKS.changed(); }
   startTurn(false);
 }
 
@@ -538,18 +560,18 @@ function checkWin() {
 function combatDefeat() { C.over = true; C.lost = true; clog('Niederlage.'); KAMPF_HOOKS.changed(); }
 
 // ---------- Das Finale am Wurzelschrein (Akt II) ----------
-// Zug 1: normale Hand, ungeblockte Schläge treffen die Wagen. Zug 2: Die Wärmeblase schrumpft (−5 Max-LP je Zug).
+// Zug 1: normale Hand, ungeblockte Schläge treffen die Schlitten. Zug 2: Die Wärmeblase schrumpft (−5 Max-LP je Zug).
 // Zug 3: Die ganze Hand wird „Dazwischenwerfen“. Zug 4: nur noch „Funkengabe“. Mit Lokis Pfad fällt Zug 2 weg.
 function schreinTurn() {
   const loki = G.flags.a2_loki_pfad === true, t = C.turn;
   const phase = loki ? (t >= 3 ? 4 : t >= 2 ? 3 : 1) : Math.min(4, t);
-  if (C.schreinPhase !== phase) KAMPF_HOOKS.fx({ type: 'phase', text: ['', 'Die Nebelwand rückt einen Schritt vor. Hrimnirs Männer greifen die Wagen an.', 'Der Nebel erreicht den Schrein. Die Wärmeblase schrumpft.', 'Ein Bolzen fliegt auf Tokes Wagen.', 'Stille.'][phase] });
+  if (C.schreinPhase !== phase) KAMPF_HOOKS.fx({ type: 'phase', text: ['', 'Die Nebelwand rückt einen Schritt vor. Hrimnirs Männer greifen die Schlitten an.', 'Der Nebel erreicht den Schrein. Die Wärmeblase schrumpft.', 'Ein Bolzen fliegt auf Pelles Schlitten.', 'Stille.'][phase] });
   C.schreinPhase = phase;
   if (phase >= 2) { G.maxHp = Math.max(20, G.maxHp - 5); G.hp = Math.max(1, Math.min(G.hp, maxHpEff())); clog('Der Nebel drückt die Wärmeblase zusammen: −5 Max-LP.'); }
   if (phase === 3 && !C.dazwischen) {
     C.discard = C.discard.concat(C.hand); C.hand = Array.from({ length: 5 }, () => ({ id: 'dazwischenwerfen', up: false }));
-    C.enemies.forEach(e => { e.pattern = [{ t: 'atk', v: 30, n: 'Ein Bolzen auf Tokes Wagen' }]; e.pIdx = 0; });
-    clog('Ein Bolzen fliegt auf den Wagen, in dem Toke sitzt.'); return true;
+    C.enemies.forEach(e => { e.pattern = [{ t: 'atk', v: 30, n: 'Ein Bolzen auf Pelles Schlitten' }]; e.pIdx = 0; });
+    clog('Ein Bolzen fliegt auf den Schlitten, in dem Pelle sitzt.'); return true;
   }
   if (phase >= 4 || (phase === 3 && C.dazwischen)) {
     C.discard = C.discard.concat(C.hand); C.hand = [{ id: 'funkengabe', up: false }]; C.energy = 0;
