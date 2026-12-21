@@ -8,7 +8,7 @@ const RELICS = {
   odrs_eule: { name: 'Odds Brising-Eule', tier: 'start', story: true, text: 'Im ersten Zug jedes Kampfes ziehst du 1 Karte mehr.' },
   schildbuckel: { name: 'Astrids Schildbuckel', tier: 'start', story: true, text: 'Astrid beginnt jeden Kampf mit 1 Resonanz.' },
   baerenzahn: { name: 'Bärenzahn', tier: 'common', text: 'Jeder Kampf beginnt mit 6 Stein-Block.' },
-  brors_kiesel: { name: 'Brors Kiesel', tier: 'uncommon', text: 'Du versteinerst erst bei 5 Stein statt bei 4.' },
+  brors_kiesel: { name: 'Brors Kiesel', tier: 'uncommon', text: 'Du versteinerst erst bei Starre 5 statt bei 4.' },
   andvaranaut: { name: 'Andvaranaut', tier: 'rare', story: true, text: 'Im ersten Zug jedes Kampfes +1 Energie. Der Ring zieht Gier an: nach jedem Sieg −1 Tag Vorräte.' },
   hundepfeife: { name: 'Hundepfeife', tier: 'uncommon', story: true, text: 'Einmal pro Kampf: Das erste Tier unter den Gegnern verliert seine nächste Aktion.',
     start: () => { const t = C.enemies.find(e => /wolf|hund|baer/.test(e.key)); if (t) { t.skip = true; clog(`Hundepfeife: ${t.name} setzt aus.`); } } },
@@ -42,7 +42,7 @@ const RELICS = {
   // ---------- Selten ----------
   gungnir_splitter: { name: 'Splitter von Gungnir', tier: 'rare', lock: true, text: 'Nach jedem 5. Angriff im Kampf: +1 Energie.' },
   idunns_kern: { name: 'Idunns Apfelkern', tier: 'rare', lock: true, text: 'Jedes Mal, wenn du eine Kraft spielst: heile 4 LP.' },
-  surts_glut: { name: 'Surts letzte Glut', tier: 'rare', lock: true, text: 'Funke-Karten werden schon ab Hitze 3 stärker.' },
+  surts_glut: { name: 'Surts letzte Glut', tier: 'rare', lock: true, text: 'Du bist schon ab Hitze 3 glühend.' },
   hammerstiel: { name: 'Thryms Hammerstiel', tier: 'rare', lock: true, text: 'Angriffe mit Kosten 2 oder mehr machen +8 Schaden.' },
   helvegs_obolus: { name: 'Münze vom Helweg', tier: 'rare', lock: true, text: 'Tötest du einen Gegner: +1 Energie.',
     kill: () => { C.energy += 1; } },
@@ -55,7 +55,7 @@ const RELICS = {
   verdandis_band: { name: 'Verdandis Brisingband', tier: 'boss', text: '+1 Energie in jedem Zug. Im ersten Zug ziehst du 2 Karten weniger.',
     turn: () => { C.energy += 1; } },
   lokis_fessel: { name: 'Lokis Fessel', tier: 'boss', text: '+1 Energie in jedem Zug. Nach jedem Sieg kommt 1 Zweifel ins Deck.',
-    turn: () => { C.energy += 1; }, win: () => { G.deck.push({ id: 'zweifel', up: false }); } },
+    turn: () => { C.energy += 1; }, win: () => { addBallast('zweifel'); } },
   ymirs_zahn: { name: 'Ymirs Zahn', tier: 'boss', text: 'Jeder Kampf beginnt mit 14 Stein-Block und Mut 1.',
     start: () => { C.stoneBlock += 14; C.mut += 1; } }
 };

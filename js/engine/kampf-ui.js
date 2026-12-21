@@ -104,7 +104,7 @@ function cardHTML(inst, size, opts) {
     ${c.cost === null ? '' : `<div class="cost ${cost === 0 && c.cost > 0 ? 'free' : ''}">${cost}</div>`}
     <div class="name">${c.name}${c.isUp ? '+' : ''}</div>
     <div class="art">${cardArt(c)}</div>
-    <div class="type">${c.type === 'Ballast' ? 'Ballast' : c.type} · ${FACTION_LABEL[c.faction]}</div><div class="seal" title="${RARITY_LABEL[c.rarity] || 'Ballast'} · ${FACTION_LABEL[c.faction]}">${FACTION_RUNE[c.faction] || 'ᛁ'}</div>
+    <div class="type">${c.type === 'Ballast' ? 'Ballast' : c.type} · ${c.schwur ? 'Schwur' : c.wache ? 'Wache' : FACTION_LABEL[c.faction]}</div><div class="seal" title="${RARITY_LABEL[c.rarity] || 'Ballast'} · ${FACTION_LABEL[c.faction]}">${FACTION_RUNE[c.faction] || 'ᛁ'}</div>
     <div class="desc"><div>${kwMark(c.text(c))}</div></div>
     ${opts.prev ? `<div class="prevv">${opts.prev}</div>` : ''}
   </div>`;
@@ -126,11 +126,12 @@ function intentLabel(e) {
 }
 const FACTION_RUNE = { vanen: 'ᚠ', funke: 'ᚲ', jotunn: 'ᚦ', nornen: 'ᛈ', loki: 'ᛚ', zwerge: 'ᛞ', reise: 'ᛁ' };
 const RARITY_LABEL = { basis: 'Basis', common: 'Gewöhnlich', uncommon: 'Ungewöhnlich', rare: 'Selten', story: 'Geschichte' };
-const KW_RE = /\b(Einmalig|Flüchtig|Bewahren|Verwundbar|Schwäche|Frost|Mut|Ruhe|Vorschau|Schuld|Hitze)\b/g;
+const KW_RE = /\b(Einmalig|Flüchtig|Bewahren|Verwundbar|Schwäche|Frost|Mut|Ruhe|Vorschau|Seidr-Schuld|Schuld|Hitze|Glühend|Starre|Stein-Block|Faden-Schnitt)\b/g;
 function kwMark(t) { return t.replace(KW_RE, '<b class="kw">$1</b>'); }
 const POWER_NAMES = { schwurbruder: 'Schwurbruder', ewiger_eid: 'Ewiger Eid', blutgeld: 'Blutgeld', saatfeuer: 'Saatfeuer', glutkern: 'Glutkern',
   brennendes_herz: 'Brennendes Herz', ahnen: 'Geduld der Ahnen', eiserne_ruhe: 'Eiserne Ruhe', lawine: 'Lawine', berg_ohne_zeit: 'Berg ohne Zeit',
-  schildmauer: 'Nordmauer', feinmechanik: 'Feinmechanik', saatlied: 'Saat-Lied' };
+  schildmauer: 'Nordmauer', feinmechanik: 'Feinmechanik', saatlied: 'Saat-Lied', schicksalsfaden: 'Schicksalsfaden',
+  runas_tafel: 'Runas Tafel', sturmgesang: 'Sturmtöchter-Gesang' };
 function powerName(k) { return POWER_NAMES[k] || k; }
 function explainPower(k) { const id = Object.keys(CARDS).find(x => CARDS[x].power === k); toast(id ? `${CARDS[id].name}: ${CARDS[id].text(CARDS[id])}` : k); }
 function potionBarHTML() {
@@ -211,9 +212,9 @@ function renderCombat() {
     <svg id="arrow" class="arrow"><path d="" /></svg>
 
     <div class="companions">${activeCompanions().map(k => {
-      const cp = COMPANIONS[k], r = C.res[k];
-      return `<div class="medal-wrap"><button class="medal ${r >= 3 ? 'ready' : ''}" onclick="duo('${k}')" aria-label="${cp.name}: ${cp.duo}">${portraitHTML(cp.portrait)}</button>
-        <span class="medal-lbl">${r >= 3 ? 'BEREIT' : r + '/3'}</span></div>`; }).join('')}</div>
+      const cp = COMPANIONS[k], r = C.res[k], fertig = C.duoDone && C.duoDone[k];
+      return `<div class="medal-wrap"><button class="medal ${canDuo(k) ? 'ready' : ''} ${fertig ? 'off' : ''}" onclick="duo('${k}')" aria-label="${cp.name}: ${cp.duo}">${portraitHTML(cp.portrait)}</button>
+        <span class="medal-lbl">${fertig ? 'GETAN' : r >= RES_MAX ? 'BEREIT' : r + '/' + RES_MAX}</span></div>`; }).join('')}</div>
 
     <div class="actor hero" style="left:${PLAYER_X}%;top:50%;width:11%;height:26%"><div class="spr ${FIG.kaelen === 'png' || FIG.kaelen === 'jpg' ? 'hat-bild' : ''}">${SPRITES.kaelen}${figurImg('kaelen')}</div><i class="ember"></i></div>
     <div class="hpbox" style="left:${PLAYER_X}%;top:51%">
@@ -224,7 +225,7 @@ function renderCombat() {
         ${C.stoneBlock ? chip('stn', 'stn', C.stoneBlock, "explain('steinblock')", 'Stein-Block ' + C.stoneBlock) : ''}
         ${C.debt ? chip('debt', 'debt', C.debt, "explain('schuld')", 'Schuld ' + C.debt) : ''}
         ${C.heat || C.hand.some(c => cardDef(c).faction === 'funke') ? `<span class="tag st heat" title="Hitze ${C.heat}" aria-label="Hitze ${C.heat}" onclick="explain('hitze')">${ico('heat')}${pips(C.heat, 6)}</span>` : ''}
-        ${G.companions.includes('bror') || C.stone ? `<span class="tag st stn" title="Stein ${C.stone} von 4" aria-label="Stein ${C.stone} von 4" onclick="explain('stein')">${ico('stein')}${pips(C.stone, 4)}</span>` : ''}
+        ${G.companions.includes('bror') || C.stone ? `<span class="tag st stn" title="Starre ${C.stone} von ${C.petrifyAt || PETRIFY_AT}" aria-label="Starre ${C.stone} von ${C.petrifyAt || PETRIFY_AT}" onclick="explain('stein')">${ico('stein')}${pips(C.stone, C.petrifyAt || PETRIFY_AT)}</span>` : ''}
         ${C.petrified ? chip('pet', 'pet', '', "explain('stein')", 'Versteinert') : ''}${C.petrifyNext ? chip('pet soon', 'pet', '!', "explain('stein')", 'Im nächsten Zug versteinert') : ''}
         ${C.oath ? chip('heat', 'oath', '+' + C.oath, "toast('Deine Angriffe in diesem Zug: +" + C.oath + " Schaden')", 'Angriffe +' + C.oath) : ''}
         ${C.mut ? chip('mut', 'mut', C.mut, "explain('mut')", 'Mut ' + C.mut) : ''}${C.ruhe ? chip('blk', 'ruhe', C.ruhe, "explain('ruhe')", 'Ruhe ' + C.ruhe) : ''}
@@ -253,7 +254,7 @@ function renderCombat() {
       const c = cardDef(inst), ok = canPlay(i);
       const mid = (total - 1) / 2, off = i - mid, rot = off * Math.min(4, 20 / Math.max(4, total)), yd = Math.abs(off) * 3;
       const d = previewDamage(c, target), b = previewBlock(c);
-      const prev = [d ? (c.aoe ? 'alle ' : '') + d : '', b.block ? '+' + b.block + ' Block' : '', b.stone ? '+' + b.stone + ' Stein' : ''].filter(Boolean).join(' · ');
+      const prev = [d ? (c.aoe ? 'alle ' : '') + d : '', b.block ? '+' + b.block + ' Block' : '', b.stone ? '+' + b.stone + ' Stein-Block' : ''].filter(Boolean).join(' · ');
       return `<div class="cardslot ${SEL === i ? 'sel' : ''} ${DEAL ? 'deal' : ''} ${C.lern && ok && lernStep().ids.includes(inst.id) ? 'teach' : ''} ${ok ? 'ok' : ''}" data-i="${i}" style="margin-left:${i ? overlap / 2 : 0}px;margin-right:${i < total - 1 ? overlap / 2 : 0}px;--rot:${rot}deg;--yd:${yd}px;--dx:${Math.round(-off * (7.2 * fs + overlap))}px;--i:${i};z-index:${15 + i}"
         >${cardHTML(inst, 'sm', { off: !ok, prev })}</div>`;
     }).join('')}</div>
@@ -267,7 +268,7 @@ function renderCombat() {
   bindDrag();
   if (COACH) coachRestore();
   else if (C.turn === 1 && !(G.tut || {}).kampf && !G.tutOff) coach('kampf', TUTORIAL.kampf);
-  else if (C.heat >= 3 && !(G.tut || {}).hitze) coach('hitze', [{ sel: '.tag.heat', t: 'Hitze', x: 'Funke-Karten heizen auf. Ab <b>4</b> werden manche stärker. Endet dein Zug bei <b>5 oder mehr</b>, verbrennst du dich: −2 Max-LP bis zur Rast. Wärmeblase und Funke dämpfen kühlen.' }]);
+  else if (C.heat >= 3 && !(G.tut || {}).hitze) coach('hitze', [{ sel: '.tag.heat', t: 'Hitze', x: 'Funke-Karten heizen auf. Ab <b>4</b> bist du <b>glühend</b>, dann werden manche stärker. Endet dein Zug bei <b>5 oder mehr</b>, verbrennst du dich: −2 Max-LP bis zur Rast. Wärmeblase und Funke dämpfen kühlen.' }]);
   else if (C.turn === 3 && !(G.tut || {}).stapel) coach('stapel', [{ sel: '.pilebar.left .pile', t: 'Stapel', x: 'Links dein <b>Nachziehstapel</b>, rechts die <b>Ablage</b>. Ist der Stapel leer, wird die Ablage neu gemischt. Antippen zeigt, was drin ist.' }]);
   else if (C.debt && !(G.tut || {}).schuld) coach('schuld', [{ sel: '.tag.debt', t: 'Schuld', x: `Du hast eine Karte mit <b>Schuld</b> gespielt. Jetzt steht hier <b>Schuld ${C.debt}</b>. Zu Beginn deines <b>nächsten</b> Zuges verlierst du ${C.debt} LP – Block schützt nicht. Starke Karten jetzt, bezahlen später.` }]);
   else setTimeout(firstSightHint, 450);
@@ -363,7 +364,8 @@ function playEnemyTurn(actors, evs) {
   }, 250 + k * step));
   evs.forEach((ev, k) => setTimeout(() => { FXQ.push(ev); flushFx(); }, 330 + Math.min(k, actors.length) * step + k * 60));
 }
-function duo(k) { if (!C) return; if (!canDuo(k)) { const cp = COMPANIONS[k]; toast(`${cp.name}: ${cp.duo} – ${cp.duoText} ${cp.hint}`); return; } triggerDuo(k); renderCombat(); }
+
+function duo(k) { if (!C) return; if (!canDuo(k)) { const cp = COMPANIONS[k]; toast(C.duoDone && C.duoDone[k] ? `${cp.name} hat in diesem Kampf schon alles gegeben. Im nächsten Kampf wieder.` : `${cp.name}: ${cp.duo} – ${cp.duoText} ${cp.hint} Einmal pro Kampf.`); return; } triggerDuo(k); renderCombat(); }
 function toast(t) { const old = document.querySelector('.toast'); if (old) old.remove(); const d = document.createElement('div'); d.className = 'toast'; d.textContent = t; stage().appendChild(d); }
 
 function toggleAuto() { AUTO = !AUTO; SEL = null; if (AUTO) autoTick(); else stopAuto(); renderCombat(); }
@@ -393,8 +395,8 @@ const EXPLAIN = {
   ruhe: 'Ruhe: Jede Karte, die Block oder Stein-Block gibt, gibt so viel mehr.',
   faden: 'Faden: Du ziehst im nächsten Zug so viele Karten weniger.',
   schuld: 'Schuld: Zu Beginn deines nächsten Zuges verlierst du so viele LP. Block schützt nicht.',
-  hitze: 'Hitze: Endet dein Zug bei 5 oder mehr, überhitzt der Funke: −2 Max-LP bis zur nächsten Rast. Manche Funke-Karten werden ab Hitze 4 stärker. Wärmeblase, Funke dämpfen und Funke entfesseln senken die Hitze.',
-  stein: 'Stein: Jede Wache-Karte gibt +1. Bei 4 bist du im nächsten Zug versteinert: keine Angriffe, aber 10 Stein-Block.',
+  hitze: 'Hitze: Ab 4 bist du glühend, dann werden manche Funke-Karten stärker. Endet dein Zug bei 5 oder mehr, überhitzt der Funke: −2 Max-LP bis zur nächsten Rast. Wärmeblase, Funke dämpfen und Funke entfesseln senken die Hitze.',
+  stein: 'Starre: Wache-Karten geben Starre +1. Bei Starre 4 bist du im nächsten Zug versteinert: keine Angriffe, aber 10 Stein-Block.',
   steinblock: 'Stein-Block verfällt nicht am Zugende. Er wird nach deinem normalen Block verbraucht.',
   block: 'Block: fängt Schaden ab, bevor er die Lebenskraft trifft. Verfällt zu Beginn des eigenen Zuges.',
   verwundbar: 'Verwundbar: Das Ziel nimmt 25 % mehr Schaden. Sinkt nach jeder seiner Aktionen um 1.'

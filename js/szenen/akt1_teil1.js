@@ -224,7 +224,7 @@ const SCENES = {
       ${Q('Loki', 'Ein Schicksal hast du übrigens auch. Die Nornen haben es in einen Brisingstab geritzt und zu den anderen gelegt. Ich habe nachgesehen. Es ist sehr kurz.<!--mehr-->Aber jedes Gesetz, das Götter schreiben, hat ein Schlupfloch, weil sie es selbst noch brechen wollten. Willst du Messer, die keine Kraft kosten? Der Preis kommt später. Er kommt immer später. Das ist das Einzige auf der Welt, das noch pünktlich ist.')}`,
     choices: [
       { text: 'Annehmen', meta: 'Loki-Karten werden angeboten · er wird einen Preis fordern', echo: true, action: () => {
-        G.visited.loki = true; G.flags.took_loki = true; addKnowledge('loki_pakt'); G.deck.push({ id: 'schlupfloch', up: false });
+        G.visited.loki = true; G.flags.took_loki = true; addKnowledge('loki_pakt'); gainCard('schlupfloch', false, { where: 'Hrafnvik, Lokis Pakt' }); // [Story] Autoren prüfen: Fundort in der Chronik
         if (!G.factions.includes('loki')) G.factions.push('loki');
         addChronik('Hrafnvik: Pakt mit Loki, einem gebrochenen Jotunn.'); go('hrafnvik_hub'); setNote('hrafn', 'Als du dich umdrehst, ist der Steg leer. In deiner Hand liegt ein geschwärzter Runensplitter. ' + EFF('Karte: Seidr-Schlupfloch')); } },
       { text: 'Ablehnen', meta: '„Ich mache keine Geschäfte mit Schatten.“', action: () => {
@@ -251,7 +251,7 @@ const SCENES = {
     choices: [
       { text: 'Bror freigraben', meta: `−${half(8)} Überlebende · Gefährte Bror · Jotunn-Karten`, red: true, echo: true, action: () => {
         loseSurvivors(half(8), 'Bror wird an der Kluft freigegraben, der Sturm fordert seinen Preis'); G.flags.saved_bror = true;
-        G.companions.push('bror'); G.factions.push('jotunn'); G.deck.push({ id: 'basaltwache', up: false }); go('kluft_ambush'); } },
+        G.companions.push('bror'); G.factions.push('jotunn'); gainCard('basaltwache', false, { where: 'Kluft-Brücke, Bror' }); go('kluft_ambush'); } }, // [Story] Autoren prüfen: Fundort in der Chronik
       { text: 'Weitertreiben', meta: 'Keine Verluste · kein Bror', echo: true, action: () => { G.flags.saved_bror = false; addChronik('Kluft-Brücke: Der verschüttete Jotunn bleibt zurück.'); go('kluft_ambush'); } }
     ]
   }),

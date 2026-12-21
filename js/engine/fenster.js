@@ -68,7 +68,7 @@ function openReward(kind, done, title) {
   if (kind === 'boss' && !openReward._relicDone) {
     const opts = []; for (let k = 0; k < 3; k++) { const r = randomRelic(['boss']); if (r && !opts.includes(r)) opts.push(r); }
     if (opts.length) {
-      window._br = id => { if (id) gainRelic(id); closeOverlay('ov-bossrelic'); openReward._relicDone = true; openReward(kind, done, title); openReward._relicDone = false; };
+      window._br = id => { if (typeof logbuch === 'function') logbuch('bossrelikt', { angeboten: opts, gewaehlt: id || null }); if (id) gainRelic(id); closeOverlay('ov-bossrelic'); openReward._relicDone = true; openReward(kind, done, title); openReward._relicDone = false; };
       return overlay('ov-bossrelic', 'Boss bezwungen · Wähle ein Relikt', `<div class="relic-row">${opts.map(r => `<button class="relic-pick" onclick="window._br('${r}')"><b>${RELICS[r].name}</b><span>${RELICS[r].text}</span></button>`).join('')}</div>`,
         [{ text: 'Keines nehmen', action: () => window._br(null) }], true);
     }
@@ -86,8 +86,9 @@ function openReward(kind, done, title) {
   if (picks.some(p => CARDS[p.id].rarity === 'rare')) { el.classList.add('has-rare'); setTimeout(() => sfx('chime'), 300); }
   let busy = false;
   const finish = id => { if (busy) return; busy = true;
+    if (typeof logbuch === 'function') logbuch('belohnung', { art: kind, angeboten: picks.map(p => p.id), gewaehlt: id || null });
     const pk = picks.find(p => p.id === id);
-    if (id) { gainCard(id, false, { rune: pk && pk.rune }); addChronik(`Neue Karte: ${CARDS[id].name}${pk && pk.rune ? ' (Runenfassung)' : ''}.`); }
+    if (id) gainCard(id, false, { rune: pk && pk.rune });
     saveGame();
     if (!id) { el.remove(); return done(); }
     el.classList.add('chosen');
@@ -124,9 +125,9 @@ function openRest(opt) {
   const hasBallast = G.deck.some(c => CARDS[c.id].type === 'Ballast');
   const btns = [
     { text: `Heilen (+${healV} LP)`, red: true, action: () => { G.hp = Math.min(maxHpEff(), G.hp + healV); closeOverlay('ov-rest'); saveGame(); opt.onDone(); } },
-    { text: G.companions.includes('odr') ? 'Karte verbessern (Odd hilft)' : 'Eine Karte verbessern', disabled: !G.deck.some(c => !c.up && CARDS[c.id].up), action: () => pickCard('Welche Karte verbesserst du?', c => !c.up && CARDS[c.id].up, i => { G.deck[i].up = true; addChronik(`Verbessert: ${CARDS[G.deck[i].id].name}.`); closeOverlay('ov-rest'); saveGame(); opt.onDone(); }) }
+    { text: G.companions.includes('odr') ? 'Karte verbessern (Odd hilft)' : 'Eine Karte verbessern', disabled: !G.deck.some(c => !c.up && CARDS[c.id].up), action: () => pickCard('Welche Karte verbesserst du?', c => !c.up && CARDS[c.id].up, i => { G.deck[i].up = true; kartenEreignis(G.deck[i].id, 'up'); closeOverlay('ov-rest'); saveGame(); opt.onDone(); }) }
   ];
-  if (hasBallast) btns.push({ text: 'Ballast verbrennen', action: () => pickCard('Welchen Ballast verbrennst du?', c => CARDS[c.id].type === 'Ballast', i => { const c = G.deck.splice(i, 1)[0]; addChronik(`Ballast verbrannt: ${CARDS[c.id].name}.`); closeOverlay('ov-rest'); saveGame(); opt.onDone(); }) });
+  if (hasBallast) btns.push({ text: 'Ballast verbrennen', action: () => pickCard('Welchen Ballast verbrennst du?', c => CARDS[c.id].type === 'Ballast', i => { const c = G.deck.splice(i, 1)[0]; kartenEreignis(c.id, 'weg'); closeOverlay('ov-rest'); saveGame(); opt.onDone(); }) });
   const restHelp = !(G.tut && G.tut.rast) && !G.tutOff; G.tut = G.tut || {}; G.tut.rast = true;
   overlay('ov-rest', 'Rast am Lagerfeuer', `<p>Eine Nacht an einem warmen Ort. ${EFF('Auszehrung endet')} ${EFF('Kranke −4')}</p>${nextBanter() || campfireLines().slice(0, 2).map(l => `<p class="campfire">${l}</p>`).join('')}<p>Wofür nutzt du die Rast?</p>
     <p class="note">LP ${G.hp}/${maxHpEff()} · Deck ${G.deck.length} Karten${hasBallast ? ' · mit Ballast' : ''}</p>${restHelp ? '<p class="panel-help">Wähle <b>eins</b>: heilen, eine Karte verbessern oder Ballast verbrennen (macht dein Deck stärker).</p>' : ''}`, btns, true);

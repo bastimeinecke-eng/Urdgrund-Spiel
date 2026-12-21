@@ -133,8 +133,8 @@ const EVENTS = {
   u_wuerfel: { run: () => G.flags.took_loki ? { title: 'Ein Spiel am Wegrand', portrait: 'loki',
     html: `<p>Auf einem Findling sitzt Loki und schüttelt einen Becher. „Du schon wieder. Ein Wurf, kleiner Ofen. Ich schenke dir den Würfel, wenn du mir eine Frage beantwortest: Würdest du den Keim für einen einzigen Menschen hergeben?“</p>`,
     choices: [
-      { text: '„Nein.“', meta: 'Karte: Lokis Würfel', action: () => { G.deck.push({ id: 'wuerfel', up: false }); G.lastQ = '„Nein.“'; nodeDone(); } },
-      { text: '„Ja.“', meta: 'Karte: Lokis Würfel · Moral +3', action: () => { G.deck.push({ id: 'wuerfel', up: false }); changeMorale(3); nodeDone(); } }
+      { text: '„Nein.“', meta: 'Karte: Lokis Würfel', action: () => { gainCard('wuerfel', false, { where: 'Spiel am Wegrand' }); G.lastQ = '„Nein.“'; nodeDone(); } }, // [Story] Autoren prüfen: Fundort in der Chronik
+      { text: '„Ja.“', meta: 'Karte: Lokis Würfel · Moral +3', action: () => { gainCard('wuerfel', false, { where: 'Spiel am Wegrand' }); changeMorale(3); nodeDone(); } } // [Story] Autoren prüfen: Fundort in der Chronik
     ] } : { title: 'Ein Spiel am Wegrand', portrait: 'loki',
     html: `<p>Ein hagerer Fremder mit ungleichen Augen schüttelt einen Becher. „Zwei Tage Essen gegen fünf. Gerade gewinnst du, ungerade gewinne ich.“</p>`,
     choices: [
@@ -144,13 +144,13 @@ const EVENTS = {
   u_schleier: { run: () => ({ title: 'Ein Schleier aus Webnebel', portrait: 'keim', bg: 'nebelkamm',
     html: `<p>Eine Zunge des Weißen Webnebels liegt quer über dem Weg, dünn wie Atem. Wer hindurchgeht, hört Stimmen und vergisst kurz, wohin er wollte. Außen herum kostet es einen Tag.</p>`,
     choices: [
-      { text: 'Hindurchgehen', meta: 'Ballastkarte „Zweifel“', action: () => { addBallast('zweifel'); nodeDone(); } },
+      { text: 'Hindurchgehen', meta: 'Ballastkarte „Zweifel“', action: () => { addBallast('zweifel', 'Webnebel-Schleier'); nodeDone(); } }, // [Story] Autoren prüfen: Fundort in der Chronik
       { text: 'Außen herum', meta: '+1 Tag Marsch', action: () => { G.route.extra += 1; nodeDone(); } }
     ] }) },
   u_naegel: { run: () => ({ title: 'Ein Amboss im Schnee', portrait: 'kaelen',
     html: `<p>Halb im Schnee: ein Amboss aus schwarzem Metall, der nicht rostet, und daneben eine Kiste Nägel. Zwergenarbeit, hunderte Jahre alt. Auf der Seite eine Rune, die niemand von euch lesen kann.</p>`,
     choices: [
-      { text: 'Am Amboss arbeiten', meta: 'Eine Karte verbessern', action: () => pickCard('Welche Karte schmiedest du um?', c => !c.up && CARDS[c.id].up, i => { G.deck[i].up = true; addKnowledge('zwergen_amboss'); nodeDone(); }) },
+      { text: 'Am Amboss arbeiten', meta: 'Eine Karte verbessern', action: () => pickCard('Welche Karte schmiedest du um?', c => !c.up && CARDS[c.id].up, i => { G.deck[i].up = true; kartenEreignis(G.deck[i].id, 'up'); addKnowledge('zwergen_amboss'); nodeDone(); }) },
       { text: 'Die Nägel mitnehmen', meta: 'Für die Schlitten: Moral +3', action: () => { changeMorale(3); addKnowledge('zwergen_amboss'); nodeDone(); } }
     ] }) },
   u_wanderer: { run: () => ({ title: 'Ein Wanderhändler', portrait: 'soren',
@@ -304,11 +304,11 @@ function openShop(key, who, intro, onClose) {
   const priceOf = id => ({ common: 2, uncommon: 3, rare: 4 }[CARDS[id].rarity] || 2) + extra;
   const can = n => G.supplies >= n;
   const rmCost = G.removeCost || 3;
-  window._buy = i => { const p = sh.picks[i]; const cost = priceOf(p.id); if (!can(cost) || sh.bought[i]) return; G.supplies -= cost; sh.bought[i] = true; gainCard(p.id, false, { rune: p.rune }); addChronik(`${who}: ${CARDS[p.id].name} gegen Vorräte getauscht.`); saveGame(); openShop(key, who, intro, onClose); };
+  window._buy = i => { const p = sh.picks[i]; const cost = priceOf(p.id); if (!can(cost) || sh.bought[i]) return; G.supplies -= cost; sh.bought[i] = true; gainCard(p.id, false, { rune: p.rune, chronik: `${who}: ${CARDS[p.id].name} gegen Vorräte getauscht.` }); saveGame(); openShop(key, who, intro, onClose); };
   window._buyRelic = () => { if (!sh.relic || sh.relicBought || !can(4 + extra)) return; G.supplies -= 4 + extra; sh.relicBought = true; gainRelic(sh.relic); saveGame(); openShop(key, who, intro, onClose); };
   window._buyPotion = () => { if (!sh.potion || sh.potionBought || !can(2) || G.potions.length >= POTION_SLOTS) return; G.supplies -= 2; sh.potionBought = true; gainPotion(sh.potion); saveGame(); openShop(key, who, intro, onClose); };
   const btns = [
-    { text: `Karte abgeben (${rmCost} Vorräte)`, disabled: !can(rmCost) || sh.removed, action: () => pickCard('Welche Karte gibst du ab?', () => true, i => { G.supplies -= rmCost; G.removeCost = rmCost + 1; sh.removed = true; const c = G.deck.splice(i, 1)[0]; addChronik(`${who}: ${CARDS[c.id].name} abgegeben.`); saveGame(); openShop(key, who, intro, onClose); }) },
+    { text: `Karte abgeben (${rmCost} Vorräte)`, disabled: !can(rmCost) || sh.removed, action: () => pickCard('Welche Karte gibst du ab?', () => true, i => { G.supplies -= rmCost; G.removeCost = rmCost + 1; sh.removed = true; const c = G.deck.splice(i, 1)[0]; kartenEreignis(c.id, 'weg', null, `${who}: ${CARDS[c.id].name} abgegeben.`); saveGame(); openShop(key, who, intro, onClose); }) },
     { text: 'Salbe: +12 LP (2 Vorräte)', disabled: !can(2) || sh.salve, action: () => { G.supplies -= 2; sh.salve = true; G.hp = Math.min(maxHpEff(), G.hp + 12); saveGame(); openShop(key, who, intro, onClose); } },
     { text: 'Fertig', red: true, action: () => { closeOverlay('ov-shop'); if (onClose) onClose(); else renderScene(); } }
   ];

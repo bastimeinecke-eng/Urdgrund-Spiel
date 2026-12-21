@@ -59,7 +59,7 @@ Object.assign(EVENTS, {
   a2_schwerter: { run: () => ({ title: 'Die Schwertreihen', portrait: G.flags.saved_bror ? 'bror' : 'astrid',
     html: `<p>Auf Vigrid stehen Schwerter in Reihen, die Spitzen im Boden, die Griffe nach oben, als hätte jemand ein Heer aufgestellt und dann vergessen. Rost hat sie zusammengebacken. Zwischen ihnen liegt nichts. Keine Knochen. Niemand ist hier gestorben.</p>${G.flags.saved_bror ? Q('Bror', 'Hier haben wir gewartet. Niemand kam.') : ''}`,
     choices: [
-      { text: 'Gute Klingen herausbrechen', meta: 'Eine Angriffskarte verbessern', action: () => { const i = G.deck.findIndex(c => !c.up && CARDS[c.id].type === 'Angriff' && CARDS[c.id].up); if (i >= 0) { G.deck[i].up = true; toast(`${CARDS[G.deck[i].id].name} verbessert`); } nodeDone(); } },
+      { text: 'Gute Klingen herausbrechen', meta: 'Eine Angriffskarte verbessern', action: () => { const i = G.deck.findIndex(c => !c.up && CARDS[c.id].type === 'Angriff' && CARDS[c.id].up); if (i >= 0) { G.deck[i].up = true; kartenEreignis(G.deck[i].id, 'up', 'Vigrid'); toast(`${CARDS[G.deck[i].id].name} verbessert`); } nodeDone(); } }, // [Story] Autoren prüfen: Fundort in der Chronik
       { text: 'Sie stehen lassen', meta: 'Moral +2', action: () => { changeMorale(2); nodeDone(); } }
     ] }) },
   a2_torf: { run: () => ({ title: 'Die alten Torfstiche', portrait: 'astrid',
@@ -104,7 +104,7 @@ UNKNOWN_POOL.push('u_a2_kind', 'u_a2_schlitten', 'u_a2_eidstein', 'u_a2_rabe');
 function heal12() { G.hp = Math.min(maxHpEff(), G.hp + 12); }
 // Entfernen ohne Händler (Eidstein)
 function openRemove(done) {
-  window._rm = i => { closeOverlay('ov-rm'); if (i !== null) { const c = G.deck.splice(i, 1)[0]; toast(`${CARDS[c.id].name} entfernt`); } saveGame(); done(); };
+  window._rm = i => { closeOverlay('ov-rm'); if (i !== null) { const c = G.deck.splice(i, 1)[0]; kartenEreignis(c.id, 'weg'); toast(`${CARDS[c.id].name} entfernt`); } saveGame(); done(); };
   overlay('ov-rm', 'Eine Karte entfernen', `<div class="cardgrid">${G.deck.map((c, i) => `<button class="pick" onclick="window._rm(${i})">${cardHTML(c, 'md')}</button>`).join('')}</div>`,
     [{ text: 'Keine', action: () => window._rm(null) }], true);
 }
@@ -346,7 +346,7 @@ Object.assign(SCENES, {
       choices: [
         { text: 'Jons Liste in die Chronik zurückschreiben', meta: 'Moral +3 · die Namen kehren zurück · Karte „Jons Leder“', red: true, echo: true, action: () => {
           G.flags.a2_namen_halfdan = true; namenZurueck(); changeMorale(3); gainCard('halfdans_leder', false, { where: 'Moore' }); a2Next('mo', 4); } },
-        { text: 'Es lassen', meta: G.flags.a2_leder ? '' : 'Ballast „Namenlos“', action: () => { if (!G.flags.a2_leder) addBallast('namenlos'); a2Next('mo', 4); } }
+        { text: 'Es lassen', meta: G.flags.a2_leder ? '' : 'Ballast „Namenlos“', action: () => { if (!G.flags.a2_leder) addBallast('namenlos', 'Fensalir-Moore'); a2Next('mo', 4); } } // [Story] Autoren prüfen: Fundort in der Chronik
       ] });
     // s === 4: Sturm zieht auf → Verdandi-Zwischenspiel → Höhle
     return Object.assign(head, { portrait: 'astrid', title: 'Der Sturm',
@@ -381,7 +381,7 @@ Object.assign(SCENES, {
         ${Q('Maren', 'Er braucht Wärme. Echte. Nicht Kohle. Nicht Kessel.')}${Q('Kari', 'Wie viel?')}${Q('Maren', 'Mehr als du hast, wenn du klug bist.')}`,
       choices: [
         { text: 'Die Blase ganz um Pelle legen', meta: 'Kari −8 Max-LP · Ballast „Brandnarbe“ · Pelle erinnert sich', red: true, echo: true, action: () => {
-          G.flags.a2_toke = 'gerettet'; maxHpLoss(8, 'In der Basalthöhle legt Kari die Wärmeblase ganz um Pelle'); addBallast('brandnarbe'); a2Next('hh', 3); } },
+          G.flags.a2_toke = 'gerettet'; maxHpLoss(8, 'In der Basalthöhle legt Kari die Wärmeblase ganz um Pelle'); addBallast('brandnarbe', 'Basalthöhle'); a2Next('hh', 3); } }, // [Story] Autoren prüfen: Fundort in der Chronik
         { text: 'Maren nur so viel geben, wie du entbehren kannst', meta: 'Kari −3 Max-LP · Pelle überlebt, erinnert sich aber nicht', echo: true, action: () => {
           G.flags.a2_toke = 'stabil'; maxHpLoss(3); a2Next('hh', 4); } },
         { text: 'Dich nicht einmischen', meta: 'Pelle fällt ins Fieber · die dritte Nacht ändert sich', echo: true, action: () => { G.flags.a2_toke = 'fieber'; changeMorale(-3); a2Next('hh', 4); } }

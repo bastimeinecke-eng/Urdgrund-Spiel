@@ -82,7 +82,7 @@ Object.assign(SCENES, {
     if (G.knowledge.zwergen_rune) ch.push(ask('Die Rune an der Kluft beschreiben', 'q_o4', 0, () => setNote('odr', 'Odd wird still. „Der Amboss im Kreis ist das Zeichen der Schleusenmeister von Nidavellir. Wenn einer überlebt hat, dann am Krater, wo die Luft noch warm aus dem Fels kommt.“<!--mehr-->„Diese Zunft bediente unsere Kühlung. Sie kannten jedes Rohr unter dem See – besser als wir.“')));
     ch.push({ text: G.companions.includes('odr') ? 'Odd ist in der Karawane' : 'Odd in die Karawane aufnehmen', meta: G.companions.includes('odr') ? '' : 'Gefährte · Nornen-Karten · Relikt „Brising-Eule“', echo: true,
       done: G.companions.includes('odr'), disabled: G.companions.includes('odr'), action: () => {
-        G.companions.push('odr'); G.factions.push('nornen'); G.deck.push({ id: 'uhrwerk', up: false }); G.relics.push('odrs_eule');
+        G.companions.push('odr'); G.factions.push('nornen'); gainCard('uhrwerk', false, { where: 'Vindheimr, Odd' }); G.relics.push('odrs_eule'); // [Story] Autoren prüfen: Fundort in der Chronik
         addChronik('Vindheimr: Odd schließt sich mit seiner Uhrwerk-Eule an.'); setNote('odr', 'Odd schnallt seinen Werkzeugkasten auf einen Karren. <em>„Endlich wieder Arbeit an lebendigem Holz.“</em>'); } });
     ch.push(back(null, 'vindheimr_hub'));
     return { bg: 'vindheimr', portrait: 'odr', kicker: 'VINDHEIMR · MITTLERE MÜHLE', title: 'Odd, der Verbannte',
@@ -102,8 +102,8 @@ Object.assign(SCENES, {
     html: `<p>Auf den Werkbänken liegen halbfertige Eulen, Zahnräder, eine Hand aus Brising. An der Wand hängt eine Zeichnung: ein Baum mit Wurzeln aus Röhren. Darunter, durchgestrichen: <em>„Webstuhl-Ofen, Entwurf Verdandi“</em>.</p>`,
     choices: [
       G.companions.includes('odr')
-        ? { text: 'Odd an der Werkbank arbeiten lassen', meta: 'Eine Karte verbessern', disabled: G.flags.werkstatt, action: () => pickCard('Welche Karte verbessert Odd?', c => !c.up && CARDS[c.id].up, i => { G.deck[i].up = true; G.flags.werkstatt = true; go('vindheimr_hub'); }) }
-        : { text: 'Die halbfertigen Teile mitnehmen', meta: 'Karte: Zahnrad-Mechanik', disabled: G.flags.werkstatt, action: () => { G.flags.werkstatt = true; G.deck.push({ id: 'zahnrad', up: false }); go('vindheimr_hub'); } },
+        ? { text: 'Odd an der Werkbank arbeiten lassen', meta: 'Eine Karte verbessern', disabled: G.flags.werkstatt, action: () => pickCard('Welche Karte verbessert Odd?', c => !c.up && CARDS[c.id].up, i => { G.deck[i].up = true; kartenEreignis(G.deck[i].id, 'up', 'Odds Werkbank'); G.flags.werkstatt = true; go('vindheimr_hub'); }) } // [Story] Autoren prüfen: Fundort in der Chronik
+        : { text: 'Die halbfertigen Teile mitnehmen', meta: 'Karte: Zahnrad-Mechanik', disabled: G.flags.werkstatt, action: () => { G.flags.werkstatt = true; gainCard('zahnrad', false, { where: 'Vindheimr, Werkstatt' }); go('vindheimr_hub'); } }, // [Story] Autoren prüfen: Fundort in der Chronik
       back(null, 'vindheimr_hub')
     ] }),
 
@@ -113,7 +113,7 @@ Object.assign(SCENES, {
       html: `<p>Zwischen den Brising-Skeletten der Geister-Kuppeln sitzt der Fremde aus Hrafnvik, als hätte er gewartet.</p>${Q('Loki', 'Ich sagte doch: später. Jetzt ist später. Siehst du, wie pünktlich ich bin? Die Nornen nennen das Schicksal. Ich nenne es Kerbholz: Jemand schnitzt, und irgendwann ist das Holz voll.')}${Q('Loki', 'Die Asen haben mich mit den Därmen meines eigenen Sohnes gebunden, weil ich ihnen die Wahrheit gesagt habe. Seitdem bin ich billiger geworden. Aber nicht umsonst. Umsonst ist nur der Tod, und selbst der lässt sich hier oben sehr viel Zeit.')}`,
       choices: [
         { text: 'Mit Vorräten zahlen', meta: '−4 Tage Vorräte', action: () => { G.flags.loki_preis = 'vorraete'; G.supplies = Math.max(0, G.supplies - 4); renderScene(); } },
-        { text: 'Mit dir selbst zahlen', meta: 'Ballastkarte „Seidr-Schuld“ ins Deck', action: () => { G.flags.loki_preis = 'karte'; addBallast('seidr_schuld'); renderScene(); } }
+        { text: 'Mit dir selbst zahlen', meta: 'Ballastkarte „Seidr-Schuld“ ins Deck', action: () => { G.flags.loki_preis = 'karte'; addBallast('seidr_schuld', 'Nebel-Kamm, Lokis Preis'); renderScene(); } } // [Story] Autoren prüfen: Fundort in der Chronik
       ] };
     return { bg: 'nebelkamm', portrait: 'astrid', kicker: `NEBEL-KAMM · TAG ${G.day}`, title: 'Die Geister-Kuppeln der Nornen',
       html: `<p>Hier oben ragen halb zerstörte Brising-Skelette aus dem Schnee: alte Außen-Siedlungen, die die Nornen selbst ausgeschlachtet haben. Plötzlich erwachen zwei vergessene Automaten mit summenden Linsen.</p>`,
@@ -341,7 +341,7 @@ Object.assign(SCENES, {
       html: `<p>Auf den Serpentinen bleiben die hinteren Schlitten zurück. Dort liegen <strong>${wer}</strong>. Wer sie trägt, braucht Kraft und Essen.</p>${Q('Gunnar', 'Es ist hart, aber es ist Vernunft. Wenn wir alle tragen, kommen wir alle nicht an. Ich sage nur, was jeder hier weiß.')}${Q('Astrid', 'In Niflheim nennen sie das die Kälte-Waage. Ich hätte nie gedacht, dass wir einen Gunnar brauchen, um sie zu erfinden.')}`,
       choices: [
         { text: 'Die hinteren Schlitten zurücklassen', meta: `−${n} Überlebende · Moral −15 · Vorräte geschont · Fluch „Die hinteren Schlitten“`, echo: true, action: () => {
-          G.flags.zurueckgelassen = n; loseSurvivors(n, 'Die hinteren Schlitten bleiben am Nebel-Kamm zurück'); G.sick = 0; changeMorale(-15); G.deck.push({ id: 'hintere_wagen', up: false });
+          G.flags.zurueckgelassen = n; loseSurvivors(n, 'Die hinteren Schlitten bleiben am Nebel-Kamm zurück'); G.sick = 0; changeMorale(-15); addBallast('hintere_wagen', 'Nebel-Kamm'); // [Story] Autoren prüfen: Fundort in der Chronik
           G.leg.banterAt = 1; G.leg.banterHTML = `<div class="banter"><div class="kicker">AM FEUER</div><p><b>Gunnar:</b> Ich hätte es nicht übers Herz gebracht. Du bist stärker als ich, Kari.</p><p>Nils schreibt die Namen der Zurückgelassenen auf seine Rinde. Bei Gunnars Satz hört er kurz auf.</p></div>`; legDone(); } },
         { text: 'Sie mittragen', meta: 'Vorräte −3 · Moral +5 · die Kranken bleiben', action: () => { G.supplies = Math.max(0, G.supplies - 3); changeMorale(5); G.flags.zurueckgelassen = 0; legDone(); } }
       ] });
@@ -357,7 +357,7 @@ Object.assign(SCENES, {
 
 // Zwergenkarten nach der Esse: eine von drei wählen
 function pickZwerge(done) {
-  window._zw = id => { closeOverlay('ov-zw'); G.deck.push({ id, up: false }); addChronik(`Nidavellir: Kari nimmt ${CARDS[id].name} aus Brokkrs Esse.`); saveGame(); done(); };
+  window._zw = id => { closeOverlay('ov-zw'); gainCard(id, false, { where: 'Nidavellir', chronik: `Nidavellir: Kari nimmt ${CARDS[id].name} aus Brokkrs Esse.` }); saveGame(); done(); }; // [Story] Autoren prüfen: Fundort in der Chronik
   overlay('ov-zw', 'Aus Brokkrs Esse', `<p>In der Esse liegen drei Werkstücke, halb fertig, vierzig Jahre alt. Der Keim macht sie warm.</p>
     <div class="cardgrid">${['ambossschlag', 'schleusenbruch', 'esseglut'].map(id => `<button class="pick" onclick="window._zw('${id}')">${cardHTML({ id, up: false }, 'md')}</button>`).join('')}</div>`, [], true);
 }

@@ -202,7 +202,7 @@ function showTitle() {
         </div>
         <p class="note">Winterlauf: jedes Mal ein neuer Weg durch denselben Winter, ohne deine Saga zu berühren.</p>
       </details>
-      <div class="title-ver">Version 2.1 · Akt II: Der Bruch des Fadens</div>
+      <div class="title-ver">Version 1.0 · Akt I und II</div>
     </div>`;
   startFx();
 }
@@ -237,6 +237,7 @@ function lernkampfHand() {
 }
 function afterCombat() {
   const cfg = FIGHT;
+  if (typeof logbuchKampf === 'function') logbuchKampf(cfg);
   if (C.won) {
     G.log.hpLost += Math.max(0, (C.hpStart || G.hp) - G.hp); G.log.overheats += C.stats.overheats;
     C = null;

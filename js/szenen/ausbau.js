@@ -127,7 +127,7 @@ LAGER.l2 = { ort: 'NEBEL-KAMM', title: 'Die Waage', portrait: 'halfdan', bg: 'la
 };
 function hintereZurueck(namen) {
   const n = half(11); G.flags.zurueckgelassen = n; loseSurvivors(n, 'Die hinteren Schlitten bleiben am Nebel-Kamm zurück');
-  G.sick = 0; changeMorale(-15); G.deck.push({ id: 'hintere_wagen', up: false });
+  G.sick = 0; changeMorale(-15); addBallast('hintere_wagen', 'Nebel-Kamm');
   if (namen) { G.flags.eyvind_hinten = true; G.lager.antwort = SZA('Nils braucht eine Stunde und fragt jeden, wie man ihn schreibt. Einer der Kranken will nicht aufgeschrieben werden. Nils schreibt ihn trotzdem auf.'); }
 }
 

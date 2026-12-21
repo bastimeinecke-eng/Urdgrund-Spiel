@@ -49,7 +49,7 @@ function aiScore(c, style) {
   if (c.special === 'beben' && C.block + C.stoneBlock < 15) s -= 10;
   if (c.draw) s += c.draw * 4;
   if (c.energy) s += c.energy * 10;
-  if (c.vorschau) s += 3;
+  if (c.vorschau) s += 3 + (power('schicksalsfaden') ? c.vorschau * power('schicksalsfaden') * 0.7 : 0);
   if (c.special === 'webtakt') s += C.hand.filter(x => CARDS[x.id].type === 'Angriff').length > 1 && livingEnemies().length > 1 ? 10 : -4;
   if (c.special === 'ahnengeduld') s += C.turn <= 2 ? 22 : 6;
   if (c.special === 'wuerfel') s += 8;
@@ -72,7 +72,6 @@ function aiScore(c, style) {
   if (c.special === 'steinruf') s += C.stone >= 1 ? 8 : 2;
   if (c.endDebt) s -= 50;
   if (c.special === 'weltenbrand') s += C.heat >= 3 ? 8 : -10;
-  if (c.special === 'schildstoss') s -= Math.min(C.block, unblocked) * danger;
   if (cost === 0) s += 2;
   // Wert pro Energie: eine 2-Kosten-Karte muss zwei 1-Kosten-Karten schlagen
   if (cost > 1) s = s / cost * 1.15;
@@ -83,8 +82,24 @@ function aiResolvePending() {
   if (!C.pending) return;
   const cards = vorschauCards();
   const drop = [];
-  cards.forEach((card, i) => { const c = CARDS[card.id]; if (c.type === 'Ballast' || (C.heat >= 4 && c.heat > 0)) drop.push(i); });
+  // Mit dem Schicksalsfaden lohnt jede abgelegte Karte: dann bleibt nur die oberste liegen.
+  const faden = power('schicksalsfaden') > 0;
+  cards.forEach((card, i) => { const c = CARDS[card.id]; if (c.type === 'Ballast' || (C.heat >= 4 && c.heat > 0) || (faden && i > 0)) drop.push(i); });
   resolveVorschau(drop);
+}
+
+// Duos gibt es nur einmal pro Kampf und Gefährte: Der Bot wartet auf einen guten Moment, wie ein Mensch.
+function aiDuoJetzt(k) {
+  const alive = livingEnemies(), t = getTarget();
+  const offen = Math.max(0, incomingDamage() - pierceDamage() - C.block - C.stoneBlock);
+  const dringend = G.hp <= netIncoming() + C.debt + 10 || C.turn >= 7;
+  const fast = alive.reduce((s, e) => s + e.hp + e.block, 0) <= 20 * alive.length;
+  if (k === 'astrid') return C.debt >= 6 || (offen >= 20 && C.debt >= 3) || fast || dringend;
+  if (k === 'bror') return (t && C.block + C.stoneBlock + 15 >= t.hp + t.block) || C.block + C.stoneBlock >= 20 || dringend;
+  if (k === 'odr') return incomingDamage() >= 18 || dringend;
+  if (k === 'runa') return C.heat >= 4 || (C.heat >= 3 && dringend);
+  if (k === 'freja') return offen >= 12 || fast || dringend;
+  return true;
 }
 
 // Ein Schritt: true, wenn noch etwas passiert ist
@@ -98,11 +113,8 @@ function aiStep(style) {
     if (i < 0 && (C.isBoss || C.isElite) && C.turn === 1) i = G.potions.findIndex(p => ['thurisaz', 'frostsalz', 'eisenhut', 'met', 'kohle', 'eulenfeder'].includes(p));
     if (i >= 0) { aiPickTarget(); usePotion(i); return true; }
   }
-  for (const k of ['astrid', 'bror', 'odr']) {
-    if (canDuo(k)) {
-      if (k === 'bror' && C.block + C.stoneBlock < 12 && style !== 'zufall') continue;
-      aiPickTarget(); triggerDuo(k); return true;
-    }
+  for (const k of ['astrid', 'bror', 'odr', 'runa', 'freja']) {
+    if (canDuo(k) && (style === 'zufall' || aiDuoJetzt(k))) { aiPickTarget(); triggerDuo(k); return true; }
   }
   aiPickTarget();
   let best = -1, bestS = -Infinity;

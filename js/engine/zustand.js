@@ -43,13 +43,32 @@ function gainPotion(id) {
   if (!POTIONS[id] || G.potions.length >= POTION_SLOTS) return false;
   G.potions.push(id); return true;
 }
+// Karte ins Deck. why: { where (Fundort), rune, chronik (eigene Chronik-Zeile), still (keine Zeile) }
 function gainCard(id, up, why) {
+  why = why || {};
   const inst = { id, up: !!up };
-  if (why && why.rune) inst.rune = true;
+  if (why.rune) inst.rune = true;
   G.deck.push(inst);
   if (CARDS[id].rarity === 'rare') G.stats.rares++;
-  if (typeof metaSee === 'function') metaSee(id, why && why.where);
+  if (typeof metaSee === 'function') metaSee(id, why.where);
+  if (!why.still) kartenEreignis(id, 'erhalt', why.where, why.chronik || (why.rune ? `Neue Karte: ${CARDS[id].name} (Runenfassung).` : null));
   return inst;
+}
+// Chronik-Kreislauf (Kartensystem 3.0, Abschnitt 8.1): Jedes Ereignis an einer Karte schreibt eine Zeile.
+// art: erhalt | up | weg | verwandeln | verheizen | vermaechtnis. Story-Karten können eigene Texte tragen:
+// CARDS[id].chr = { erhalt: 'schluessel', … } zeigt auf CHRONIK_TEXTE (js/daten/karten.js). Fehlt der Text, kommt die sachliche Zeile.
+function kartenEreignis(id, art, wo, standard) {
+  const c = CARDS[id]; if (!c || !G || !G.chronik) return;
+  const key = c.chr && c.chr[art];
+  const eigen = key && typeof CHRONIK_TEXTE !== 'undefined' ? CHRONIK_TEXTE[key] : null;
+  const ballast = c.type === 'Ballast';
+  // [Story] Autoren prüfen: sachliche Standard-Zeilen der Chronik
+  const sachlich = { erhalt: ballast ? `Neuer Ballast: ${c.name}.` : `Neue Karte: ${c.name}.`, up: `Verbessert: ${c.name}.`,
+    weg: ballast ? `Ballast verbrannt: ${c.name}.` : `Abgegeben: ${c.name}.`, verwandeln: `Verwandelt: ${c.name}.`,
+    verheizen: `Verheizt: ${c.name}.`, vermaechtnis: `Vermächtnis: ${c.name}.` }[art];
+  let t = eigen ? (typeof eigen === 'function' ? eigen(G) : eigen) : standard;
+  if (!t && sachlich) t = wo ? sachlich.replace(/\.$/, ` (${wo}).`) : sachlich;
+  if (t) addChronik(t);
 }
 function saveGame() { try { localStorage.setItem(G && G.winter ? 'urdgrund_winter_v2' : SAVE_KEY, JSON.stringify(G)); } catch (e) {} }
 function loadWinter() { try { const r = localStorage.getItem('urdgrund_winter_v2'); const g = r ? migrateSave(JSON.parse(r)) : null; return g && g.winter && !g.winter.closed ? g : null; } catch (e) { return null; } }
@@ -66,7 +85,7 @@ function loseSurvivors(n, why) {
   G.survivors = Math.max(0, G.survivors - n); G.log.dead += n;
   if (why) addChronik(`Tag ${G.day}: ${why} (−${n} Überlebende).`);
 }
-function addBallast(id) { G.deck.push({ id, up: false }); }
+function addBallast(id, wo) { gainCard(id, false, { where: wo }); }
 
 // ---------- Etappen ----------
 // Tage und Kilometer laut Kompendium (Akt I: Tag 1 → 32, 380 km)

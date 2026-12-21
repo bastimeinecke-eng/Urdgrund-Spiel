@@ -8,6 +8,9 @@ let C = null;
 const KAMPF_HOOKS = { log() {}, fx() {}, changed() {} };
 
 const HEAT_MAX = 6, OVERHEAT_AT = 5, PETRIFY_AT = 4, HAND_MAX = 10;
+// Duos (Kartensystem 3.0): seltener, dafür ein echter Höhepunkt. Resonanz bis RES_MAX, dann ist das Duo bereit.
+// Jeder Gefährte hat einen großen Moment pro Kampf: Nach seinem Duo bleibt seine Medaille leer (C.duoDone).
+const RES_MAX = 3;
 
 function rnd() { return (typeof RNG === 'function') ? RNG() : Math.random(); }
 function shuffleArr(a) {
@@ -27,14 +30,15 @@ function relicHook(ev, a, b) {
 // ---------- Kampfbeginn ----------
 function combatStart(cfg) {
   const ws = (G.winter && G.winter.stufe) || 0;
-  const hpMult = BALANCE.hp * (G.hard ? 1.15 : 1) * (ws >= 1 && cfg.isElite ? 1.15 : 1) * (ws >= 1 && cfg.isBoss ? 1.1 : 1);
-  const dmgMult = (isStory() ? 0.85 : 1) * (G.hard ? 1.1 : 1) * BALANCE.dmg * (ws >= 2 ? 1.1 : 1);
+  const story = isStory() ? STORY_BALANCE.hp * (cfg.isElite || cfg.isBoss ? STORY_BALANCE.pruefung : 1) : 1;
+  const hpMult = BALANCE.hp * story * (G.hard ? 1.15 : 1) * (ws >= 1 && cfg.isElite ? 1.15 : 1) * (ws >= 1 && cfg.isBoss ? 1.1 : 1);
+  const dmgMult = (isStory() ? STORY_BALANCE.dmg : 1) * (G.hard ? 1.1 : 1) * BALANCE.dmg * (ws >= 2 ? 1.1 : 1);
   const extra = cfg.hpBonus || 1;
   C = {
     cfg, title: cfg.title, isTraining: !!cfg.isTraining, isElite: !!cfg.isElite, isBoss: !!cfg.isBoss,
     turn: 0, energy: 0, maxEnergy: 3, block: 0, stoneBlock: 0, stone: 0, petrified: false, petrifyNext: false,
     debt: 0, heat: 0, oath: 0, schwurFree: false, played: 0, drawMalus: 0, sliceNext: 0,
-    mut: 0, ruhe: 0, weak: 0, vuln: 0, frost: 0, powers: {}, skillsThisTurn: 0, attacksPlayed: 0, cardsTotal: 0,
+    mut: 0, ruhe: 0, weak: 0, vuln: 0, frost: 0, powers: {}, mods: {}, skillsThisTurn: 0, attacksPlayed: 0, cardsTotal: 0,
     talisman: false, maxHit: 0, keyFlash: null,
     firstAtkBonus: hasRelic('torvalds_speer') ? 6 : 0,
     draw: shuffleArr(G.deck.map(c => ({ id: c.id, up: c.up, rune: c.rune }))), hand: [], discard: [], exhaust: [],
@@ -42,15 +46,16 @@ function combatStart(cfg) {
       const t = ENEMIES[key];
       const each = cfg.hpEach ? (cfg.hpEach[i] || 1) : 1;
       const hp = Math.max(12, Math.round(t.hp * hpMult * extra * each));
-      const scale = p => Object.assign({}, p, { v: (p.t === 'blk' || p.t === 'aim' || p.t === 'buff') ? p.v : Math.max(4, Math.round(p.v * dmgMult)) });
+      // Heilung steht in % der LP und wird nicht mit dem Schadensfaktor hochgerechnet (die LP sind schon skaliert)
+      const scale = p => Object.assign({}, p, { v: (p.t === 'blk' || p.t === 'aim' || p.t === 'buff' || p.t === 'heal' || p.t === 'curse') ? p.v : Math.max(4, Math.round(p.v * dmgMult)) });
       return { key, i, name: t.name, sprite: t.sprite, trait: t.trait, traitText: t.traitText, hp, maxHp: hp, block: t.startBlock || 0,
         vuln: 0, weak: 0, frost: 0, mut: t.startMut || 0, aimed: false, skip: false, acts: 0, stolen: false, phase: 1, enraged: false,
         pIdx: cfg.startOffset ? (cfg.startOffset[i] || 0) : 0,
         phase2: t.phase2 ? { at: t.phase2.at, text: t.phase2.text, mut: t.phase2.mut || 0, pattern: t.phase2.pattern.map(scale) } : null,
         pattern: t.pattern.map(scale) };
     }),
-    target: 0, res: { astrid: 0, bror: 0, odr: 0, runa: 0, freja: 0 }, log: [], over: false, won: false, lost: false, pending: null,
-    stats: { dmgTaken: 0, debtPaid: 0, overheats: 0, cardsPlayed: 0, turns: 0 }
+    target: 0, res: { astrid: 0, bror: 0, odr: 0, runa: 0, freja: 0 }, duoDone: {}, log: [], over: false, won: false, lost: false, pending: null,
+    stats: { dmgTaken: 0, debtPaid: 0, overheats: 0, cardsPlayed: 0, turns: 0, duos: 0, leer: 0 }
   };
   // Sonderregeln der Ausbau-Kämpfe (Story 1.0): Schlitten/Abschnitte, Halten, Alarm, Überleben
   if (cfg.sleds) { C.sleds = cfg.sleds.hp.slice(); C.sledNames = cfg.sleds.names || C.sleds.map((_, k) => `Schlitten ${k + 1}`); }
@@ -72,7 +77,9 @@ function gainStone(n, count) {
   if (n <= 0) return;
   C.stoneBlock += n + C.ruhe + (hasRelic('basaltring') ? 2 : 0);
   if (count) C.stone += count;
-  if (power('lawine')) { const alive = livingEnemies(); if (alive.length) { const e = alive[Math.floor(rnd() * alive.length)]; hitEnemy(e, 5 * power('lawine'), true); } }
+  if (power('lawine')) { const alive = livingEnemies(); if (alive.length) {
+    const e = C.mods.lawine_ziel ? alive.slice().sort((a, b) => a.hp - b.hp)[0] : alive[Math.floor(rnd() * alive.length)];
+    hitEnemy(e, 5 * power('lawine'), true); } }
 }
 function gainDebt(n) {
   if (n <= 0) return;
@@ -106,7 +113,9 @@ function schreinFloor() { if (isSchrein() && G.hp < 1) G.hp = 1; }
 // ---------- Zugbeginn ----------
 function startTurn(first) {
   C.turn++; C.stats.turns++;
+  let faellig = false, extraDraw = 0;
   if (!first && C.debt > 0) {
+    faellig = true;
     const d = C.debt; C.debt = 0; G.hp -= d; C.stats.debtPaid += d;
     clog(`Schuld wird fällig: −${d} LP.`); KAMPF_HOOKS.fx({ type: 'selfdmg', v: d });
     if (power('schwurbruder')) { C.mut += power('schwurbruder'); clog(`Schwurbruder: Mut +${power('schwurbruder')}.`); }
@@ -114,18 +123,19 @@ function startTurn(first) {
   }
   C.energy = C.maxEnergy + (first && hasRelic('andvaranaut') ? 1 : 0); C.oath = 0; C.schwurFree = false; C.played = 0; C.skillsThisTurn = 0; C.tafel = 0;
   if (!power('eiserne_ruhe')) C.block = 0; else C.block = Math.floor(C.block / 2);
+  if (faellig && C.mods.schwurbruder_block) gainBlock(C.mods.schwurbruder_block);
   relicHook('turn', first);
   if (power('ahnen')) gainStone(power('ahnen'), 0);
   if (power('saatlied')) heal(power('saatlied'));
   if (power('sturmgesang')) gainBlock(2 * power('sturmgesang') * Math.max(1, G.companions.length));
-  if (power('glutkern')) { addHeat(power('glutkern')); if (C.heat >= hotAt()) { C.mut += power('glutkern'); clog(`Glutkern: Mut +${power('glutkern')}.`); } }
+  if (power('glutkern')) { addHeat(power('glutkern')); if (C.heat >= hotAt()) { C.mut += power('glutkern'); extraDraw += C.mods.glutkern_zug || 0; clog(`Glutkern: Mut +${power('glutkern')}.`); } }
   C.petrified = C.petrifyNext; C.petrifyNext = false;
   if (C.petrified) {
     if (power('berg_ohne_zeit')) { C.petrified = false; gainStone(15, 0); C.mut += 2; clog('Berg ohne Zeit: Der Stein trägt dich. 15 Stein-Block, Mut +2.'); }
     else { gainStone(10, 0); clog('Versteinert: In diesem Zug keine Angriffe, aber 10 Stein-Block.'); }
   }
   C.missedRound = false;
-  let n = 5 - C.drawMalus; C.drawMalus = 0;
+  let n = 5 + extraDraw - C.drawMalus; C.drawMalus = 0;
   if (C.cfg && C.cfg.handShrink && !first) n = Math.max(2, n - (C.turn - 1));
   if (first) {
     if (hasRelic('odrs_eule')) n += 1;
@@ -174,9 +184,12 @@ function intentDamage(e) {
 function incomingDamage() { return C.enemies.reduce((s, e) => s + intentDamage(e), 0) + C.frost; }
 // Schaden, gegen den normaler Block nicht hilft (Riesenhammer, Frost)
 function pierceDamage() { return C.enemies.reduce((s, e) => s + (e.hp > 0 && !e.skip && currentIntent(e).t === 'pierce' ? intentDamage(e) : 0), 0) + C.frost; }
-// Was nach Block und Stein-Block übrig bleibt
-function netIncoming() { const p = pierceDamage(), n = incomingDamage() - p; const restBlock = Math.max(0, C.block - n);
-  return Math.max(0, n - C.block) + p - Math.min(C.stoneBlock, Math.max(0, n - C.block) + p) * 1 + (restBlock ? 0 : 0); }
+// Was nach Block und Stein-Block übrig bleibt. Riesenhammer und Frost gehen durch jeden Block.
+function netIncoming() {
+  const durch = pierceDamage(), normal = incomingDamage() - durch;
+  const rest = Math.max(0, normal - (purgeComing() ? 0 : C.block));
+  return Math.max(0, rest - C.stoneBlock) + durch;
+}
 function purgeComing() { return C.enemies.some(e => e.hp > 0 && !e.skip && currentIntent(e).t === 'purge'); }
 function getTarget() {
   if (C.enemies[C.target] && C.enemies[C.target].hp > 0) return C.enemies[C.target];
@@ -207,7 +220,8 @@ function dmgCalc(base, target, isAttackCard) {
 }
 // Vorschau für die Anzeige (ohne Zustand zu ändern)
 function hotNow() { return C.heat >= hotAt(); }
-function baseDamage(c) {
+function baseDamage(c, t) {
+  if (c.special === 'schnitt_bonus') return c.dmg + (t && t.skip ? c.bonus : 0);
   if (c.special === 'blutpreis') return c.mult * C.debt;
   if (c.special === 'entfesseln') return c.mult * C.heat;
   if (c.special === 'beben') return C.block + C.stoneBlock;
@@ -222,7 +236,7 @@ function baseDamage(c) {
 function previewDamage(c, target) {
   const hits = c.hits || 1;
   if (c.special === 'regen') { const n = hotNow() ? 4 : 3; return n * dmgCalc(c.hit, target, true) - (n - 1) * (C.firstAtkBonus || 0); }
-  let base = baseDamage(c); if (base === null) return 0;
+  let base = baseDamage(c, target); if (base === null) return 0;
   if (c.hotDmg && hotNow()) base += c.hotDmg;
   if (c.hotMult && hotNow()) base *= c.hotMult;
   if (c.type === 'Angriff' && cardCost(c) >= 2 && hasRelic('hammerstiel')) base += 8;
@@ -289,6 +303,9 @@ function playCard(idx, targetIdx) {
   if (c.type === 'Kraft') {
     C.powers[c.power] = (C.powers[c.power] || 0) + (c.amount || 1);
     if (c.power === 'ahnen') gainStone(c.amount, 0);
+    if (c.brBlock) C.mods.schwurbruder_block = (C.mods.schwurbruder_block || 0) + c.brBlock;
+    if (c.kernDraw) C.mods.glutkern_zug = (C.mods.glutkern_zug || 0) + c.kernDraw;
+    if (c.lawineZiel) C.mods.lawine_ziel = 1;
     KAMPF_HOOKS.fx({ type: 'power', name: c.name });
     if (hasRelic('idunns_kern')) heal(4);
   }
@@ -324,7 +341,7 @@ function playCard(idx, targetIdx) {
 
   // Schaden
   const target = getTarget();
-  let base = baseDamage(c);
+  let base = baseDamage(c, target);
   if (c.special === 'blutpreis') C.debt = 0;
   if (c.special === 'entfesseln') addHeat(-C.heat);
   if (c.special === 'weltenbrand') { const h = C.heat; if (h > 0) addHeat(-h); }
@@ -343,7 +360,6 @@ function playCard(idx, targetIdx) {
       if (c.type === 'Angriff') C.firstAtkBonus = 0;
     }
     if (c.special === 'beben') { C.stoneBlock = Math.floor(C.stoneBlock / 2); }
-    if (c.special === 'schildstoss') { C.block = 0; }
   }
   if (c.type === 'Angriff') {
     C.attacksPlayed++;
@@ -362,19 +378,19 @@ function playCard(idx, targetIdx) {
   if (c.special === 'wechselbalg') {
     const n = C.hand.length; C.discard.push(...C.hand); C.hand = []; drawCards(n + c.extra);
   }
-  if (c.draw) drawCards(c.draw);
+  if (c.draw && !c.vorschau) drawCards(c.draw);
   if (c.hotDraw && hot) drawCards(c.hotDraw);
   if (c.seidr) {
     const pos = Math.floor(rnd() * (C.draw.length + 1)); C.draw.splice(pos, 0, { id: 'seidr_schuld', up: false });
   }
-  if (c.vorschau) C.pending = { type: 'vorschau', n: c.vorschau };
+  if (c.vorschau) C.pending = { type: 'vorschau', n: c.vorschau, draw: c.draw || 0 };
 
   if (c.type === 'Kraft') { /* Kräfte verschwinden aus dem Deck für diesen Kampf */ }
   else (c.exhaust ? C.exhaust : C.discard).push(inst);
   if (c.exhaust && power('feinmechanik')) drawCards(power('feinmechanik'));
 
   // Resonanz
-  activeCompanions().forEach(k => { if (COMPANIONS[k].charges(c) && C.res[k] < 3) C.res[k]++; });
+  activeCompanions().forEach(k => { if (!C.duoDone[k] && COMPANIONS[k].charges(c) && C.res[k] < RES_MAX) C.res[k]++; });
   relicHook('play', c);
 
   clog(`${c.name}${c.isUp ? '+' : ''} gespielt.`);
@@ -390,36 +406,47 @@ function resolveVorschau(discardIdx) {
   const n = Math.min(C.pending.n, C.draw.length);
   const top = C.draw.splice(C.draw.length - n, n).reverse(); // top[0] = oberste
   const keep = [];
-  top.forEach((card, i) => { if (discardIdx.includes(i)) C.discard.push(card); else keep.push(card); });
+  let weg = 0;
+  top.forEach((card, i) => { if (discardIdx.includes(i)) { C.discard.push(card); weg++; } else keep.push(card); });
   for (let i = keep.length - 1; i >= 0; i--) C.draw.push(keep[i]);
+  const nach = C.pending.draw || 0;
   C.pending = null;
+  if (weg && power('schicksalsfaden')) {
+    for (let k = 0; k < weg; k++) { const t = getTarget(); if (!t) break; hitEnemy(t, power('schicksalsfaden'), true); }
+    clog(`Schicksalsfaden: ${weg} × ${power('schicksalsfaden')} Schaden.`);
+  }
+  if (nach) drawCards(nach);
+  checkWin();
   KAMPF_HOOKS.changed();
 }
 
 // ---------- Duo-Kombo ----------
-function canDuo(k) { return C && !C.over && !C.pending && G.companions.includes(k) && C.res[k] >= 3; }
+function canDuo(k) { return C && !C.over && !C.pending && G.companions.includes(k) && !C.duoDone[k] && C.res[k] >= RES_MAX; }
 function triggerDuo(k) {
   if (!canDuo(k)) return false;
-  C.res[k] = 0;
+  C.res[k] = 0; C.duoDone[k] = true; C.stats.duos++;
   const t = getTarget();
+  // Werte stehen auch in COMPANIONS[k].duoText (js/daten/gefaehrten.js, akt2_daten.js)
   if (k === 'astrid') {
-    gainBlock(16); C.debt = Math.max(0, C.debt - 3);
-    livingEnemies().forEach(e => hitEnemy(e, dmgCalc(10, e, false)));
+    // Je mehr Schuld Kari trägt, wenn Astrid einspringt, desto härter schlägt der Schildwall zurück.
+    const d = C.debt; C.debt = 0; gainBlock(30);
+    livingEnemies().forEach(e => hitEnemy(e, dmgCalc(20 + 2 * d, e, false)));
     clog('★ Astrid: Schildwall von Skjoldvik!');
   } else if (k === 'bror') {
-    C.stone += 2;
+    gainStone(15, 2);
     if (t) hitEnemy(t, dmgCalc(C.block + C.stoneBlock, t, false));
     clog('★ Bror: Erdstoß der Erstgeborenen!');
   } else if (k === 'odr') {
-    C.energy += 1; drawCards(2);
-    if (t) { t.skip = true; }
-    clog('★ Odd: Uhrwerk-Faden!');  } else if (k === 'runa') {
-    const h = C.heat; addHeat(-h); gainBlock(4 * h);
-    livingEnemies().forEach(e => hitEnemy(e, dmgCalc(3 * h, e, false)));
+    C.energy += 2; drawCards(3);
+    livingEnemies().forEach(e => { e.skip = true; });
+    clog('★ Odd: Uhrwerk-Faden!');
+  } else if (k === 'runa') {
+    const h = C.heat; addHeat(-h); gainBlock(6 * h);
+    livingEnemies().forEach(e => hitEnemy(e, dmgCalc(6 * h, e, false)));
     clog(`★ Runa: Gegenrechnung! Hitze ${h} → 0.`);
   } else if (k === 'freja') {
-    livingEnemies().forEach(e => { hitEnemy(e, dmgCalc(8, e, false)); applyEnemyStatus(e, 'weak', 2); });
-    gainBlock(8); clog('★ Freya: Ruder der Sippen!');
+    livingEnemies().forEach(e => { hitEnemy(e, dmgCalc(16, e, false)); applyEnemyStatus(e, 'weak', 2); });
+    gainBlock(16); clog('★ Freya: Ruder der Sippen!');
   }
   KAMPF_HOOKS.fx({ type: 'duo', k });
   checkWin();
@@ -442,7 +469,7 @@ function usePotion(i) {
 function damagePlayer(d, src, pierce) {
   let rem = d;
   if (!pierce || C.block >= 999) { const a = Math.min(C.block, rem); C.block -= a; rem -= a; }
-  const s = Math.min(C.stoneBlock, rem); C.stoneBlock -= s; rem -= s;
+  if (!pierce || C.block >= 999) { const s = Math.min(C.stoneBlock, rem); C.stoneBlock -= s; rem -= s; }
   if (rem > 0 && C.sleds && C.sleds.some(h => h > 0)) {
     let j = C.sleds.length - 1; while (j >= 0 && C.sleds[j] <= 0) j--;
     if (C.cfg.sleds.order === 'mitte') { const lebend = C.sleds.map((h, k) => h > 0 ? k : -1).filter(k => k >= 0); j = lebend[Math.floor(rnd() * lebend.length)]; }
@@ -462,6 +489,8 @@ function damagePlayer(d, src, pierce) {
 
 function endTurn() {
   if (!C || C.over || C.pending) return;
+  // Leerer Zug: Energie übrig, aber keine Karte spielbar (Messwert für Frust, siehe tests/spass.js)
+  if (C.energy >= 1 && !C.hand.some((_, i) => canPlay(i))) C.stats.leer++;
   const sc = C.cfg || {};
   if (sc.halten && C.turn <= sc.halten.rounds && C.block < sc.halten.block) { C.haltenFail++; G.kampf.halten++; clog('Der Schildwall wankt: ein Name wird aus dem Buch gestrichen.'); }
   if (sc.alarm && C.heat > 6) { C.alarm++; G.kampf.alarm = C.alarm; clog(`Zu heiß: Alarm ${C.alarm}.`); }
@@ -497,7 +526,7 @@ function endTurn() {
     }
   }
   // Stein
-  if (C.stone >= (C.petrifyAt || PETRIFY_AT)) { C.petrifyNext = true; C.stone = 0; clog(power('berg_ohne_zeit') ? 'Der Stein wird schwer – der Berg trägt dich.' : 'Der Stein wird zu schwer: Im nächsten Zug bist du versteinert.'); }
+  if (C.stone >= (C.petrifyAt || PETRIFY_AT)) { C.petrifyNext = true; C.stone = 0; clog(power('berg_ohne_zeit') ? 'Starre voll – der Berg trägt dich.' : 'Starre voll: Im nächsten Zug bist du versteinert.'); }
   // Frost auf dir
   if (C.frost > 0) { G.hp -= C.frost; C.stats.dmgTaken += C.frost; clog(`Frost: −${C.frost} LP.`); KAMPF_HOOKS.fx({ type: 'selfdmg', v: C.frost }); C.frost--; }
   if (C.weak > 0) C.weak--;

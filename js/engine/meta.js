@@ -34,7 +34,7 @@ function openCardChronik() {
   const m = metaLoad();
   const ids = Object.keys(CARDS).filter(id => CARDS[id].rarity !== 'ballast');
   const seen = ids.filter(id => m.seen[id]).length;
-  const groups = ['vanen', 'funke', 'jotunn', 'nornen', 'loki', 'zwerge', 'reise'];
+  const groups = ['vanen', 'funke', 'jotunn', 'nornen', 'loki', 'kueste', 'zwerge', 'reise'];
   window._cz = id => { if (m.seen[id]) zoomCard(id, 0, 0); else toast(`Noch nicht gefunden · ${RARITY_LABEL[CARDS[id].rarity] || ''}`); };
   overlay('ov-chronik', `Kartenchronik · ${seen} von ${ids.length} gefunden`, groups.map(f => {
     const list = ids.filter(id => CARDS[id].faction === f); if (!list.length) return '';
@@ -106,7 +106,7 @@ function startWinter(stufe) {
   G = newGame('taktik');
   G.winter = { stufe, floor: 0, floors: winterGenerate(), picked: [], startDay: Date.now() };
   G.scene = 'winter_start'; G.tutOff = true; G.supplies = 6; G.caravanActive = false; G.factions = ['vanen', 'funke']; G.companions = [];
-  if (stufe >= 3) G.deck.push({ id: 'zweifel', up: false });
+  if (stufe >= 3) addBallast('zweifel', 'Winterstufe 3'); // [Story] Autoren prüfen: Fundort in der Chronik
   metaLoad(); META.runs++; metaSave();
   go('winter_start');
 }
@@ -126,7 +126,7 @@ const WINTER_EVENTS = {
     choices: () => [{ text: 'Durchsuchen', meta: '+2 Vorräte, vielleicht ein Trank', red: true, action: () => { G.supplies += 2; const p = randomPotion(); const ok = gainPotion(p); toast(ok ? `Gefunden: ${POTIONS[p].name}` : '+2 Vorräte'); winterNext(); } },
       { text: 'Liegen lassen', action: () => winterNext() }] },
   runenstein: { title: 'Ein Runenstein im Eis', html: '<p>Die Runen sind warm unter der Hand. Wer sie liest, versteht etwas, aber der Stein nimmt dafür etwas Blut.</p>',
-    choices: () => [{ text: 'Die Hand auflegen', meta: '−6 LP, verbessere eine Karte', red: true, disabled: G.hp <= 6, action: () => { G.hp -= 6; pickCard('Welche Karte verbessert der Stein?', c => !c.up && CARDS[c.id].up, i => { G.deck[i].up = true; winterNext(); }); } },
+    choices: () => [{ text: 'Die Hand auflegen', meta: '−6 LP, verbessere eine Karte', red: true, disabled: G.hp <= 6, action: () => { G.hp -= 6; pickCard('Welche Karte verbessert der Stein?', c => !c.up && CARDS[c.id].up, i => { G.deck[i].up = true; kartenEreignis(G.deck[i].id, 'up', 'Runenstein'); winterNext(); }); } }, // [Story] Autoren prüfen: Fundort in der Chronik
       { text: 'Weiterziehen', action: () => winterNext() }] },
   wanderin: { title: 'Eine Wanderin aus Niflheim', html: '<p>Eine Frau mit Ruß im Gesicht und einem Kind auf dem Rücken. Sie bittet um Essen und bietet einen Talisman dafür.</p>',
     choices: () => [{ text: '2 Vorräte geben', meta: 'ein zufälliges Relikt', red: true, disabled: G.supplies < 2, action: () => { G.supplies -= 2; const r = randomRelic(['common', 'uncommon']); if (r) { gainRelic(r); toast(`Relikt: ${RELICS[r].name}`); } winterNext(); } },
@@ -135,10 +135,10 @@ const WINTER_EVENTS = {
     choices: () => [{ text: 'Baden', meta: `heile ${Math.round(maxHpEff() * 0.25)} LP`, red: true, action: () => { G.hp = Math.min(maxHpEff(), G.hp + Math.round(maxHpEff() * 0.25)); winterNext(); } },
       { text: 'Wasser abfüllen', meta: 'Trank: Heilkraut', action: () => { gainPotion('heilkraut'); winterNext(); } }] },
   loki: { title: 'Ein Fremder auf einem Pfahl', html: `<p>Er hat ein grünes und ein graues Auge und wirft Knochenwürfel in den Schnee.</p>${typeof Q === 'function' ? Q('Der Fremde', 'Gerade gewinnt, ungerade lernt. Beides ist billiger als Hoffnung.') : ''}`,
-    choices: () => [{ text: 'Würfeln', meta: 'seltene Karte oder ein Fluch', red: true, action: () => { if (rnd() < 0.5) { const pool = rewardPool().filter(id => CARDS[id].rarity === 'rare'); const id = pool.length ? pickOf(pool) : 'kein_zurueck'; gainCard(id, false); toast(`Gerade! ${CARDS[id].name}`); } else { G.deck.push({ id: 'hintere_wagen', up: false }); toast('Ungerade. Ein Fluch: Die hinteren Schlitten.'); } winterNext(); } },
+    choices: () => [{ text: 'Würfeln', meta: 'seltene Karte oder ein Fluch', red: true, action: () => { if (rnd() < 0.5) { const pool = rewardPool().filter(id => CARDS[id].rarity === 'rare'); const id = pool.length ? pickOf(pool) : 'kein_zurueck'; gainCard(id, false); toast(`Gerade! ${CARDS[id].name}`); } else { addBallast('hintere_wagen', 'Lokis Würfel'); toast('Ungerade. Ein Fluch: Die hinteren Schlitten.'); } winterNext(); } }, // [Story] Autoren prüfen: Fundort in der Chronik
       { text: 'Vorbeigehen', action: () => winterNext() }] },
   schmiede: { title: 'Eine kalte Zwergenschmiede', html: '<p>Ein Amboss, größer als ein Ochse. Wer hier etwas wegschmiedet, verbrennt sich daran.</p>',
-    choices: () => [{ text: 'Eine Karte einschmelzen', meta: '−8 LP, entferne eine Karte', red: true, disabled: G.hp <= 8, action: () => { G.hp -= 8; pickCard('Welche Karte schmilzt du ein?', () => true, i => { G.deck.splice(i, 1); winterNext(); }); } },
+    choices: () => [{ text: 'Eine Karte einschmelzen', meta: '−8 LP, entferne eine Karte', red: true, disabled: G.hp <= 8, action: () => { G.hp -= 8; pickCard('Welche Karte schmilzt du ein?', () => true, i => { const c = G.deck.splice(i, 1)[0]; kartenEreignis(c.id, 'weg', 'Zwergenschmiede'); winterNext(); }); } }, // [Story] Autoren prüfen: Fundort in der Chronik
       { text: 'Weiter', action: () => winterNext() }] }
 };
 

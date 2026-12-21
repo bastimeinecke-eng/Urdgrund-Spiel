@@ -106,6 +106,7 @@ button { font: inherit; color: inherit; }
 .companions { position: absolute; left: .6em; top: 3.4em; z-index: 26; display: flex; flex-direction: column; gap: .7em; }
 .medal { position: relative; width: 3.3em; height: 3.3em; border-radius: 50%; overflow: hidden; border: 2px solid #82653e; cursor: pointer; padding: 0; background: var(--panel); }
 .medal.ready { border-color: var(--gold); animation: glow 1.25s infinite; }
+.medal.off { filter: grayscale(1) brightness(.6); opacity: .7; }
 .medal-wrap { position: relative; display: flex; flex-direction: column; align-items: center; }
 .medal-lbl { margin-top: -.6em; z-index: 2; font-family: var(--title); font-size: .58em; font-weight: 800; padding: 0 .35em; border-radius: 3px; background: #1b1510; border: 1px solid var(--gold2); color: #fae2a0; }
 

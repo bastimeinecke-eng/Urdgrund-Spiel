@@ -17,7 +17,7 @@ const LEXIKON = {
   nornen: { name: 'Nornen', w: ['Nornen', 'Norne'], kurz: 'Ein Volk von Rechnern und Uhrmachern am Spiegel-See. Sie entscheiden nach Zahlen, wer leben darf.',
     lang: 'Früher hüteten die Nornen Urds Brunnen unter dem Weltenbaum und sahen das Schicksal voraus. Seit der Baum verbrannt ist, sind sie blind und rechnen stattdessen. Heute leben rund zweitausend von ihnen am Spiegel-See, aber nur fünfhundert passen in die warme Herz-Kuppel: eins von vier. Im Kampf: Uhrwerk-Karten, Vorschau und Kontrolle.' },
   jotunn: { name: 'Jotunn', w: ['Jotunn', 'Riesen', 'Riese'], kurz: 'Riesen aus Stein. Sie knien an den Wurzeln des toten Baums und warten auf das Ende.',
-    lang: 'Die Jotunn stammen vom Urriesen Ymir ab, aus dessen Körper die Asen die Welt bauten. Sie hassen die Asen und misstrauen den Zwergen. Bror ist ein junger Jotunn. Im Kampf: Stein-Block, der nicht verfällt, aber zu viel Stein lässt dich versteinern.' },
+    lang: 'Die Jotunn stammen vom Urriesen Ymir ab, aus dessen Körper die Asen die Welt bauten. Sie hassen die Asen und misstrauen den Zwergen. Bror ist ein junger Jotunn. Im Kampf: Stein-Block, der nicht verfällt, aber zu viel Starre lässt dich versteinern.' },
   niflheim: { name: 'Niflheim', w: ['Niflheims', 'Niflheim'], kurz: 'Das große Bergbauvolk im Norden. Es verheizt die eigenen Städte, um seine Kinder zu wärmen.',
     lang: 'Mit rund neuntausend Menschen ist Niflheim das größte Volk. Kriegsherr Hrimnir überfällt Skjoldvik, weil seine Kessel nur noch einen Winter reichen. Sie sind keine Monster – nur verzweifelt.' },
   asen: { name: 'Asen', w: ['Asen'], kurz: 'Die alten Götter. Sie sind tot, aber ihre Taten wirken nach.',
@@ -106,10 +106,10 @@ const HANDBUCH = [
     <li><b>Zug beenden:</b> Übrige Karten gehen auf die Ablage, du ziehst 5 neue. Ist der Stapel leer, wird die Ablage gemischt.</li></ul>
     <p><b>Besondere Werte</b> (antippen im Kampf zeigt sie auch):</p>
     <ul><li><b>Schuld:</b> Schwur-Karten sind stark, aber zu Beginn deines nächsten Zuges verlierst du so viele LP. Block hilft nicht.</li>
-    <li><b>Hitze:</b> Funke-Karten heizen auf. Ab 4 werden manche stärker. Endet dein Zug bei 5 oder mehr, verbrennst du dich: −2 Max-LP bis zur Rast.</li>
-    <li><b>Stein-Block:</b> verfällt nicht. Aber jede Wache-Karte gibt +1 Stein, und bei 4 bist du einen Zug lang versteinert.</li>
+    <li><b>Hitze:</b> Funke-Karten heizen auf. Ab 4 bist du <b>glühend</b>, dann werden manche stärker. Endet dein Zug bei 5 oder mehr, verbrennst du dich: −2 Max-LP bis zur Rast.</li>
+    <li><b>Stein-Block:</b> verfällt nicht. Aber Wache-Karten geben <b>Starre</b>, und bei Starre 4 bist du einen Zug lang versteinert.</li>
     <li><b>Verwundbar:</b> Das Ziel nimmt 25 % mehr Schaden.</li>
-    <li><b>Gefährten</b> (Medaillen links oben) laden sich durch passende Karten auf. Bei 3/3 antippen für eine Spezialaktion.</li></ul>
+    <li><b>Gefährten</b> (Medaillen links oben) laden sich durch passende Karten auf. Bei 3/3 antippen für ihr <b>Duo</b>, einen großen Moment. Jedes Duo gibt es einmal pro Kampf, also wähle den Zeitpunkt gut.</li></ul>
     <p><b>Niederlage:</b> Du darfst es nochmal versuchen, die Gegner werden etwas schwächer. Aber Menschen der Karawane sterben und die Moral sinkt.</p>` },
   { id: 'karawane', t: 'Karawane & Heilen', html: `
     <p>Nach dem Überfall führst du die Überlebenden. Oben in der Leiste stehen fünf Werte:</p>
@@ -155,7 +155,17 @@ function optionenHTML() {
   const row = (label, k, vals) => `<div class="optrow"><span>${label}</span><span class="optbtns">${vals.map(([v, t]) => `<button class="btn small ${OPT[k] === v ? 'red' : ''}" onclick="setOpt('${k}', ${JSON.stringify(v)})">${t}</button>`).join('')}</span></div>`;
   return row('Textgröße', 'text', [[1, 'Normal'], [1.15, 'Groß'], [1.3, 'Sehr groß']])
     + row('Bewegung (Schnee, Kamerafahrt, Wackeln)', 'fx', [[true, 'An'], [false, 'Aus']])
-    + '<p class="note">Gilt nur auf diesem Gerät.</p>';
+    + '<p class="note">Gilt nur auf diesem Gerät.</p>'
+    + logbuchHTML();
+}
+function logbuchHTML() {
+  if (typeof logbuchZusammenfassung !== 'function') return '';
+  const z = logbuchZusammenfassung();
+  return `<h3 style="margin-top:1em">Lauf-Logbuch</h3>
+    <p>Das Spiel merkt sich auf diesem Gerät deine Kämpfe und Kartenwahl, damit das Balancing besser wird. Nichts wird verschickt.</p>
+    <p><b>${z.laeufe}</b> ${z.laeufe === 1 ? "Lauf" : "Läufe"} · <b>${z.kaempfe}</b> Kämpfe · <b>${z.wahlen}</b> Kartenwahlen</p>
+    <div class="optrow"><span>Logbuch</span><span class="optbtns"><button class="btn small red" onclick="logbuchExport()">Herunterladen</button><button class="btn small" onclick="logbuchLoeschen()">Löschen</button></span></div>
+    <p class="note">Die Datei kannst du zum Auswerten weitergeben.</p>`;
 }
 applyOpt();
 function openHandbuch(tab) {

@@ -29,7 +29,7 @@ const ENEMIES = {
     pattern: [{ t: 'blk', v: 10, n: 'Brisingriegel' }, { t: 'purge', v: 9, n: 'Druckwelle (Block weg)' }, { t: 'atk', v: 12, n: 'Kolbenstoß' }] },
   schmiedeautomat: { name: 'Ertrunkener Schmiedeautomat', sprite: 'automat', hp: 36,
     pattern: [{ t: 'ember', v: 9, n: 'Glutzange (Hitze +1)' }, { t: 'atk', v: 11, n: 'Hammerarm' }] },
-  schildwaechter: { name: 'Nornen-Schildwächter', sprite: 'waechter', hp: 56,
+  schildwaechter: { name: 'Nornen-Schildwächter', sprite: 'waechter', hp: 64,
     pattern: [{ t: 'blk', v: 14, n: 'Brising-Phalanx' }, { t: 'atk', v: 13, n: 'Hellebarden-Stoß', w: 1 }, { t: 'atk', v: 16, n: 'Eiserner Durchstoß' }],
     phase2: { at: 0.5, mut: 2, text: 'Die Brisingplatten fallen ab. Der Wächter kämpft ohne Deckung, schneller und härter.',
       pattern: [{ t: 'atk', v: 9, hits: 2, n: 'Doppelstoß' }, { t: 'atk', v: 12, n: 'Kettenschwung', vu: 1 }, { t: 'buff', v: 2, blk: 8, n: 'Dampf ablassen' }] } },
@@ -42,10 +42,14 @@ const ENEMIES = {
   leitwolf: { name: 'Leitwolf', sprite: 'wolf', hp: 68, elite: true, trait: 'wut', traitText: 'Wut: Unter halber Lebenskraft erhält er Mut +3.',
     pattern: [{ t: 'atk', v: 8, n: 'Heulen und Reißen', fr: 2 }, { t: 'buff', v: 3, n: 'Rudelruf' }, { t: 'atk', v: 6, hits: 3, n: 'Hetzjagd' }] },
   laeuterin: { name: 'Frost-Läuterin', sprite: 'automat', hp: 82, elite: true, startBlock: 12,
-    pattern: [{ t: 'atk', v: 10, n: 'Eisnebel', fr: 3 }, { t: 'purge', v: 12, n: 'Läutern (Block weg)' }, { t: 'blk', v: 16, n: 'Brisinghaut', fa: 1 }, { t: 'heal', v: 15, n: 'Kühlkreislauf' }] },
+    pattern: [{ t: 'atk', v: 10, n: 'Eisnebel', fr: 3 }, { t: 'purge', v: 12, n: 'Läutern (Block weg)' }, { t: 'blk', v: 16, n: 'Brisinghaut', fa: 1 }, { t: 'heal', v: 21, n: 'Kühlkreislauf' }] },
   aschenwanderer: { name: 'Aschewanderer', sprite: 'raider', hp: 32,
     pattern: [{ t: 'atk', v: 7, n: 'Aschefaust', w: 1 }, { t: 'atk', v: 10, n: 'Glutwurf' }, { t: 'curse', v: 0, card: 'zweifel', n: 'Flüstern' }] }
 };
 
 // Globale Stellschrauben (per Simulation eingestellt, siehe tests/)
-const BALANCE = { hp: 1.6, dmg: 1.4 };
+// dmg 1.4 → 1.3 (Kartensystem 3.0): Duos gibt es nur noch einmal pro Kampf, ohne Ausgleich war die Abnutzung über einen Lauf zu hart.
+const BALANCE = { hp: 1.6, dmg: 1.3 };
+// Story-Modus (nur dort wirksam, Taktik bleibt unberührt): Gegner haben weniger Lebenskraft und treffen schwächer.
+// Ziel: Wer die Geschichte erleben will, verliert selten, knappe Momente bleiben.
+const STORY_BALANCE = { hp: 0.95, dmg: 0.8, pruefung: 0.85 };
