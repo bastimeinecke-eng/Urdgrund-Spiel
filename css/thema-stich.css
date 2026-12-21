@@ -586,3 +586,267 @@ body.nofx .gegner-fig { animation: none !important; }
 .reward-screen { animation: fadein .15s ease-out both; }
 @keyframes rewardin { from { transform: translateY(18%) rotateY(80deg) scale(.75); } to { transform: none; } }
 .reward-screen .reward-card { animation-name: rewardin; animation-duration: .45s; }
+
+/* ===== UX 1.1 (Bildrunde 21.12.2026): Boden, Lesbarkeit, Hand ===== */
+/* UX-1 Bühne: dunkler Boden ab 46 %, kräftiger Schatten 6 px unter der Sohle */
+.boden { position: absolute; left: 0; right: 0; top: 46%; bottom: 0; z-index: 17; pointer-events: none;
+  background: linear-gradient(180deg, rgba(14,11,8,0) 0%, rgba(14,11,8,.55) 14%, rgba(14,11,8,.75) 45%, rgba(14,11,8,.88) 100%); }
+.actor::before { left: -20%; right: -20%; bottom: -6px; height: 1.2em; z-index: -1;
+  background: radial-gradient(ellipse at center, rgba(0,0,0,.85) 0%, rgba(0,0,0,.45) 45%, transparent 72%); }
+.actor.hero .gegner-fig { height: 125%; }
+/* UX-5 Hinweis links unter den Gefährten, verdeckt weder Porträt noch Absicht */
+.hint { top: 46%; left: auto; right: 1.5%; transform: none; max-width: 16%; white-space: normal; text-align: left; line-height: 1.25; font-size: max(12px, .78em); }
+/* Kartennamen frei vom Kostenkreis, notfalls zweizeilig */
+.card .name { align-self: stretch; max-width: 100%; white-space: normal !important; overflow: visible !important; text-overflow: clip !important; line-height: 1.05; letter-spacing: 0; }
+.cardslot .card .name { font-size: .66em; padding-left: 1.5em; padding-right: .3em; }
+/* UX-4 Hand ab 6 Karten kleiner; Karis Status rechts neben der Lebensleiste */
+.hand.klein .cardslot { font-size: .88em; }
+.hpbox.hero-hp .tags { position: absolute; left: 100%; top: 0; margin: 0 0 0 .45em; width: max-content; max-width: 15em; justify-content: flex-start; }
+.bar { height: 1.4em; }
+.bar .lbl { font-size: max(11px, .82em); }
+.tag { font-size: max(11px, .7em); }
+/* UX-6 Tutorial-Blase nie über offenen Menüs */
+#stage:has(.overlay) #coach { display: none; }
+/* Menü: Knöpfe behalten beim Antippen dunkle Schrift (vorher weiß auf Papier) */
+.panel .btn:not(.red):hover, .panel .btn:not(.red):focus, .panel .btn:not(.red):active { color: #1f160e; }
+/* UX-3 Schrift: Fließtext ab 15 px, Rede aufrecht in Tinte, Erzählung kursiv in Grau-Tinte, Erledigtes lesbar */
+.scene-panel .text { font-size: max(15px, 1em); }
+.quote { font-style: normal; color: #2a2118; }
+.scene-panel .regie { font-style: italic; color: #4a3f33; }
+.choice.done, .choice.ask.done { opacity: 1; color: #6b5d4a; }
+@media (max-height: 520px) {
+  .scene-panel .text { -webkit-mask-image: none; mask-image: none; }
+  .scene-panel .text:not(.at-end)::after { content: '▼ mehr'; position: sticky; bottom: 0; display: block; text-align: right;
+    font-size: .8em; color: #6b5d4a; padding-top: .6em; background: linear-gradient(180deg, transparent, #ece2cc 55%); }
+}
+/* Blickrichtung: Kari schaut im Kampf nach rechts zu den Gegnern, Porträts zur Aktion */
+.actor.hero { transform: translate(-50%, -100%) scaleX(-1); }
+.bg-img.gespiegelt { transform: scaleX(-1); }
+/* Kompakte Karten in der Hand (UX 21.12.): Name, Bild, Zahlen. Voller Text nur bei der angetippten Karte. */
+.card .kurz { display: none; }
+.hand .card { width: 6.4em; height: 7.6em; }
+.hand .cardslot:not(.sel) .card .desc { display: none; }
+.hand .cardslot:not(.sel) .card .type { display: none; }
+.hand .cardslot:not(.sel) .card .art { height: auto; flex: 1 1 auto; }
+.hand .cardslot:not(.sel) .card .kurz { display: flex; justify-content: center; gap: .35em; flex: none; font-family: var(--title); font-size: .78em; font-weight: 800; color: #231d16; background: rgba(255,250,235,.7); border-top: 1px dotted var(--ink-l, #8a7a62); padding: .1em 0; white-space: nowrap; }
+.card .kurz .k-atk { color: #8e1d14; } .card .kurz .k-blk { color: #2f4a5a; } .card .kurz .k-stn { color: #4b4f55; } .card .kurz .k-heat { color: #b3561a; }
+.card .kurz i { font-weight: 400; font-style: italic; color: #4a3f33; }
+.cardslot.sel { transform: translateY(-6.2em) scale(1.9) !important; }
+/* Drei Zonen für die Auswahl in Szenen (21.12.2026): Fragen · Entscheidungen · Fußzeile */
+.scene-panel .choices { display: flex; flex-direction: column; align-items: stretch; gap: .55em; }
+.zone { display: flex; flex-wrap: wrap; gap: .45em; }
+.z-fragen .chip { min-height: 40px; padding: .3em .8em; border-radius: 999px; font-size: .88em; background: rgba(255,250,235,.6); border: 1px solid var(--ink-l, #8a7a62); color: #2a2118; flex: 0 1 auto; }
+.z-fragen .chip::before { content: '? '; color: #8e1d14; font-weight: 700; }
+.z-fragen .chip.done { opacity: 1; color: #6b5d4a; border-style: dashed; }
+.z-fragen .chip.done::before { content: '✓ '; color: #2f5f44; }
+.z-fragen .chip .meta, .z-fragen .chip .echo { display: none; }
+.z-entscheid { display: grid; grid-template-columns: repeat(auto-fit, minmax(14em, 1fr)); gap: .5em; }
+.z-entscheid .wahl { display: flex; flex-direction: column; align-items: flex-start; text-align: left; min-height: 52px; padding: .45em .8em .45em 2em; position: relative; }
+.z-entscheid .wahl::before { content: '⚖'; position: absolute; left: .6em; top: .45em; color: #8e1d14; }
+.z-entscheid .wahl .meta { display: block; margin-top: .15em; }
+.z-entscheid .wahl .echo { margin-left: 0; }
+.z-fuss { align-items: center; border-top: 1px dotted var(--ink-l, #8a7a62); padding-top: .45em; flex-wrap: nowrap; }
+.z-fuss .z-luecke { flex: 1 1 auto; }
+.z-fuss .zurueck { background: none; border: 0; box-shadow: none; color: #4a3f33; font-size: .88em; min-height: 44px; padding: 0 .4em; }
+.z-fuss .zurueck::before { content: '‹ '; }
+.z-fuss .weiter { min-width: 9em; min-height: 46px; }
+/* ===== Gespräche wie in Banner Saga (21.12.2026): Sprecher groß im Bild, Text und Antworten unten ===== */
+#stage.gespraech .layer { filter: blur(3px) brightness(.6); transform: scale(1.04); }
+.personen { position: absolute; left: 0; right: 0; top: 9%; bottom: 0; z-index: 4; pointer-events: none; }
+.person { position: absolute; bottom: 0; height: 88%; aspect-ratio: 1; transition: filter .25s, transform .25s; filter: brightness(.5) saturate(.6); }
+.person.links { left: 1%; }
+.person.rechts { right: 1%; }
+.person.rechts .bust { transform: scaleX(-1); }   /* rechts stehende Figuren schauen nach links, zur Mitte */
+.person.mitte { left: 50%; height: 64%; transform: translateX(-50%); z-index: -1; }
+.person.aktiv { filter: none; transform: translateY(-1.5%); }
+.person.mitte.aktiv { transform: translateX(-50%) translateY(-1.5%); }
+.person .bust { position: absolute; inset: 0; -webkit-mask-image: linear-gradient(180deg, #000 62%, transparent 96%); mask-image: linear-gradient(180deg, #000 62%, transparent 96%); }
+.person .bust svg, .person .bust .bg-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+/* Textband unten, dunkel, mittig über den Figuren */
+#stage.gespraech .scene-panel:not(.town):not(.mapscene):not(.prolog) { left: 12%; right: 12%; bottom: 0; top: auto; max-height: 52%; width: auto;
+  background: linear-gradient(180deg, rgba(10,8,6,.78), rgba(10,8,6,.94)); border: 0; box-shadow: none; color: #efe6d2; z-index: 30; }
+#stage.gespraech .scene-panel::before, #stage.gespraech .scene-panel::after { display: none; }
+#stage.gespraech .scene-panel .portrait { display: none; }
+#stage.gespraech .scene-panel .kicker { color: #d7a65a; }
+#stage.gespraech .scene-panel .h { color: #f3ead6; font-size: 1em; }
+#stage.gespraech .scene-panel .text { color: #e9dfca; text-align: center; }
+#stage.gespraech .quote { background: none; border: 0; padding: 0; min-height: 0; color: #f6eedd; font-size: 1.05em; }
+#stage.gespraech .quote .qbild { display: none; }
+#stage.gespraech .quote .who { display: block; font-size: .78em; letter-spacing: .08em; text-transform: uppercase; color: #d7a65a; margin-bottom: .1em; }
+#stage.gespraech .scene-panel .regie, #stage.gespraech .scene-panel p { color: #cbbfa8; }
+#stage.gespraech .scene-panel .text:not(.at-end)::after { background: linear-gradient(180deg, transparent, rgba(10,8,6,.95) 55%); color: #cbbfa8; }
+/* Antworten als nummerierte Zeilen wie in Banner Saga */
+#stage.gespraech .choices { counter-reset: antwort; }
+#stage.gespraech .z-fragen .chip, #stage.gespraech .z-entscheid .wahl { background: rgba(255,255,255,.04); border: 1px solid rgba(215,166,90,.35); color: #f3ead6; }
+#stage.gespraech .z-entscheid .wahl::before, #stage.gespraech .z-fragen .chip:not(.wissen)::before { counter-increment: antwort; content: counter(antwort) ': '; color: #d7a65a; }
+#stage.gespraech .z-entscheid .wahl::before { position: absolute; left: .6em; top: .45em; }
+#stage.gespraech .choice .meta { color: #bfb29a; }
+#stage.gespraech .z-fuss { border-top-color: rgba(215,166,90,.3); }
+#stage.gespraech .z-fuss .zurueck { color: #cbbfa8; }
+/* Karte: Standort deutlich */
+.pin.station.hier b { box-shadow: 0 0 0 .3em rgba(224,99,44,.55); animation: hier 1.6s ease-in-out infinite; }
+.pin.station.hier span { background: linear-gradient(180deg, #9e2a22, #631812); border-color: #fae2a0; color: #fff; }
+@keyframes hier { 50% { box-shadow: 0 0 0 .6em rgba(224,99,44,0); } }
+@media (prefers-reduced-motion: reduce) { .pin.station.hier b { animation: none; } }
+/* Feinschliff Gespräche und Zonen */
+.person .bust { -webkit-mask-image: radial-gradient(ellipse 58% 62% at 50% 42%, #000 52%, transparent 78%); mask-image: radial-gradient(ellipse 58% 62% at 50% 42%, #000 52%, transparent 78%); }
+#stage.gespraech .answer { background: rgba(215,166,90,.08); border-left-color: #d7a65a; }
+#stage.gespraech .answer .q { color: #d7a65a; }
+.scene-panel .choices { flex: none; }
+.zone { flex: none; }
+.z-entscheid { align-content: start; align-items: start; }
+.z-entscheid .wahl { height: auto; flex: none; }
+/* Freigestellte Figuren im Gespräch: kein eigener Hintergrund, nur unten weich ausgeblendet */
+.person .bust { -webkit-mask-image: linear-gradient(180deg, #000 70%, transparent 98%); mask-image: linear-gradient(180deg, #000 70%, transparent 98%); }
+.person.rechts .bust { transform: none; }
+.person .bust .frei { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; object-position: 50% 100%; filter: drop-shadow(0 0 18px rgba(0,0,0,.6)); }
+.person .bust .frei.gespiegelt { transform: scaleX(-1); }
+/* ===== Einheitlich dunkel (Entwickler, 21.12.2026): alle Szenen-Panels wie die Gespräche ===== */
+#stage .scene-panel:not(.prolog) { background: linear-gradient(180deg, rgba(10,8,6,.8), rgba(10,8,6,.94)); border: 0; box-shadow: 0 -10px 30px rgba(0,0,0,.35); color: #efe6d2; }
+#stage .scene-panel:not(.prolog)::before, #stage .scene-panel:not(.prolog)::after { display: none; }
+#stage .scene-panel .kicker { color: #d7a65a; }
+#stage .scene-panel .h { color: #f3ead6; }
+#stage .scene-panel .text, #stage .scene-panel .text p, #stage .scene-panel .regie { color: #e4d9c3; }
+#stage .scene-panel .text strong, #stage .scene-panel .text b { color: #fff3dc; }
+#stage .scene-panel .text .term, #stage .scene-panel .text abbr, #stage .scene-panel .text a { color: inherit; border-bottom-color: #d7a65a; }
+#stage .scene-panel .quote { background: none; color: #f6eedd; border-left-color: #d7a65a; }
+#stage .scene-panel .quote .who { color: #d7a65a; }
+#stage .scene-panel .answer { background: rgba(215,166,90,.08); border-left-color: #d7a65a; }
+#stage .scene-panel .answer .q { color: #d7a65a; }
+#stage .scene-panel .note { color: #cbbfa8; }
+#stage .scene-panel .portrait { background: transparent; border-color: rgba(215,166,90,.4); }
+#stage .scene-panel .choice:not(.red) { background: rgba(255,255,255,.04); border: 1px solid rgba(215,166,90,.35); color: #f3ead6; box-shadow: none; }
+#stage .scene-panel .choice:not(.red) .meta { color: #bfb29a; }
+#stage .scene-panel .choice:not(.red):hover, #stage .scene-panel .choice:not(.red):focus { color: #fff; background: rgba(215,166,90,.15); }
+#stage .scene-panel .z-fuss { border-top-color: rgba(215,166,90,.3); }
+#stage .scene-panel .z-fuss .zurueck { background: none; border: 0; color: #cbbfa8; }
+#stage .scene-panel .z-fuss .zurueck[aria-label]::before { content: none; }
+#stage .scene-panel .text:not(.at-end)::after { background: linear-gradient(180deg, transparent, rgba(10,8,6,.95) 55%); color: #cbbfa8; }
+/* Nachfrage als eigener Gesprächsschritt statt „Mehr erfahren“ */
+#stage details.more > summary { list-style: none; display: inline-block; margin: .5em auto 0; padding: .3em .9em; border-radius: 999px; border: 1px solid rgba(215,166,90,.5); color: #f3ead6; font-family: var(--title); font-style: italic; cursor: pointer; min-height: 40px; line-height: 1.6; }
+#stage details.more > summary::-webkit-details-marker { display: none; }
+#stage details.more[open] > summary { display: none; }
+/* Gespräch: Hintergrund ruhiger, damit gemalte Figuren nicht mit den Sprechern konkurrieren */
+#stage.gespraech .layer { filter: blur(6px) brightness(.42); }
+/* Figuren an den Orts-Pins */
+.pin .pinfig { display: block; height: 4.6em; width: auto; margin: 0 auto -.2em; filter: drop-shadow(0 2px 6px rgba(0,0,0,.6)); pointer-events: none; }
+.pin.done .pinfig { filter: grayscale(.6) brightness(.85) drop-shadow(0 2px 6px rgba(0,0,0,.6)); }
+/* Nachschliff dunkles Panel */
+#stage .scene-panel .text :is(em, i, span:not(.who):not(.qbild):not(.effect)) { color: inherit !important; opacity: 1 !important; }
+#stage .scene-panel .choice.red, #stage .scene-panel .choice.red.done, #stage .scene-panel .choice.red .meta, #stage .scene-panel .choice.red .echo { color: #fff; }
+.personen:not(:has(.aktiv)) .person { filter: none; }
+/* Ausgang oben rechts */
+#stage .ausgang { position: absolute; top: max(46px, 3.4em); right: .8em; z-index: 40; min-height: 40px; padding: .3em .9em; background: rgba(10,8,6,.85); color: #f3ead6; border: 1px solid rgba(215,166,90,.6); font-family: var(--title); }
+#stage:has(.ausgang) .peekbtn { right: auto; left: .8em; }
+#stage .scene-panel .z-fuss .weiter { white-space: normal; }
+/* ===== Gesprächs-Archetypen (Entwickler, 21.12.2026) =====
+   p1: eine Person groß links, Text rechts daneben · p2: Personen links und rechts, Text in der Mitte · p3: dazu eine hinten in der Mitte */
+#stage.gespraech.p1 .person.links { left: 0; height: 96%; }
+#stage.gespraech.p1 .person { filter: none; }
+#stage.gespraech.p1 .scene-panel:not(.town):not(.mapscene):not(.prolog) { left: 44%; right: 1.5%; top: max(52px, 3.8em); bottom: 1.5%; max-height: none; border-radius: 6px; }
+#stage.gespraech.p1 .scene-panel .text { text-align: left; }
+#stage.gespraech.p2 .person { height: 92%; }
+#stage.gespraech.p2 .scene-panel:not(.town):not(.mapscene):not(.prolog),
+#stage.gespraech.p3 .scene-panel:not(.town):not(.mapscene):not(.prolog) { left: 27%; right: 27%; top: max(52px, 3.8em); bottom: 1.5%; max-height: none; border-radius: 6px; background: linear-gradient(180deg, rgba(10,8,6,.7), rgba(10,8,6,.92)); }
+#stage.gespraech.p3 .person.mitte { height: 52%; top: 0; bottom: auto; opacity: .85; }
+#stage.gespraech .scene-panel .text { flex: 1 1 auto; }
+#stage.gespraech .z-entscheid { grid-template-columns: 1fr; }
+/* ===== Gespräch: kein Scrollen, Antworten im Textfluss, größere Köpfe (Entwickler, 21.12.2026) ===== */
+/* Text wird nie gescrollt: jeder Satz ist ein eigener Bildschirm, das Feld wächst mit */
+#stage.gespraech .scene-panel .text { overflow: visible; max-height: none; flex: 0 1 auto; -webkit-mask-image: none; mask-image: none; }
+#stage.gespraech .scene-panel .text::after { content: none !important; }
+#stage.gespraech .scene-panel { overflow-y: auto; display: flex; flex-direction: column; }
+#stage.gespraech .scene-panel .body { flex: 1 1 auto; display: flex; flex-direction: column; justify-content: flex-start; gap: .6em; }
+/* Alle Antworten in einer Fläche direkt unter dem Text: ‹, Fragen, roter Knopf fließen nebeneinander */
+#stage.gespraech .choices { flex-direction: row !important; flex-wrap: wrap; align-items: center; gap: .45em; }
+#stage.gespraech .choices .zone { display: contents; }
+#stage.gespraech .choices .z-luecke { display: none; }
+#stage.gespraech .z-fragen .chip { font-size: .86em; padding: .25em .75em; }
+#stage.gespraech .z-fuss .weiter { min-width: 0; margin-left: auto; }
+#stage.gespraech .z-entscheid .wahl { flex: 1 1 100%; }
+/* Köpfe groß und ganz im Bild, Schultern dürfen aus dem Bild laufen */
+#stage.gespraech .person { height: 118%; bottom: -26%; }
+#stage.gespraech .person.links { left: -7%; }
+#stage.gespraech .person.rechts { right: -7%; }
+#stage.gespraech.p1 .person.links { left: -4%; height: 124%; bottom: -30%; }
+#stage.gespraech.p3 .person.mitte { height: 62%; bottom: auto; top: 4%; }
+/* Panel nur so hoch wie nötig, unten verankert: kein leerer Raum */
+#stage.gespraech.p1 .scene-panel:not(.town):not(.mapscene):not(.prolog),
+#stage.gespraech.p2 .scene-panel:not(.town):not(.mapscene):not(.prolog),
+#stage.gespraech.p3 .scene-panel:not(.town):not(.mapscene):not(.prolog) { top: auto; bottom: 3%; max-height: calc(100% - 4.4em); }
+/* Eine Person: genug Platz, also nicht unnötig heranzoomen – ganzer Kopf und Schultern sichtbar */
+#stage.gespraech.p1 .person.links { left: 1%; height: 100%; bottom: -6%; }
+/* ===== Gelerntes fürs ganze Spiel (Entwickler, 21.12.2026) =====
+   1. Kein Abschneiden, kein „▼ mehr“: Text steht ganz da, zu langer Text wird per Tipp weitergeblättert.
+   2. Knöpfe kompakt direkt unter dem Text, keine leeren Fußzeilen, der Hauptknopf rechts.
+   3. Keine reinen Deko-Symbole im Textfeld. */
+#stage .scene-panel .text { overflow: visible !important; max-height: none !important; -webkit-mask-image: none !important; mask-image: none !important; display: block !important; -webkit-line-clamp: unset !important; }
+#stage .scene-panel .text::after { content: none !important; }
+#stage .scene-panel { overflow-y: auto; }
+#stage .scene-panel:not(.prolog) .choices { flex-direction: row !important; flex-wrap: wrap; justify-content: flex-start; align-items: center; gap: .45em; }
+#stage .scene-panel .choices .zone { display: contents; }
+#stage .scene-panel .choices .z-luecke { display: none; }
+#stage .scene-panel .choices .choice { flex: 0 1 auto; min-height: 40px; padding: .3em .9em; width: auto; }
+#stage .scene-panel .choices .z-fragen .chip { flex: 0 1 auto; }
+#stage .scene-panel .choices .wahl { flex: 1 1 13em; }
+#stage .scene-panel .choices .choice.red { margin-left: auto; }
+#stage .scene-panel .choices .choice .meta { font-size: .78em; }
+#stage .scene-panel.town .choices .btn .meta { display: inline; margin-left: .5em; }
+.scene-panel.town .text { font-size: .9em; line-height: 1.4; cursor: default; }
+.pin .pinfig { height: 3.8em; }
+/* Fenster (Menü, Deck, Rast, Händler, Chronik, Handbuch) im selben dunklen Stil wie die Szenen */
+.overlay > .panel { background: linear-gradient(180deg, rgba(16,13,10,.97), rgba(10,8,6,.98)) !important; color: #efe6d2; border: 1px solid rgba(215,166,90,.35) !important; box-shadow: 0 20px 60px rgba(0,0,0,.7) !important; }
+.overlay > .panel::before, .overlay > .panel::after { display: none !important; }
+.overlay .ov-head { border-bottom-color: rgba(215,166,90,.3) !important; }
+.overlay .ov-head .h, .overlay h3, .overlay .h { color: #f3ead6 !important; }
+.overlay .ov-body, .overlay .ov-body p, .overlay .note, .overlay .chronik p { color: #e4d9c3; }
+.overlay .kicker { color: #d7a65a; }
+.overlay .btn:not(.red) { background: rgba(255,255,255,.04) !important; color: #f3ead6 !important; border: 1px solid rgba(215,166,90,.4) !important; box-shadow: none !important; }
+.overlay .btn:not(.red):hover, .overlay .btn:not(.red):focus { background: rgba(215,166,90,.15) !important; }
+.overlay .btn[aria-selected="true"], .overlay .tab.on, .overlay .btn.on { background: rgba(215,166,90,.22) !important; }
+.coach-box { background: rgba(14,11,8,.96) !important; color: #efe6d2 !important; border: 1px solid rgba(215,166,90,.5) !important; }
+.coach-box .h { color: #f3ead6 !important; } .coach-box .kicker { color: #d7a65a !important; }
+.overlay b, .overlay strong, .overlay .who, .overlay dt, .overlay th, .overlay .banter b { color: #fff3dc !important; }
+.overlay .effect, .overlay .tag { background: rgba(215,166,90,.12) !important; color: #f3ead6 !important; border-color: rgba(215,166,90,.45) !important; }
+.overlay .banter { background: rgba(215,166,90,.06) !important; border-color: rgba(215,166,90,.35) !important; }
+/* ===== Auswahl-Designsprache (21.12.2026) =====
+   Fragen: runde Chips · Kreuz-Wissen: Chip in Frost-Silber mit ✦ · Entscheidungen: gleich große, satte Karten mit klarem Titel,
+   Folge-Zeile darunter, „⟲ hat Folgen“ als ruhige Marke. */
+#stage .scene-panel .choices .choice .ct { display: block; font-family: var(--title); font-size: 1em; font-variant: normal; text-transform: none; letter-spacing: .01em; line-height: 1.25; color: inherit; }
+#stage .scene-panel .choices .wahl { flex: 1 1 0 !important; min-width: 11em; align-self: stretch; display: flex; flex-direction: column; justify-content: flex-start; gap: .2em;
+  background: rgba(20,16,12,.94) !important; border: 1px solid rgba(215,166,90,.55) !important; padding: .55em .8em .55em 2em !important; }
+#stage .scene-panel .choices .wahl:hover, #stage .scene-panel .choices .wahl:focus { background: rgba(60,40,22,.96) !important; border-color: #e0a050 !important; }
+#stage .scene-panel .choices .wahl .meta { font-size: .8em; color: #cfc3aa; }
+#stage .scene-panel .choice .echo { display: inline-block; margin: .1em 0 0; font-style: normal; font-size: .72em; letter-spacing: .06em; text-transform: uppercase; color: #d7a65a; }
+#stage .scene-panel .choices { align-items: stretch; }
+/* Kreuz-Wissen: eigene Farbe, sonst wie eine Frage */
+#stage .scene-panel .choices .choice.wissen { border-color: #9fc3cf !important; color: #e6f2f6 !important; background: rgba(159,195,207,.1) !important; }
+#stage .scene-panel .choices .choice.wissen::before { content: '✦ ' !important; color: #9fc3cf !important; counter-increment: none; }
+#stage .scene-panel .choices .choice.wissen .meta { display: none; }
+/* Eine Person: Figur kleiner */
+#stage.gespraech.p1 .person.links { height: 82%; bottom: -4%; left: 2%; }
+#stage.gespraech.p1 .scene-panel:not(.town):not(.mapscene):not(.prolog) { left: 38%; }
+#stage .scene-panel .choices .chip .ct, #stage .scene-panel .choices .weiter .ct, #stage .scene-panel .choices .zurueck .ct { display: inline; }
+/* Belohnungen als Marken, Relikte und Karten antippbar */
+#stage .scene-panel .choice .meta { display: flex; flex-wrap: wrap; gap: .3em; margin-top: .25em; }
+.lohn { display: inline-flex; align-items: center; padding: .1em .5em; border-radius: 3px; font-size: .9em; background: rgba(255,255,255,.06); border: 1px solid rgba(215,166,90,.35); color: #efe6d2; white-space: nowrap; }
+.lohn.l-plus { border-color: rgba(120,190,130,.6); color: #cfe8d2; }
+.lohn.l-minus { border-color: rgba(220,90,80,.6); color: #f3c9c2; }
+.lohn.l-relikt, .lohn.l-karte { cursor: pointer; border-color: #e0a050; color: #ffe2b0; background: rgba(224,160,80,.14); min-height: 30px; }
+.lohn.l-relikt:hover, .lohn.l-karte:hover { background: rgba(224,160,80,.3); }
+/* Entscheidung: mehr Platz, Figuren treten zurück */
+#stage.gespraech.entscheidung .scene-panel:not(.town):not(.mapscene):not(.prolog) { left: 4%; right: 4%; }
+#stage.gespraech.entscheidung .person { filter: brightness(.35) saturate(.5); }
+/* Alle Marken gleich hoch, egal ob antippbar oder nicht */
+.lohn { min-height: 30px; box-sizing: border-box; }
+/* Etappenkarte */
+.etappe-linien { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 2; pointer-events: none; }
+.pin.wegname { transform: translate(-50%, -50%); }
+.pin.wegname span { background: rgba(10,8,6,.85); border-color: rgba(215,166,90,.5); color: #f3ead6; font-style: italic; }
+.pin.wegname i { display: none; }
+.pin.faded { opacity: .35; }
+.pin.node b { width: 2.2em; height: 2.2em; font-size: 1.05em; }
+.pin.node.next b { box-shadow: 0 0 0 .25em rgba(224,99,44,.6); }
+.lohn-text { flex-basis: 100%; font-size: .9em; color: #cfc3aa; white-space: normal; }
+#stage .scene-panel.mapscene { top: auto !important; bottom: 2% !important; height: auto !important; max-height: 48% !important; }
+#stage .scene-panel.mapscene .text:empty { display: none !important; }

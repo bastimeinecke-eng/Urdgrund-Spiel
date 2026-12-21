@@ -202,28 +202,32 @@ Object.assign(SCENES, {
     const r = G.route, legs = ROUTES[r.i], L = LEGS[r.i];
     const A = MAP_NODES.find(n => n.id === L.from), B = MAP_NODES.find(n => n.id === L.to);
     const R = mapRegion(A, B);
-    // bereits gelaufene Strecke + beide Wege
-    let svg = ROUTE_SEGMENTS.slice(0, r.i).map(s => `<path d="${s.path}" fill="none" stroke="#a82626" stroke-width="${R.W / 260}" stroke-dasharray="${R.W / 80} ${R.W / 130}" opacity=".8"/>`).join('');
+    // Etappenkarte (Entwickler, 21.12.2026): eigene, aufgeräumte Karte nur für diese Etappe, wie bei Slay the Spire.
+    // Start links, Ziel rechts, jeder Weg eine Reihe von Stationen. Die große Weltkarte liegt nur als dunkler Grund dahinter.
+    const n = legs.length, rowY = k => n === 1 ? 40 : 30 + k * (24 / (n - 1)), SA = { x: 8, y: 42 }, SB = { x: 92, y: 42 };
+    let svg = '';
     const pins = [];
     legs.forEach((path, k) => {
-      const pts = [A].concat(path.nodes.map((_, j) => nodePos(A, B, k, j, R.d)), [B]);
-      const act = r.p === k, other = r.p !== null && !act;
-      svg += `<polyline points="${pts.map(p => p.x + ',' + p.y).join(' ')}" fill="none" stroke="${act ? '#e0632c' : '#3a2e22'}" stroke-width="${R.W / (act ? 180 : 300)}" stroke-dasharray="${R.W / 90} ${R.W / 140}" opacity="${other ? .25 : .85}"/>`;
+      const m = path.nodes.length, act = r.p === k, other = r.p !== null && !act;
+      const pts = [SA].concat(path.nodes.map((_, j) => ({ x: 24 + (m === 1 ? 26 : j * (52 / (m - 1))), y: rowY(k) })), [SB]);
+      svg += `<polyline points="${pts.map(p => p.x + ',' + p.y).join(' ')}" fill="none" stroke="${act ? '#e0632c' : '#d7a65a'}" stroke-width="${act ? 3 : 2}" stroke-dasharray="${act ? '' : '6 6'}" vector-effect="non-scaling-stroke" opacity="${other ? .2 : .85}"/>`;
+      pins.push({ x: 50, y: rowY(k) - 7, cls: 'wegname' + (other ? ' faded' : ''), label: `${path.name} · ${path.days + r.extra} Tage`, action: () => { if (r.p === null) { r.p = k; go('weg'); } } });
       path.nodes.forEach((nd, j) => {
-        const p = pct(R, pts[j + 1]), T = NODE_TYPES[nd.t];
+        const p = pts[j + 1], T = NODE_TYPES[nd.t];
         const done = act && j < r.n, next = (r.p === null && j === 0) || (act && j === r.n);
         let label = T.label;
         if (nd.t === 'ereignis' && EVENTS[nd.id]) label = 'Ereignis';
         pins.push({ x: p.x, y: p.y, icon: T.icon, cls: 'node t' + (nd.t === '?' ? 'q' : nd.t) + (other ? ' faded' : '') + (next ? ' next' : ''),
-          label: (r.p === null && j === 0 ? path.name + ': ' : '') + label, done,
+          label, done,
           action: () => { if (other || done) return; if (r.p === null) { if (j !== 0) return toast('Wähle zuerst einen Weg.'); r.p = k; return go('weg'); } if (j !== r.n) return toast('Erst der nähere Ort.'); go('knoten'); } });
       });
     });
-    [A, B].forEach((n, k) => { const p = pct(R, n); pins.push({ x: p.x, y: p.y, icon: k ? '◎' : '●', cls: 'station', label: n.name, action: () => toast(k ? `Ziel: ${n.name}` : `Aufbruch: ${n.name}`) }); });
+    [[A, SA], [B, SB]].forEach(([nd, p], k) => pins.push({ x: p.x, y: p.y, icon: k ? '◎' : '●', cls: 'station' + (k ? '' : ' hier'), label: k ? nd.name : 'Ihr seid hier · ' + nd.name, action: () => toast(k ? `Ziel: ${nd.name}` : `Aufbruch: ${nd.name}`) }));
+    const etappeBg = `<img class="bg-img" src="${MAP_IMAGE_SRC}" alt="" style="filter:blur(5px) brightness(.32) sepia(.3)"><svg class="etappe-linien" viewBox="0 0 100 100" preserveAspectRatio="none">${svg}</svg>`;
     const ch = [];
     let html;
     if (r.p === null) {
-      html = `<p>Von ${A.name} nach <strong>${B.name}</strong> führen zwei Wege. Welchen nimmt die Karawane?</p>${r.i < 5 ? '<p class="note boss-note">☠ Boss am Ende von Akt I: <strong>Ausbruch am Spiegel-See</strong> – ein Nornen-Schildwächter mit zwei Phasen und ein Klingen-Automat.</p>' : '<p class="note boss-note">☠ Boss von Akt II: <strong>Der Ring der Plünderer</strong> am Kliff der Sturmtöchter – ein Hauptmann mit Riesenhammer, der Block ignoriert.</p>'}`;
+      html = '';   // die Etappenkarte zeigt die Wege schon, kein Erklärsatz nötig
       legs.forEach((path, k) => ch.push({ text: `${path.name} · ${path.days} Tage`, meta: `${path.nodes.map(nd => NODE_TYPES[nd.t].icon + ' ' + NODE_TYPES[nd.t].label).join(' → ')} · ${path.text}`, red: k === 0,
         action: () => { r.p = k; go('weg'); } }));
     } else {
@@ -238,7 +242,7 @@ Object.assign(SCENES, {
           G.leg = { i: r.i, step: 'event', extra: days - L.days }; G.route = null; go(L.scene); } });
       }
     }
-    return { bgHTML: mapBgHTML(R, svg), mapScene: true, portrait: null, kicker: `WEG · ${A.name.toUpperCase()} → ${B.name.toUpperCase()} · TAG ${G.day}`, title: 'Die Weltkarte', pins, html, choices: ch };
+    return { bgHTML: etappeBg, mapScene: true, etappe: true, portrait: null, kicker: `WEG · ${A.name.toUpperCase()} → ${B.name.toUpperCase()} · TAG ${G.day}`, title: `Etappe nach ${B.name}`, pins, html, choices: ch };
   },
 
   knoten: () => {

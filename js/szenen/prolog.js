@@ -1,10 +1,12 @@
 // Prolog als Film: Bild für Bild, Zeile für Zeile. Tippen = nächste Zeile, oben rechts überspringen.
+// Prolog nach dem Vorbild Banner Saga (Entwickler, 21.12.2026): ein Erzähler, je Bild eine kurze Zeile, viel bleibt offen.
+// Bilder: 1 der brennende Weltenbaum · 2 Loki mit der Glut · 3 Gyda läuft in die Mulde · 4 Wächter auf der Mauer · 5 die Geburt
 const PROLOG = [
-  { bg: 'raid', lines: ['Die alten Lieder sagten, Ragnarök sei das Ende.', 'Und zugleich ein Anfang.', 'Die Götter fielen.', 'Yggdrasil, der Weltenbaum, brannte drei Nächte lang.'] },
-  { bg: 'keim', lines: ['Aus der stürzenden Krone löste sich eine einzige Knospe, noch lebendig.', 'Sie fiel nach Westen, über die Fjorde,', 'in die Arme einer jungen Frau in Skjoldvik.', 'Man nannte sie den Urd-Keim.'] },
-  { bg: 'nebelkamm', lines: ['Der Frühling aus den Liedern kam nie.', 'Seitdem verblasst die Welt an ihren Rändern.', 'Der Weiße Webnebel nimmt erst die Wärme.', 'Dann die Namen.'] },
-  { bg: 'spiegelsee', lines: ['Die Nornen rechnen aus, wer leben darf.', 'Niflheim verheizt die eigenen Städte, um seine Kinder zu wärmen.', 'Die Riesen knien an den Wurzeln des toten Baums und warten.', 'Von den Zwergen spricht niemand mehr.'] },
-  { bg: 'skjoldvik', lines: ['Nur ein Tal blieb warm.', 'Vierzig Jahre lang schlug der Keim in Skjoldvik wie ein zweites Herz.', 'Vor neunzehn Wintern sprang er auf ein Neugeborenes über.', 'Auf dich.'] }
+  { bg: 'raid', lines: ['Die Götter sind tot.', 'Der Baum, der die Welten trug, brannte drei Nächte.'] },
+  { bg: 'keim', lines: ['Einer ging aus dem Feuer.', 'Er trug etwas, das noch schlug.'] },
+  { bg: 'nebelkamm', lines: ['Alle liefen davon.', 'Eine lief hinein.'] },
+  { bg: 'spiegelsee', lines: ['Vierzig Winter hielt die Mauer.', 'Niemand fragte, warum das Tal warm blieb.'] },
+  { bg: 'skjoldvik', lines: ['Dann kamst du.'] }
 ];
 function prologBg(key) {
   if (key === 'keim') return `<svg viewBox="0 0 1024 576" preserveAspectRatio="xMidYMid slice" class="fill"><defs><radialGradient id="pk" cx="50%" cy="48%" r="45%"><stop offset="0" stop-color="#ffe6a0"/><stop offset=".08" stop-color="#e0632c"/><stop offset=".3" stop-color="#4a1d12"/><stop offset="1" stop-color="#050302"/></radialGradient></defs><rect width="1024" height="576" fill="url(#pk)"/></svg>`;

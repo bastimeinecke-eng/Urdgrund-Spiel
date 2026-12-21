@@ -171,10 +171,20 @@ function portraitStage(id) {
   return 1;
 }
 const PORTRAIT_OK = {};
+// Blickrichtung (Wunsch des Entwicklers): Porträts stehen links und schauen zur Aktion, also nach rechts.
+// Diese Bilder schauen von sich aus nach links und werden gespiegelt, bis es neue Bilder gibt.
+const BLICK_LINKS = new Set(['soren', 'ketill', 'gunnar', 'ragna', 'torvald', 'andvari', 'astrid', 'hrimnir']);
+// Blickregel für Gespräche: links stehende Figuren schauen nach rechts zur Mitte, rechts stehende nach links,
+// die Figur in der Mitte schaut zum Spieler. Gespiegelt wird nur, wer von sich aus in die falsche Richtung schaut.
+const BLICK_RECHTS = new Set(['freja', 'odr', 'ylva', 'runa', 'kaelen', 'halfdan']);
+function blickSpiegeln(id, platz) { return platz === 'links' ? BLICK_LINKS.has(id) : platz === 'rechts' ? BLICK_RECHTS.has(id) : false; }
+function figurFrei(id, platz) {
+  return `<img class="frei${blickSpiegeln(id, platz) ? ' gespiegelt' : ''}" src="assets/portraits/frei/${id}.webp" alt="" onerror="this.outerHTML=portraitHTML('${id}')">`;
+}
 function portraitHTML(id) {
   const st = portraitStage(id);
   let src = `assets/portraits/${id}.jpg`;
   for (let n = st; n >= 2; n--) if (PORTRAIT_OK[`${id}_${n}`] !== false) { src = `assets/portraits/${id}_${n}.jpg`; break; }
   const fb = `assets/portraits/${id}.jpg`;
-  return (PORTRAITS[id] || '') + `<img class="bg-img" src="${src}" alt="" onload="PORTRAIT_OK['${src.split('/').pop().replace('.jpg', '')}']=true" onerror="if(this.src.indexOf('${fb}')<0){PORTRAIT_OK['${src.split('/').pop().replace('.jpg', '')}']=false;this.src='${fb}'}else this.remove()">`;
+  return (PORTRAITS[id] || '') + `<img class="bg-img${BLICK_LINKS.has(id) ? ' gespiegelt' : ''}" src="${src}" alt="" onload="PORTRAIT_OK['${src.split('/').pop().replace('.jpg', '')}']=true" onerror="if(this.src.indexOf('${fb}')<0){PORTRAIT_OK['${src.split('/').pop().replace('.jpg', '')}']=false;this.src='${fb}'}else this.remove()">`;
 }

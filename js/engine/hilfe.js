@@ -285,27 +285,35 @@ function paginateScene(sc, renderChoices) {
   const pages = []; let cur = [], h = 0;
   blocks.forEach(b => {
     const bh = b.getBoundingClientRect().height + 8;
-    if (cur.length && h + bh > maxH) { pages.push(cur); cur = []; h = 0; }
+    // Gespräch: jeder Satz ein eigener Bildschirm (Entwickler, 21.12.2026)
+    if (cur.length && (s.classList.contains('gespraech') || h + bh > maxH)) { pages.push(cur); cur = []; h = 0; }
     cur.push(b); h += bh;
   });
   if (cur.length) pages.push(cur);
   if (pages.length <= 1) return renderChoices();
   let p = 0;
-  const show = () => {
+  let show = () => {
     blocks.forEach(b => { b.style.display = 'none'; });
     pages[p].forEach(b => { b.style.display = ''; });
     t.scrollTop = 0;
     box.innerHTML = '';
     if (p < pages.length - 1) {
-      if (p > 0) { const bk = document.createElement('button'); bk.className = 'btn choice small'; bk.textContent = '‹ Zurück'; bk.onclick = () => { p--; show(); }; box.appendChild(bk); }
-      const nx = document.createElement('button'); nx.className = 'btn red choice pagebtn'; nx.innerHTML = `Weiter › <span class="meta">Seite ${p + 1} von ${pages.length}</span>`;
-      nx.onclick = () => { p++; sfx('page'); show(); }; box.appendChild(nx);
+      // Fußzeile wie in den Szenen: ‹ Zurück links, Weiter rechts
+      const fuss = document.createElement('div'); fuss.className = 'zone z-fuss'; box.appendChild(fuss);
+      if (p > 0) { const bk = document.createElement('button'); bk.className = 'btn choice zurueck'; bk.textContent = '‹'; bk.setAttribute('aria-label', 'Vorige Seite'); bk.onclick = () => { p--; show(); }; fuss.appendChild(bk); }
+      const lu = document.createElement('span'); lu.className = 'z-luecke'; fuss.appendChild(lu);
+      const nx = document.createElement('button'); nx.className = 'btn red choice pagebtn weiter'; nx.innerHTML = `Weiter › <span class="meta">Seite ${p + 1} von ${pages.length}</span>`;
+      nx.onclick = () => { p++; sfx('page'); show(); }; fuss.appendChild(nx);
       // UX-13: Ein Tipp auf den Text blättert weiter (Begriffe und Knöpfe im Text ausgenommen)
       t.onclick = e => { if (e.target.closest('button, a, [onclick], .term, .kw, details')) return; if (p < pages.length - 1) { p++; sfx('page'); show(); } };
     } else {
       renderChoices();
-      const bk = document.createElement('button'); bk.className = 'btn choice small'; bk.textContent = '‹ Zurück'; bk.onclick = () => { p--; show(); }; box.insertBefore(bk, box.firstChild);
+      const bk = document.createElement('button'); bk.className = 'btn choice zurueck'; bk.textContent = '‹'; bk.setAttribute('aria-label', 'Vorige Seite'); bk.onclick = () => { p--; show(); };
+      let fuss = box.querySelector('.z-fuss');
+      if (!fuss) { fuss = document.createElement('div'); fuss.className = 'zone z-fuss'; fuss.innerHTML = '<span class="z-luecke"></span>'; box.appendChild(fuss); }
+      fuss.insertBefore(bk, fuss.firstChild);
     }
   };
+  const show0 = show; show = () => { show0(); if (typeof markiereSprecher === 'function') markiereSprecher(); };
   show();
 }

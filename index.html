@@ -7,6 +7,8 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>Urdgrund – Version 1.0</title>
+<script>/* Am PC startet die Handy-Ansicht (handy.html), damit man das Spiel so sieht wie auf dem Handy. „#pc“ in der Adresse schaltet das ab. */
+try { if (window.name !== 'urdgrund-handy' && !/pc/.test(location.hash) && !navigator.webdriver && matchMedia('(pointer: fine)').matches && !matchMedia('(any-pointer: coarse)').matches) location.replace('handy.html'); } catch (e) {}</script>
 <meta name="claude:search" content="Nordisches Story-Deckbuilding-Spiel, eine Mischung aus The Banner Saga und Slay the Spire: Akt I von Urdgrund. Man führt eine Flüchtlingskarawane durch Schnee und Eis, verwaltet Vorräte, Kranke und Moral, trifft Entscheidungen mit Folgen und kämpft mit Karten. Querformat-Bühne in Holz und Bronze, mit Pergament-Weltkarte.">
 <link rel="stylesheet" href="css/stil.css">
 <link rel="stylesheet" href="css/thema-stich.css">

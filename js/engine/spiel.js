@@ -29,6 +29,8 @@ function openMenu() {
   const b = (text, fn) => ({ text, action: () => { closeOverlay('ov-menu'); fn(); } });
   const btns = [b('Handbuch & Begriffe', () => openHandbuch()), b('Chronik der Karawane', () => openChronik())];
   if (inFight) btns.push(b('Kampfprotokoll ' + (SHOWLOG ? 'aus' : 'an'), () => { SHOWLOG = !SHOWLOG; renderCombat(); }), b(AUTO ? 'Auto-Kampf aus' : 'Auto-Kampf an', () => toggleAuto()));
+  if (inFight) btns.push(b('Kampf sofort gewinnen (Test)', () => testSieg()));
+  btns.push(b(testModus() ? 'Testmodus aus' : 'Testmodus: alle Kämpfe überspringen', () => { try { localStorage.setItem('urdgrund_test', testModus() ? '0' : '1'); } catch (e) {} toast(testModus() ? 'Testmodus an: Kämpfe werden sofort gewonnen.' : 'Testmodus aus.'); if (testModus() && inFight) testSieg(); }));
   btns.push(b(SOUND_ON ? 'Ton aus' : 'Ton an', () => { toggleSound(); if (inFight) renderCombat(); else if (G) renderScene(); }));
   if (fsCan()) btns.push(b(fsOn() ? 'Vollbild verlassen' : 'Vollbild', () => toggleFs()));
   overlay('ov-menu', 'Menü', '<div class="menu-list"></div>', []);
@@ -68,8 +70,9 @@ function fitTown() {
   let w = W, h = W / TOWN_RATIO;
   if (h < bottom) { h = bottom; w = h * TOWN_RATIO; }
   // Pins (mit Schild darüber ~ 2.4em) sollen zwischen Topbar und Textfeld liegen
-  const fs = parseFloat(getComputedStyle(s).fontSize) || 14, pad = 2.6 * fs;
+  const fs = parseFloat(getComputedStyle(s).fontSize) || 14, pad = (box.querySelector('.pinfig') ? 6.2 : 2.6) * fs;   // Figuren über den Pins brauchen mehr Kopfraum
   let t = (tb + pad + bottom - 8) / 2 - ((lo + hi) / 2) * h / 100;   // Mitte der Pins in die Mitte der freien Fläche
+  t = Math.max(t, tb + pad - lo * h / 100);   // oberster Pin samt Figur nie unter der Kopfleiste
   t = Math.min(0, Math.max(bottom - h, t));
   const l = (W - w) / 2;
   [layer, box].forEach(el => Object.assign(el.style, { left: l + 'px', top: t + 'px', width: w + 'px', height: h + 'px', right: 'auto', bottom: 'auto' }));
@@ -82,9 +85,10 @@ function renderScene() {
   const s = stage();
   // Antwort auf eine Nachfrage steht oben, nicht versteckt am Textende
   // Antwort kurz – mehr Hintergrund nur auf Wunsch („Mehr erfahren“)
-  const ansHtml = G.answer && G.answer.html.includes('<!--mehr-->') ? (([k, t]) => `${k}<details class="more"><summary>Mehr erfahren</summary>${t}</details>`)(G.answer.html.split('<!--mehr-->')) : (G.answer ? G.answer.html : '');
+  const ansHtml = G.answer && G.answer.html.includes('<!--mehr-->') ? (([k, t]) => `${k}<details class="more"><summary>${nachfrage(t)}</summary>${t}</details>`)(G.answer.html.split('<!--mehr-->')) : (G.answer ? G.answer.html : '');
   const ans = G.answer && G.answer.scene === G.scene ? `<div class="answer"><div class="q">${esc(G.answer.q)}</div>${ansHtml}</div>` : '';
-  const pins = (sc.pins || []).map((p, i) => `<button class="pin ${p.done ? 'done' : ''} ${p.new ? 'new' : ''} ${p.cls || ''}" style="left:${p.x}%;top:${p.y}%" onclick="window._pin(${i})">${p.icon ? `<b>${p.icon}</b>` : ''}<span>${p.done && !p.icon ? '✓ ' : ''}${p.label}</span><i></i></button>`).join('');
+  const pinFigur = l => { const m = /·\s*([A-ZÄÖÜ][\wäöüß]+)\s*$/.exec(String(l || '')); const id = m && typeof SPRECHER !== 'undefined' ? SPRECHER[m[1]] : null; return id ? `<img class="pinfig" src="assets/portraits/frei/${id}.webp" alt="" onerror="this.remove()">` : ''; };
+  const pins = (sc.pins || []).map((p, i) => `<button class="pin ${p.done ? 'done' : ''} ${p.new ? 'new' : ''} ${p.cls || ''}" style="left:${p.x}%;top:${p.y}%" onclick="window._pin(${i})">${pinFigur(p.label)}${p.icon ? `<b>${p.icon}</b>` : ''}<span>${p.done && !p.icon ? '✓ ' : ''}${p.label}</span><i></i></button>`).join('');
   // Ortsbilder: beim ersten Betreten erst das Bild zeigen, dann den Text. Jederzeit „Bild ansehen“.
   const town = sc.pins && !sc.mapScene;
   G.seenPlace = G.seenPlace || {};
@@ -106,15 +110,25 @@ function renderScene() {
   const detail = sc.img || SCENE_IMG[G.scene];
   if (!sc.mapScene && !sc.prolog) { G.lastBg = detail && IMG_OK[detail] ? detail : sc.bg; if (sc.pins) G.lastStationBg = sc.bg; }
   const bgKey = sc.bgHTML ? '' : sc.bg + (detail ? '|' + detail : '');
+  // Gespräch wie in Banner Saga (Entwickler, 21.12.2026): Sprecher groß im Bild, A links, B rechts, C hinten in der Mitte.
+  const personen = (town || sc.mapScene || sc.prolog) ? [] : gespraechPersonen((ans || '') + sc.html);
+  s.classList.toggle('gespraech', personen.length > 0);
+  ['p1', 'p2', 'p3'].forEach((c, k) => s.classList.toggle(c, personen.length === k + 1));
+  // Ausgang immer oben rechts, benannt nach dem Ort (Entwickler, 21.12.2026)
+  const ausgang = (sc.choices || []).find(c => c.kind === 'back');
+  window._ausgang = () => { G.answer = null; G.fragenListe = null; ausgang.action(); };
+  // Zurück aus einer Antwort: gleich zur Fragenliste, ohne den Einstieg noch einmal zu erzählen
+  const nurFragen = !ans && G.fragenListe === G.scene;
+  const personenHTML = personen.length ? `<div class="personen">${personen.map((p, k) => `<div class="person ${['links', 'rechts', 'mitte'][k]}" data-who="${p.who}"><div class="bust">${figurFrei(p.id, ['links', 'rechts', 'mitte'][k])}</div></div>`).join('')}</div>` : '';
   const oldLayer = bgKey && !reveal ? s.querySelector(`.layer[data-bg="${bgKey}"]`) : null;
-  s.innerHTML = `<div class="layer ${reveal ? 'kb-pan' : ''}" data-bg="${bgKey}">${sc.bgHTML || (detail ? bgDetail(sc.bg, detail) : bgFor(sc.bg))}</div><canvas id="fx"></canvas>${sc.prolog ? '' : topbarHTML()}${town ? `<div class="pinbox">${pins}</div>` : pins}
+  s.innerHTML = `<div class="layer ${reveal ? 'kb-pan' : ''}" data-bg="${bgKey}">${sc.bgHTML || (detail ? bgDetail(sc.bg, detail) : bgFor(sc.bg))}</div><canvas id="fx"></canvas>${personenHTML}${ausgang ? `<button class="btn ausgang" onclick="window._ausgang()">${ausgangText(sc)}</button>` : ''}${sc.prolog ? '' : topbarHTML()}${town ? `<div class="pinbox">${pins}</div>` : pins}
     ${town || (!sc.prolog && !sc.mapScene && pic && IMG_OK[pic]) ? `<button class="btn small peekbtn" id="peekbtn" onclick="togglePeek()">Bild ansehen</button>` : ''}
     ${reveal ? `<div class="place-reveal" id="reveal" onclick="endReveal()"><div class="k">${sc.kicker || ''}</div><div class="t">${sc.title.split(' — ')[0]}</div>${sc.title.includes(' — ') ? `<div class="s">${sc.title.split(' — ')[1]}</div>` : ''}<div class="tap">Tippen zum Betreten</div></div>` : ''}
     <div class="scene-panel panel ${sc.pins ? 'town' : ''} ${sc.mapScene ? 'mapscene' : ''} ${sc.prolog ? 'prolog' : ''}">
-      ${sc.portrait && PORTRAITS[sc.portrait] ? `<div class="portrait">${portraitHTML(sc.portrait)}</div>` : ''}
+      ${sc.portrait && PORTRAITS[sc.portrait] && sc.portrait !== 'keim' ? `<div class="portrait">${portraitHTML(sc.portrait)}</div>` : ''}
       <div class="body">
         <div><div class="kicker">${sc.kicker || ''}</div><div class="h">${sc.title}</div></div>
-        <div class="text" id="scenetext">${ans ? ans + `<details class="more again"><summary>Beschreibung nochmal lesen</summary>${sc.html}</details>` : sc.html}</div>
+        <div class="text" id="scenetext">${ans || (nurFragen ? '<p class="regie">Was willst du noch wissen?</p>' : sc.html)}</div>
         <div class="choices" id="choices"></div>
       </div>
     </div>`;
@@ -125,27 +139,71 @@ function renderScene() {
   const mkBtn = ch => {
     const b = document.createElement('button');
     b.className = 'btn choice' + (ch.kind === 'ask' ? ' ask' : ch.kind === 'back' ? ' back' : ' act') + (ch.red ? ' red' : '') + (ch.done ? ' done' : '');
-    b.innerHTML = `${ch.text}${ch.echo ? '<span class="echo" title="Diese Entscheidung wirkt später nach">↻ wirkt nach</span>' : ''}${ch.meta ? `<span class="meta">${ch.meta}</span>` : ''}`;
+    // „Hat Folgen“ ohne zu verraten, wann und wie (Entwickler, 21.12.2026)
+    const meta = ch.meta ? String(ch.meta).split(' · ').filter(t => !/Akt\s*[IV]+|wirkt|später|liest .* vor|Kreuz-Wissen/i.test(t)).join(' · ') : '';
+    b.innerHTML = `<span class="ct">${ch.text}</span>${ch.echo ? '<span class="echo" title="Diese Entscheidung wird nicht vergessen">⟲ hat Folgen</span>' : ''}${meta ? `<span class="meta">${lohnMarken(meta)}</span>` : ''}`;
+    if (ch.meta && /Kreuz-Wissen/.test(ch.meta)) b.classList.add('wissen');
     if (ch.disabled) b.disabled = true;
     b.onclick = () => { if (ch.disabled) return; G.lastQ = ch.text; ch.action(); };
     // UX-13: „↻ wirkt nach“ erklärt sich beim ersten Auftauchen einmal selbst
     if (ch.echo && !G.tutOff && !(G.tut || {}).echo) { G.tut = G.tut || {}; G.tut.echo = true; saveGame(); setTimeout(() => toast('↻ wirkt nach: Diese Entscheidung hat später Folgen – manchmal erst Tage später.'), 600); }
     return b;
   };
+  // Drei feste Zonen (Entscheidung des Entwicklers, 21.12.2026):
+  // 1. Fragen als kleine Chips in einer Zeile · 2. Entscheidungen als große Karten mit ⚖ · 3. Fußzeile: ‹ Zurück links, Weiter rechts
   const renderChoices = () => {
-    const asks = sc.choices.filter(c => c.kind === 'ask'), rest = sc.choices.filter(c => c.kind !== 'ask');
-    const acts = rest.filter(c => c.kind !== 'back').concat(rest.filter(c => c.kind === 'back'));
-    if (!asks.length) { acts.forEach(c => box.appendChild(mkBtn(c))); return; }
-    const g1 = document.createElement('div'); g1.className = 'cgroup cg-ask';
-    g1.innerHTML = `<div class="cg-label">Fragen <span>${asks.filter(c => !c.done).length} offen</span></div>`;
-    asks.forEach(c => g1.appendChild(mkBtn(c))); box.appendChild(g1);
-    if (acts.length) {
-      const g2 = document.createElement('div'); g2.className = 'cgroup cg-act';
-      g2.innerHTML = `<div class="cg-label">${acts.some(c => c.kind !== 'back') ? 'Handeln' : 'Weiter'}</div>`;
-      acts.forEach(c => g2.appendChild(mkBtn(c))); box.appendChild(g2);
+    s.classList.remove('entscheidung');
+    const istWissen = c => c.meta && /Kreuz-Wissen/.test(c.meta);
+    const asks = sc.choices.filter(c => c.kind === 'ask' || (c.kind !== 'back' && istWissen(c)));   // Kreuz-Wissen wird wie eine Frage behandelt
+    const backs = [];   // der Rückweg steht oben rechts
+    // Nach einer Antwort: nur „Ich habe noch andere Fragen“ zurück zur Fragenliste
+    if (ans && asks.length) {
+      const f = document.createElement('div'); f.className = 'zone z-fuss';
+      f.insertAdjacentHTML('beforeend', '<span class="z-luecke"></span>');
+      const b = document.createElement('button'); b.className = 'btn choice red weiter'; b.textContent = '„Ich habe noch andere Fragen.“';
+      b.onclick = () => { G.answer = null; G.fragenListe = G.scene; renderScene(); }; f.appendChild(b); box.appendChild(f);
+      return;
+    }
+    const acts = sc.choices.filter(c => c.kind !== 'ask' && c.kind !== 'back' && !istWissen(c));
+    const weiter = acts.length === 1 ? acts : [], entscheid = acts.length === 1 ? [] : acts;
+    // Nicht alles auf einmal: erst die Fragen, dann auf eigenem Bildschirm die Entscheidung
+    if (asks.length && entscheid.length && !box.dataset.entscheiden) {
+      const g = document.createElement('div'); g.className = 'zone z-fragen';
+      asks.forEach(c => { const b = mkBtn(c); b.classList.add('chip'); g.appendChild(b); }); box.appendChild(g);
+      const f = document.createElement('div'); f.className = 'zone z-fuss';
+      backs.forEach(c => { const b = mkBtn(Object.assign({}, c, { text: rueckwegText(c, personen.length > 0) })); b.classList.add('zurueck'); f.appendChild(b); });
+      f.insertAdjacentHTML('beforeend', '<span class="z-luecke"></span>');
+      const e = document.createElement('button'); e.className = 'btn choice red weiter'; e.innerHTML = `Entscheiden › <span class="meta">${entscheid.length} Wege</span>`;
+      e.onclick = () => { box.dataset.entscheiden = '1'; box.innerHTML = ''; renderChoices(); }; f.appendChild(e); box.appendChild(f);
+      return;
+    }
+    if (box.dataset.entscheiden) {
+      const f = document.createElement('div'); f.className = 'zone z-fuss';
+      const z = document.createElement('button'); z.className = 'btn choice zurueck'; z.textContent = 'Fragen';
+      z.onclick = () => { delete box.dataset.entscheiden; box.innerHTML = ''; renderChoices(); };
+      const g = document.createElement('div'); g.className = 'zone z-entscheid';
+      entscheid.forEach(c => { const b = mkBtn(c); b.classList.add('wahl'); g.appendChild(b); }); box.appendChild(g);
+      f.appendChild(z); box.appendChild(f); s.classList.add('entscheidung');
+      return;
+    }
+    if (asks.length) {
+      const g = document.createElement('div'); g.className = 'zone z-fragen';
+      asks.forEach(c => { const b = mkBtn(c); b.classList.add('chip'); g.appendChild(b); }); box.appendChild(g);
+    }
+    if (entscheid.length) {
+      const g = document.createElement('div'); g.className = 'zone z-entscheid';
+      entscheid.forEach(c => { const b = mkBtn(c); b.classList.add('wahl'); g.appendChild(b); }); box.appendChild(g);
+      s.classList.add('entscheidung');
+    }
+    if (backs.length || weiter.length) {
+      const g = document.createElement('div'); g.className = 'zone z-fuss';
+      backs.forEach(c => { const b = mkBtn(Object.assign({}, c, { text: rueckwegText(c, personen.length > 0) })); b.classList.add('zurueck'); g.appendChild(b); });
+      const sp = document.createElement('span'); sp.className = 'z-luecke'; g.appendChild(sp);
+      weiter.forEach(c => { const b = mkBtn(c); b.classList.add('weiter', 'red'); g.appendChild(b); }); box.appendChild(g);
     }
   };
   annotateTerms($('scenetext'));
+  if (personen.length) setTimeout(markiereSprecher, 0);
   paginateScene(sc, renderChoices);
   const t = $('scenetext'); if (t) t.scrollTop = 0;
   startFx();
@@ -213,12 +271,17 @@ function continueGame() { G = loadSave(); if (!G) return startNew(); if (G.scene
 // ---------- Kampf starten (Brücke zwischen Story und Kampf) ----------
 let FIGHT = null; // aktuelle Kampf-Konfiguration inkl. Rückrufen
 function startFight(cfg) {
+  if (G && G.flags) G.flags.kampfNr = (G.flags.kampfNr || 0) + 1;   // Hinweise nur in den ersten Kämpfen
   FIGHT = cfg; G.log.fights += cfg.isTraining ? 0 : 1;
   combatStart({ title: cfg.title, enemies: cfg.enemies, isTraining: cfg.isTraining, isElite: cfg.isElite, isBoss: cfg.isBoss, hpBonus: cfg.hpBonus, hpEach: cfg.hpEach, scripted: cfg.scripted, gedaempft: cfg.gedaempft });
   C.hpStart = G.hp;
   if (cfg.lern && !G.tutOff) lernkampfSetup();
   renderCombat();
+  if (testModus()) setTimeout(testSieg, 400);
 }
+// Testmodus (nur für die Entwicklung, fällt später weg): Kämpfe werden sofort gewonnen.
+function testModus() { try { return localStorage.getItem('urdgrund_test') === '1'; } catch (e) { return false; } }
+function testSieg() { if (typeof C === 'undefined' || !C || C.over) return; C.enemies.forEach(e => { e.hp = 0; }); checkWin(); renderCombat(); }
 // UX-4: Geführter Lernkampf gegen Torvald. Feste Ziehreihenfolge, je Zug eine neue Sache:
 // Zug 1 Angriff und Block, Zug 2 Schuld, Zug 3 Hitze. Hinweise als Torvalds Sprechzeilen, ohne Fenster.
 function lernkampfSetup() {
@@ -292,4 +355,60 @@ function openAkt2Start() {
     ? `<p>Dein Spielstand ist ${sv.flags && sv.flags.akt2 ? 'schon in Akt II' : 'am Ende von Akt I'}. Akt II übernimmt alle deine Entscheidungen.</p>`
     : `<p>Akt II übernimmt die Entscheidungen aus Akt I. Ohne Spielstand beginnt er mit einer typischen Reise: Bror, Odd und Runa halten zu dir, Ylva hat nicht geschossen, Soren hat gestanden.</p>`,
     amEnde ? 'Weiter mit meinem Spielstand' : 'Akt II direkt beginnen', () => { if (amEnde) { G = sv; if (G.scene === 'akt1_ende') go('a2_titel'); else renderScene(); } else startAkt2Direkt(selectedMode); }, 'Zurück');
+}
+
+// ---------- Gespräche ----------
+// Sprecher aus den Zitaten der Szene: höchstens drei, in der Reihenfolge ihres ersten Satzes.
+function gespraechPersonen(html) {
+  const out = [], seen = new Set();
+  for (const m of html.matchAll(/<span class="who">([^<]+)<\/span>/g)) {
+    const who = m[1].trim(), id = typeof SPRECHER !== 'undefined' ? SPRECHER[who] : null;
+    if (!id || seen.has(who)) continue;
+    seen.add(who); out.push({ who, id });
+    if (out.length === 3) break;
+  }
+  return out;
+}
+// Wer gerade spricht, steht hell im Bild, die anderen treten zurück.
+function markiereSprecher() {
+  const t = $('scenetext'); if (!t) return;
+  const qs = [...t.querySelectorAll('.quote')].filter(q => q.offsetParent !== null);
+  const last = qs.length ? qs[qs.length - 1].querySelector('.who') : null;
+  const who = last ? last.textContent.trim() : null;
+  document.querySelectorAll('.personen .person').forEach(p => p.classList.toggle('aktiv', p.dataset.who === who));
+}
+
+// Statt „Mehr erfahren“ fragt Kari nach, wie man im Gespräch nachfragt (Entwickler, 21.12.2026).
+const NACHFRAGEN = ['„Und dann?“', '„Erzähl weiter.“', '„Was heißt das?“', '„Wie meinst du das?“', '„Und warum?“', '„Weiter.“'];
+function nachfrage(text) { let h = 0; for (const ch of String(text || '')) h = (h * 31 + ch.charCodeAt(0)) >>> 0; return NACHFRAGEN[h % NACHFRAGEN.length]; }
+// Der Rückweg heißt, was er ist: im Gespräch verabschiedet man sich, an einem Ort sieht man sich weiter um.
+function rueckwegText(ch, imGespraech) { return ch.text && ch.text !== 'Noch etwas anderes …' ? ch.text : (imGespraech ? 'Sich verabschieden' : 'Weiter umsehen'); }
+// Ausgang nach dem Ort: im Lager „Zurück ins Lager“, sonst „Zurück nach <Ort>“
+function ausgangText(sc) {
+  const k = String(sc.kicker || ''), ort = (k.split('·').map(x => x.trim()).find(x => x && !/^(AKT|TAG|ZWISCHENSPIEL)\b/i.test(x)) || '');
+  if (/LAGER|NACHT|MORGEN|FEUER/i.test(k)) return '‹ Zurück ins Lager';
+  if (!ort) return '‹ Zurück';
+  const schoen = ort === ort.toUpperCase() ? ort.charAt(0) + ort.slice(1).toLowerCase() : ort;
+  return '‹ Zurück nach ' + schoen.replace(/-(\w)/g, (m, c) => '-' + c.toUpperCase());
+}
+
+// Belohnungen und Preise als Marken: Moral, Vorräte, Überlebende … Relikte und Karten lassen sich antippen.
+function lohnMarken(meta) {
+  return String(meta).split(' · ').map(t => {
+    const rel = /Relikt\s+„([^“]+)“/.exec(t), kar = /Karte\s+„([^“]+)“/.exec(t);
+    if (rel) return `<span class="lohn l-relikt" role="button" tabindex="0" data-relikt="${rel[1]}" onclick="lohnInfo(event,this)">◆ ${rel[1]}</span>`;
+    if (kar) return `<span class="lohn l-karte" role="button" tabindex="0" data-karte="${kar[1]}" onclick="lohnInfo(event,this)">▭ ${kar[1]}</span>`;
+    const neg = /[−-]\s*\d/.test(t) && !/\+/.test(t);
+    if (t.length > 30) return `<span class="lohn-text">${t}</span>`;   // lange Beschreibungen bleiben Fließtext
+    return `<span class="lohn ${neg ? 'l-minus' : /\+/.test(t) ? 'l-plus' : ''}">${t}</span>`;
+  }).join('');
+}
+function lohnInfo(ev, el) {
+  ev.stopPropagation(); ev.preventDefault();
+  if (el.dataset.relikt) {
+    const r = Object.values(RELICS).find(x => x.name === el.dataset.relikt);
+    return openInfo(el.dataset.relikt, `<p>${r ? r.text : 'Ein Relikt.'}</p>`, 'Zurück', () => {});
+  }
+  const id = Object.keys(CARDS).find(k => CARDS[k].name === el.dataset.karte);
+  openInfo(el.dataset.karte, id ? `<div style="display:flex;justify-content:center">${cardHTML({ id, up: false }, 'lg')}</div>` : '<p>Eine Karte.</p>', 'Zurück', () => {});
 }

@@ -5,6 +5,11 @@ let SEL = null, HOVER = null, AUTO = false, AUTO_T = null, ENDING = false, DRAG 
 const isTouch = () => window.matchMedia && window.matchMedia('(hover: none)').matches;
 const ENEMY_X = n => n === 1 ? [72] : n === 2 ? [62, 83] : [56, 71, 86];
 const PLAYER_X = 26;
+// UX-1 (Bildrunde 21.12.): Die Füße stehen auf der Fußlinie. Jedes Kampfbild wird von unten her so vergrößert,
+// dass seine Bodenlinie (Anteil der Bildhöhe, wo der freie Boden beginnt) auf der Fußlinie liegt.
+const FUSS = 60;   // kompakte Karten (UX 21.12.) machen unten Platz
+const BODEN = { kampf_skjoldvik: .67 };
+function bodenScale(field) { const b = BODEN[field] || .64; return Math.min(1.35, Math.max(1, (1 - FUSS / 100) / (1 - b))); }
 
 // Effekte werden gesammelt und nach dem Neuzeichnen abgespielt (sonst löscht das Neuzeichnen sie sofort)
 let FXQ = [], ENEMYTURN = null;
@@ -83,9 +88,10 @@ function combatBg(mood) {
   const keys = [G.lastBg, G.lastStationBg].filter(Boolean).map(x => IMG_OK[x] ? x : (A2[x] || BG_ALIAS[x] || x)).concat(C.isBoss ? ['spiegelsee'] : [], ['kampf_schneefeld']);
   const k = keys.find(x => IMG_OK[x]);
   const far = k ? `<img class="bg-img bg-far" src="assets/szenen/${k}.jpg" alt=""><div class="combat-shade far"></div>` : bgSnowBattleSVG(mood);
-  if (IMG_OK[field]) return `<img class="bg-img" src="assets/szenen/${field}.jpg" alt=""><div class="combat-shade"></div>`;
+  const sk = `transform:scale(${bodenScale(field).toFixed(3)});transform-origin:50% 100%`;
+  if (IMG_OK[field]) return `<img class="bg-img" style="${sk}" src="assets/szenen/${field}.jpg" alt=""><div class="combat-shade"></div>`;
   // Noch nicht vorgeladen: das echte Kampffeld trotzdem versuchen; fehlt es, bleibt die Ersatzkulisse darunter sichtbar.
-  return far + `<img class="bg-img" src="assets/szenen/${field}.jpg" alt="" style="opacity:0;transition:opacity .25s" onload="IMG_OK['${field}']=true;this.style.opacity=1;this.nextElementSibling.style.opacity=1;[...this.parentNode.querySelectorAll('.bg-far,.combat-shade.far')].forEach(e=>e.remove())" onerror="this.nextElementSibling.remove();this.remove()"><div class="combat-shade" style="opacity:0"></div>`;
+  return far + `<img class="bg-img" src="assets/szenen/${field}.jpg" alt="" style="${sk};opacity:0;transition:opacity .25s" onload="IMG_OK['${field}']=true;this.style.opacity=1;this.nextElementSibling.style.opacity=1;[...this.parentNode.querySelectorAll('.bg-far,.combat-shade.far')].forEach(e=>e.remove())" onerror="this.nextElementSibling.remove();this.remove()"><div class="combat-shade" style="opacity:0"></div>`;
 }
 function bigShake() { if (typeof OPT !== 'undefined' && !OPT.fx) return; const st = stage(); st.classList.remove('shake-big'); void st.offsetWidth; st.classList.add('shake-big'); setTimeout(() => st.classList.remove('shake-big'), 450); }
 function keyFlash() { const f = document.createElement('div'); f.className = 'keyflash'; stage().appendChild(f); setTimeout(() => f.remove(), 700); }
@@ -95,6 +101,18 @@ function spawnPop(xPct, yPct, txt, cls) {
   stage().appendChild(d); setTimeout(() => d.remove(), 850);
 }
 
+// Kompakte Karte (wie Slay the Spire): In der Hand stehen nur Name, Bild, Farbe und die wichtigsten Zahlen.
+// Den vollen Text zeigt ein Tipp auf die Karte.
+function kurzwert(c) {
+  const w = [];
+  if (c.dmg) w.push(`<b class="k-atk">⚔ ${c.dmg}${c.hits > 1 ? '×' + c.hits : ''}</b>`);
+  if (c.block) w.push(`<b class="k-blk">⛨ ${c.block}</b>`);
+  if (c.stone) w.push(`<b class="k-stn">◆ ${c.stone}</b>`);
+  if (c.oath) w.push(`<b class="k-atk">+${c.oath} ⚔</b>`);
+  if (c.heat > 0) w.push(`<b class="k-heat">♨+${c.heat}</b>`);
+  if (c.draw) w.push(`<b>+${c.draw} ✋</b>`);
+  return w.slice(0, 2).join(' ') || `<i>${c.type}</i>`;
+}
 function cardHTML(inst, size, opts) {
   opts = opts || {};
   const c = cardDef(inst);
@@ -105,6 +123,7 @@ function cardHTML(inst, size, opts) {
     <div class="name">${c.name}${c.isUp ? '+' : ''}</div>
     <div class="art">${cardArt(c)}</div>
     <div class="type">${c.type === 'Ballast' ? 'Ballast' : c.type} · ${c.schwur ? 'Schwur' : c.wache ? 'Wache' : FACTION_LABEL[c.faction]}</div><div class="seal" title="${RARITY_LABEL[c.rarity] || 'Ballast'} · ${FACTION_LABEL[c.faction]}">${FACTION_RUNE[c.faction] || 'ᛁ'}</div>
+    <div class="kurz">${kurzwert(c)}</div>
     <div class="desc"><div>${kwMark(c.text(c))}</div></div>
     ${opts.prev ? `<div class="prevv">${opts.prev}</div>` : ''}
   </div>`;
@@ -198,7 +217,8 @@ function renderCombat() {
   const shownDef = shown ? cardDef(shown) : null;
   const xs = ENEMY_X(C.enemies.length);
   const fs = parseFloat(getComputedStyle(s).fontSize) || 14;
-  const cardW = 7.2 * fs * (window.innerHeight <= 520 ? 1.12 : 1), total = C.hand.length, safeW = s.clientWidth * 0.7;
+  const total = C.hand.length, kleineHand = total >= 6;
+  const cardW = 7.2 * fs * (window.innerHeight <= 520 ? 1.12 : 1) * (kleineHand ? .88 : 1), safeW = s.clientWidth * (kleineHand ? .8 : .7);
   let overlap = 0.6 * fs;
   if (total > 1 && total * cardW + (total - 1) * overlap > safeW) overlap = (safeW - total * cardW) / (total - 1);
   const pips = (n, max) => `<span class="pips">${Array.from({ length: max }, (_, i) => `<i class="pip ${i < n ? 'on' : ''}"></i>`).join('')}</span>`;
@@ -216,8 +236,9 @@ function renderCombat() {
       return `<div class="medal-wrap"><button class="medal ${canDuo(k) ? 'ready' : ''} ${fertig ? 'off' : ''}" onclick="duo('${k}')" aria-label="${cp.name}: ${cp.duo}">${portraitHTML(cp.portrait)}</button>
         <span class="medal-lbl">${fertig ? 'GETAN' : r >= RES_MAX ? 'BEREIT' : r + '/' + RES_MAX}</span></div>`; }).join('')}</div>
 
-    <div class="actor hero" style="left:${PLAYER_X}%;top:50%;width:11%;height:26%"><div class="spr ${FIG.kaelen === 'png' || FIG.kaelen === 'jpg' ? 'hat-bild' : ''}">${SPRITES.kaelen}${figurImg('kaelen')}</div><i class="ember"></i></div>
-    <div class="hpbox" style="left:${PLAYER_X}%;top:51%">
+    <div class="boden"></div>
+    <div class="actor hero" style="left:${PLAYER_X}%;top:${FUSS}%;width:11%;height:26%"><div class="spr ${FIG.kaelen === 'png' || FIG.kaelen === 'jpg' ? 'hat-bild' : ''}">${SPRITES.kaelen}${figurImg('kaelen')}</div><i class="ember"></i></div>
+    <div class="hpbox hero-hp" style="left:${PLAYER_X}%;top:${FUSS + 1}%">
       <div style="position:relative"><div class="pblock">${C.block}</div>
         <div class="bar"><div class="fillr" style="width:${Math.max(0, G.hp / maxHpEff() * 100)}%"></div><div class="lbl">${G.hp} / ${maxHpEff()}</div></div></div>
       <div class="tags">
@@ -240,9 +261,9 @@ function renderCombat() {
       const hits = shownDef && e.hp > 0 && shownDef.type === 'Angriff' && (shownDef.aoe || C.target === i);
       const pd = hits ? Math.min(e.hp, Math.max(0, previewDamage(shownDef, e) - e.block)) : 0;
       const big = e.sprite === 'bear';
-      return `<div class="actor enemy ${e.hp <= 0 ? 'dead' : ''} ${C.target === i && e.hp > 0 ? 'target' : ''}" data-enemy="${i}" style="left:${x}%;top:50%;width:${big ? 18 : 11}%;height:${big ? 29 : 26}%" onclick="enemyInfo(${i})"><div class="spr ${FIG[e.key] === 'png' || FIG[e.key] === 'jpg' ? 'hat-bild' : ''}">${SPRITES[e.sprite]}${figurImg(e.key)}</div></div>
+      return `<div class="actor enemy ${e.hp <= 0 ? 'dead' : ''} ${C.target === i && e.hp > 0 ? 'target' : ''}" data-enemy="${i}" style="left:${x}%;top:${FUSS}%;width:${big ? 18 : 11}%;height:${big ? 29 : 26}%" onclick="enemyInfo(${i})"><div class="spr ${FIG[e.key] === 'png' || FIG[e.key] === 'jpg' ? 'hat-bild' : ''}">${SPRITES[e.sprite]}${figurImg(e.key)}</div></div>
         ${e.hp > 0 ? `<div class="intent ${it.cls}" style="left:${x}%;top:15%" onclick="enemyInfo(${i})"><span class="ico">${it.cls === 'atk' ? '⚔' : it.cls === 'def' ? '⛨' : '◎'}</span> ${it.txt}</div>
-        <div class="hpbox" data-enemy="${i}" style="left:${x}%;top:51%" onclick="enemyInfo(${i})">
+        <div class="hpbox" data-enemy="${i}" style="left:${x}%;top:${FUSS + 1}%" onclick="enemyInfo(${i})">
           <div class="hpname"><span>${e.name}</span>${pd ? `<span style="color:var(--gold)">${pd >= e.hp ? 'tödlich' : '−' + pd}</span>` : ''}</div>
           <div class="bar"><div class="fillr" style="width:${e.hp / e.maxHp * 100}%"></div>${pd ? `<div class="prev" style="left:${(e.hp - pd) / e.maxHp * 100}%;width:${pd / e.maxHp * 100}%"></div>` : ''}<div class="lbl">${e.trait === 'unbesiegbar' ? 'zu viele' : e.hp + '/' + e.maxHp}</div></div>
           <div class="tags">${e.block ? chip('blk', 'blk', e.block, "explain('block')", 'Block ' + e.block) : ''}${e.vuln ? chip('vul', 'vul', e.vuln, "explain('verwundbar')", 'Verwundbar ' + e.vuln) : ''}${e.weak ? chip('weak', 'weak', e.weak, "explain('schwaeche')", 'Schwäche ' + e.weak) : ''}${e.frost ? chip('frost', 'frost', e.frost, "explain('frost')", 'Frost ' + e.frost) : ''}${e.mut ? chip('mut', 'mut', e.mut, "explain('mut')", 'Mut ' + e.mut) : ''}${e.trait ? chip('trait', 'trait', '', `toast('${(e.traitText || '').replace(/'/g, '’')}')`, { raub: 'Raub', wut: 'Wut', auge: 'Adlerauge' }[e.trait] || 'Eigenart') : ''}${e.phase2 ? chip('trait', 'trait', e.phase + '/2', "toast('Phase 2 beginnt bei halber Lebenskraft.')", 'Phase ' + e.phase + '/2') : ''}</div>
@@ -250,7 +271,7 @@ function renderCombat() {
     }).join('')}
 
     <div class="pilebar left"><button class="pile" onclick="openPile('draw')" aria-label="Nachziehstapel">Stapel<span class="n">${C.draw.length}</span></button><div class="orb">${C.energy}/${C.maxEnergy}</div></div>
-    <div class="hand" id="hand">${C.hand.map((inst, i) => {
+    <div class="hand ${kleineHand ? 'klein' : ''}" id="hand">${C.hand.map((inst, i) => {
       const c = cardDef(inst), ok = canPlay(i);
       const mid = (total - 1) / 2, off = i - mid, rot = off * Math.min(4, 20 / Math.max(4, total)), yd = Math.abs(off) * 3;
       const d = previewDamage(c, target), b = previewBlock(c);
@@ -263,7 +284,7 @@ function renderCombat() {
       <button class="pile" onclick="openPile('discard')" aria-label="Ablagestapel">Ablage<span class="n">${C.discard.length}</span></button></div></div>
     ${C.lern && !C.over ? lernLineHTML() : ''}
     ${SEL !== null && C.hand[SEL] ? kwNotesHTML(C.hand[SEL]) : ''}
-    ${!C.lern && C.hand.length && C.turn === 1 && !G.flags.dragHint && !C.discard.length && !C.exhaust.length ? '<div class="hint">Karten ziehen: Angriffe auf einen Gegner, alles andere nach oben</div>' : ''}`;
+    ${!C.lern && C.hand.length && C.turn === 1 && (G.flags.kampfNr || 0) <= 2 && !G.flags.dragHint && !C.discard.length && !C.exhaust.length ? '<div class="hint">Karten ziehen: Angriffe auf einen Gegner, alles andere nach oben</div>' : ''}`;
   startFx();
   bindDrag();
   if (COACH) coachRestore();

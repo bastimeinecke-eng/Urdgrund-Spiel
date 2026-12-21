@@ -3,7 +3,7 @@
 //         → [Verdandi 2] → Basalthöhle (drei Nächte) → Weg → Kliff (Boss, dann Ort mit Pins) → Lager der vier Völker
 //         → [Ylva 3] → Wurzelschrein (unmöglicher Kampf, Übergabe, Echo) → Akt-Ende.
 
-const MEHR = (kurz, lang) => `${kurz}<details class="more"><summary>Mehr erfahren</summary>${lang}</details>`;
+const MEHR = (kurz, lang) => `${kurz}<details class="more"><summary>${nachfrage(lang)}</summary>${lang}</details>`;
 const SZ = t => `<p class="regie">${t}</p>`;
 function a2Step(k) { return (G.a2 && G.a2[k]) || 0; }
 // Nächte, die ohne Marsch vergehen (Höhle, Lager): ein Tag und ein Tag Vorräte
