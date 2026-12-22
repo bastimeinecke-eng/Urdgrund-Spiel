@@ -6,11 +6,11 @@ Object.assign(SCENES, {
   kluft_hub: () => ({
     bg: 'kluft', portrait: G.flags.saved_bror ? 'bror' : 'astrid', kicker: `KLUFT-BRÜCKE · TAG ${G.day}`, title: 'Die Kluft-Brücke — Nach dem Gefecht',
     pins: daylightPins('kluft', [
-      G.flags.saved_bror ? { x: 13, y: 38, label: 'Brors Lager', action: () => go('kluft_bror') } : { x: 13, y: 46, label: 'Die Geröllhalde', action: () => go('kluft_geroell') },
-      { x: 30, y: 44, label: G.flags.rest_k ? 'Seilerhütte ✓' : 'Seilerhütte · Rasten', done: G.flags.rest_k, action: () => { if (G.flags.rest_k) return toast('Ihr habt hier schon gerastet.'); openRest({ heal: 18, upgrade: false, onDone: () => { G.flags.rest_k = true; renderScene(); } }); } },
-      { x: 43, y: 66, label: 'Die toten Späher', done: G.knowledge.hrimnir_befehl, action: () => go('kluft_spaeher') },
-      { x: 81, y: 42, label: 'Rune am Pfeiler', done: G.knowledge.zwergen_rune, action: () => go('kluft_rune') },
-      { x: 91, y: 66, label: G.flags.schlucht ? 'Eisschlucht ✓' : 'Abstieg in die Eisschlucht', done: G.flags.schlucht, action: () => go('kluft_schlucht') }
+      G.flags.saved_bror ? { x: 8, y: 72, label: 'Brors Lager', action: () => go('kluft_bror') } : { x: 8, y: 74, label: 'Die Geröllhalde', action: () => go('kluft_geroell') },
+      { x: 36, y: 84, label: G.flags.rest_k ? 'Seilerhütte ✓' : 'Seilerhütte · Rasten', done: G.flags.rest_k, action: () => { if (G.flags.rest_k) return toast('Ihr habt hier schon gerastet.'); openRest({ heal: 18, upgrade: false, onDone: () => { G.flags.rest_k = true; renderScene(); } }); } },
+      { x: 50, y: 80, label: 'Die toten Späher', done: G.knowledge.hrimnir_befehl, action: () => go('kluft_spaeher') },
+      { x: 32, y: 62, label: 'Rune am Pfeiler', done: G.knowledge.zwergen_rune, action: () => go('kluft_rune') },
+      { x: 90, y: 68, label: G.flags.schlucht ? 'Eisschlucht ✓' : 'Abstieg in die Eisschlucht', done: G.flags.schlucht, action: () => go('kluft_schlucht') }
     ]),
     html: `<p>Der Wind pfeift durch die Seile der Brücke. Die Karawane sammelt sich im Windschatten des Pfeilers, Verwundete werden verbunden. Die Späher sind tot oder geflohen – für den Moment seid ihr sicher.</p>${daylightLine('kluft')}`,
     choices: [{ text: 'Weiter nach Vindheimr', meta: 'Wegwahl auf der Karte', red: true, action: () => departOrWarn(2, () => startRoute(2), 'rest_k') }]
@@ -50,7 +50,7 @@ Object.assign(SCENES, {
       choices: [back(null, 'kluft_hub')] }; },
 
   kluft_schlucht: () => ({ bg: 'kluft', portrait: 'astrid', kicker: 'KLUFT-BRÜCKE · ABSTIEG', title: 'In die Eisschlucht',
-    html: `<p>Ein Pfad aus alten Eisenkrampen führt hinab in die Schlucht. Unten, im blauen Dämmer, liegt ein gefrorener Moschusochse – Fleisch für Tage. Aber von unten kommt auch ein Heulen.</p>`,
+    html: `<p>Ein Pfad aus alten Eisenkrampen führt hinab in die Schlucht. Unten, im blauen Dämmer, liegt ein gefrorenes Reifrind – Fleisch für Tage. Aber von unten kommt auch ein Heulen.</p>`,
     choices: [
       { text: 'Hinabsteigen', meta: 'Kampf · +4 Vorräte · Karte', red: true, disabled: G.flags.schlucht, action: () => startFight({ title: 'Frostwölfe in der Eisschlucht', enemies: ['frostwolf', 'frostwolf'],
         onWin: () => { G.flags.schlucht = true; G.supplies += 4; go('kluft_hub'); setNote('kluft', 'Ihr zieht den Ochsen in Stücken herauf. ' + EFF('+4 Tage Vorräte')); } }) },
@@ -61,13 +61,13 @@ Object.assign(SCENES, {
   vindheimr_hub: () => ({
     bg: 'vindheimr', portrait: 'odr', kicker: `VINDHEIMR · TAG ${G.day}`, title: 'Vindheimr — Das Ticken im Wind',
     pins: daylightPins('vindheimr', [
-      { x: 20, y: 36, label: 'Mittlere Mühle · Odd', done: G.companions.includes('odr'), action: () => go('vindheimr_odr') },
-      { x: 35, y: 58, label: G.flags.speicher ? 'Speicher ✓' : 'Mühlenspeicher', done: G.flags.speicher, action: () => { if (G.flags.speicher) return toast('Der Speicher ist leer.'); G.flags.speicher = true; G.supplies += 6; G.lastQ = 'Den Mühlenspeicher öffnen'; setNote('vind', 'Unter den Mahlsteinen liegt alte Gerste, sorgfältig in Wachstuch geschlagen. Jemand hat hier für einen Winter gespart, der nie kam. ' + EFF('+6 Tage Vorräte')); } },
-      { x: 55, y: 57, label: G.flags.rest_v ? 'Mühlenfeuer ✓' : 'Mühlenfeuer · Rasten', done: G.flags.rest_v, action: () => { if (G.flags.rest_v) return toast('Ihr habt hier schon gerastet.');
+      { x: 90, y: 55, label: 'Mittlere Mühle · Odd', done: G.companions.includes('odr'), action: () => go('vindheimr_odr') },
+      { x: 14, y: 78, label: G.flags.speicher ? 'Speicher ✓' : 'Mühlenspeicher', done: G.flags.speicher, action: () => { if (G.flags.speicher) return toast('Der Speicher ist leer.'); G.flags.speicher = true; G.supplies += 6; G.lastQ = 'Den Mühlenspeicher öffnen'; setNote('vind', 'Unter den Mahlsteinen liegt alte Gerste, sorgfältig in Wachstuch geschlagen. Jemand hat hier für einen Winter gespart, der nie kam. ' + EFF('+6 Tage Vorräte')); } },
+      { x: 40, y: 82, label: G.flags.rest_v ? 'Mühlenfeuer ✓' : 'Mühlenfeuer · Rasten', done: G.flags.rest_v, action: () => { if (G.flags.rest_v) return toast('Ihr habt hier schon gerastet.');
         openRest({ heal: 25, upgrade: G.companions.includes('odr'), onDone: () => { G.flags.rest_v = true; changeMorale(G.flags.saved_bror ? 10 : 6);
           G.lastQ = 'Am Mühlenfeuer'; setNote('vind', G.flags.saved_bror ? 'Bror versucht, eine Suppenschale mit zwei riesigen Fingern zu halten, ohne sie zu zerdrücken. Zum ersten Mal seit Skjoldvik lachen die Kinder.' : 'Astrid verteilt den letzten heißen Gerstenbrei. Für eine Nacht weicht die Schwere aus euren Knochen.'); } }); } },
-      { x: 74, y: 62, label: 'Friedhof der Müller', done: G.knowledge.quote_eins_von_vier && G.visited.friedhof, action: () => go('vindheimr_friedhof') },
-      { x: 85, y: 48, label: 'Uhrwerk-Werkstatt', done: G.flags.werkstatt, action: () => go('vindheimr_werkstatt') }
+      { x: 20, y: 46, label: 'Friedhof der Müller', done: G.knowledge.quote_eins_von_vier && G.visited.friedhof, action: () => go('vindheimr_friedhof') },
+      { x: 55, y: 70, label: 'Uhrwerk-Werkstatt', done: G.flags.werkstatt, action: () => go('vindheimr_werkstatt') }
     ]),
     html: `<p>Die eingefrorenen Flügel von <strong>Vindheimr</strong> ragen aus dem Nebel, sieben Mühlen auf einem Hügel. Einst mahlten sie Gerste für die Außen-Kuppeln der Nornen; jetzt drehen sie sich nur noch, wenn der Sturm sie zwingt. Aus der mittleren Mühle kommt ein feines, regelmäßiges Ticken.</p>${daylightLine('vindheimr')}`,
     choices: [{ text: 'Aufstieg zum Nebel-Kamm', meta: 'Wegwahl auf der Karte', red: true, action: () => departOrWarn(3, () => startRoute(3), 'rest_v') }]
@@ -113,7 +113,7 @@ Object.assign(SCENES, {
       html: `<p>Zwischen den Brising-Skeletten der Geister-Kuppeln sitzt der Fremde aus Hrafnvik, als hätte er gewartet.</p>${Q('Loki', 'Ich sagte doch: später. Jetzt ist später. Siehst du, wie pünktlich ich bin? Die Nornen nennen das Schicksal. Ich nenne es Kerbholz: Jemand schnitzt, und irgendwann ist das Holz voll.')}${Q('Loki', 'Die Asen haben mich mit den Därmen meines eigenen Sohnes gebunden, weil ich ihnen die Wahrheit gesagt habe. Seitdem bin ich billiger geworden. Aber nicht umsonst. Umsonst ist nur der Tod, und selbst der lässt sich hier oben sehr viel Zeit.')}`,
       choices: [
         { text: 'Mit Vorräten zahlen', meta: '−4 Tage Vorräte', action: () => { G.flags.loki_preis = 'vorraete'; G.supplies = Math.max(0, G.supplies - 4); renderScene(); } },
-        { text: 'Mit dir selbst zahlen', meta: 'Ballastkarte „Seidr-Schuld“ ins Deck', action: () => { G.flags.loki_preis = 'karte'; addBallast('seidr_schuld', 'Nebel-Kamm, Lokis Preis'); renderScene(); } } // [Story] Autoren prüfen: Fundort in der Chronik
+        { text: 'Mit dir selbst zahlen', meta: 'Ballastkarte „Lokis Fluch“ ins Deck', action: () => { G.flags.loki_preis = 'karte'; addBallast('seidr_schuld', 'Nebel-Kamm, Lokis Preis'); renderScene(); } } // [Story] Autoren prüfen: Fundort in der Chronik
       ] };
     return { bg: 'nebelkamm', portrait: 'astrid', kicker: `NEBEL-KAMM · TAG ${G.day}`, title: 'Die Geister-Kuppeln der Nornen',
       html: `<p>Hier oben ragen halb zerstörte Brising-Skelette aus dem Schnee: alte Außen-Siedlungen, die die Nornen selbst ausgeschlachtet haben. Plötzlich erwachen zwei vergessene Automaten mit summenden Linsen.</p>`,
@@ -123,11 +123,11 @@ Object.assign(SCENES, {
   nebelkamm_hub: () => ({
     bg: 'nebelkamm', portrait: 'astrid', kicker: `NEBEL-KAMM · TAG ${G.day}`, title: 'Nebel-Kamm — Zwischen den Geister-Kuppeln',
     pins: daylightPins('nebelkamm', [
-      { x: 23, y: 24, label: 'In der Geister-Kuppel', done: G.knowledge.geister_kuppeln, action: () => go('nebelkamm_kuppel') },
-      { x: 48, y: 32, label: G.flags.nadeln ? 'Brising-Nadeln ✓' : 'Die Brising-Nadeln', done: G.flags.nadeln, action: () => go('nebelkamm_nadeln') },
-      { x: 54, y: 66, label: G.flags.rest_n ? 'Windschatten ✓' : 'Windschatten · Rasten', done: G.flags.rest_n, action: () => { if (G.flags.rest_n) return toast('Ihr habt hier schon gerastet.'); openRest({ heal: 15, upgrade: G.companions.includes('odr'), onDone: () => { G.flags.rest_n = true; renderScene(); } }); } },
-      { x: 72, y: 82, label: 'Hrimnirs Feuerstelle', done: G.knowledge.hrimnir_spur, action: () => go('nebelkamm_feuer') },
-      { x: 90, y: 44, label: 'Am Nebelrand', done: G.flags.nebelrand, action: () => go('nebelkamm_rand') }
+      { x: 12, y: 40, label: 'In der Geister-Kuppel', done: G.knowledge.geister_kuppeln, action: () => go('nebelkamm_kuppel') },
+      { x: 50, y: 25, label: G.flags.nadeln ? 'Brising-Nadeln ✓' : 'Die Brising-Nadeln', done: G.flags.nadeln, action: () => go('nebelkamm_nadeln') },
+      { x: 40, y: 78, label: G.flags.rest_n ? 'Windschatten ✓' : 'Windschatten · Rasten', done: G.flags.rest_n, action: () => { if (G.flags.rest_n) return toast('Ihr habt hier schon gerastet.'); openRest({ heal: 15, upgrade: G.companions.includes('odr'), onDone: () => { G.flags.rest_n = true; renderScene(); } }); } },
+      { x: 58, y: 82, label: 'Hrimnirs Feuerstelle', done: G.knowledge.hrimnir_spur, action: () => go('nebelkamm_feuer') },
+      { x: 82, y: 70, label: 'Am Nebelrand', done: G.flags.nebelrand, action: () => go('nebelkamm_rand') }
     ]),
     html: `<p>Der Nebel-Kamm liegt neunhundert Meter über den Fjorden. Hier oben ist die Luft so dünn, dass die Kinder beim Laufen keuchen. Zwischen den Brising-Skeletten der aufgegebenen Kuppeln liegt Schnee, der nie taut. Und im Norden, zum Greifen nah, steht die weiße Wand.</p>${daylightLine('nebelkamm')}`,
     choices: [{ text: 'Weiter zum Spiegel-See', meta: 'Wegwahl auf der Karte', red: true, action: () => departOrWarn(4, () => startRoute(4), 'rest_n') }]
@@ -166,10 +166,10 @@ Object.assign(SCENES, {
   nida_hub: () => ({
     bg: 'nida', portrait: G.flags.andvari ? 'andvari' : 'keim', kicker: 'NIDAVELLIR · DIE TORHALLE', title: 'Nidavellir — Die ertrunkene Stadt',
     pins: [
-      { x: 15, y: 44, label: 'Halle der tausend Säulen', done: G.visited.nida_halle, action: () => go('nida_halle') },
-      { x: 40, y: 34, label: 'Runenarchiv · Dvalinsheim', done: G.knowledge.asen_auftrag, action: () => go('nida_archiv') },
-      { x: 59, y: 50, label: G.flags.esse ? 'Brokkrs Esse ✓' : 'Brokkrs Esse', done: G.flags.esse, action: () => go('nida_esse') },
-      { x: 86, y: 58, label: 'Das Schleusentor', done: G.flags.andvari, new: !G.visited.andvari, action: () => go('nida_andvari') }
+      { x: 12, y: 45, label: 'Halle der tausend Säulen', done: G.visited.nida_halle, action: () => go('nida_halle') },
+      { x: 58, y: 42, label: 'Runenarchiv · Dvalinsheim', done: G.knowledge.asen_auftrag, action: () => go('nida_archiv') },
+      { x: 92, y: 58, label: G.flags.esse ? 'Brokkrs Esse ✓' : 'Brokkrs Esse', done: G.flags.esse, action: () => go('nida_esse') },
+      { x: 72, y: 45, label: 'Das Schleusentor', done: G.flags.andvari, new: !G.visited.andvari, action: () => go('nida_andvari') }
     ],
     html: `<p>Die Stufen enden in einer Halle, so groß, dass das Licht deiner Fackel die Decke nicht erreicht. Säulen, dick wie Türme, verschwinden nach oben im Dunkel. Auf dem Boden steht schwarzes Wasser, knöcheltief, glatt wie ein Spiegel. Hier unten ist es warm.</p>
       <p>Dies war einmal die Torhalle von Nidavellir. Viertausend Zwerge lebten allein auf dieser Ebene. Unter dir liegen zwölf weitere.</p>`,
@@ -225,10 +225,10 @@ Object.assign(SCENES, {
   spiegelsee_hub: () => ({
     bg: 'spiegelsee', portrait: 'runa', kicker: `SPIEGEL-SEE · TAG ${G.day}`, title: 'Der Spiegel-See — Das eisige Becken der Nornen',
     pins: [
-      { x: 10, y: 40, label: 'Pilzkeller · Runa', done: G.visited.runa, action: () => go('spiegelsee_runa') },
-      { x: 88, y: 36, label: 'Nornen-Heilstube', done: G.visited.triage, action: () => go('spiegelsee_heilstube') },
-      { x: 40, y: 52, label: 'Die Eislöcher', done: G.visited.eisloch, action: () => go('spiegelsee_eisloch') },
-      { x: 59, y: 30, label: 'Herz-Kuppel · Verdandi', new: true, action: () => go('spiegelsee_verdandi') }
+      { x: 12, y: 80, label: 'Pilzkeller · Runa', done: G.visited.runa, action: () => go('spiegelsee_runa') },
+      { x: 32, y: 73, label: 'Nornen-Heilstube', done: G.visited.triage, action: () => go('spiegelsee_heilstube') },
+      { x: 45, y: 82, label: 'Die Eislöcher', done: G.visited.eisloch, action: () => go('spiegelsee_eisloch') },
+      { x: 61, y: 45, label: 'Herz-Kuppel · Verdandi', new: true, action: () => go('spiegelsee_verdandi') }
     ],
     html: `<p>Unter euch öffnet sich der Kessel des <strong>Spiegel-Sees</strong> – vierzig Meter unter seiner alten Uferlinie, vollständig zugefroren. An den Hängen sieht man noch die weiße Linie, wo einmal das heilige Wasser stand, und oben am Rand die leeren Gerippe der alten Kuppeln. Zwischen Eislöchern für Tiefenfische und Schächten zu den Pilzkellern erhebt sich die <strong>Herz-Kuppel</strong> aus Panzerglas und Brising. Rund zweitausend Nornen leben noch hier. Für fünfhundert ist Platz unter dem Glas.</p>`,
     choices: []
@@ -323,8 +323,8 @@ Object.assign(SCENES, {
     choices: [{ text: 'Neues Spiel', red: true, action: () => showTitle() }] }),
 
   ankunft: () => ({ bg: 'marsch', portrait: 'kaelen', kicker: `ANKUNFT · TAG ${G.day}`, title: `Ankunft: ${placeName(LEGS[G.arrival.i].to)}`,
-    html: `<p>${G.arrival.lines.join('<br>')}</p>`,
-    choices: [{ text: 'Weiter', red: true, action: () => { const to = LEGS[G.arrival.i].to; G.arrival = null; G.daylight = null; go(STATION_SCENE[to]); } }] }),
+    html: `<p>${G.arrival.lines.join('<br>')}</p>${G.ratGrollText || ratGrollZeile()}`,
+    choices: [{ text: 'Weiter', red: true, action: () => { const to = LEGS[G.arrival.i].to; G.arrival = null; G.ratGroll = null; G.ratGrollText = null; G.daylight = null; go(STATION_SCENE[to]); } }] }),
 
   // ==================== NACHTLAGER (Story-Ereignis jeder Etappe) ====================
   marsch3: () => legScene(2, { title: 'Brors Frage', portrait: G.flags.saved_bror ? 'bror' : 'kaelen',
@@ -394,8 +394,10 @@ function nightDone(weit) {
 
 // Totenliste am Akt-Ende: Stille, Namen, ein Bild (wie die Rast nach einer Schlacht in Banner Saga)
 function totenNamen(akt) {
+  const verhungert = (G.hungertote || []).filter(t => t.akt === akt).map(t => ({ name: t.name, was: t.was }));
   if (akt === 2) {
     const n = (G.a2tote || []).filter(t => t.name !== 'Kari');
+    n.push(...verhungert);
     const verloren = (G.chronik || []).filter(e => e.includes('class="vergessen"')).length;
     if (verloren) n.push({ name: `${verloren} Namen`, was: 'Im Nebel der Moore verloren. Ihre Zeilen in der Chronik sind ausgekratzt.' });
     if (G.a2 && G.a2.schreinStart && G.a2.schreinStart > G.survivors) n.push({ name: `${G.a2.schreinStart - G.survivors} an den Schlitten`, was: 'Am Wurzelschrein, als Hrimnirs Männer über die Schlitten herfielen.' });
@@ -405,12 +407,13 @@ function totenNamen(akt) {
   const n = [{ name: 'Torvald', was: 'Speerträger von Skjoldvik. Fiel am Tor, am ersten Tag.' }];
   if (G.flags.ragna_tot) n.push({ name: 'Dagny', was: 'Fiel an der Kluft-Brücke. Grauhuf zieht weiter.' });
   if (G.flags.zurueckgelassen) n.push({ name: `${G.flags.zurueckgelassen} Kranke`, was: 'Am Nebel-Kamm zurückgelassen. Niemand weiß, wie lange sie durchhielten.' });
+  n.push(...verhungert);
   return n;
 }
 function openTotenliste(akt) {
   akt = akt === 2 ? 2 : 1;
   G.flags['totenliste' + akt] = true; saveGame();
-  const namen = totenNamen(akt), ohne = akt === 1 ? ((G.log && G.log.dead) || 0) : 0, d = document.createElement('div');
+  const namen = totenNamen(akt), ohne = akt === 1 ? Math.max(0, ((G.log && G.log.dead) || 0) - (G.hungertote || []).length) : 0, d = document.createElement('div');
   d.className = 'totenliste' + (akt === 2 ? ' akt2' : ''); d.id = 'totenliste';
   d.innerHTML = `<img class="bg-img" src="assets/szenen/${akt === 2 ? 'key_wurzelschrein' : 'sp_ende'}.jpg" alt="" onerror="this.src='assets/szenen/sp_ende.jpg';this.onerror=null"><div class="tl-shade"></div>
     <div class="tl-body"><div class="tl-k">Akt ${akt === 2 ? 'II' : 'I'} · Die Toten</div>
@@ -419,4 +422,30 @@ function openTotenliste(akt) {
       <div class="tl-tap" style="animation-delay:${1.6 + namen.length * 1.1}s">Tippen zum Weitergehen</div></div>`;
   d.onclick = () => { d.classList.add('out'); setTimeout(() => d.remove(), 700); };
   stage().appendChild(d);
+}
+
+// Wer im Wegrat überstimmt wurde, meldet sich bei der Ankunft (Rat mit kleinen Folgen, 21.12.2026).
+// Jede Figur grollt mit eigener Stimme (Martin-1, Tolkien-2); je Figur zählt G.ratGrollN mit, die Zeilen wechseln.
+const RAT_GROLL = {
+  Jon: ['Ich sag nichts.', 'Mein Weg war es nicht. Ich nähe trotzdem, wer sich unterwegs aufgerissen hat.'],
+  Astrid: ['Gut. Dann hält eben jemand anders die Mauer, wenn es schiefgeht.', 'Vierzig Winter hat mich keiner gefragt. Jetzt fragt ihr und hört nicht zu.'],
+  Bror: ['Der Berg hätte gewartet. Ich auch.', 'Riesen vergessen nichts. Wir verzeihen nur schneller, als ihr denkt.'],
+  Odd: ['Wunderbar. Der Weg, auf dem nichts zu reparieren war.', 'Nächstes Mal baue ich eine Maschine, die abstimmt. Die verliert wenigstens würdevoll.'],
+  Runa: ['Ich hatte es ausgerechnet. Ihr habt es ausprobiert.', 'Verdandi hat mich wenigstens überstimmt, weil sie es besser wusste.'],
+  Andvari: ['Hrmpf.', 'Zwerge haben ein Wort für Leute, die nicht auf Zwerge hören. Es ist lang.'],
+  Dagny: ['Grauhuf hätte den anderen Weg genommen. Grauhuf ist klüger als ihr.', 'Die Kufen sagen nichts. Ich schon.'],
+  Leif: ['Torvald hätte auf mich gehört. Vielleicht.', 'Schon gut. Ich bin nur der mit dem Speerarm.'],
+  Ivar: ['Kalt war es. Ich sag es nur.', 'Inga hätte auf mich gehört. Na gut, nein.'],
+  Nils: ['Ich schreib auf, dass ich recht gehabt hätte.', 'Großvater sagt, man darf ruhig auf Kinder hören. Er sagt es leise.']
+};
+const RAT_GROLL_SONST = ['Wir sind da. Mit meinem Weg wären wir auch da. Nur anders müde.', 'Merkt euch, wer recht hatte. Ich merke es mir jedenfalls.'];
+function ratGrollZeile() {
+  const g = G.ratGroll; if (!g || typeof Q !== 'function') return '';
+  G.ratGrollN = G.ratGrollN || {};
+  const n = G.ratGrollN[g.wer] = (G.ratGrollN[g.wer] || 0) + 1;
+  const satz = (RAT_GROLL[g.wer] || RAT_GROLL_SONST)[(n - 1) % 2];
+  const vorher = G.morale; changeMorale(-1);
+  G.ratGroll = null;   // Zeile und Moral nur einmal, auch wenn die Ankunft neu gezeichnet wird
+  G.ratGrollText = Q(g.wer, satz) + (G.morale < vorher ? '<p class="hinweis">Moral −1</p>' : '');
+  return G.ratGrollText;
 }

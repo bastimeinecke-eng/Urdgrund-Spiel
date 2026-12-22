@@ -18,6 +18,8 @@ function topbarHTML(extra) {
     </div>
     <div class="loc">Tag ${G.day} · ${G.km} km</div>
     <div class="btns">${extra || ''}
+      ${handyKnopf('')}
+      <button class="btn small testknopf${testModus() ? ' an' : ''}" onclick="testUmschalten()" title="Testmodus: Kämpfe sofort gewinnen">${testModus() ? '⏩ Test an' : '⏩ Test'}</button>
       ${G.caravanActive ? '<button class="btn small" onclick="openMap()">Karte</button>' : ''}
       <button class="btn small" onclick="openDeck()">Deck ${G.deck.length}</button>
       <button class="btn small menubtn" id="helpbtn" onclick="openMenu()" aria-label="Menü und Hilfe">≡</button>
@@ -72,11 +74,17 @@ function fitTown() {
   // Pins (mit Schild darüber ~ 2.4em) sollen zwischen Topbar und Textfeld liegen
   const fs = parseFloat(getComputedStyle(s).fontSize) || 14, pad = (box.querySelector('.pinfig') ? 6.2 : 2.6) * fs;   // Figuren über den Pins brauchen mehr Kopfraum
   let t = (tb + pad + bottom - 8) / 2 - ((lo + hi) / 2) * h / 100;   // Mitte der Pins in die Mitte der freien Fläche
-  t = Math.max(t, tb + pad - lo * h / 100);   // oberster Pin samt Figur nie unter der Kopfleiste
   t = Math.min(0, Math.max(bottom - h, t));
+  // Oberster Pin samt Figur nie unter der Kopfleiste: lieber das Bild etwas nach unten rücken (oben bleibt dunkler Grund)
+  const need = tb + pad - lo * h / 100;
+  if (t < need) t = need;
   const l = (W - w) / 2;
   [layer, box].forEach(el => Object.assign(el.style, { left: l + 'px', top: t + 'px', width: w + 'px', height: h + 'px', right: 'auto', bottom: 'auto' }));
   box.style.transform = 'none';
+  // Nachmessen: ragt eine Marke (samt Figur) unter die Kopfleiste, das Bild um genau so viel tiefer setzen
+  const tbBottom = (s.querySelector('#topbar') || { getBoundingClientRect: () => ({ bottom: s.getBoundingClientRect().top }) }).getBoundingClientRect().bottom + 6;
+  const ober = Math.min(...[...box.querySelectorAll('.pin')].map(p => p.getBoundingClientRect().top));
+  if (isFinite(ober) && ober < tbBottom) { const d = tbBottom - ober; [layer, box].forEach(el => { el.style.top = (parseFloat(el.style.top) + d) + 'px'; }); }
 }
 window.addEventListener('resize', () => setTimeout(fitTown, 50));
 function renderScene() {
@@ -87,6 +95,8 @@ function renderScene() {
   // Antwort kurz – mehr Hintergrund nur auf Wunsch („Mehr erfahren“)
   const ansHtml = G.answer && G.answer.html.includes('<!--mehr-->') ? (([k, t]) => `${k}<details class="more"><summary>${nachfrage(t)}</summary>${t}</details>`)(G.answer.html.split('<!--mehr-->')) : (G.answer ? G.answer.html : '');
   const ans = G.answer && G.answer.scene === G.scene ? `<div class="answer"><div class="q">${esc(G.answer.q)}</div>${ansHtml}</div>` : '';
+  // Schon gelesener Text fällt weg (Entwickler, 21.12.2026): Kommt in einer Szene neuer Text dazu, zeigen wir nur den neuen.
+  if (!ans && sc.html && !sc.mapScene && !sc.prolog) sc.html = nurNeuerText(G.scene, sc.html);
   const pinFigur = l => { const m = /·\s*([A-ZÄÖÜ][\wäöüß]+)\s*$/.exec(String(l || '')); const id = m && typeof SPRECHER !== 'undefined' ? SPRECHER[m[1]] : null; return id ? `<img class="pinfig" src="assets/portraits/frei/${id}.webp" alt="" onerror="this.remove()">` : ''; };
   const pins = (sc.pins || []).map((p, i) => `<button class="pin ${p.done ? 'done' : ''} ${p.new ? 'new' : ''} ${p.cls || ''}" style="left:${p.x}%;top:${p.y}%" onclick="window._pin(${i})">${pinFigur(p.label)}${p.icon ? `<b>${p.icon}</b>` : ''}<span>${p.done && !p.icon ? '✓ ' : ''}${p.label}</span><i></i></button>`).join('');
   // Ortsbilder: beim ersten Betreten erst das Bild zeigen, dann den Text. Jederzeit „Bild ansehen“.
@@ -113,15 +123,18 @@ function renderScene() {
   // Gespräch wie in Banner Saga (Entwickler, 21.12.2026): Sprecher groß im Bild, A links, B rechts, C hinten in der Mitte.
   const personen = (town || sc.mapScene || sc.prolog) ? [] : gespraechPersonen((ans || '') + sc.html);
   s.classList.toggle('gespraech', personen.length > 0);
+  s.classList.toggle('etappe-rat', !!sc.etappeRat);
   ['p1', 'p2', 'p3'].forEach((c, k) => s.classList.toggle(c, personen.length === k + 1));
   // Ausgang immer oben rechts, benannt nach dem Ort (Entwickler, 21.12.2026)
   const ausgang = (sc.choices || []).find(c => c.kind === 'back');
+  // Geht es hier nicht mehr weiter (nur noch der Rückweg, Fragen erledigt), steht der Ausgang unten als Hauptknopf (Entwickler, 21.12.2026).
+  const ausgangUnten = !!ausgang && !ans && (sc.choices || []).every(c => c.kind === 'back' || (c.kind === 'ask' && c.done));
   window._ausgang = () => { G.answer = null; G.fragenListe = null; ausgang.action(); };
   // Zurück aus einer Antwort: gleich zur Fragenliste, ohne den Einstieg noch einmal zu erzählen
   const nurFragen = !ans && G.fragenListe === G.scene;
   const personenHTML = personen.length ? `<div class="personen">${personen.map((p, k) => `<div class="person ${['links', 'rechts', 'mitte'][k]}" data-who="${p.who}"><div class="bust">${figurFrei(p.id, ['links', 'rechts', 'mitte'][k])}</div></div>`).join('')}</div>` : '';
   const oldLayer = bgKey && !reveal ? s.querySelector(`.layer[data-bg="${bgKey}"]`) : null;
-  s.innerHTML = `<div class="layer ${reveal ? 'kb-pan' : ''}" data-bg="${bgKey}">${sc.bgHTML || (detail ? bgDetail(sc.bg, detail) : bgFor(sc.bg))}</div><canvas id="fx"></canvas>${personenHTML}${ausgang ? `<button class="btn ausgang" onclick="window._ausgang()">${ausgangText(sc)}</button>` : ''}${sc.prolog ? '' : topbarHTML()}${town ? `<div class="pinbox">${pins}</div>` : pins}
+  s.innerHTML = `<div class="layer ${reveal ? 'kb-pan' : ''}" data-bg="${bgKey}">${sc.bgHTML || (detail ? bgDetail(sc.bg, detail) : bgFor(sc.bg))}</div><canvas id="fx"></canvas>${personenHTML}${ausgang && !ausgangUnten ? `<button class="btn ausgang" onclick="window._ausgang()">${ausgangText(sc)}</button>` : ''}${sc.prolog ? '' : topbarHTML()}${town ? `<div class="pinbox">${pins}</div>` : pins}
     ${town || (!sc.prolog && !sc.mapScene && pic && IMG_OK[pic]) ? `<button class="btn small peekbtn" id="peekbtn" onclick="togglePeek()">Bild ansehen</button>` : ''}
     ${reveal ? `<div class="place-reveal" id="reveal" onclick="endReveal()"><div class="k">${sc.kicker || ''}</div><div class="t">${sc.title.split(' — ')[0]}</div>${sc.title.includes(' — ') ? `<div class="s">${sc.title.split(' — ')[1]}</div>` : ''}<div class="tap">Tippen zum Betreten</div></div>` : ''}
     <div class="scene-panel panel ${sc.pins ? 'town' : ''} ${sc.mapScene ? 'mapscene' : ''} ${sc.prolog ? 'prolog' : ''}">
@@ -143,6 +156,7 @@ function renderScene() {
     const meta = ch.meta ? String(ch.meta).split(' · ').filter(t => !/Akt\s*[IV]+|wirkt|später|liest .* vor|Kreuz-Wissen/i.test(t)).join(' · ') : '';
     b.innerHTML = `<span class="ct">${ch.text}</span>${ch.echo ? '<span class="echo" title="Diese Entscheidung wird nicht vergessen">⟲ hat Folgen</span>' : ''}${meta ? `<span class="meta">${lohnMarken(meta)}</span>` : ''}`;
     if (ch.meta && /Kreuz-Wissen/.test(ch.meta)) b.classList.add('wissen');
+    if (ch.cls) b.classList.add(...ch.cls.split(' ').filter(Boolean));
     if (ch.disabled) b.disabled = true;
     b.onclick = () => { if (ch.disabled) return; G.lastQ = ch.text; ch.action(); };
     // UX-13: „↻ wirkt nach“ erklärt sich beim ersten Auftauchen einmal selbst
@@ -156,6 +170,13 @@ function renderScene() {
     const istWissen = c => c.meta && /Kreuz-Wissen/.test(c.meta);
     const asks = sc.choices.filter(c => c.kind === 'ask' || (c.kind !== 'back' && istWissen(c)));   // Kreuz-Wissen wird wie eine Frage behandelt
     const backs = [];   // der Rückweg steht oben rechts
+    if (ausgangUnten) {
+      const f = document.createElement('div'); f.className = 'zone z-fuss';
+      f.insertAdjacentHTML('beforeend', '<span class="z-luecke"></span>');
+      const b = document.createElement('button'); b.className = 'btn choice red weiter ausgang-unten'; b.textContent = ausgangText(sc);
+      b.onclick = () => window._ausgang(); f.appendChild(b); box.appendChild(f);
+      return;
+    }
     // Nach einer Antwort: nur „Ich habe noch andere Fragen“ zurück zur Fragenliste
     if (ans && asks.length) {
       const f = document.createElement('div'); f.className = 'zone z-fuss';
@@ -232,6 +253,33 @@ function sceneTutorial(sc, town, reveal) {
 // ---------- Titel ----------
 function fsCan() { const d = document.documentElement; return !!(document.fullscreenEnabled || document.webkitFullscreenEnabled) && !!(d.requestFullscreen || d.webkitRequestFullscreen); }
 function fsOn() { return !!(document.fullscreenElement || document.webkitFullscreenElement); }
+// PC-Ansicht (#pc): Knopf zurück in den Handy-Simulator, in der Leiste und auf dem Titel.
+// Merkt sich pro Szene, welche Absätze schon zu sehen waren (kurze Prüfsummen im Spielstand).
+const _zuletzt = {};   // gleiche Szene, gleicher Text neu gezeichnet: dieselbe Ansicht wie vorher
+function nurNeuerText(key, html) {
+  if (!_zuletzt[key]) Object.keys(_zuletzt).forEach(k => delete _zuletzt[k]);   // neue Szene: alte Ansichten vergessen
+  if (_zuletzt[key] && _zuletzt[key][0] === html) return _zuletzt[key][1];
+  const r = nurNeuerText2(key, html); _zuletzt[key] = [html, r]; return r;
+}
+function nurNeuerText2(key, html) {
+  try {
+    const d = document.createElement('div'); d.innerHTML = html;
+    const bl = [...d.children];
+    const h = el => { let x = 0; const t = el.textContent.replace(/\s+/g, ' ').trim(); for (let i = 0; i < t.length; i++) x = (x * 31 + t.charCodeAt(i)) | 0; return (x >>> 0).toString(36); };
+    const alt = (G.gelesen || {})[key] || [];
+    const neu = bl.filter(el => !alt.includes(h(el)));
+    merkeGelesen(key, bl, h);
+    if (bl.length < 2 || !neu.length || neu.length === bl.length) return html;
+    return neu.map(el => el.outerHTML).join('');
+  } catch (e) { return html; }
+}
+function merkeGelesen(key, bl, h) {
+  if (!h || !bl.length) return;
+  G.gelesen = G.gelesen || {}; const a = G.gelesen[key] || (G.gelesen[key] = []);
+  bl.forEach(el => { const x = h(el); if (!a.includes(x)) a.push(x); });
+  if (a.length > 40) a.splice(0, a.length - 40);
+}
+function handyKnopf(cls) { let pc = false; try { pc = window.name !== 'urdgrund-handy' && !matchMedia('(any-pointer: coarse)').matches; } catch (e) {} return pc ? `<button class="btn small ${cls}" onclick="location.href='handy.html'" title="Zurück in die Handy-Ansicht">📱 Handy</button>` : ''; }
 function fsButton() { return fsCan() ? `<button class="btn small" onclick="toggleFs()">${fsOn() ? 'Fenster' : 'Vollbild'}</button>` : ''; }
 function toggleFs() {
   const d = document.documentElement;
@@ -243,6 +291,7 @@ function showTitle() {
   const s = stage();
   const save = loadSave();
   s.innerHTML = `<div class="layer title-bg">${bgFor('skjoldvik')}</div><div class="title-vignette"></div><canvas id="fx"></canvas>
+    ${handyKnopf('handytitel')}
     ${fsCan() ? `<button class="btn small fsbtn" onclick="toggleFs()">${fsOn() ? 'Fenster' : 'Vollbild'}</button>` : ''}
     <div class="title-box">
       <div class="title-rune">ᚢ ᚱ ᛞ</div>
@@ -258,7 +307,7 @@ function showTitle() {
           ${loadWinter() ? '<button class="btn" onclick="continueWinter()">Winterlauf fortsetzen</button>' : '<button class="btn" onclick="openWinterMenu()">Winterlauf</button>'}
           <button class="btn" onclick="openCardChronik()">Kartenchronik</button>
         </div>
-        <p class="note">Winterlauf: jedes Mal ein neuer Weg durch denselben Winter, ohne deine Saga zu berühren.</p>
+        <p class="note">Winterlauf: jedes Mal ein neuer Weg durch denselben Winter, ohne deine Geschichte zu berühren.</p>
       </details>
       <div class="title-ver">Version 1.0 · Akt I und II</div>
     </div>`;
@@ -271,27 +320,40 @@ function continueGame() { G = loadSave(); if (!G) return startNew(); if (G.scene
 // ---------- Kampf starten (Brücke zwischen Story und Kampf) ----------
 let FIGHT = null; // aktuelle Kampf-Konfiguration inkl. Rückrufen
 function startFight(cfg) {
+  // Vor dem Kampf: Wer steht an Karis Seite? (nur wenn es etwas zu wählen gibt, nie im Lernkampf und am Schrein)
+  const da = Object.keys(COMPANIONS).filter(k => G.companions.includes(k));
+  if (da.length > 1 && cfg.scripted !== 'schrein' && !cfg.isTraining && !cfg.lern && !testModus()) return heldWahl(cfg, da);
+  kampfBeginnen(cfg);
+}
+function heldWahl(cfg, da) {
+  overlay('ov-held', 'Wer geht an deiner Seite?', `<div class="heldwahl">${da.map(k => { const t = HELDEN_TATEN[k];
+    return `<button class="pick held-karte ${G.held === k ? 'zuletzt' : ''}" onclick="window._held('${k}')">
+      <img src="assets/portraits/${COMPANIONS[k].portrait}.jpg" alt=""><b>${COMPANIONS[k].name}</b><i>${t.art}</i><span class="tat">${t.name}</span><span>${t.text}</span></button>`; }).join('')}</div>
+    <p class="note">Die Tat kostet 1 Energie und geht einmal pro Zug.</p>`, [], true);
+  window._held = k => { G.held = k; closeOverlay('ov-held'); saveGame(); kampfBeginnen(cfg); };
+}
+function kampfBeginnen(cfg) {
   if (G && G.flags) G.flags.kampfNr = (G.flags.kampfNr || 0) + 1;   // Hinweise nur in den ersten Kämpfen
   FIGHT = cfg; G.log.fights += cfg.isTraining ? 0 : 1;
   combatStart({ title: cfg.title, enemies: cfg.enemies, isTraining: cfg.isTraining, isElite: cfg.isElite, isBoss: cfg.isBoss, hpBonus: cfg.hpBonus, hpEach: cfg.hpEach, scripted: cfg.scripted, gedaempft: cfg.gedaempft });
   C.hpStart = G.hp;
   if (cfg.lern && !G.tutOff) lernkampfSetup();
   renderCombat();
-  if (testModus()) setTimeout(testSieg, 400);
+  if (testModus()) setTimeout(testSieg, 0);
 }
 // Testmodus (nur für die Entwicklung, fällt später weg): Kämpfe werden sofort gewonnen.
 function testModus() { try { return localStorage.getItem('urdgrund_test') === '1'; } catch (e) { return false; } }
 function testSieg() { if (typeof C === 'undefined' || !C || C.over) return; C.enemies.forEach(e => { e.hp = 0; }); checkWin(); renderCombat(); }
 // UX-4: Geführter Lernkampf gegen Torvald. Feste Ziehreihenfolge, je Zug eine neue Sache:
-// Zug 1 Angriff und Block, Zug 2 Schuld, Zug 3 Hitze. Hinweise als Torvalds Sprechzeilen, ohne Fenster.
+// Zug 1 Angriff und Block, Zug 2 Speer, Zug 3 Hitze. Hinweise als Torvalds Sprechzeilen, ohne Fenster.
 function lernkampfSetup() {
   const all = C.hand.concat(C.draw), take = id => { const k = all.findIndex(c => c.id === id); return k < 0 ? null : all.splice(k, 1)[0]; };
   C.hand = ['speerhieb', 'speerhieb', 'speerhieb', 'schildwall', 'schildwall'].map(take).filter(Boolean);
   C.draw = all;
-  C.lern = true; G.tut = G.tut || {}; G.tut.kampf = G.tut.schuld = G.tut.hitze = G.tut.stapel = true; saveGame();
+  C.lern = true; G.tut = G.tut || {}; G.tut.kampf = G.tut.speer = G.tut.hitze = G.tut.stapel = true; saveGame();
 }
 // Zu Beginn von Zug 2 und 3 bekommt der Lernkampf eine feste Hand (UX-14): je Zug genau eine neue Sache.
-const LERN_HAND = { 2: ['blutschwur', 'saateid', 'schildwall', 'speerhieb', 'speerhieb'], 3: ['urdfunke', 'waermeblase', 'speerhieb', 'schildwall', 'schildwall'] };
+const LERN_HAND = { 2: ['torvalds_wurf', 'herausreissen', 'speerhieb', 'schildwall', 'speerhieb'], 3: ['urdfunke', 'waermeblase', 'speerhieb', 'schildwall', 'schildwall'] };
 function lernkampfHand() {
   if (!C || !C.lern || C.over || !LERN_HAND[C.turn]) return;
   const pool = C.hand.concat(C.draw, C.discard); C.hand = []; C.draw = []; C.discard = [];
@@ -315,6 +377,13 @@ function afterCombat() {
   if (cfg.isTraining) { C = null; return (cfg.onLose || cfg.onWin)(); }
   if (G.winter) { G.log.defeats++; C = null; G.winter.lost = true; saveGame(); return go('winter_ende'); }
   G.log.defeats++;
+  // Ein Satz, warum (Neuling-Test 21.12.2026): Duo ungenutzt oder schon wund in den Kampf gegangen
+  const grund = (() => {
+    const bereit = Object.keys(C.res || {}).filter(k => canDuo(k)).map(k => COMPANIONS[k].name);
+    if (bereit.length) return `${bereit[0]} war bereit und wurde nicht gerufen. Tippe auf das leuchtende Bild, wenn ein Gefährte bereit ist.`;
+    if (C.hpStart && C.hpStart < maxHpEff() * 0.5) return `Du bist mit nur ${C.hpStart} LP in den Kampf gegangen. Eine Rast oder Salbe vorher hilft.`;
+    return 'Achte auf die Absicht über dem Gegner: Bei einem großen Angriff lieber Block spielen.';
+  })();
   // Gnade bei wiederholter Niederlage: volle Rast-LP nicht, aber Gegner jedes Mal 10 % schwächer (bis −30 %)
   cfg.retries = (cfg.retries || 0) + 1;
   cfg.hpBonus = (cfg.hpBonusBase || (cfg.hpBonusBase = cfg.hpBonus || 1)) * Math.max(0.7, 1 - 0.1 * cfg.retries);
@@ -323,7 +392,7 @@ function afterCombat() {
   changeMorale(-10);
   C = null; saveGame();
   if (G.survivors <= 0) return go('verblassen');
-  openInfo('Niedergeschlagen', `<p>Deine Gefährten ziehen dich aus dem Kampf. Die Karawane zahlt dafür. Auch die Gegner sind angeschlagen (−${Math.round((1 - Math.max(0.7, 1 - 0.1 * cfg.retries)) * 100)} % Lebenskraft).</p><p>${EFF(`LP auf ${G.hp}`)}${G.caravanActive ? EFF(`−${G.mode === 'story' ? 5 : 8} Überlebende`) : ''}${EFF('Moral −10')}</p>`,
+  openInfo('Niedergeschlagen', `<p class="hinweis">${grund}</p><p>Deine Gefährten ziehen dich aus dem Kampf. Die Karawane zahlt dafür. Auch die Gegner sind angeschlagen (−${Math.round((1 - Math.max(0.7, 1 - 0.1 * cfg.retries)) * 100)} % Lebenskraft).</p><p>${EFF(`LP auf ${G.hp}`)}${G.caravanActive ? EFF(`−${G.mode === 'story' ? 5 : 8} Überlebende`) : ''}${EFF('Moral −10')}</p>`,
     'Erneut versuchen', () => startFight(cfg));
 }
 
@@ -411,4 +480,11 @@ function lohnInfo(ev, el) {
   }
   const id = Object.keys(CARDS).find(k => CARDS[k].name === el.dataset.karte);
   openInfo(el.dataset.karte, id ? `<div style="display:flex;justify-content:center">${cardHTML({ id, up: false }, 'lg')}</div>` : '<p>Eine Karte.</p>', 'Zurück', () => {});
+}
+// Übergangsweise (Entwicklungsphase): Testmodus mit einem Tipp in der Kopfleiste; im Kampf gewinnt er sofort.
+function testUmschalten() {
+  try { localStorage.setItem('urdgrund_test', testModus() ? '0' : '1'); } catch (e) {}
+  toast(testModus() ? 'Testmodus an: Kämpfe sind sofort vorbei.' : 'Testmodus aus.');
+  if (testModus() && typeof C !== 'undefined' && C && !C.over) return testSieg();
+  if (typeof C !== 'undefined' && C && !C.over) renderCombat(); else if (G) renderScene();
 }

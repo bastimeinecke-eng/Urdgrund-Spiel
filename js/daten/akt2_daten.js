@@ -25,25 +25,25 @@ Object.assign(CARDS, {
   tranlampe: { name: 'Tranlampe', cost: 0, type: 'Fertigkeit', faction: 'kueste', rarity: 'common',
     heat: 1, block: 5, up: { block: 8 }, text: c => `Hitze +1. ${c.block} Block.`, fl: 'Robbenfett brennt schwarz und stinkt. Es brennt.' },
   kieloben: { name: 'Kieloben', cost: 2, type: 'Block', faction: 'kueste', rarity: 'uncommon',
-    block: 16, retain: true, up: { block: 21 }, text: c => `${c.block} Block. Bewahren.`, fl: 'Ein umgedrehtes Boot ist ein Dach. Ein Dach ist ein Schild.' },
+    block: 16, retain: true, up: { block: 21 }, text: c => `${c.block} Block. Behalten.`, fl: 'Ein umgedrehtes Boot ist ein Dach. Ein Dach ist ein Schild.' },
   sturmflut: { name: 'Sturmflut', cost: 2, type: 'Angriff', faction: 'kueste', rarity: 'rare', key: true, aoe: true,
     dmg: 6, hits: 3, weak: 1, weakAll: true, up: { dmg: 8 }, text: c => `${c.dmg} Schaden an alle Gegner, dreimal. Alle Gegner ${c.weak} Schwäche.`, fl: 'Die Küste hat lange gewartet.' },
 
   // ---------- Story-Karten aus Akt II ----------
   harz_siegel: { name: 'Harz-Siegel', cost: 1, type: 'Fertigkeit', faction: 'reise', rarity: 'story', retain: true,
-    heat: -3, block: 8, heal: 3, up: { block: 12 }, text: c => `Hitze −3. ${c.block} Block. Heile ${c.heal} LP. Bewahren.`, fl: 'Runa: „Das Harz kühlt ihn. Der Baum wusste, was er tut.“' },
+    heat: -3, block: 8, heal: 3, up: { block: 12 }, text: c => `Hitze −3. ${c.block} Block. Heile ${c.heal} LP. Behalten.`, fl: 'Runa: „Das Harz kühlt ihn. Der Baum wusste, was er tut.“' },
   zweite_rechnung: { name: 'Zweite Rechnung', cost: 1, type: 'Fertigkeit', faction: 'reise', rarity: 'story', exhaust: true,
     draw: 3, heat: -1, up: { cost: 0 }, text: c => `Ziehe ${c.draw}. Hitze −1. Einmalig.`, fl: 'Odd und Runa, zum ersten Mal an einem Tisch.' },
   halfdans_leder: { name: 'Jons Leder', cost: 0, type: 'Fertigkeit', faction: 'reise', rarity: 'story', exhaust: true,
     block: 6, draw: 1, up: { block: 9 }, text: c => `${c.block} Block. Ziehe ${c.draw}. Einmalig.`, fl: 'Das Moor kann die Chronik fressen. Sein Leder nicht.' },
-  hallvards_pfand: { name: 'Hallvards Pfand', cost: 1, type: 'Angriff', faction: 'reise', rarity: 'story', schwur: true,
-    dmg: 12, debt: 2, up: { dmg: 16 }, text: c => `${c.dmg} Schaden. Schuld +${c.debt}.`, fl: 'Pfand für den Saat-Eid. Er kam nie zurück.' },
+  hallvards_pfand: { name: 'Hallvards Pfand', cost: 1, type: 'Angriff', faction: 'reise', rarity: 'story', speer: true, wurf: true,
+    dmg: 13, up: { dmg: 17 }, text: c => `${c.dmg} Schaden. Werfen.`, fl: 'Pfand für den Saat-Eid. Er kam nie zurück.' },
 
   // ---------- Ballast ----------
   brandnarbe: { name: 'Brandnarbe', cost: null, type: 'Ballast', faction: 'reise', rarity: 'ballast', unplayable: true,
     endInHand: 1, text: () => `Nicht spielbar. Am Zugende auf der Hand: 1 Schaden.`, fl: 'Die Haut über dem Keim heilt nicht mehr.' },
   namenlos: { name: 'Namenlos', cost: 1, type: 'Ballast', faction: 'reise', rarity: 'ballast', ethereal: true,
-    text: () => `Bewirkt nichts. Flüchtig.`, fl: 'Wer war das noch?' },
+    text: () => `Bewirkt nichts. Verfällt.`, fl: 'Wer war das noch?' },
 
   // ---------- Der Wurzelschrein (nur im Finale) ----------
   dazwischenwerfen: { name: 'Dazwischenwerfen', cost: 0, type: 'Fertigkeit', faction: 'reise', rarity: 'story', special: 'dazwischen',
@@ -56,12 +56,12 @@ FACTION_LABEL.kueste = 'Küste';
 // ==================== Relikte ====================
 Object.assign(RELICS, {
   runas_rechenstab: { name: 'Runas Rechenstab', tier: 'start', story: true, text: 'Du überhitzt erst bei Hitze 6 statt bei 5.' },
-  hallvards_ring: { name: 'Hallvards Ring', tier: 'start', story: true, text: 'Jede Karte, die Schuld macht, gibt dir 3 Block.',
-    play: c => { if (c && c.debt) gainBlock(3); } },
+  hallvards_ring: { name: 'Hallvards Ring', tier: 'start', story: true, text: 'Jede Speer-Karte gibt dir 2 Block.',
+    play: c => { if (c && c.speer) gainBlock(2); } },
   thryms_hammer: { name: 'Ein Hammer, zu groß', tier: 'start', story: true, text: 'Zu groß für einen Menschen. Jemand wird ihn erkennen.' },
-  frejas_ruder: { name: 'Freyas Ruder', tier: 'start', story: true, text: 'Jeder Kampf beginnt mit 6 Block und Ruhe 1.',
+  frejas_ruder: { name: 'Freyas Ruder', tier: 'start', story: true, text: 'Jeder Kampf beginnt mit 6 Block und Abwehr 1.',
     turn: first => { if (first) C.block += 6; }, start: () => { C.ruhe += 1; } },
-  einherjar_gold: { name: 'Gold der Einherjar', tier: 'uncommon', text: 'Nach jedem Sieg: +1 Tag Vorräte.', win: () => { G.supplies += 1; } },
+  einherjar_gold: { name: 'Ringgold der Gruft', tier: 'uncommon', text: 'Nach jedem Sieg: +1 Tag Vorräte.', win: () => { G.supplies += 1; } },
   nebelstein: { name: 'Nebelstein', tier: 'uncommon', text: 'Gegner mit Heil-Absicht verlieren zu Kampfbeginn 10 % ihrer Lebenskraft.',
     start: () => C.enemies.forEach(e => { if (e.pattern.some(p => p.t === 'heal')) { e.hp = Math.max(1, Math.round(e.hp * 0.9)); } }) }
 });
@@ -70,20 +70,20 @@ Object.assign(RELICS, {
 Object.assign(ENEMIES, {
   messingwaechter: { name: 'Brising-Wächter', sprite: 'waechter', hp: 56,
     pattern: [{ t: 'atk', v: 12, n: 'Lampenblick', fa: 1 }, { t: 'blk', v: 12, n: 'Rohr schützen', vu: 1 }, { t: 'ember', v: 10, n: 'Dampfstoß (Hitze +1)' }] },
-  einherjar: { name: 'Asen-Einherjar', sprite: 'waechter', hp: 118, elite: true, trait: 'gold',
+  einherjar: { name: 'Ringwächter', sprite: 'waechter', hp: 118, elite: true, trait: 'gold',
     traitText: 'Gold: Er heilt sich an den Goldringen in der Mauer.',
     pattern: [{ t: 'atk', v: 16, n: 'Ewiger Hieb', w: 1 }, { t: 'atk', v: 9, hits: 2, n: 'Goldener Doppelschlag', vu: 1 }, { t: 'heal', v: 21, n: 'Am Gold genesen', blk: 10 }, { t: 'buff', v: 3, blk: 12, n: 'Schildgruß der Asen' }] },
   nebelgaenger: { name: 'Nebelgänger', sprite: 'raider', hp: 34, trait: 'namen',
     traitText: 'Namen: Er heilt sich mit den Namen der Verlorenen.',
     pattern: [{ t: 'atk', v: 9, n: 'Namenlos greifen', fa: 1 }, { t: 'heal', v: 35, n: 'Einen Namen trinken' }, { t: 'atk', v: 12, n: 'Kälte der Toten', fr: 1 }] },
-  kampfhund: { name: 'Egils Kampfhund', sprite: 'wolf', hp: 28,
+  kampfhund: { name: 'Kampfhund', sprite: 'wolf', hp: 28,
     pattern: [{ t: 'atk', v: 6, hits: 2, n: 'Schnappen' }, { t: 'atk', v: 9, n: 'Reißen', fr: 1 }] },
   hrimnirs_jaeger: { name: 'Hrimnirs Jäger', sprite: 'schuetze', hp: 38,
     pattern: [{ t: 'aim', v: 0, n: 'Fährte lesen' }, { t: 'atk', v: 11, n: 'Jagdbolzen', w: 1 }, { t: 'atk', v: 7, hits: 2, n: 'Hetzschuss' }] },
   messing_brille: { name: 'Brising-Brille', sprite: 'schuetze', hp: 40,
     pattern: [{ t: 'slice', v: 9, n: 'Taschengriff (stiehlt 1 Karte)' }, { t: 'blk', v: 9, n: 'Hinter die Brille' }, { t: 'atk', v: 12, n: 'Messerwurf', w: 1 }] },
   pluenderer_hauptmann: { name: 'Plünderer-Hauptmann', sprite: 'raider', hp: 96, trait: 'hammer',
-    traitText: 'Der Hammer: Der Riesenhammer ignoriert jeden Block, auch Stein-Block.',
+    traitText: 'Der Hammer: Der Riesenhammer ignoriert jeden Block, auch festen Block.',
     pattern: [{ t: 'atk', v: 12, n: 'Ringbrecher', w: 1 }, { t: 'blk', v: 14, n: 'Brillenwall' }, { t: 'pierce', v: 11, n: 'Riesenhammer (ignoriert Block)' }],
     phase2: { at: 0.5, mut: 0, text: 'Der Hauptmann reißt die Brille vom Gesicht und nimmt den Hammer in beide Hände.',
       pattern: [{ t: 'atk', v: 8, hits: 2, n: 'Kettenwirbel', vu: 1 }, { t: 'pierce', v: 10, n: 'Riesenhammer (ignoriert Block)' }, { t: 'buff', v: 2, blk: 12, n: 'Brüllen' }] } },
@@ -122,13 +122,13 @@ const A2_BG = {
 // ==================== Weltkarte: Orte von Akt II ====================
 if (typeof MAP_NODES !== 'undefined') (function () {
   const v = MAP_NODES.find(n => n.id === 'vigridr');
-  if (v) Object.assign(v, { name: 'Vigrid-Brücke', x: 718, y: 398, actOrder: 7, day: 'Tag 37', dist: '480 km', region: 'Niemandsland · Feld des Endes',
+  if (v) Object.assign(v, { name: 'Vigrid-Brücke', x: 718, y: 398, actOrder: 8, day: 'Tag 42', dist: '510 km', region: 'Niemandsland · Feld des Endes',
     dossierVisited: 'Das Feld, auf dem Ragnarök hätte stattfinden sollen. Verrostete Schwerter in Reihen, als hätte jemand die Schlacht aufgestellt und vergessen. Die Asen-Brücke über den gefrorenen Fluss ist in der Mitte eingestürzt.' });
   const add = [
-    { id: 'gletschertal', name: 'Gletschertal', x: 612, y: 310, actOrder: 6, day: 'Tag 33', dist: '430 km', region: 'Aquädukt der Nornen',
+    { id: 'gletschertal', name: 'Gletschertal', x: 612, y: 310, actOrder: 6, day: 'Tag 36', dist: '430 km', region: 'Aquädukt der Nornen',
       dossierVisited: 'Ein Brising-Aquädukt auf Basaltpfeilern quer über ein Gletschertal. Die Rohre tragen Wärme zu Kammer neun, fünfhundert Menschen hängen daran.',
       dossierUnknown: 'Ein Tal mit einem summenden Brisingrohr darüber.' },
-    { id: 'asenwacht', name: 'Alte Asen-Wacht', x: 808, y: 352, actOrder: 8, day: 'Tag 42', dist: '510 km', region: 'Grenzfeste der Asen',
+    { id: 'asenwacht', name: 'Alte Asen-Wacht', x: 808, y: 352, actOrder: 7, day: 'Tag 37', dist: '460 km', region: 'Grenzfeste der Asen',
       dossierVisited: 'Eine Festung aus grauem Stein mit goldenen Ringen in den Mauern, halb im Eis. In der Geisel-Halle stehen die Namen der Pfänder, in der Saft-Kammer die Wahrheit über Ragnarök.',
       dossierUnknown: 'Eine Festung der Asen, älter als der Wurzelkrieg.' },
     { id: 'moore', name: 'Fensalir-Moore', x: 800, y: 505, actOrder: 9, day: 'Tag 44', dist: '570 km', region: 'Gefrorenes Moor',
@@ -161,14 +161,14 @@ if (typeof MAP_NODES !== 'undefined') (function () {
 })();
 
 // ==================== Etappen von Akt II ====================
-// Tag 33 → 62, ca. 350 km. Index 5–12 schließt an Akt I an (G.station = Index + 1).
+// Tag 33 → 62, ca. 350 km. Tage nach Drehbuch (Tolkien-2, 21.12.2026): Gletschertal 36, Asen-Wacht 37, Vigrid 42, Moore 44–47, Höhle 48, Kliff 52, Senke 57, Schrein 61. Index 5–12 schließt an Akt I an (G.station = Index + 1).
 if (typeof LEGS !== 'undefined') LEGS.push(
   { from: 'spiegelsee', to: 'gletschertal', days: 4, km: 50, scene: 'a2_nacht1' },
   { from: 'gletschertal', to: 'asenwacht', days: 1, km: 30, scene: 'a2_nacht3' },
-  { from: 'asenwacht', to: 'vigridr', days: 1, km: 40, scene: 'a2_nacht2' },
-  { from: 'vigridr', to: 'moore', days: 2, km: 60, scene: 'a2_nacht4' },
+  { from: 'asenwacht', to: 'vigridr', days: 3, km: 40, scene: 'a2_nacht2' },
+  { from: 'vigridr', to: 'moore', days: 3, km: 60, scene: 'a2_nacht4' },
   { from: 'moore', to: 'hoehle', days: 1, km: 30, scene: null },
-  { from: 'hoehle', to: 'kliff', days: 4, km: 60, scene: 'a2_nacht5' },
+  { from: 'hoehle', to: 'kliff', days: 1, km: 60, scene: 'a2_nacht5' },
   { from: 'kliff', to: 'senke', days: 1, km: 40, scene: null },
   { from: 'senke', to: 'wurzelschrein', days: 1, km: 30, scene: null }
 );
@@ -176,23 +176,23 @@ if (typeof LEGS !== 'undefined') LEGS.push(
 // Wege zwischen den Stationen (je zwei, wie in Akt I)
 if (typeof ROUTES !== 'undefined') {
 ROUTES[5] = [
-  { name: 'Kraterabstieg', days: 4, text: 'Steil hinunter, an Verdandis letzten Wachen vorbei.', nodes: [{ t: 'kampf', id: 'a2_restwache' }, { t: '?' }] },
-  { name: 'Schmelzwasser-Rinne', days: 5, text: 'Ein Tag mehr in einer Rinne, in der warmes Wasser aus dem Krater läuft.', nodes: [{ t: 'ereignis', id: 'a2_rinne' }, { t: 'haendler', id: 'a2_ueberlaeufer' }] }
+  { name: 'Wächtertreppe', days: 4, text: 'Steil hinunter vom Hochland, an Verdandis letzten Wachen vorbei.', nodes: [{ t: 'kampf', id: 'a2_restwache' }, { t: '?' }] },
+  { name: 'Schmelzrinne', days: 4, text: 'Länger, in einer Rinne, in der warmes Wasser aus dem Krater läuft.', nodes: [{ t: 'ereignis', id: 'a2_rinne' }, { t: 'haendler', id: 'a2_ueberlaeufer' }] }
 ];
 ROUTES[6] = [
-  { name: 'Rohrtrasse', days: 4, text: 'Am Aquädukt entlang. Warm, aber Hrimnirs Jäger kennen den Weg auch.', nodes: [{ t: 'kampf', id: 'a2_jaeger' }, { t: '?' }] },
-  { name: 'Pfahlwald', days: 3, text: 'Am Rohr entlang zu den Pfählen vor der Asen-Wacht. Es klirrt, wenn der Wind geht.', nodes: [{ t: '?' }, { t: 'kampf', id: 'a2_nebelvorhut' }] }
+  { name: 'Rohrweg', days: 1, text: 'Am Aquädukt entlang. Warm, aber Hrimnirs Jäger kennen den Weg auch.', nodes: [{ t: 'kampf', id: 'a2_jaeger' }, { t: '?' }] },
+  { name: 'Pfahlwald', days: 1, text: 'Am Rohr entlang zu den Pfählen vor der Asen-Wacht. Es klirrt, wenn der Wind geht.', nodes: [{ t: '?' }, { t: 'kampf', id: 'a2_nebelvorhut' }] }
 ];
 ROUTES[7] = [
   { name: 'Schwertreihen', days: 3, text: 'Quer über Vigrid, zwischen den verrosteten Reihen hindurch.', nodes: [{ t: 'ereignis', id: 'a2_schwerter' }, { t: '?' }] },
-  { name: 'Wolfsgrund', days: 5, text: 'Durch einen Talgrund voller Spuren. Ein Rudel zieht hier, größer als in Akt I.', nodes: [{ t: '?' }, { t: 'elite', id: 'a2_rudel' }] }
+  { name: 'Wolfsgrund', days: 4, text: 'Durch einen Talgrund voller Spuren. Ein Rudel zieht hier, größer als alle, die ihr kennt.', nodes: [{ t: '?' }, { t: 'elite', id: 'a2_rudel' }] }
 ];
 ROUTES[8] = [
-  { name: 'Bohlenweg', days: 2, text: 'Der alte Weg über Holzbohlen. Schnell, aber offen.', nodes: [{ t: 'kampf', id: 'a2_moorjaeger' }, { t: '?' }] },
+  { name: 'Bohlenweg', days: 3, text: 'Der alte Weg über Holzbohlen. Schnell, aber offen.', nodes: [{ t: 'kampf', id: 'a2_moorjaeger' }, { t: '?' }] },
   { name: 'Torfstiche', days: 3, text: 'Durch die alten Torfstiche. Langsam, aber dort sitzt jemand, der handelt.', nodes: [{ t: 'ereignis', id: 'a2_torf' }, { t: 'haendler', id: 'a2_torfhaendler' }] }
 ];
 ROUTES[10] = [
-  { name: 'Küstenpfad', days: 4, text: 'Hoch über dem Eismeer. Brising-Schlitten haben hier Spuren hinterlassen.', nodes: [{ t: '?' }, { t: 'kampf', id: 'a2_brillen' }] },
-  { name: 'Eismeer-Ufer', days: 5, text: 'Unten am Eis, ein Tag länger. Ein Wal liegt dort, sagen die Späher.', nodes: [{ t: 'ereignis', id: 'a2_wal' }, { t: 'rast', id: 'a2_bootshaus' }] }
+  { name: 'Küstenpfad', days: 1, text: 'Hoch über dem Eismeer. Brising-Schlitten haben hier Spuren hinterlassen.', nodes: [{ t: '?' }, { t: 'kampf', id: 'a2_brillen' }] },
+  { name: 'Walstrand', days: 1, text: 'Unten am Eis, länger. Ein Walgerippe liegt dort, sagen die Späher.', nodes: [{ t: 'ereignis', id: 'a2_wal' }, { t: 'rast', id: 'a2_bootshaus' }] }
 ];
 }

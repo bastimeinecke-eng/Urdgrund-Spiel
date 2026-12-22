@@ -335,3 +335,9 @@ button { font: inherit; color: inherit; }
 .fsbtn { position: absolute; top: .6em; right: .6em; z-index: 60; }
 
 .scene-panel .portrait { position: relative; }
+
+/* Kampf in drei Ebenen (Ferne, Mitte, Vorn), Mitte und Vorn auf weißem Papier: multiply lässt das Papier verschwinden */
+.kampf-fern { object-fit: cover; object-position: 50% 30%; }
+.kampf-ebene { position: absolute; left: 0; width: 100%; height: auto; mix-blend-mode: multiply; pointer-events: none; }
+.kampf-ebene.mitte { bottom: 10%; width: 92%; left: 4%; opacity: .95; }
+.kampf-ebene.vorn { bottom: -6%; width: 112%; left: -6%; }

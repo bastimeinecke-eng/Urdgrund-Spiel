@@ -13,11 +13,11 @@ const LEXIKON = {
   skjoldvik: { name: 'Skjoldvik', w: ['Skjoldvik'], kurz: 'Karis Heimatdorf, das letzte warme Tal der Welt.',
     lang: 'Ein Fischerdorf der Vanen am Fjord. Vierzig Jahre lang wärmte der Keim hier den Basalt, Gerste wuchs auf den Terrassen. Am ersten Tag des Spiels wird es überfallen.' },
   vanen: { name: 'Vanen', w: ['Vanen'], kurz: 'Karis Volk: Fischer und Bauern an den Fjorden.',
-    lang: 'Die Vanen hüteten den Keim und wurden darüber hart. Im Kampf stehen ihre Karten für Schwüre und Speere: stark, aber man zahlt später (Schuld).' },
+    lang: 'Die Vanen hüteten den Keim und wurden darüber hart. Im Kampf stehen ihre Karten für Schild und Speer: werfen, stecken lassen, herausreißen.' },
   nornen: { name: 'Nornen', w: ['Nornen', 'Norne'], kurz: 'Ein Volk von Rechnern und Uhrmachern am Spiegel-See. Sie entscheiden nach Zahlen, wer leben darf.',
     lang: 'Früher hüteten die Nornen Urds Brunnen unter dem Weltenbaum und sahen das Schicksal voraus. Seit der Baum verbrannt ist, sind sie blind und rechnen stattdessen. Heute leben rund zweitausend von ihnen am Spiegel-See, aber nur fünfhundert passen in die warme Herz-Kuppel: eins von vier. Im Kampf: Uhrwerk-Karten, Vorschau und Kontrolle.' },
   jotunn: { name: 'Jotunn', w: ['Jotunn', 'Riesen', 'Riese'], kurz: 'Riesen aus Stein. Sie knien an den Wurzeln des toten Baums und warten auf das Ende.',
-    lang: 'Die Jotunn stammen vom Urriesen Ymir ab, aus dessen Körper die Asen die Welt bauten. Sie hassen die Asen und misstrauen den Zwergen. Bror ist ein junger Jotunn. Im Kampf: Stein-Block, der nicht verfällt, aber zu viel Starre lässt dich versteinern.' },
+    lang: 'Die Jotunn stammen vom Urriesen Ymir ab, aus dessen Körper die Asen die Welt bauten. Sie hassen die Asen und misstrauen den Zwergen. Bror ist ein junger Jotunn. Im Kampf: fester Block, der nicht verfällt, aber zu viel Starre lässt dich versteinern.' },
   niflheim: { name: 'Niflheim', w: ['Niflheims', 'Niflheim'], kurz: 'Das große Bergbauvolk im Norden. Es verheizt die eigenen Städte, um seine Kinder zu wärmen.',
     lang: 'Mit rund neuntausend Menschen ist Niflheim das größte Volk. Kriegsherr Hrimnir überfällt Skjoldvik, weil seine Kessel nur noch einen Winter reichen. Sie sind keine Monster – nur verzweifelt.' },
   asen: { name: 'Asen', w: ['Asen'], kurz: 'Die alten Götter. Sie sind tot, aber ihre Taten wirken nach.',
@@ -105,9 +105,9 @@ const HANDBUCH = [
     <li><b>Block</b> fängt Schaden ab und verfällt am Ende der Runde. „−12 droht“ zeigt, was dich ohne Block trifft.</li>
     <li><b>Zug beenden:</b> Übrige Karten gehen auf die Ablage, du ziehst 5 neue. Ist der Stapel leer, wird die Ablage gemischt.</li></ul>
     <p><b>Besondere Werte</b> (antippen im Kampf zeigt sie auch):</p>
-    <ul><li><b>Schuld:</b> Schwur-Karten sind stark, aber zu Beginn deines nächsten Zuges verlierst du so viele LP. Block hilft nicht.</li>
+    <ul><li><b>Speer:</b> Geworfen bleibt er im Gegner stecken. Deine Angriffe auf ihn machen +5 Schaden, deine Block-Karten geben 2 weniger. Herausreißen zieht ihn heraus: +5 Schaden je Zug, den er steckte.</li>
     <li><b>Hitze:</b> Funke-Karten heizen auf. Ab 4 bist du <b>glühend</b>, dann werden manche stärker. Endet dein Zug bei 5 oder mehr, verbrennst du dich: −2 Max-LP bis zur Rast.</li>
-    <li><b>Stein-Block:</b> verfällt nicht. Aber Wache-Karten geben <b>Starre</b>, und bei Starre 4 bist du einen Zug lang versteinert.</li>
+    <li><b>Fester Block:</b> verfällt nicht. Aber viele Steinkarten geben <b>Starre</b>, und bei Starre 4 bist du einen Zug lang versteinert.</li>
     <li><b>Verwundbar:</b> Das Ziel nimmt 25 % mehr Schaden.</li>
     <li><b>Gefährten</b> (Medaillen links oben) laden sich durch passende Karten auf. Bei 3/3 antippen für ihr <b>Duo</b>, einen großen Moment. Jedes Duo gibt es einmal pro Kampf, also wähle den Zeitpunkt gut.</li></ul>
     <p><b>Niederlage:</b> Du darfst es nochmal versuchen, die Gegner werden etwas schwächer. Aber Menschen der Karawane sterben und die Moral sinkt.</p>` },
@@ -119,14 +119,15 @@ const HANDBUCH = [
     <li><b>Kranke:</b> Menschen mit Kälte-Sucht. Sie entstehen nachts in der Kälte.</li>
     <li><b>Moral:</b> Hoffnung. Unter 30 laufen Menschen davon. Totenwachen, Geschichten und gute Taten heben sie.</li></ul>
     <p><b>So heilst du Kari:</b></p>
-    <ul><li><b>Rast</b> an Rast-Orten (Schild „Rasten“ in Orten, ♨ auf der Karte): heilt LP, beendet die Auszehrung, senkt Kranke. Statt zu heilen kannst du auch eine Karte entfernen oder verbessern.</li>
+    <ul><li><b>Rast</b> an Rast-Orten (Schild „Rasten“ in Orten, ♨ auf der Karte): heilt LP, beendet die Auszehrung, senkt Kranke. Statt zu heilen kannst du auch eine Karte abgeben oder verbessern.</li>
+    <li><b>Schleifstein:</b> Wer nach einem Kampf keine Karte nimmt, bekommt einen. Drei Steine verbessern eine Karte deiner Wahl.</li>
     <li><b>Salbe</b> beim Händler: +12 LP für 2 Vorräte.</li>
     <li><b>Warme Quellen</b> und manche Ereignisse unterwegs.</li>
     <li>Nach dem Übungskampf mit Torvald bist du wieder ganz gesund.</li></ul>
     <p><b>Die Nacht:</b> Jede Etappe endet mit der Wärmeblase. Weit = alle warm, aber Kari verliert Max-LP (Auszehrung). Eng = Kari schont sich, aber neue Kranke.</p>
     <p><b>Tageslicht:</b> In Orten schaffst du zwei Besuche pro Tag. Ein weiterer Tag kostet 1 Tag Vorräte.</p>` },
   { id: 'karte', t: 'Karte & Wege', html: `
-    <p>Zwischen zwei Orten wählst du auf der Weltkarte einen von zwei Wegen. Jeder hat zwei Stationen und eine eigene Dauer in Tagen.</p>
+    <p>Zwischen zwei Orten wählst du auf der Weltkarte einen von zwei Wegen. Der schnelle Weg hat wenige Stationen, der lange mehr Beute und mehr Gefahr.</p>
     <ul><li><b>⚔ Kampf:</b> normale Gegner, Belohnung: Karte und Beute.</li>
     <li><b>☠ Elite:</b> schwerer Kampf, bessere Belohnung.</li>
     <li><b>✦ Ereignis:</b> eine Geschichte mit Entscheidung.</li>
@@ -137,6 +138,7 @@ const HANDBUCH = [
   { id: 'karten', t: 'Karten', html: `
     <ul><li><b>Farbstrich oben:</b> rot = Angriff, blau = Block, grün = Fertigkeit, grau = Ballast.</li>
     <li><b>Runensiegel unten rechts:</b> die Rune zeigt das Volk (ᚠ Vanen, ᚲ Funke, ᚦ Jotunn, ᛈ Nornen, ᛚ Loki, ᛞ Zwerge), das Material die Seltenheit (schwarz, rot, Gold).</li>
+    <li><b>Der Held an deiner Seite:</b> Vor jedem Kampf wählst du einen Gefährten. Er hat eine eigene Tat: einmal pro Zug, 1 Energie.</li>
     <li><b>Ballast</b> sind schlechte Karten (Hunger, Zweifel …), die dein Deck verstopfen. Entferne sie bei einer Rast oder beim Händler.</li>
     <li><b>Verbessern</b> (bei Rast mit Odd, an Ambossen) macht eine Karte stärker.</li>
     <li>Ein kleines Deck mit guten Karten ist oft stärker als ein großes.</li></ul>` },
@@ -247,13 +249,13 @@ const TUTORIAL = {
     { sel: '.intent', t: 'Was der Gegner vorhat', x: '<b>⚔ 10</b> heißt: Er greift nächsten Zug mit 10 an. Gegner antippen zeigt seine nächsten Züge.' },
     { sel: '.orb', t: 'Energie', x: '3 Energie pro Zug. Die Zahl oben links auf einer Karte ist ihr Preis.' },
     { sel: '#hand', t: 'Karten spielen', x: '<b>Angriffe</b> auf den Gegner ziehen, <b>alle anderen</b> nach oben. Oder: zweimal tippen. Block fängt Schaden ab, verfällt aber am Rundenende.' },
-    { sel: '.endturn', t: 'Zug beenden', x: 'Fertig? Zug beenden. Du ziehst 5 neue Karten. Hitze, Schuld und Stapel erklären sich, sobald sie wichtig werden.' }
+    { sel: '.endturn', t: 'Zug beenden', x: 'Fertig? Zug beenden. Du ziehst 5 neue Karten. Hitze, Speer und Stapel erklären sich, sobald sie wichtig werden.' }
   ],
   karawane: [
     { sel: '.stat.sup', t: 'Die Karawane', x: 'Ab jetzt führst du <b>120 Menschen</b> (<b>Leute</b>) nach Osten. <b>Vorräte</b> sind Essen in Tagen: Jeder Marschtag kostet 1, bei 0 hungern alle. Die anderen Werte erklären sich, sobald sie sich ändern.' }
   ],
   weg: [
-    { t: 'Die Weltkarte', x: 'Zwischen zwei Orten wählst du einen von <b>zwei Wegen</b>. Jeder hat zwei Stationen und kostet unterschiedlich viele Tage.' },
+    { t: 'Die Weltkarte', x: 'Zwischen zwei Orten wählst du einen von <b>zwei Wegen</b>. Der schnelle hat wenige Stationen, der lange mehr Beute und mehr Gefahr.' },
     { sel: '.pin.node', t: 'Stationen', x: '<b>⚔</b> Kampf · <b>☠</b> Elite (schwer, gute Beute) · <b>✦</b> Ereignis · <b>?</b> Unbekannt · <b>⚖</b> Händler · <b>♨</b> Rast.' },
     { sel: '#choices', t: 'Weg wählen', x: 'Hier siehst du für jeden Weg Tage und Stationen. Vergleiche die Tage mit deinen <b>Vorräten</b> oben.' }
   ],

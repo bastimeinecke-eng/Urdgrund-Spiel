@@ -21,6 +21,7 @@ function cardLocked(id) { return !!(G.winter && typeof metaLocked === 'function'
 function rewardPool() {
   return Object.keys(CARDS).filter(id => { const c = CARDS[id];
     if (['basis', 'ballast', 'story'].includes(c.rarity)) return false;
+    if (c.abStation != null && (G.station || 0) < c.abStation) return false;
     if (c.comp) return G.companions.includes(c.comp) && !cardLocked(id);
     return G.factions.includes(c.faction) && !cardLocked(id); });
 }
@@ -63,6 +64,14 @@ function rollLoot(kind) {
   }
   return loot;
 }
+// Keine Karte genommen: Schleifstein. Drei Steine verbessern eine Karte (Entwickler 21.12.2026: Überspringen soll sich lohnen).
+function schleifstein(done) {
+  G.schleif = (G.schleif || 0) + 1;
+  const kann = c => !c.up && CARDS[c.id].up;
+  if (G.schleif < 3 || !G.deck.some(kann)) { saveGame(); toast(`Schleifstein ${Math.min(3, G.schleif)}/3`); return done(); }
+  G.schleif -= 3;
+  pickCard('Drei Schleifsteine: Welche Karte wird besser?', kann, i => { G.deck[i].up = true; kartenEreignis(G.deck[i].id, 'up'); saveGame(); done(); }, true);
+}
 function openReward(kind, done, title) {
   if (kind === true) kind = 'elite'; if (!kind) kind = 'normal';
   if (kind === 'boss' && !openReward._relicDone) {
@@ -79,9 +88,9 @@ function openReward(kind, done, title) {
   const el = document.createElement('div'); el.className = 'reward-screen'; el.id = 'ov-reward';
   el.innerHTML = `<h2>${title || (kind === 'elite' ? 'ELITE BEZWUNGEN' : kind === 'boss' ? 'BOSS BEZWUNGEN' : 'SIEG')}</h2>
     ${loot.length ? `<div class="loot">${loot.map(l => `<span class="loot-item ${l.cls}" title="${l.text}"><b>${l.t}:</b> ${l.name}<i>${l.text}</i></span>`).join('')}</div>` : ''}
-    <div class="sub">Wähle eine Karte für dein Deck${G.tut && G.tut.belohnung || G.tutOff ? '' : '<span class="sub-help">Oder überspringen – ein schlankes Deck ist oft stärker. Seltenheit steht unter jeder Karte.</span>'}</div>
+    <div class="sub">Wähle eine Karte für dein Deck${G.tut && G.tut.belohnung || G.tutOff ? '' : '<span class="sub-help">Passt keine zu deinem Deck? Dann nimm den Schleifstein. Drei Steine verbessern eine Karte.</span>'}</div>
     <div class="reward-row">${picks.map(p => { const c = CARDS[p.id], r = c.rarity; return `<button class="pick reward-card r-${r} ${c.key ? 'is-key' : ''} ${p.rune ? 'is-rune' : ''}" data-id="${p.id}" data-rune="${p.rune ? 1 : ''}"><span class="halo"></span>${cardHTML({ id: p.id, up: false, rune: p.rune }, 'lg')}<span class="rlabel">${p.rune ? 'RUNENFASSUNG · ' : ''}${c.key ? 'SCHLÜSSELKARTE' : RL[r] || ''}</span></button>`; }).join('')}</div>
-    <button class="btn skip">Überspringen</button>`;
+    <button class="btn skip">Keine Karte · Schleifstein ${(G.schleif || 0) + 1}/3</button>`;
   stage().appendChild(el);
   if (picks.some(p => CARDS[p.id].rarity === 'rare')) { el.classList.add('has-rare'); setTimeout(() => sfx('chime'), 300); }
   let busy = false;
@@ -90,7 +99,7 @@ function openReward(kind, done, title) {
     const pk = picks.find(p => p.id === id);
     if (id) gainCard(id, false, { rune: pk && pk.rune });
     saveGame();
-    if (!id) { el.remove(); return done(); }
+    if (!id) { el.remove(); return schleifstein(done); }
     el.classList.add('chosen');
     const pc = el.querySelector(`[data-id="${id}"]`); pc.classList.add('pick-it');
     const sr = el.getBoundingClientRect(), r = pc.getBoundingClientRect();
@@ -127,14 +136,14 @@ function openRest(opt) {
     { text: `Heilen (+${healV} LP)`, red: true, action: () => { G.hp = Math.min(maxHpEff(), G.hp + healV); closeOverlay('ov-rest'); saveGame(); opt.onDone(); } },
     { text: G.companions.includes('odr') ? 'Karte verbessern (Odd hilft)' : 'Eine Karte verbessern', disabled: !G.deck.some(c => !c.up && CARDS[c.id].up), action: () => pickCard('Welche Karte verbesserst du?', c => !c.up && CARDS[c.id].up, i => { G.deck[i].up = true; kartenEreignis(G.deck[i].id, 'up'); closeOverlay('ov-rest'); saveGame(); opt.onDone(); }) }
   ];
-  if (hasBallast) btns.push({ text: 'Ballast verbrennen', action: () => pickCard('Welchen Ballast verbrennst du?', c => CARDS[c.id].type === 'Ballast', i => { const c = G.deck.splice(i, 1)[0]; kartenEreignis(c.id, 'weg'); closeOverlay('ov-rest'); saveGame(); opt.onDone(); }) });
+  btns.push({ text: 'Eine Karte abgeben', disabled: G.deck.length <= 5, action: () => pickCard('Welche Karte gibst du ab?', () => true, i => { const c = G.deck.splice(i, 1)[0]; if (c.mensch) addChronik(`Tag ${G.day}: Die Karawane lässt ${c.mensch} los.`); else kartenEreignis(c.id, 'weg'); closeOverlay('ov-rest'); saveGame(); opt.onDone(); }) });
   const restHelp = !(G.tut && G.tut.rast) && !G.tutOff; G.tut = G.tut || {}; G.tut.rast = true;
   overlay('ov-rest', 'Rast am Lagerfeuer', `<p>Eine Nacht an einem warmen Ort. ${EFF('Auszehrung endet')} ${EFF('Kranke −4')}</p>${nextBanter() || campfireLines().slice(0, 2).map(l => `<p class="campfire">${l}</p>`).join('')}<p>Wofür nutzt du die Rast?</p>
-    <p class="note">LP ${G.hp}/${maxHpEff()} · Deck ${G.deck.length} Karten${hasBallast ? ' · mit Ballast' : ''}</p>${restHelp ? '<p class="panel-help">Wähle <b>eins</b>: heilen, eine Karte verbessern oder Ballast verbrennen (macht dein Deck stärker).</p>' : ''}`, btns, true);
+    <p class="note">LP ${G.hp}/${maxHpEff()} · Deck ${G.deck.length} Karten${hasBallast ? ' · mit Ballast' : ''}</p>${restHelp ? '<p class="panel-help">Wähle <b>eins</b>: heilen, eine Karte verbessern oder eine abgeben (ein schlankes Deck ist stärker).</p>' : ''}`, btns, true);
 }
-function pickCard(title, filter, fn) {
+function pickCard(title, filter, fn, pflicht) {   // pflicht: nicht wegtippbar, sonst ginge es danach nicht weiter
   window._pc = i => { closeOverlay('ov-pick'); fn(i); };
-  overlay('ov-pick', title, `<div class="cardgrid">${G.deck.map((c, i) => filter(c) ? `<button class="pick" onclick="window._pc(${i})">${cardHTML(c, 'sm')}</button>` : '').join('')}</div>`, []);
+  overlay('ov-pick', title, `<div class="cardgrid">${G.deck.map((c, i) => filter(c) ? `<button class="pick" onclick="window._pc(${i})">${cardHTML(c, 'sm')}</button>` : '').join('')}</div>`,[], !!pflicht);
 }
 
 // ---------- Ansichten ----------
@@ -144,25 +153,25 @@ function openDeck(tab) {
   DECK_TAB = tab || 'Alle';
   const TYPES = ['Alle', 'Angriff', 'Block', 'Fertigkeit', 'Kraft', 'Ballast'];
   const groups = {};
-  G.deck.forEach(c => { const k = c.id + '|' + (c.up ? 1 : 0) + '|' + (c.rune ? 1 : 0); (groups[k] = groups[k] || { c, n: 0 }).n++; });
+  G.deck.forEach(c => { const k = c.id + '|' + (c.up ? 1 : 0) + '|' + (c.rune ? 1 : 0) + '|' + (c.mensch || ''); (groups[k] = groups[k] || { c, n: 0 }).n++; });
   const order = { Angriff: 0, Block: 1, Fertigkeit: 2, Kraft: 3, Ballast: 4 };
   const list = Object.values(groups).filter(g => DECK_TAB === 'Alle' || CARDS[g.c.id].type === DECK_TAB)
     .sort((a, b) => (order[CARDS[a.c.id].type] ?? 5) - (order[CARDS[b.c.id].type] ?? 5) || CARDS[a.c.id].cost - CARDS[b.c.id].cost || (CARDS[a.c.id].name > CARDS[b.c.id].name ? 1 : -1));
   const have = new Set(G.deck.map(c => CARDS[c.id].type));
-  const tabs = TYPES.filter(t => t === 'Alle' || have.has(t)).map(t => `<button class="btn small ${t === DECK_TAB ? 'red' : ''}" onclick="openDeck('${t}')">${t}</button>`).join('');
-  overlay('ov-deck', `Deck (${G.deck.length})`, `<div class="deck-tabs">${tabs}</div><div class="cardgrid deckgrid">${list.map(g => { const c = g.c, bal = CARDS[c.id].type === 'Ballast'; return `<button class="pick ${bal ? 'is-ballast' : ''}" onclick="zoomCard('${c.id}',${c.up ? 1 : 0},${c.rune ? 1 : 0})">${cardHTML(c, 'md')}${g.n > 1 ? `<span class="stackn">×${g.n}</span>` : ''}${bal ? '<span class="balnote">Bei Rast verbrennen</span>' : ''}</button>`; }).join('')}</div>
+  const tabs = TYPES.filter(t => t === 'Alle' || have.has(t)).map(t => `<button class="btn small ${t === DECK_TAB ? 'red' : ''}" onclick="openDeck('${t}')">${typName(t)}</button>`).join('');
+  overlay('ov-deck', `Deck (${G.deck.length})`, `<div class="deck-tabs">${tabs}</div><div class="cardgrid deckgrid">${list.map(g => { const c = g.c, bal = CARDS[c.id].type === 'Ballast'; return `<button class="pick ${bal ? 'is-ballast' : ''}" onclick="zoomCard('${c.id}',${c.up ? 1 : 0},${c.rune ? 1 : 0},'${c.mensch || ''}')">${cardHTML(c, 'md')}${g.n > 1 ? `<span class="stackn">×${g.n}</span>` : ''}${bal ? '<span class="balnote">Bei Rast verbrennen</span>' : ''}</button>`; }).join('')}</div>
     ${G.relics.length ? `<p class="t" style="color:var(--gold);margin:.6em 0 .2em">Relikte</p><div class="relic-list">${G.relics.map(r => `<span class="relic-chip"><b>${RELICS[r].name}</b> ${RELICS[r].text}</span>`).join('')}</div>` : ''}
     ${G.potions.length ? `<p class="t" style="color:var(--gold);margin:.6em 0 .2em">Tränke (${G.potions.length}/${POTION_SLOTS})</p><div class="relic-list">${G.potions.map(p => `<span class="relic-chip"><b>${POTIONS[p].icon} ${POTIONS[p].name}</b> ${POTIONS[p].text}</span>`).join('')}</div>` : ''}
     <details style="margin:.4em 0"><summary class="t" style="cursor:pointer;color:var(--gold)">Regeln & Begriffe</summary>${Object.values(KEYWORDS).map(t => `<p style="margin:.3em 0;font-size:.88em">${t}</p>`).join('')}
-      <p style="margin:.3em 0;font-size:.88em">Ballast: Kommt durch Hunger, Kälte-Sucht, Zweifel, Loki oder schwere Entscheidungen ins Deck. Bei einer Rast kannst du Ballast verbrennen, beim Händler jede Karte abgeben.</p>
+      <p style="margin:.3em 0;font-size:.88em">Ballast: Kommt durch Hunger, Kälte-Sucht, Zweifel, Loki oder schwere Entscheidungen ins Deck. Bei einer Rast oder beim Händler kannst du jede Karte abgeben.</p>
       <p style="margin:.3em 0;font-size:.88em">Boss-Wut: Ab Zug 6 legt ein Boss jeden Zug 3 Schaden nach.</p></details>`,
     [{ text: 'Laufstatistik', action: () => openStats() }, { text: 'Kartenchronik', action: () => openCardChronik() }]);
 }
-function zoomCard(id, up, rune) {
-  const c = cardDef({ id, up: !!up, rune: !!rune });
+function zoomCard(id, up, rune, mensch) {
+  const c = cardDef({ id, up: !!up, rune: !!rune, mensch });
   const kws = cardKeywords(c);
-  overlay('ov-zoom', c.name, `<div class="zoomwrap">${cardHTML({ id, up: !!up, rune: !!rune }, 'lg')}<div class="zoomtext">
-    ${c.fl ? `<p class="flavor">„${c.fl.replace(/^„|“$/g, '')}“</p>` : ''}${kws.map(k => `<p class="kwline">${KEYWORDS[k]}</p>`).join('')}
+  overlay('ov-zoom', c.name, `<div class="zoomwrap">${cardHTML({ id, up: !!up, rune: !!rune, mensch }, 'lg')}<div class="zoomtext">
+    ${c.fl ? `<p class="flavor">„${c.fl.replace(/^„|“$/g, '')}“</p>` : ''}${c.zitat ? `<p class="flavor zitat">„${c.zitat.text}“ <span class="wer">– ${c.zitat.wer}</span></p>` : ''}${c.herkunft ? `<p class="kwline herkunft"><b>Herkunft:</b> ${c.herkunft}</p>` : ''}${kws.map(k => `<p class="kwline">${KEYWORDS[k]}</p>`).join('')}
     ${CARDS[id].up && !up ? `<p class="kwline"><b>Verbessert:</b> ${cardDef({ id, up: true }).text(cardDef({ id, up: true }))}</p>` : ''}</div></div>`, []);
 }
 function openStats() {
@@ -198,7 +207,7 @@ function openMap() {
   const pins = known.map(n => { const cls = n.actOrder === st ? 'current' : n.actOrder < st ? 'visited' : 'next';
     return `<button class="mpin ${cls}" style="left:${n.x}px;top:${n.y}px" onclick="mapInfo('${n.id}')" aria-label="${n.name}"><i></i>${cls === 'visited' ? '' : `<span>${n.name}</span>`}</button>`; }).join('');
   const fog = `<svg class="mapfog" viewBox="0 0 1376 768"><defs><filter id="fogblur"><feGaussianBlur stdDeviation="38"/></filter><mask id="fogmask"><rect width="1376" height="768" fill="white"/><g filter="url(#fogblur)">${known.map(n => `<circle cx="${n.x}" cy="${n.y}" r="${n.actOrder > st ? 120 : 170}" fill="black"/>`).join('')}</g></mask></defs><rect width="1376" height="768" fill="rgba(236,228,210,.88)" mask="url(#fogmask)"/></svg>`;
-  overlay('ov-map', `Weltkarte · Tag ${G.day} · ${G.km} km von etwa 1.350`, `<div class="mapwrap"><div class="mapvp" id="mapvp"><div class="mapstage" id="mapstage"><img src="${MAP_IMAGE_SRC}" alt="Weltkarte von Urdgrund">${fog}<svg viewBox="0 0 1376 768">${paths}</svg>${pins}</div>
+  overlay('ov-map', `Weltkarte · Tag ${G.day} · ${G.km} km von etwa 1.350`, `<div class="mapwrap"><div class="mapvp" id="mapvp"><div class="mapstage" id="mapstage"><img src="${MAP_IMAGE_SRC}" alt="Weltkarte von Urdgrund">${fog}<svg viewBox="0 0 1376 768">${paths}</svg>${pins}</div><div class="mapnote">Gezeichnet in Skjoldvik. Das Nahe ist groß, das Ferne ein Gerücht.</div>
     <div class="mapctl"><button class="btn small" onclick="mapZoom(1.25)">+</button><button class="btn small" onclick="mapZoom(.8)">−</button><button class="btn small" onclick="mapCenter()">Zentrieren</button></div></div>
     <div class="mapside panel" id="mapside"></div></div>`, []);
   const ov = $('ov-map'); ov.querySelector('.panel').style.maxWidth = '70em'; ov.querySelector('.panel').style.height = '100%';

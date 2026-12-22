@@ -38,7 +38,7 @@ Object.assign(ROUTE_FIGHTS, {
   a2_restwache: { title: 'Verdandis letzte Wache', enemies: ['messingwaechter', 'sonde'], portrait: 'runa',
     html: () => `<p>Am Kraterrand stehen zwei Maschinen, die niemand zurückgerufen hat. Ein Brising-Wächter mit Lampen statt Augen und eine Faden-Sonde, die an drei Fäden über ihm hängt.</p>${G.flags.runa_trust ? Q('Runa', 'Die zählen noch. Sie wissen nicht, dass es nichts mehr zu zählen gibt.') : ''}` },
   a2_jaeger: { title: 'Hrimnirs Jäger', enemies: ['hrimnirs_jaeger', 'hrimnirs_jaeger'], portrait: 'astrid',
-    html: `<p>An der Rohrtrasse liegt Ruß im Schnee. Zwei Jäger aus Niflheim wärmen sich am Brising, die Armbrüste quer über den Knien. Sie haben auf euch gewartet.</p>${Q('Astrid', 'Jäger, keine Plünderer. Die zählen ihre Bolzen.')}` },
+    html: `<p>Am Rohrweg liegt Ruß im Schnee. Zwei Jäger aus Niflheim wärmen sich am Brising, die Armbrüste quer über den Knien. Sie haben auf euch gewartet.</p>${Q('Astrid', 'Jäger, keine Plünderer. Die zählen ihre Bolzen.')}` },
   a2_nebelvorhut: { title: 'Was zwischen den Pfählen geht', enemies: ['nebelgaenger', 'hrimnirs_jaeger'], portrait: 'halfdan',
     html: `<p>Zwischen den Pfählen vor der Asen-Wacht klirren Ketten, obwohl kein Wind geht. Eine Gestalt ohne Gesicht steht dort, und ein Jäger aus Niflheim, der sie nicht sieht und trotzdem vor ihr zurückweicht.</p>` },
   a2_moorjaeger: { title: 'Jäger am Bohlenweg', enemies: ['hrimnirs_jaeger', 'kampfhund'], portrait: 'astrid',
@@ -50,7 +50,7 @@ Object.assign(ROUTE_FIGHTS, {
 });
 
 Object.assign(EVENTS, {
-  a2_rinne: { run: () => ({ title: 'Die Schmelzwasser-Rinne', portrait: 'halfdan',
+  a2_rinne: { run: () => ({ title: 'Die Schmelzrinne', portrait: 'halfdan',
     html: `<p>Aus dem Krater läuft warmes Wasser in eine Rinne, die bis ins Tal hinunter nicht gefriert. An ihren Rändern wächst Moos. Grünes Moos. Die Kinder knien sich davor wie vor etwas Heiligem.</p>${Q('Jon', 'Es ist nur Moos. Aber ich habe es seit vierzig Jahren nicht gesehen.')}`,
     choices: [
       { text: 'Einen Tag an der Rinne bleiben', meta: 'Kranke −4 · Moral +4 · +1 Tag', action: () => { G.sick = Math.max(0, G.sick - 4); changeMorale(4); G.route.extra += 1; nodeDone(); } },
@@ -68,10 +68,10 @@ Object.assign(EVENTS, {
       { text: 'Torf auf die Schlitten laden', meta: 'Kranke −3 · −1 Tag Vorräte (Platz)', action: () => { G.sick = Math.max(0, G.sick - 3); G.supplies = Math.max(0, G.supplies - 1); nodeDone(); } },
       { text: 'Eine Nacht am Torffeuer', meta: 'Heile 12 LP', action: () => { heal12(); nodeDone(); } }
     ] }) },
-  a2_wal: { run: () => ({ title: 'Der Wal im Eis', portrait: 'astrid',
-    html: `<p>Ein Wal liegt im Eis, halb eingefroren, das Maul offen. Er ist nicht lange tot. Möwen gibt es keine mehr, die ihn fressen könnten. Nur ihr.</p>${Q('Astrid', 'Ein Wal reicht für einen Monat. Wenn wir ihn tragen können.')}`,
+  a2_wal: { run: () => ({ title: 'Das Walgerippe', portrait: 'astrid',
+    html: `<p>Ein Walgerippe ragt aus dem Eis, die Rippen hoch wie Masten. Zwischen den Knochen liegen Robben, dort ist es windstill. Sie sind fett und haben noch nie einen Menschen gesehen.</p>${Q('Jon', 'Mein Großvater hat den letzten lebenden gesehen. Seitdem keiner mehr.')}${Q('Astrid', 'Ein Gerippe voller Robben reicht für einen Monat. Wenn wir sie tragen können.')}`,
     choices: [
-      { text: 'Fleisch und Tran schneiden', meta: '+6 Tage Vorräte · +1 Tag', action: () => { G.supplies += 6; G.route.extra += 1; nodeDone(); } },
+      { text: 'Robben schlagen, Fleisch und Tran schneiden', meta: '+6 Tage Vorräte · +1 Tag', action: () => { G.supplies += 6; G.route.extra += 1; nodeDone(); } },
       { text: 'Nur Tran für die Lampen', meta: '+2 Tage Vorräte · Karte „Tranlampe“', action: () => { G.supplies += 2; gainCard('tranlampe', false, { where: 'Ereignis' }); nodeDone(); } }
     ] }) },
   // Unbekanntes in Akt II
@@ -259,7 +259,8 @@ Object.assign(SCENES, {
   }),
   a2_geiselhalle: () => { G.visited.a2_geisel = true; addKnowledge('torvald_bruder');
     return { bg: 'a2_geiselhalle', portrait: 'halfdan', kicker: 'ASEN-WACHT · GEISEL-HALLE', title: 'Die Geisel-Halle',
-      html: `${SZ('Die Wände sind voller Namen, jeder in eine kleine Nische gemeißelt. Darunter: das Volk, das Jahr, der Preis. Vanen. Zwerge. Jotunn. Niflheim. Alle.')}
+      html: `${SZ('Über dem Eingang steht eine Inschrift in Asen-Runen.')}${Q(G.companions.includes('runa') ? 'Runa' : 'Kari', '„Unsere Gäste werden gebeten, nicht abzureisen.“')}${G.companions.includes('odr') ? Q('Odd', 'Haben sie sich dran gehalten?') : ''}
+        ${SZ('Die Wände sind voller Namen, jeder in eine kleine Nische gemeißelt. Darunter: das Volk, das Jahr, der Preis. Vanen. Zwerge. Jotunn. Niflheim. Alle.')}
         ${Q('Jon', 'Sie haben nicht nur Gold genommen. Sie haben Kinder genommen. Als Pfand, damit die Völker zahlen.')}
         ${Q('Kari', 'Hallvard, Sohn des Ulf. Vanen. Pfand für den Saat-Eid.')}${SZ('Er hält inne.')}${Q('Kari', 'Torvald war Sohn des Ulf.')}
         ${Q('Astrid', MEHR('Er hatte einen Bruder. Älter. Er hat nie von ihm gesprochen.', 'Wir dachten, er sei im Wurzelkrieg gefallen. Torvald hat jedes Jahr am Tag der Saat ein Feuer gemacht und niemandem gesagt, für wen.'))}
@@ -297,12 +298,12 @@ Object.assign(SCENES, {
   a2_wachturm: () => {
     const ch = [];
     if (!G.flags.rest_aw) ch.push({ text: 'Oben rasten', meta: 'Rast', action: () => openRest({ heal: 18, upgrade: true, onDone: () => { G.flags.rest_aw = true; renderScene(); } }) });
-    if (!G.flags.a2_einherjar) ch.push({ text: 'In die Gruft unter dem Turm', meta: 'Elite: Asen-Einherjar · Relikt „Hallvards Ring“', red: true, action: () => startFight({ title: 'Die Einherjar', enemies: ['einherjar'], isElite: true, rewards: 'elite',
-      onWin: () => { G.flags.a2_einherjar = true; gainRelic('hallvards_ring'); addChronik(`Tag ${G.day} · Asen-Wacht: Die Einherjar unter dem Turm sind gefallen. Kari nimmt einen Geiselring.`); go('a2_wachturm'); } }) });
+    if (!G.flags.a2_einherjar) ch.push({ text: 'In die Gruft unter dem Turm', meta: 'Elite: Ringwächter · Relikt „Hallvards Ring“', red: true, action: () => startFight({ title: 'Der Ringwächter', enemies: ['einherjar'], isElite: true, rewards: 'elite',
+      onWin: () => { G.flags.a2_einherjar = true; gainRelic('hallvards_ring'); addChronik(`Tag ${G.day} · Asen-Wacht: Die Ringwächter unter dem Turm sind gefallen. Unter dem abgeplatzten Gold sitzt dieselbe Stempelmarke wie im Kern des Schildwächters am Spiegel-See. Kari nimmt einen Geiselring.`); go('a2_wachturm'); } }) });
     ch.push(back(null, 'a2_asenwacht'));
     return { bg: 'a2_wachturm', portrait: 'astrid', kicker: 'ASEN-WACHT · WACHTURM', title: 'Der Wachturm',
       html: `<p>Von oben sieht man weit. Im Osten steht die Nebelwand, weiß und gerade wie eine Mauer. Im Süden brennen Feuer, eins hinter dem anderen: Hrimnirs Lager.</p>
-        ${G.flags.a2_einherjar ? '<p>Unter dem Turm ist es jetzt still.</p>' : '<p>Unter dem Turm, in der Gruft, bewegt sich etwas, das aus Gold und Eis gemacht ist. Untote Wachen, die nie abgelöst wurden.</p>'}`,
+        ${G.flags.a2_einherjar ? '<p>Unter dem Turm ist es jetzt still.</p>' : '<p>Unter dem Turm, in der Gruft, bewegt sich etwas, das aus Gold und Eis gemacht ist. Automaten aus Brising und Gold, die seit vierzig Jahren Tote bewachen. Niemand hat sie abgelöst.</p>'}`,
       choices: ch };
   },
 
@@ -567,6 +568,7 @@ Object.assign(SCENES, {
         ${SZ('Hrimnir, leise, als würde etwas in ihm brechen:')}${Q('Hrimnir', 'Du warst meine Tochter, als ich keine mehr hatte.')}${Q('Ylva', 'Ich weiß. Darum tut es so weh.')}
         <p>Dann greifen Hrimnirs Männer an.</p>`,
       choices: [{ text: 'Der letzte Kampf', meta: 'Ein Kampf, den man nicht gewinnen kann', red: true, action: () => {
+        if (g === 'wagen' && !G.flags.a2_wagen_frei) { G.flags.a2_wagen_frei = true; G.survivors += 12; }   // Ylva hat die zwölf losgeschnitten
         G.a2.schreinStart = G.survivors;
         startFight({ title: 'Am Wurzelschrein', enemies: ['hrimnirs_garde', 'hrimnirs_garde'], rewards: 'none', scripted: 'schrein', onWin: () => a2Next('ws', 4) }); } }] });
     // Übergabe in vier Bildern (s 4–7), dann Echo (8)
@@ -644,7 +646,7 @@ function startAkt2Direkt(mode) {
   Object.assign(G, { day: 32, km: 380, station: 5, survivors: 78, sick: 4, morale: 55, supplies: 10, caravanActive: true, hp: 70, maxHp: 75, scene: 'a2_titel', tutOff: true });
   G.companions = ['astrid', 'bror', 'odr']; G.factions = ['vanen', 'funke', 'jotunn', 'nornen'];
   G.relics = ['torvalds_speer', 'schildbuckel', 'odrs_eule', 'brors_kiesel', 'gerstenkorn'];
-  ['speerwurf', 'glutstoss', 'basaltwache', 'steinhaut', 'uhrwerk', 'schwurhieb', 'bror_schulter', 'funkenschild'].forEach(id => CARDS[id] && G.deck.push({ id, up: false }));
+  ['speerwurf', 'glutstoss', 'basaltwache', 'steinhaut', 'uhrwerk', 'doppelstoss', 'bror_schulter', 'funkenschild'].forEach(id => CARDS[id] && G.deck.push({ id, up: false }));
   G.deck.find(c => c.id === 'speerhieb').up = true;
   Object.assign(G.flags, { ylva: 'verschont', ylva_ketill: 'misstrauisch', ylva_brief: 'ehrlich', runa_trust: true, kuppel: 'verschont', soren: 'gestaendnis', saved_bror: true,
     zurueckgelassen: 0, defection: 18, totenliste1: true, akt1_direkt: true });

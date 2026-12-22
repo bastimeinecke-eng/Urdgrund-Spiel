@@ -24,7 +24,7 @@ function cardGlyph(c) {
   if (c.faction === 'jotunn') return GLYPHS.stone;
   if (c.faction === 'nornen') return GLYPHS.gear;
   if (c.faction === 'loki') return GLYPHS.eye;
-  if (c.schwur && c.type !== 'Angriff') return GLYPHS.oath;
+  if (c.speer && c.type !== 'Angriff') return GLYPHS.oath;
   if (c.type === 'Angriff') return c.aoe ? GLYPHS.aoe : GLYPHS.attack;
   if (c.type === 'Block') return GLYPHS.block;
   return GLYPHS.skill;

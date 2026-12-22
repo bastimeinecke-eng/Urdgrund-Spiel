@@ -21,7 +21,7 @@ Object.assign(SCENES, {
   // ---------- 1 · Nach Skjoldvik: das Lager am Südhang ----------
   zs_ylva0: () => {
     const verschont = G.flags.ylva === 'verschont';
-    return { bg: 'skj_suedhang', img: 'zs_lager', portrait: 'ylva', kicker: 'ZWISCHENSPIEL · YLVA · NACHT 1', title: 'Der Bolzen',
+    return { bg: 'skj_suedhang', img: 'zs_egil', portrait: 'ylva', kicker: 'ZWISCHENSPIEL · YLVA · NACHT 1', title: 'Der Bolzen',
       html: ZS_INTRO('Währenddessen, am Südhang über dem brennenden Skjoldvik.') +
         (verschont
           ? `<p>Ylva wischt Ruß von der Armbrust, länger als nötig. Hinter ihr hockt Egil am Feuer, Hrimnirs ältester Hauptmann. Er hat ihr das Schießen beigebracht, als sie noch nicht über den Schaft sehen konnte.</p>

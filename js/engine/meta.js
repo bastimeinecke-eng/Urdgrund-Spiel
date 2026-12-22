@@ -7,6 +7,7 @@ function metaLoad() {
   if (META) return META;
   try { META = JSON.parse(localStorage.getItem(META_KEY) || 'null'); } catch (e) { META = null; }
   META = Object.assign({ runs: 0, wins: 0, maxStufe: 0, unlocked: [], seen: {}, best: 0 }, META || {});
+  META.unlocked = META.unlocked.map(id => ALTE_KARTEN[id] || id);
   return META;
 }
 function metaSave() { try { localStorage.setItem(META_KEY, JSON.stringify(META)); } catch (e) {} }
@@ -19,8 +20,8 @@ function fundort() {
 function metaSee(id, where) { const m = metaLoad(); if (!m.seen[id]) { m.seen[id] = where || fundort(); metaSave(); } }
 
 // Freischaltungen: im Winterlauf zuerst gesperrt, nach jedem Lauf werden neue frei
-const UNLOCK_ORDER = ['glutkern', 'lawine', 'blutgeld', 'r:hammerstiel', 'totenschuld', 'weltenbrand', 'berg_ohne_zeit', 'r:surts_glut',
-  'ewiger_eid', 'brennendes_herz', 'ymirs_knochen', 'r:gungnir_splitter', 'r:idunns_kern', 'r:helvegs_obolus', 'r:mimirs_auge'];
+const UNLOCK_ORDER = ['glutkern', 'lawine', 'offene_wunde', 'r:hammerstiel', 'letzter_stoss', 'weltenbrand', 'berg_ohne_zeit', 'r:surts_glut',
+  'torvalds_schule', 'brennendes_herz', 'ymirs_knochen', 'r:gungnir_splitter', 'r:idunns_kern', 'r:helvegs_obolus', 'r:mimirs_auge'];
 function metaLocked(id) { return UNLOCK_ORDER.includes(id) && !metaLoad().unlocked.includes(id); }
 function metaUnlockNext(n) {
   const m = metaLoad(), out = [];
@@ -61,7 +62,7 @@ const WINTER_FIGHTS = {
     { t: 'Aschewanderer', e: ['aschenwanderer', 'frostwolf'] }],
   mittel: [{ t: 'Kesselhunde', e: ['schuetze', 'hundemeister'] }, { t: 'Läuterer und Sonde', e: ['laeuterer', 'sonde'] }, { t: 'Ruß-Trupp', e: ['pluenderer', 'schuetze', 'fackel'], each: [0.8, 0.8, 0.8] },
     { t: 'Ertrunkene Wächter', e: ['schleusenwaechter', 'schmiedeautomat'] }, { t: 'Aschewanderer-Rotte', e: ['aschenwanderer', 'aschenwanderer', 'frostwolf'], each: [0.85, 0.85, 0.85] }],
-  elite: [{ t: 'Egil, Armbrust-Hauptmann', e: ['ketill'] }, { t: 'Das Rudel', e: ['leitwolf', 'frostwolf'] }, { t: 'Die Frost-Läuterin', e: ['laeuterin'] }, { t: 'Der Frost-Bär', e: ['baer'] }],
+  elite: [{ t: 'Egil, Waffenmeister', e: ['ketill'] }, { t: 'Das Rudel', e: ['leitwolf', 'frostwolf'] }, { t: 'Die Frost-Läuterin', e: ['laeuterin'] }, { t: 'Der Frost-Bär', e: ['baer'] }],
   boss: [{ t: 'Der Schildwächter vom Spiegel-See', e: ['schildwaechter', 'klingenautomat'] }]
 };
 const WINTER_TYPES = { kampf: { icon: '⚔', label: 'Kampf' }, elite: { icon: '☠', label: 'Elite' }, '?': { icon: '?', label: 'Unbekannt' }, haendler: { icon: '⚖', label: 'Händler' }, rast: { icon: '♨', label: 'Rast' }, boss: { icon: '♛', label: 'Boss' } };
@@ -146,9 +147,9 @@ Object.assign(SCENES, {
   winter_start: () => ({ bg: 'marsch', portrait: 'astrid', kicker: `WINTERLAUF${G.winter.stufe ? ' · STUFE ' + G.winter.stufe : ''}`, title: 'Wer geht mit dir?',
     html: `<p>Ein Winter, ein Weg, zwölf Etappen bis zum Schildwächter am Spiegel-See. Astrid geht immer mit. Wer kommt dazu? Mit dem Gefährten kommen seine Karten und sein Volk.</p>`,
     choices: [
-      { text: 'Bror, der junge Riese', meta: 'Stein und Wache · Jotunn-Karten · Brors Kiesel', red: true, action: () => winterBegin('bror') },
+      { text: 'Bror, der junge Riese', meta: 'Stein und Starre · Jotunn-Karten · Brors Kiesel', red: true, action: () => winterBegin('bror') },
       { text: 'Odd, der Räder-Schmied', meta: 'Weben und Ziehen · Nornen-Karten · Odds Eule', action: () => winterBegin('odr') },
-      { text: 'Niemand. Nur Astrid und ich.', meta: 'Schwur und Schuld · dafür ein zusätzliches Relikt', action: () => winterBegin(null) }
+      { text: 'Niemand. Nur Astrid und ich.', meta: 'Nur ihr zwei · dafür ein zusätzliches Relikt', action: () => winterBegin(null) }
     ] }),
   winter_karte: () => {
     const W = G.winter, opts = W.floors[W.floor];

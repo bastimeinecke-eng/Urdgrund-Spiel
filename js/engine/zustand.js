@@ -17,6 +17,10 @@ function newGame(mode) {
     stats: { played: {}, maxHit: 0, rares: 0, relicsFound: 0, cardsFound: [] }
   };
 }
+// Karten, die mit dem Speer-Umbau (21.12.2026) ersetzt wurden: alte Spielstände bekommen die Nachfolger
+const ALTE_KARTEN = { blutschwur: 'torvalds_wurf', saateid: 'herausreissen', blutpreis: 'bohren', eid_torvald: 'torvalds_griff', schwurhieb: 'doppelstoss', thingurteil: 'durchbohren',
+  thingrecht: 'blosse_haende', schuldwandel: 'nachsetzen', schuldglut: 'gluehender_speer', schwurbruder: 'speerbruder', ewiger_eid: 'torvalds_schule', blutgeld: 'offene_wunde',
+  totenschuld: 'letzter_stoss', steinschwur: 'steinspitze', gluehender_eid: 'glutriss' };
 // Spielstände aus Version 1.x um die Felder von 2.0 ergänzen
 function migrateSave(g) {
   if (!g) return g;
@@ -28,6 +32,7 @@ function migrateSave(g) {
   g.stats.played = g.stats.played || {}; g.stats.maxHit = g.stats.maxHit || 0; g.stats.rares = g.stats.rares || 0;
   g.stats.relicsFound = g.stats.relicsFound || 0; g.stats.cardsFound = g.stats.cardsFound || [];
   g.relics = (g.relics || []).filter(r => typeof RELICS === 'undefined' || RELICS[r]);
+  (g.deck || []).forEach(c => { if (ALTE_KARTEN[c.id]) c.id = ALTE_KARTEN[c.id]; });
   g.deck = (g.deck || []).filter(c => CARDS[c.id]);
   return g;
 }
@@ -41,7 +46,10 @@ function gainRelic(id) {
 }
 function gainPotion(id) {
   if (!POTIONS[id] || G.potions.length >= POTION_SLOTS) return false;
-  G.potions.push(id); return true;
+  G.potions.push(id);
+  // Erster Trank: kurz erklären (Neuling-Test 21.12.2026)
+  if (!G.flags.trank_erklaert && typeof toast === 'function') { G.flags.trank_erklaert = true; toast(`Trank „${POTIONS[id].name}“: oben bei ⚱ antippen. Im Kampf jederzeit trinkbar, kostet keine Energie.`); }
+  return true;
 }
 // Karte ins Deck. why: { where (Fundort), rune, chronik (eigene Chronik-Zeile), still (keine Zeile) }
 function gainCard(id, up, why) {
@@ -103,6 +111,28 @@ function applyNight(weit) {
   else G.sick += half(5);
 }
 
+// Hungertote mit Namen (Designrunde 21.12.2026): pro Hungermarsch einer, nie zweimal im selben Lauf. Texte: Tolkien und Martin.
+const HUNGERTOTE = [
+  ['Bodil', 'Gab ihre Schale weiter. Dreimal. Keiner hat es gemeldet.'],
+  ['Trygve', 'Zog den Schlitten bis Mittag. Dann zog der Schlitten ihn.'],
+  ['Solveig', 'Log bei jeder Essensausgabe: Sie habe schon.'],
+  ['Geir', 'Kaute Leder und lobte den Koch. Der Koch hat geweint.'],
+  ['Vigdis', 'Hebamme. Zählte ihre Kinder bei jedem Halt, einundvierzig.'],
+  ['Birger', 'Trug den Hausschlüssel den ganzen Weg. Wozu, fragte keiner.'],
+  ['Dotta', 'Sparte Brot für den Frühling. Es lag noch in ihrer Hand.'],
+  ['Knut', 'Schuldete jedem im dritten Schlitten etwas. Keiner fordert es ein.'],
+  ['Eldrid', 'Sang beim Gehen. Heute merkten alle, dass es still war.'],
+  ['Eskil', 'Elf Jahre. Tauschte sein Brot gegen ein Messer und war stolz.']
+];
+function hungertoter(akt) {
+  G.hungertote = G.hungertote || [];
+  const frei = HUNGERTOTE.filter(([n]) => !G.hungertote.some(t => t.name === n));
+  if (!frei.length) return null;   // alle Namen verbraucht: Es bleibt die Zahl
+  const [name, was] = frei[Math.floor(Math.random() * frei.length)], t = { name, was, akt };
+  G.hungertote.push(t); addChronik(`Tag ${G.day}: ${name} wacht nicht mehr auf. ${was}`);
+  return t;
+}
+
 // Marsch abschließen: Tage vergehen, Vorräte werden verbraucht, Krankheit wirkt. Gibt Bericht-Zeilen zurück.
 function finishLeg(legIdx, extraDays) {
   const leg = LEGS[legIdx]; const days = leg.days + (extraDays || 0);
@@ -115,7 +145,9 @@ function finishLeg(legIdx, extraDays) {
     // Hunger: die Karawane sucht Nahrung – 1 Mensch pro fehlendem Tag, Moral −3 pro Tag (höchstens −12 je Etappe)
     const dead = half(short); loseSurvivors(dead, `Hunger auf dem Marsch nach ${placeName(leg.to)}`);
     changeMorale(-Math.min(12, half(3 * short))); G.log.hunger += short;
-    if (G.deck.filter(c => c.id === 'hunger').length < 2) addBallast('hunger');
+    const toter = dead > 0 ? hungertoter(legIdx >= 5 ? 2 : 1) : null;
+    if (G.deck.filter(c => c.id === 'hunger').length < 2) { const k = gainCard('hunger', false, { still: !!toter }); if (toter) k.mensch = toter.name; }
+    if (toter) lines.push(`<b>${toter.name}</b> wacht nicht mehr auf. ${toter.was}`);
     lines.push(`<span class="effect">Vorräte fehlten ${short} Tage: −${dead} Überlebende, Moral sinkt, Ballastkarte „Hunger“</span>`);
   }
   if (G.sick > 0) {

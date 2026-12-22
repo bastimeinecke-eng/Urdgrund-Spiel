@@ -5,7 +5,7 @@
 // Wer spricht, sieht man am Gesicht (wie in Banner Saga): kleines Porträt neben jedem Zitat
 const SPRECHER = { 'Kari': 'kaelen', 'Astrid': 'astrid', 'Jon': 'halfdan', 'Torvald': 'torvald', 'Soren': 'soren', 'Loki': 'loki', 'Runa': 'runa',
   'Verdandi': 'verdandi', 'Bror': 'bror', 'Odd': 'odr', 'Andvari': 'andvari', 'Ylva': 'ylva', 'Pelle': 'toke', 'Hrimnir': 'hrimnir', 'Egil': 'ketill',
-  'Maren': 'maren', 'Freya': 'freja', 'Gunnar': 'gunnar', 'Dagny': 'ragna', 'Nils': 'eyvind' };
+  'Maren': 'maren', 'Freya': 'freja', 'Gunnar': 'gunnar', 'Dagny': 'ragna', 'Nils': 'eyvind', 'Leif': 'bjarni' };
 const Q = (who, text) => { const id = SPRECHER[who];
   return `<div class="quote${id ? ' mit-bild' : ''}">${id ? `<span class="qbild">${portraitHTML(id)}</span>` : ''}<span class="who">${who}</span>„${text}“</div>`; };
 const EFF = t => `<span class="effect">${t}</span>`;
@@ -20,11 +20,11 @@ const SCENES = {
   skjoldvik_hub: () => ({
     bg: 'skjoldvik', portrait: 'keim', kicker: 'AKT I · SKJOLDVIK · TAG 1', title: 'Skjoldvik — Das letzte warme Tal',
     pins: [
-      { x: 17, y: 38, label: 'Einschlag-Mulde', done: G.visited.mulde, action: () => go('skjoldvik_mulde') },
-      { x: 38, y: 50, label: 'Heilstube · Jon', done: G.visited.heilstube_hub, action: () => go('skjoldvik_heilstube') },
-      { x: 65, y: 50, label: G.visited.torvald_train ? 'Tempelplatz · Torvald ✓' : 'Hier anfangen · Torvald', cls: G.visited.torvald_train ? '' : 'start', done: G.visited.torvald_hub, action: () => go('skjoldvik_torvald') },
-      { x: 50, y: 66, label: 'Kornspeicher · Gunnar', done: G.visited.speicher_hub, action: () => go('skjoldvik_speicher') },
-      { x: 86, y: 40, label: 'Nordmauer · Astrid', done: G.visited.nordmauer_hub, new: G.knowledge.kaeltesucht_heilstube && !G.visited.astrid_brache, action: () => go('skjoldvik_nordmauer') }
+      { x: 12, y: 36, label: 'Einschlag-Mulde', done: G.visited.mulde, action: () => go('skjoldvik_mulde') },
+      { x: 33, y: 66, label: 'Heilstube · Jon', done: G.visited.heilstube_hub, action: () => go('skjoldvik_heilstube') },
+      { x: 64, y: 58, label: G.visited.torvald_train ? 'Tempelplatz · Torvald ✓' : 'Hier anfangen · Torvald', cls: G.visited.torvald_train ? '' : 'start', done: G.visited.torvald_hub, action: () => go('skjoldvik_torvald') },
+      { x: 48, y: 78, label: 'Kornspeicher · Gunnar', done: G.visited.speicher_hub, action: () => go('skjoldvik_speicher') },
+      { x: 82, y: 60, label: 'Nordmauer · Astrid', done: G.visited.nordmauer_hub, new: G.knowledge.kaeltesucht_heilstube && !G.visited.astrid_brache, action: () => go('skjoldvik_nordmauer') }
     ],
     html: `<p>Rauch steigt aus den Torfdächern, auf den Terrassen dampft der Boden. Kinder jagen sich am Bootssteg, und am Hang hängt der Fischgeruch der Trockengestelle. Es ist ein Ort, an dem man vergessen kann, dass draußen die Welt stirbt. Tippe die Orte im Bild an.</p>`,
     choices: [{ text: 'Auf den Abend warten', meta: 'Leitet die Dämmerung ein – sieh dich vorher um', red: !!G.visited.torvald_train, action: () => {
@@ -56,7 +56,7 @@ const SCENES = {
         ask('„Was ist der Urd-Funke wirklich?“', 'q_t1', 0, () => { addKnowledge('waerme_akkumulation'); setNote('torvald', '„Ein Ofen, der nie ausgeht. Auf freiem Schnee schützt er in einer Nacht nur fünfzehn, zwanzig Schritt.“<!--mehr-->„Weitest du die Wärme für alle, zehrt sie an dir – so wie sie an deiner Mutter gezehrt hat. Erst vierzig Jahre am selben Hang machten Skjoldvik grün. Vergiss das nie, wenn du je marschieren musst.“'); }),
         ask('„Warum wurden die Küsten-Sippen verbannt?“', 'q_t2', 0, () => setNote('torvald', 'Torvalds Kiefer spannt sich. „Vor vierzehn Jahren wollten sie den Keim hinaustragen, bevor der Baum bereit war. Der Rat zog eine Grenze. Mehr gibt es heute nicht zu bereden.“ <em>Er weicht deinem Blick aus, zum ersten Mal, seit du denken kannst.</em>')),
         ask('„Hast du je einen Asen gesehen?“', 'q_t3', 0, () => setNote('torvald', 'Er lacht ohne Freude. „Sie nahmen unsere besten Söhne als Geiseln mit nach Asgard und nannten es Frieden. Keiner kam zurück.“<!--mehr-->„Ich war ein Junge, als sie zum Wurzelkrieg aufriefen. Sie kamen in Gold und sprachen von Ordnung.“ Er spuckt in den Schnee. „Bete nie zu jemandem, der dir zuerst etwas genommen hat.“')),
-        { text: G.visited.torvald_train ? 'Übungskampf wiederholen' : 'Übungskampf gegen Torvald', meta: 'Lernt Ziehen, Schuld, Hitze und Block', red: !G.visited.torvald_train,
+        { text: G.visited.torvald_train ? 'Übungskampf wiederholen' : 'Übungskampf gegen Torvald', meta: 'Lernt Ziehen, Speer, Hitze und Block', red: !G.visited.torvald_train,
           action: () => startFight({ title: 'Übungskampf am Tempelplatz', enemies: ['torvald'], isTraining: true, rewards: 'none', lern: !G.visited.torvald_train, hpBonus: G.visited.torvald_train ? 1 : 1.2,
             onWin: () => { G.visited.torvald_train = true; G.hp = maxHpEff(); addChronik('Übungskampf gegen Torvald bestanden.');
               go('skjoldvik_torvald'); setNote('torvald', 'Torvald klopft dir den Schnee von der Schulter. „Gut. Merk dir: Ein Schwur schlägt heute hart zu und holt sich morgen seinen Preis. Und der Funke wärmt – bis er dich verbrennt.“'); },
@@ -95,7 +95,7 @@ const SCENES = {
 
   skjoldvik_nordmauer: () => {
     G.visited.nordmauer_hub = true;
-    const ch = [ask('„Wie steht es an den Pässen?“', 'q_a1', 0, () => setNote('astrid', '„Zweiundzwanzig Winter halte ich hier Wache. Immer gegen Schneestürme, nie gegen Menschen. Die gesprengten Pässe halten jedes Heer auf. Aber kein Berg hält einen Verräter auf – oder einen Mann, der verzweifelt genug ist.“'))];
+    const ch = [ask('„Wie steht es an den Pässen?“', 'q_a1', 0, () => setNote('astrid', '„Vierzig Winter halte ich hier Wache. Immer gegen Schneestürme, nie gegen Menschen. Die gesprengten Pässe halten jedes Heer auf. Aber kein Berg hält einen Verräter auf – oder einen Mann, der verzweifelt genug ist.“'))];
     if (G.knowledge.kaeltesucht_heilstube) ch.push({ text: '„Jon sagt, du trägst schwer an dem Schweigen.“', meta: 'Kreuz-Wissen: Heilstube', echo: true, done: G.visited.astrid_brache,
       action: () => { G.visited.astrid_brache = true; addKnowledge('gesetz_der_brache'); addChronik('Nordmauer: Astrid beichtet ihre Reue über das Gesetz der Brache.');
         if (!G.relics.includes('schildbuckel')) G.relics.push('schildbuckel');
@@ -125,7 +125,7 @@ const SCENES = {
       ${Q('Torvald', 'Lauf, Kari! Der Keim darf nicht in ihre Asche-Kessel fallen! Astrid – bring ihn und die Leute über den Südhang!')}`,
     choices: [{ text: 'Mit Astrid den Fluchtweg freikämpfen', red: true,
       action: () => startFight({ title: 'Durchbruch am Südtor', enemies: ['pluenderer', 'fackel'],
-        onWin: () => { G.caravanActive = true; go('skjoldvik_ylva'); } }) }]
+        onWin: () => { G.caravanActive = true; if (G.hp < maxHpEff()) { G.hp = maxHpEff(); toast('Jon verbindet dich am Südhang: LP voll'); } go('skjoldvik_ylva'); } }) }]
   }),
 
   skjoldvik_ylva: () => ({
@@ -175,11 +175,11 @@ const SCENES = {
   hrafnvik_hub: () => ({
     bg: 'hrafnvik', portrait: 'soren', kicker: `HRAFNVIK · TAG ${G.day}`, title: 'Hrafnvik — Nervöse Blicke am Fjord',
     pins: daylightPins('hrafnvik', [
-      { x: 14, y: 44, label: G.flags.rest_h ? 'Bootshaus ✓' : 'Bootshaus · Rasten', done: G.flags.rest_h, action: () => { if (G.flags.rest_h) return toast('Ihr habt hier schon gerastet.'); openRest({ heal: 20, upgrade: false, onDone: () => { G.flags.rest_h = true; changeMorale(5); renderScene(); } }); } },
-      { x: 36, y: 70, label: 'Steg · Händler Soren', done: !!G.flags.soren, action: () => go('hrafnvik_soren') },
-      { x: 50, y: 48, label: 'Nebelsteg · Der Fremde', done: G.visited.loki, action: () => go('hrafnvik_loki') },
-      { x: 73, y: 62, label: 'Zelt der Tauschhändlerin', done: false, action: () => G.flags.soren === 'angeklagt' ? toast('Die Sippen verweigern dir jeden Handel.') : openShop() },
-      { x: 90, y: 42, label: G.flags.trade_h ? 'Trockengestelle ✓' : 'Trockengestelle · Vorräte', done: G.flags.trade_h, action: () => {
+      { x: 60, y: 45, label: G.flags.rest_h ? 'Bootshaus ✓' : 'Bootshaus · Rasten', done: G.flags.rest_h, action: () => { if (G.flags.rest_h) return toast('Ihr habt hier schon gerastet.'); openRest({ heal: 20, upgrade: false, onDone: () => { G.flags.rest_h = true; changeMorale(5); renderScene(); } }); } },
+      { x: 54, y: 68, label: 'Steg · Händler Soren', done: !!G.flags.soren, action: () => go('hrafnvik_soren') },
+      { x: 80, y: 55, label: 'Nebelsteg · Der Fremde', done: G.visited.loki, action: () => go('hrafnvik_loki') },
+      { x: 32, y: 46, label: 'Zelt der Tauschhändlerin', done: false, action: () => G.flags.soren === 'angeklagt' ? toast('Die Sippen verweigern dir jeden Handel.') : openShop() },
+      { x: 82, y: 85, label: G.flags.trade_h ? 'Trockengestelle ✓' : 'Trockengestelle · Vorräte', done: G.flags.trade_h, action: () => {
         if (G.flags.soren === 'angeklagt') return toast('Die Sippen verweigern dir jeden Handel.');
         if (G.flags.trade_h) return toast('Hier gibt es nichts mehr zu tauschen.');
         G.flags.trade_h = true; G.supplies += 8; G.lastQ = 'Gerste und Werkzeug gegen Trockenfisch'; setNote('hrafn', 'Trockenfisch und Robbenfett wechseln den Besitzer, Gerste und Nägel aus Skjoldvik gehen in die andere Richtung. ' + EFF('+8 Tage Vorräte')); } }

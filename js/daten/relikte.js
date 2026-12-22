@@ -7,7 +7,7 @@ const RELICS = {
   torvalds_speer: { name: 'Torvalds Speer', tier: 'start', story: true, text: 'Dein erster Angriff in jedem Kampf macht +6 Schaden.' },
   odrs_eule: { name: 'Odds Brising-Eule', tier: 'start', story: true, text: 'Im ersten Zug jedes Kampfes ziehst du 1 Karte mehr.' },
   schildbuckel: { name: 'Astrids Schildbuckel', tier: 'start', story: true, text: 'Astrid beginnt jeden Kampf mit 1 Resonanz.' },
-  baerenzahn: { name: 'Bärenzahn', tier: 'common', text: 'Jeder Kampf beginnt mit 6 Stein-Block.' },
+  baerenzahn: { name: 'Bärenzahn', tier: 'common', text: 'Jeder Kampf beginnt mit 6 festem Block.' },
   brors_kiesel: { name: 'Brors Kiesel', tier: 'uncommon', text: 'Du versteinerst erst bei Starre 5 statt bei 4.' },
   andvaranaut: { name: 'Andvaranaut', tier: 'rare', story: true, text: 'Im ersten Zug jedes Kampfes +1 Energie. Der Ring zieht Gier an: nach jedem Sieg −1 Tag Vorräte.' },
   hundepfeife: { name: 'Hundepfeife', tier: 'uncommon', story: true, text: 'Einmal pro Kampf: Das erste Tier unter den Gegnern verliert seine nächste Aktion.',
@@ -19,34 +19,34 @@ const RELICS = {
   rabenfeder: { name: 'Rabenfeder', tier: 'common', text: 'Nach jeder 10. gespielten Karte im Kampf: ziehe 1.',
     play: () => { if (C.cardsTotal % 10 === 0) drawCards(1); } },
   robbenfett: { name: 'Robbenfett', tier: 'common', text: 'Nach jedem Sieg heilst du 5 LP.', win: () => { G.hp = Math.min(maxHpEff(), G.hp + 5); } },
-  eschenzweig: { name: 'Eschenzweig', tier: 'common', text: 'Jeder Kampf beginnt mit Mut 1.', start: () => { C.mut += 1; } },
+  eschenzweig: { name: 'Eschenzweig', tier: 'common', text: 'Jeder Kampf beginnt mit Stärke 1.', start: () => { C.mut += 1; } },
   flintstein: { name: 'Feuerstein', tier: 'common', text: 'Jeder Kampf beginnt mit Hitze 2.', start: () => { C.heat = Math.min(HEAT_MAX, C.heat + 2); } },
   treibholz: { name: 'Treibholzschild', tier: 'common', text: 'Jeder Kampf beginnt mit 8 Block.', turn: first => { if (first) C.block += 8; } },
   salzbeutel: { name: 'Salzbeutel', tier: 'common', text: 'Zu Kampfbeginn erhalten alle Gegner 1 Verwundbar.',
     start: () => C.enemies.forEach(e => { e.vuln += 1; }) },
-  wollmantel: { name: 'Wollmantel der Mutter', tier: 'common', text: 'Jeder Kampf beginnt mit Ruhe 1.', start: () => { C.ruhe += 1; } },
+  wollmantel: { name: 'Wollmantel der Mutter', tier: 'common', text: 'Jeder Kampf beginnt mit Abwehr 1.', start: () => { C.ruhe += 1; } },
   trockenfisch: { name: 'Trockenfisch-Bündel', tier: 'common', text: 'Beim Finden: +6 Max-LP.', pickup: () => { G.maxHp += 6; G.hp += 6; } },
 
   // ---------- Ungewöhnlich ----------
   kesselring: { name: 'Kesselring', tier: 'uncommon', text: 'Überhitzung kostet keine Max-LP mehr, sondern 6 LP.' },
-  hrimnirs_talisman: { name: 'Kinder-Talisman', tier: 'uncommon', text: 'Fällst du im Kampf unter die Hälfte deiner LP: Mut +2 (einmal pro Kampf).' },
+  hrimnirs_talisman: { name: 'Kinder-Talisman', tier: 'uncommon', text: 'Fällst du im Kampf unter die Hälfte deiner LP: Stärke +2 (einmal pro Kampf).' },
   kupferplatte: { name: 'Zwergische Kupferplatte', tier: 'uncommon', text: 'Hast du am Zugende keinen Block: 6 Block.',
     end: () => { if (C.block === 0) C.block += 6; } },
-  nornenwaage: { name: 'Nornen-Waage', tier: 'uncommon', text: 'Jede Schuld, die du erhältst, ist um 1 kleiner (mindestens 1).' },
-  basaltring: { name: 'Basaltring', tier: 'uncommon', text: 'Jedes Mal, wenn du Stein-Block erhältst: +2 mehr.' },
+  nornenwaage: { name: 'Nornen-Waage', tier: 'uncommon', text: 'Immer wenn du den Speer herausreißt: 5 Block.' },
+  basaltring: { name: 'Basaltring', tier: 'uncommon', text: 'Jedes Mal, wenn du festen Block erhältst: +2 mehr.' },
   frostsplitter: { name: 'Frostsplitter', tier: 'uncommon', text: 'Gibst du einem Gegner Verwundbar, erhält er auch 2 Frost.' },
-  runenstab: { name: 'Runas Brisingstab', tier: 'uncommon', text: 'Die erste Fertigkeit in jedem Zug kostet 0.' },
+  runenstab: { name: 'Rechenstab der Spinnerei', tier: 'uncommon', text: 'Die erste Fertigkeit in jedem Zug kostet 0.' },
   wolfspelz: { name: 'Wolfspelz', tier: 'uncommon', text: 'Tötest du einen Gegner: 6 Block und ziehe 1.',
     kill: () => { C.block += 6; drawCards(1); } },
 
   // ---------- Selten ----------
   gungnir_splitter: { name: 'Splitter von Gungnir', tier: 'rare', lock: true, text: 'Nach jedem 5. Angriff im Kampf: +1 Energie.' },
-  idunns_kern: { name: 'Idunns Apfelkern', tier: 'rare', lock: true, text: 'Jedes Mal, wenn du eine Kraft spielst: heile 4 LP.' },
+  idunns_kern: { name: 'Idunns Apfelkern', tier: 'rare', lock: true, text: 'Jedes Mal, wenn du eine Saga spielst: heile 4 LP.' },
   surts_glut: { name: 'Surts letzte Glut', tier: 'rare', lock: true, text: 'Du bist schon ab Hitze 3 glühend.' },
-  hammerstiel: { name: 'Thryms Hammerstiel', tier: 'rare', lock: true, text: 'Angriffe mit Kosten 2 oder mehr machen +8 Schaden.' },
-  helvegs_obolus: { name: 'Münze vom Helweg', tier: 'rare', lock: true, text: 'Tötest du einen Gegner: +1 Energie.',
+  hammerstiel: { name: 'Pflugschar der Riesen', tier: 'rare', lock: true, text: 'Angriffe mit Kosten 2 oder mehr machen +8 Schaden.' },
+  helvegs_obolus: { name: 'Kerbholz der Fährleute', tier: 'rare', lock: true, text: 'Tötest du einen Gegner: +1 Energie.',
     kill: () => { C.energy += 1; } },
-  mimirs_auge: { name: 'Mímirs Auge', tier: 'rare', lock: true, text: 'Im ersten Zug jedes Kampfes ziehst du 2 Karten mehr.',
+  mimirs_auge: { name: 'Mimirs Auge', tier: 'rare', lock: true, text: 'Im ersten Zug jedes Kampfes ziehst du 2 Karten mehr.',
     turn: first => { if (first) { drawCards(2); } } },
 
   // ---------- Boss ----------
@@ -56,7 +56,7 @@ const RELICS = {
     turn: () => { C.energy += 1; } },
   lokis_fessel: { name: 'Lokis Fessel', tier: 'boss', text: '+1 Energie in jedem Zug. Nach jedem Sieg kommt 1 Zweifel ins Deck.',
     turn: () => { C.energy += 1; }, win: () => { addBallast('zweifel'); } },
-  ymirs_zahn: { name: 'Ymirs Zahn', tier: 'boss', text: 'Jeder Kampf beginnt mit 14 Stein-Block und Mut 1.',
+  ymirs_zahn: { name: 'Ymirs Zahn', tier: 'boss', text: 'Jeder Kampf beginnt mit 14 festem Block und Stärke 1.',
     start: () => { C.stoneBlock += 14; C.mut += 1; } }
 };
 
@@ -67,8 +67,8 @@ const POTIONS = {
   kohle: { name: 'Glühende Kohle', icon: '✹', text: '+2 Energie. Hitze +2.', use: () => { C.energy += 2; addHeat(2); } },
   thurisaz: { name: 'Runenstein Thurisaz', icon: 'ᚦ', text: '20 Schaden an das Ziel.', use: t => { if (t) hitEnemy(t, 20); } },
   frostsalz: { name: 'Frostsalz', icon: '❄', text: 'Das Ziel erhält 8 Frost.', use: t => applyEnemyStatus(t, 'frost', 8) },
-  eisenhut: { name: 'Eisenhut', icon: '☘', text: 'Alle Gegner erhalten 2 Schwäche.', use: () => livingEnemies().forEach(e => applyEnemyStatus(e, 'weak', 2)) },
-  met: { name: 'Met der Sippe', icon: '⚱', text: 'Mut +2.', use: () => { C.mut += 2; } },
+  eisenhut: { name: 'Pilzstaub', icon: '☘', text: 'Alle Gegner erhalten 2 Schwäche.', use: () => livingEnemies().forEach(e => applyEnemyStatus(e, 'weak', 2)) },
+  met: { name: 'Met der Sippe', icon: '⚱', text: 'Stärke +2.', use: () => { C.mut += 2; } },
   eulenfeder: { name: 'Eulenfeder', icon: '⚚', text: 'Ziehe 3.', use: () => drawCards(3) },
   apfel: { name: 'Gunnars Apfel', icon: '●', story: true, text: 'Heile 25 LP. Ein Apfel vom Baum an der Mulde.', use: () => heal(25) }
 };

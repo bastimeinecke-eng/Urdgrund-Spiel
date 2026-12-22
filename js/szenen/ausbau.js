@@ -223,7 +223,7 @@ SCENES.a2_lager = () => {
 // Torvalds Tür (Skjoldvik)
 const _skjHubAlt = SCENES.skjoldvik_hub;
 SCENES.skjoldvik_hub = () => { const sc = _skjHubAlt();
-  sc.pins.push({ x: 74, y: 30, label: 'Torvalds Tür', done: G.visited.tuer, action: () => go('skjoldvik_tuer') }); return sc; };
+  sc.pins.push({ x: 24, y: 55, label: 'Torvalds Tür', done: G.visited.tuer, action: () => go('skjoldvik_tuer') }); return sc; };
 SCENES.skjoldvik_tuer = () => { G.visited.tuer = true; G.flags.tuer_saat = true;
   return { bg: 'skjoldvik', portrait: 'torvald', kicker: 'SKJOLDVIK · TORVALDS HAUS', title: 'Torvalds Tür',
     html: `<p>Über dem Sturz hängt an einem Nagel ein halber Ring, die Bruchkante blank gegriffen. Im Türpfosten sitzen alte Kerben, kurz und schräg, nicht von einem Messer.</p><p>Kari geht daran vorbei, seit er laufen kann. Gefragt hat er nie.</p>`,
@@ -301,6 +301,7 @@ SCENES.c1_wall = () => ({ bg: 'spiegelsee', portrait: 'astrid', kicker: 'COUP ·
   html: `${SZA('Drei lassen sich nicht eintragen.')}${Q('Inga', 'Ich bin kein Zugang. Ich bin seine Frau.')}${SZA('Ivar bleibt bei ihr. Sigrun, die alte Weberin, will ihren Webrahmen nicht hergeben, und der passt nicht durch die Kuppeltür.')}
     ${Q('Astrid', 'Ich halte das Tor. Ich bin gut darin, Dinge zu halten, die nicht zu halten sind.')}
     ${SZA('Morgens stehen vierzig Namen im Buch. Verdandis Automaten öffnen die Kuppel, weil das Buch es ihnen sagt. Dann schließen sie sich hinter den vierzig und drehen sich zu den anderen um.')}
+    ${G.companions.includes('odr') ? Q('Odd', 'Sie muss uns reinlassen, weil wir draufstehen. Sie hätte uns auch ertränkt, wenn wir draufgestanden hätten. Ordnung ist Ordnung.') : ''}
     <p class="note boss-note">Sonderregel: In den ersten drei Runden muss Kari am Zugende mindestens ${G.flags.a1_liste === 'kranke' ? 7 : 6} Block haben. Jede Runde mit weniger streicht einen Namen aus dem Buch.</p>`,
   choices: [{ text: 'Den Schildwall halten', meta: 'Akt-I-Bosskampf', red: true, action: () => {
     G.flags.gunnar_weg = true; G.flags.c1 = true;
@@ -310,6 +311,7 @@ SCENES.c1_wall = () => ({ bg: 'spiegelsee', portrait: 'astrid', kicker: 'COUP ·
       onWin: () => { const f = (G.kampf && G.kampf.halten) || 0;
         if (G.flags.a1_liste === 'alte') G.sick += 3;
         addChronik(`Tag ${G.day} · Spiegel-See: ${40 - f} Zugänge stehen in Verdandis Buch${f ? `, ${f} Namen wurden wieder gestrichen` : ''}. Die Feder führte Runa.`);
+        addChronik(`Tag ${G.day} · Herz-Kuppel. Eingetragen, also eingelassen.`);
         go('c1_rueck'); } }); } }] });
 SCENES.c1_rueck = () => ({ bg: 'spiegelsee', portrait: 'verdandi', kicker: 'COUP · RÜCKSCHLAG', title: 'Wer hat die Feder geführt?',
   html: `${Q('Verdandi', `${40 - ((G.kampf && G.kampf.halten) || 0)} Zugänge. Ordnungsgemäß eingetragen. Wer hat die Feder geführt?`)}

@@ -109,9 +109,9 @@ function bgNidaSVG() {
 // Szenen-Hintergrund nach Schlüssel. Liegt assets/szenen/<key>.jpg vor, wird das Bild darüber gelegt.
 // Eigene Bilder für einzelne Szenen (Unterorte, Ereignisse). Fehlt ein Bild, bleibt das Bild des Ortes.
 const SCENE_IMG = {
-  skjoldvik_mulde: 'skj_mulde', skjoldvik_heilstube: 'skj_heilstube', skjoldvik_torvald: 'skj_tempel', skjoldvik_ylva: 'skj_suedhang', skjoldvik_flucht: 'skj_flucht',
-  hrafnvik_soren: 'hr_steg', hrafnvik_loki: 'hr_nebelsteg',
-  kluft_arrival: 'kl_verschuettet', kluft_bror: 'kl_lager', kluft_spaeher: 'kl_spaeher', kluft_rune: 'kl_rune', kluft_schlucht: 'kl_schlucht', kluft_geroell: 'kl_geroell',
+  skjoldvik_mulde: 'skj_mulde', skjoldvik_heilstube: 'skj_heilstube', skjoldvik_torvald: 'skj_tempel', skjoldvik_ylva: 'skj_suedhang', skjoldvik_flucht: 'skj_flucht', skjoldvik_speicher: 'skj_speicher', skjoldvik_tuer: 'skj_tuer', marsch1: 'zs_totenwache',
+  hrafnvik_soren: 'hr_steg', hrafnvik_loki: 'hr_nebelsteg', hrafnvik_kufen: 'hr_kufen',
+  kluft_arrival: 'kl_verschuettet', kluft_bror: 'kl_lager', kluft_spaeher: 'kl_spaeher', kluft_rune: 'kl_rune', kluft_schlucht: 'kl_schlucht', kluft_geroell: 'kl_geroell', kluft_ragna: 'kl_grauhuf',
   vindheimr_odr: 'vi_muehle', vindheimr_friedhof: 'vi_friedhof', vindheimr_werkstatt: 'vi_werkstatt',
   nebelkamm_arrival: 'ne_ankunft', nebelkamm_kuppel: 'ne_kuppel', nebelkamm_nadeln: 'ne_nadeln', nebelkamm_feuer: 'ne_feuer', nebelkamm_rand: 'ne_rand',
   nida_halle: 'ni_halle', nida_archiv: 'ni_archiv', nida_esse: 'ni_esse', nida_andvari: 'ni_andvari',
@@ -124,9 +124,10 @@ function preloadScenes() {
   const first = ['skjoldvik', 'prolog1', 'prolog2', 'prolog3', 'prolog4', 'prolog5', 'skj_mulde', 'skj_heilstube', 'skj_tempel', 'nordmauer'];
   const rest = ['zs_lager', 'kampf_schneefeld', 'raid', 'hrafnvik', 'kluft', 'vindheimr', 'nebelkamm', 'spiegelsee', 'nida', 'zs_lager'].concat(Object.values(SCENE_IMG),
     ['ev_koehler', 'ev_eisfischen', 'ev_baer', 'ev_sturm', 'ev_kraterspalt', 'ev_quelle'],
-    ['skjoldvik', 'fjord', 'kluft', 'hochland', 'grat', 'nida', 'spiegelsee', 'schneefeld', 'boss', 'aquaedukt', 'vigridr', 'asenwacht', 'moor', 'hoehle', 'kliff', 'schrein'].map(r => 'kampf_' + r)).filter(k => !first.includes(k));
+    ['skjoldvik', 'fjord', 'kluft', 'hochland', 'grat', 'nida', 'spiegelsee', 'schneefeld', 'boss', 'aquaedukt', 'vigridr', 'asenwacht', 'moor', 'hoehle', 'kliff', 'schrein'].map(r => 'kampf_' + r),
+    ['skjoldvik', 'fjord', 'kluft', 'hochland', 'grat', 'boss', 'nida', 'spiegelsee', 'schneefeld'].map(r => `kampf_${r}_fern`)).filter(k => !first.includes(k));
   // Kampffiguren früh laden, damit im ersten Kampf keine Silhouette aufblitzt
-  ['kaelen', 'torvald', 'pluenderer', 'fackel', 'schuetze', 'hundemeister', 'frostwolf', 'baer', 'laeuterer', 'sonde', 'schildwaechter', 'klingenautomat', 'schleusenwaechter', 'schmiedeautomat', 'ketill']
+  ['kaelen', 'torvald', 'pluenderer', 'fackel', 'schuetze', 'hundemeister', 'frostwolf', 'baer', 'laeuterer', 'sonde', 'schildwaechter', 'klingenautomat', 'schleusenwaechter', 'schmiedeautomat', 'ketill', 'hrimnirs_garde', 'hrimnirs_jaeger', 'laeuterin', 'pluenderer_hauptmann', 'aschenwanderer', 'einherjar', 'messingwaechter', 'messing_brille', 'nebelgaenger', 'leitwolf', 'kampfhund', 'kesselhund']
     .forEach(k => { const im = new Image(); im.onload = () => { if (typeof FIG !== 'undefined' && !FIG[k]) FIG[k] = 'png'; }; im.src = `assets/gegner/${k}.png`; });
   const load = k => new Promise(res => { const im = new Image(); im.onload = () => { IMG_OK[k] = true; res(); }; im.onerror = res; im.src = `assets/szenen/${k}.jpg`; });
   first.forEach(load);
