@@ -19,13 +19,17 @@ function openInfo(title, html, btn, fn) { overlay('ov-info', title, html, [{ tex
 // ---------- Kartenwahl nach dem Sieg (2.0: Seltenheit mit Ausgleich, Runenfassung, Beute) ----------
 function cardLocked(id) { return !!(G.winter && typeof metaLocked === 'function' && metaLocked(id)); }
 function rewardPool() {
+  const kk = G.klasse || 'kari';
+  if (kk !== 'kari') return KLASSEN[kk].pool().filter(id => !cardLocked(id));
   return Object.keys(CARDS).filter(id => { const c = CARDS[id];
+    if (karteFremd(id, kk)) return false;
     if (['basis', 'ballast', 'story'].includes(c.rarity)) return false;
     if (c.abStation != null && (G.station || 0) < c.abStation) return false;
     if (c.comp) return G.companions.includes(c.comp) && !cardLocked(id);
     return G.factions.includes(c.faction) && !cardLocked(id); });
 }
 // kind: false/'normal', true/'elite', 'shop', 'boss'
+const imZweitenAkt = () => !!(G.flags.akt2 || (G.winter && G.winter.floor >= AKT2_AB));   // ab hier sind manche Karten schon verbessert
 function rollRewards(kind) {
   if (kind === true) kind = 'elite';
   const pool = rewardPool();
@@ -38,15 +42,18 @@ function rollRewards(kind) {
     let cands = pool.filter(id => CARDS[id].rarity === rar && !picks.some(p => p.id === id));
     if (!cands.length) cands = pool.filter(id => !picks.some(p => p.id === id));
     if (!cands.length) break;
+    cands = wahlGemischt(wahlErlaubt(cands, G.deck, G.letzteWahl), picks.map(p => p.id));
+    if (!picks.length && kind !== 'shop') cands = wahlPassend(cands, G.klasse || 'kari', G.deck);
     const id = cands[Math.floor(rnd() * cands.length)];
     if (kind !== 'boss') { if (CARDS[id].rarity === 'rare') G.pity = -5; else if (CARDS[id].rarity === 'common') G.pity = Math.min(40, (G.pity || 0) + 1); }
-    picks.push({ id, rune: rnd() < 1 / 60 });
+    picks.push({ id, rune: rnd() < 1 / 60, up: imZweitenAkt() && !!CARDS[id].up && rnd() < .3 });
   }
+  if (kind !== 'shop') G.letzteWahl = picks.map(p => p.id);
   picks.forEach(p => typeof metaSee === 'function' && metaSee(p.id));
   return picks;
 }
 function randomRelic(tiers) {
-  const pool = Object.keys(RELICS).filter(k => { const r = RELICS[k]; return !r.story && tiers.includes(r.tier) && !G.relics.includes(k) && !(G.winter && typeof metaLocked === 'function' && metaLocked('r:' + k)); });
+  const pool = Object.keys(RELICS).filter(k => { const r = RELICS[k]; return !r.story && reliktPasst(k, G.klasse || 'kari') && tiers.includes(r.tier) && !G.relics.includes(k) && !(G.winter && typeof metaLocked === 'function' && metaLocked('r:' + k)); });
   return pool.length ? pool[Math.floor(rnd() * pool.length)] : null;
 }
 function rollRelicTier() { const r = rnd(); return r < 0.5 ? ['common'] : r < 0.83 ? ['uncommon'] : ['rare']; }
@@ -75,21 +82,23 @@ function schleifstein(done) {
 function openReward(kind, done, title) {
   if (kind === true) kind = 'elite'; if (!kind) kind = 'normal';
   if (kind === 'boss' && !openReward._relicDone) {
-    const opts = []; for (let k = 0; k < 3; k++) { const r = randomRelic(['boss']); if (r && !opts.includes(r)) opts.push(r); }
+    const opts = []; for (let k = 0; k < 40 && opts.length < 3; k++) { const r = randomRelic(['boss']); if (r && !opts.includes(r)) opts.push(r); }
     if (opts.length) {
       window._br = id => { if (typeof logbuch === 'function') logbuch('bossrelikt', { angeboten: opts, gewaehlt: id || null }); if (id) gainRelic(id); closeOverlay('ov-bossrelic'); openReward._relicDone = true; openReward(kind, done, title); openReward._relicDone = false; };
       return overlay('ov-bossrelic', 'Boss bezwungen · Wähle ein Relikt', `<div class="relic-row">${opts.map(r => `<button class="relic-pick" onclick="window._br('${r}')"><b>${RELICS[r].name}</b><span>${RELICS[r].text}</span></button>`).join('')}</div>`,
         [{ text: 'Keines nehmen', action: () => window._br(null) }], true);
     }
   }
+  if (kind === 'elite' || kind === 'boss') { G.maxHp += NARBE; G.hp += NARBE; }
   const loot = rollLoot(kind);
+  if (kind === 'elite' || kind === 'boss') loot.unshift({ t: 'Narbe', name: `+${NARBE} Max-LP`, text: 'Was dich nicht umbringt.', cls: 'l-relic' });
   const picks = rollRewards(kind);
   const RL = { common: 'GEWÖHNLICH', uncommon: 'UNGEWÖHNLICH', rare: 'SELTEN' };
   const el = document.createElement('div'); el.className = 'reward-screen'; el.id = 'ov-reward';
   el.innerHTML = `<h2>${title || (kind === 'elite' ? 'ELITE BEZWUNGEN' : kind === 'boss' ? 'BOSS BEZWUNGEN' : 'SIEG')}</h2>
     ${loot.length ? `<div class="loot">${loot.map(l => `<span class="loot-item ${l.cls}" title="${l.text}"><b>${l.t}:</b> ${l.name}<i>${l.text}</i></span>`).join('')}</div>` : ''}
     <div class="sub">Wähle eine Karte für dein Deck${G.tut && G.tut.belohnung || G.tutOff ? '' : '<span class="sub-help">Passt keine zu deinem Deck? Dann nimm den Schleifstein. Drei Steine verbessern eine Karte.</span>'}</div>
-    <div class="reward-row">${picks.map(p => { const c = CARDS[p.id], r = c.rarity; return `<button class="pick reward-card r-${r} ${c.key ? 'is-key' : ''} ${p.rune ? 'is-rune' : ''}" data-id="${p.id}" data-rune="${p.rune ? 1 : ''}"><span class="halo"></span>${cardHTML({ id: p.id, up: false, rune: p.rune }, 'lg')}<span class="rlabel">${p.rune ? 'RUNENFASSUNG · ' : ''}${c.key ? 'SCHLÜSSELKARTE' : RL[r] || ''}</span></button>`; }).join('')}</div>
+    <div class="reward-row">${picks.map(p => { const c = CARDS[p.id], r = c.rarity; return `<button class="pick reward-card r-${r} ${c.key ? 'is-key' : ''} ${p.rune ? 'is-rune' : ''}" data-id="${p.id}" data-rune="${p.rune ? 1 : ''}"><span class="halo"></span>${cardHTML({ id: p.id, up: p.up, rune: p.rune }, 'lg')}<span class="rlabel">${p.rune ? 'RUNENFASSUNG · ' : ''}${c.key ? 'SCHLÜSSELKARTE' : RL[r] || ''}</span></button>`; }).join('')}</div>
     <button class="btn skip">Keine Karte · Schleifstein ${(G.schleif || 0) + 1}/3</button>`;
   stage().appendChild(el);
   if (picks.some(p => CARDS[p.id].rarity === 'rare')) { el.classList.add('has-rare'); setTimeout(() => sfx('chime'), 300); }
@@ -97,7 +106,7 @@ function openReward(kind, done, title) {
   const finish = id => { if (busy) return; busy = true;
     if (typeof logbuch === 'function') logbuch('belohnung', { art: kind, angeboten: picks.map(p => p.id), gewaehlt: id || null });
     const pk = picks.find(p => p.id === id);
-    if (id) gainCard(id, false, { rune: pk && pk.rune });
+    if (id) gainCard(id, !!(pk && pk.up), { rune: pk && pk.rune });
     saveGame();
     if (!id) { el.remove(); return schleifstein(done); }
     el.classList.add('chosen');
@@ -134,7 +143,7 @@ function openRest(opt) {
   const hasBallast = G.deck.some(c => CARDS[c.id].type === 'Ballast');
   const btns = [
     { text: `Heilen (+${healV} LP)`, red: true, action: () => { G.hp = Math.min(maxHpEff(), G.hp + healV); closeOverlay('ov-rest'); saveGame(); opt.onDone(); } },
-    { text: G.companions.includes('odr') ? 'Karte verbessern (Odd hilft)' : 'Eine Karte verbessern', disabled: !G.deck.some(c => !c.up && CARDS[c.id].up), action: () => pickCard('Welche Karte verbesserst du?', c => !c.up && CARDS[c.id].up, i => { G.deck[i].up = true; kartenEreignis(G.deck[i].id, 'up'); closeOverlay('ov-rest'); saveGame(); opt.onDone(); }) }
+    { text: G.companions.includes('odr') ? 'Karte verbessern (Odd hilft)' : 'Eine Karte verbessern', disabled: G.relics.includes('gleipnir') || !G.deck.some(c => !c.up && CARDS[c.id].up), action: () => pickCard('Welche Karte verbesserst du?', c => !c.up && CARDS[c.id].up, i => { G.deck[i].up = true; kartenEreignis(G.deck[i].id, 'up'); closeOverlay('ov-rest'); saveGame(); opt.onDone(); }) }
   ];
   btns.push({ text: 'Eine Karte abgeben', disabled: G.deck.length <= 5, action: () => pickCard('Welche Karte gibst du ab?', () => true, i => { const c = G.deck.splice(i, 1)[0]; if (c.mensch) addChronik(`Tag ${G.day}: Die Karawane lässt ${c.mensch} los.`); else kartenEreignis(c.id, 'weg'); closeOverlay('ov-rest'); saveGame(); opt.onDone(); }) });
   const restHelp = !(G.tut && G.tut.rast) && !G.tutOff; G.tut = G.tut || {}; G.tut.rast = true;

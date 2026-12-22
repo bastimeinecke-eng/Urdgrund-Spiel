@@ -8,7 +8,7 @@ const isTouch = () => window.matchMedia && window.matchMedia('(hover: none)').ma
 function enemyLayout() {
   const es = (C && C.enemies) || [];
   const st = typeof stage === 'function' && stage(), r = st && st.clientWidth ? st.clientHeight / st.clientWidth : 390 / 844;
-  const ms = es.map(e => figurMass(e.key, e.sprite, e.phase)), held = figurMass('kaelen');
+  const ms = es.map(e => figurMass(e.bild || e.key, e.sprite, e.phase)), held = figurMass('kaelen');
   // Maßstab: Kari mit 1,78 m = 34 % Bühnenhöhe; ist jemand höher als 41 %, schrumpft die ganze Bühne mit.
   let M = Math.min(34 / held.m, 41 / Math.max(held.m, ...ms.map(x => x.m)));
   const platz = x => Math.max(14, x.m * M * r * x.a);   // Namen und Lebensleisten brauchen mindestens 14 %
@@ -180,8 +180,10 @@ function spawnPop(xPct, yPct, txt, cls) {
 // Den vollen Text zeigt ein Tipp auf die Karte.
 function kurzwert(c) {
   const w = [];
+  if (!c.dmg && c.je && c.type === 'Angriff') w.push(`<b class="k-atk">⚔ je ${c.je}</b>`);
   if (c.dmg) w.push(`<b class="k-atk">⚔ ${c.dmg + (C && c.reiss ? reissBonus(c) : 0)}${c.hits > 1 ? '×' + c.hits : ''}</b>`);
-  if (c.block) w.push(`<b class="k-blk">⛨ ${c.block}</b>`);
+  if (c.block) w.push(`<b class="k-blk${c.gebremst ? ' gebremst' : ''}">⛨ ${c.block}</b>`);
+  if (c.frost) w.push(`<b class="k-frost">❄ ${c.frost}</b>`);
   if (c.stone) w.push(`<b class="k-stn">◆ ${c.stone}</b>`);
   if (c.oath) w.push(`<b class="k-atk">+${c.oath} ⚔</b>`);
   if (c.heat > 0) w.push(`<b class="k-heat">♨+${c.heat}</b>`);
@@ -193,7 +195,7 @@ function heldHTML() {
   if (!C.held || C.lern) return '';
   const k = C.held, t = HELDEN_TATEN[k];
   return `<img class="held-figur ${C.mitDemSchlag ? 'schuetzt' : ''}" src="assets/portraits/frei/${COMPANIONS[k].portrait}.webp" alt="" onerror="this.remove()">
-    <button class="held-tat ${canTat() ? '' : 'off'}" onclick="tat()"><i>1</i><span><b>${t.name}</b><small>${C.tatGetan ? (C.mitDemSchlag ? `${COMPANIONS[k].name} steht vor dir` : 'getan, nächster Zug wieder') : t.text}</small></span></button>`;
+    <button class="held-tat ${KLASSE_BILD[spielerKlasse()] ? 'schmal' : ''} ${canTat() ? '' : 'off'}" onclick="tat()"><i>1</i><span><b>${t.name}</b><small>${C.tatGetan ? (C.mitDemSchlag ? `${COMPANIONS[k].name} steht vor dir` : 'getan, nächster Zug wieder') : t.text}</small></span></button>`;
 }
 function tat() {
   if (!C || C.over) return;
@@ -210,8 +212,8 @@ function schreinZaehler() {
 }
 function cardHTML(inst, size, opts) {
   opts = opts || {};
-  const c = cardDef(inst);
-  const cost = c.cost === null ? '' : (C && C.speerFree && c.speer ? 0 : c.cost);
+  const c = zeigKarte(cardDef(inst));
+  const cost = c.cost === null ? '' : opts.kampf ? cardCost(c) : c.cost;   // in der Hand: was die Karte gerade wirklich kostet
   const tcls = { Angriff: 'atk', Block: 'blk', Fertigkeit: 'skl', Ballast: 'bal', Kraft: 'pow' }[c.type] || 'skl';
   return `<div class="card f-${c.faction} r-${c.rarity} t-${tcls} ${c.key ? 'key' : ''} ${c.rune ? 'rune' : ''} ${size === 'md' ? 'md' : ''} ${size === 'lg' ? 'md lg' : ''} ${opts.off ? 'off' : ''}">
     ${c.cost === null ? '' : `<div class="cost ${cost === 0 && c.cost > 0 ? 'free' : ''}">${cost}</div>`}
@@ -227,27 +229,27 @@ function cardHTML(inst, size, opts) {
 function intentLabel(e) {
   if (e.skip) return { cls: 'skip', txt: 'setzt aus' };
   const it = currentIntent(e);
-  if (it.t === 'blk') return { cls: 'def', txt: `Block +${it.v}` };
+  if (it.t === 'blk') return { cls: 'def', txt: `Block +${it.v}${it.rd ? ' · liest 1 Karte' : ''}` };
   if (it.t === 'aim') return { cls: 'oth', txt: 'Zielt' };
-  const st = [it.w ? `Schwäche ${it.w}` : '', it.vu ? `Verwundbar ${it.vu}` : '', it.fr ? `Frost ${it.fr}` : '', it.fa ? `Verheddert ${it.fa}` : ''].filter(Boolean).join(' · ');
+  const st = [it.w ? `Schwäche ${it.w}` : '', it.vu ? `Verwundbar ${it.vu}` : '', it.fr ? `Frost ${it.fr}` : '', it.fa ? `Verheddert ${it.fa}` : '', it.rd ? 'liest 1 Karte' : ''].filter(Boolean).join(' · ');
   if (it.t === 'buff') return { cls: 'oth', txt: `Stärke +${it.v}${it.blk ? ' · Block ' + it.blk : ''}` };
   if (it.t === 'heal') return { cls: 'def', txt: `heilt ${it.v} %` };
   if (it.t === 'curse') return { cls: 'oth', txt: 'Fluch' };
   if (it.t === 'debuff') return { cls: 'oth', txt: st || 'Schwächt' };
   const extra = { purge: ' · Block weg', net: ' · Netz', ember: ' · Hitze', slice: ' · Schnitt' }[it.t] || '';
   const hits = it.hits > 1 ? `×${it.hits}` : '';
-  return { cls: 'atk', txt: `${attackValue(e, it)}${hits}${e.aimed ? ' gezielt' : ''}${rage() ? ' · Wut' : ''}${extra}${st ? ' · ' + st : ''}` };
+  return { cls: 'atk', txt: `${attackValue(e, it)}${hits}${e.aimed ? ' gezielt' : ''}${e.halb ? ' halbiert' : ''}${rage() ? ' · Wut' : ''}${extra}${st ? ' · ' + st : ''}` };
 }
 // Runen je Fraktion (Tolkien, Autorenrunde 21.12.2026): Ingwaz Vanen, Kenaz Funke, Thurisaz Jotunn, Naud Nornen, Gebo Loki, Fehu Zwerge, Raidho Reise
-const FACTION_RUNE = { vanen: 'ᛜ', funke: 'ᚲ', jotunn: 'ᚦ', nornen: 'ᚾ', loki: 'ᚷ', zwerge: 'ᚠ', reise: 'ᚱ', kueste: 'ᛚ' };
+const FACTION_RUNE = { vanen: 'ᛜ', funke: 'ᚲ', jotunn: 'ᚦ', nornen: 'ᚾ', loki: 'ᚷ', zwerge: 'ᚠ', reise: 'ᚱ', kueste: 'ᛚ', niflheim: 'ᛁ' };
 const RARITY_LABEL = { basis: 'Basis', common: 'Gewöhnlich', uncommon: 'Ungewöhnlich', rare: 'Selten', story: 'Geschichte' };
-const KW_RE = /\b(Einmalig|Verfällt|Behalten|Verwundbar|Schwäche|Frost|Stärke|Abwehr|Vorschau|Fluch|Werfen|Herausreißen|Hitze|Glühend|Starre|[Ff]este[rmn] Blocks?)\b/g;
+const KW_RE = /\b(Einmalig|Verfällt|Behalten|Verwundbar|Schwäche|Frost|Stärke|Abwehr|Vorschau|Fluch|Werfen|Herausreißen|Hitze|Glühend|Starre|Bolzen|Verbrenne|Zielen|Gegenschlag|Urd|Verdandi|Skuld|Fadenstärke|Berg|Lawine|Geduld|[Ff]este[rmn] Blocks?)\b/g;
 function kwMark(t) { return t.replace(KW_RE, '<b class="kw">$1</b>'); }
 const POWER_NAMES = { speerbruder: 'Speerbruder', torvalds_schule: 'Zehn Jahre Übung', offene_wunde: 'Offene Wunde', saatfeuer: 'Saatfeuer', glutkern: 'Glutkern',
   brennendes_herz: 'Brennendes Herz', ahnen: 'Geduld der Ahnen', eiserne_ruhe: 'Eiserne Ruhe', lawine: 'Lawine', berg_ohne_zeit: 'Berg ohne Zeit',
   schildmauer: 'Nordmauer', feinmechanik: 'Feinmechanik', saatlied: 'Saat-Lied', schicksalsfaden: 'Schicksalsfaden',
   runas_tafel: 'Runas Tafel', sturmgesang: 'Sturmtöchter-Gesang' };
-function powerName(k) { return POWER_NAMES[k] || k; }
+function powerName(k) { if (POWER_NAMES[k]) return POWER_NAMES[k]; const id = Object.keys(CARDS).find(x => CARDS[x].power === k); return id ? CARDS[id].name : k; }
 function explainPower(k) { const id = Object.keys(CARDS).find(x => CARDS[x].power === k); toast(id ? `${CARDS[id].name}: ${CARDS[id].text(CARDS[id])}` : k); }
 function potionBarHTML() {
   if (!G.potions) return '';
@@ -260,7 +262,8 @@ function potionUI(i) {
   const p = G.potions[i]; if (!p) return;
   openInfo2(POTIONS[p].name, `<p>${POTIONS[p].text}</p>`, 'Benutzen', () => { usePotion(i); renderCombat(); }, 'Behalten');
 }
-const needsTarget = c => (c.type === 'Angriff' && !c.aoe) || !!c.cut;
+const ZIEL_KARTEN = ['y_atemweiss', 'y_stelle', 'y_atem'];   // Karten ohne Schaden, die trotzdem ein Ziel brauchen
+const needsTarget = c => (c.type === 'Angriff' && !c.aoe) || !!c.cut || (!!c.frost && !c.frostAll && !c.block) || ZIEL_KARTEN.includes(c.id);
 
 
 // Status-Symbole: kleine Stich-Zeichen statt Wörter (antippen erklärt)
@@ -336,16 +339,16 @@ function renderCombat() {
         <span class="medal-lbl">${fertig ? 'GETAN' : r >= RES_MAX ? 'BEREIT' : r + '/' + RES_MAX}</span></div>`; }).join('')}</div>
 
     <div class="arena ${arenaArt()}"><div class="arena-plane"></div><div class="arena-nebel"></div></div>
-    <div class="actor hero" style="left:${PLAYER_X}%;top:${FUSS}%;width:${lay.held.w.toFixed(1)}%;height:${lay.held.h.toFixed(1)}%"><div class="spr ${FIG.kaelen === 'png' || FIG.kaelen === 'jpg' ? 'hat-bild' : ''}">${SPRITES.kaelen}${figurImg('kaelen')}</div><i class="ember"></i></div>
-    <div class="hpbox hero-hp" style="left:${PLAYER_X}%;top:${FUSS + 1}%">
+    <div class="actor hero" style="left:${PLAYER_X}%;top:${FUSS}%;width:${lay.held.w.toFixed(1)}%;height:${lay.held.h.toFixed(1)}%">${heldenFigur()}</div>${klassenLeiste()}
+    <div class="hpbox hero-hp ${C.enemies.length > 2 ? 'eng' : ''}" style="left:${PLAYER_X}%;top:${FUSS + 1}%">
       <div style="position:relative"><div class="pblock">${C.block}</div>
         <div class="bar"><div class="fillr" style="width:${Math.max(0, G.hp / maxHpEff() * 100)}%"></div><div class="lbl">${G.hp} / ${maxHpEff()}</div></div></div>
       <div class="tags">
         ${incoming ? `<span class="tag ${net ? 'vul' : 'blk'}">${net ? '−' + net + ' droht' : 'geblockt'}</span>` : ''}
         ${C.stoneBlock ? chip('stn', 'stn', C.stoneBlock, "explain('steinblock')", 'Fester Block ' + C.stoneBlock) : ''}
-        ${C.heat || C.hand.some(c => cardDef(c).faction === 'funke') ? `<span class="tag st heat" title="Hitze ${C.heat}" aria-label="Hitze ${C.heat}" onclick="explain('hitze')">${ico('heat')}${pips(C.heat, 6)}</span>` : ''}
-        ${G.companions.includes('bror') || C.stone ? `<span class="tag st stn" title="Starre ${C.stone} von ${C.petrifyAt || PETRIFY_AT}" aria-label="Starre ${C.stone} von ${C.petrifyAt || PETRIFY_AT}" onclick="explain('stein')">${ico('stein')}${pips(C.stone, C.petrifyAt || PETRIFY_AT)}</span>` : ''}
-        ${C.petrified ? chip('pet', 'pet', '', "explain('stein')", 'Versteinert') : ''}${C.petrifyNext ? chip('pet soon', 'pet', '!', "explain('stein')", 'Im nächsten Zug versteinert') : ''}
+        ${C.heat || C.klasse === 'ylva' || C.hand.some(c => cardDef(c).faction === 'funke') ? `<span class="tag st heat" title="Hitze ${C.heat}" aria-label="Hitze ${C.heat}" onclick="explain('hitze')">${ico('heat')}${pips(C.heat, 6)}</span>` : ''}
+        ${(G.companions.includes('bror') && C.klasse !== 'bror') || C.stone ? `<span class="tag st stn" title="Starre ${C.stone} von ${C.petrifyAt || PETRIFY_AT}" aria-label="Starre ${C.stone} von ${C.petrifyAt || PETRIFY_AT}" onclick="explain('stein')">${ico('stein')}${pips(C.stone, C.petrifyAt || PETRIFY_AT)}</span>` : ''}
+        ${klassenTags()}${C.petrified ? chip('pet', 'pet', '', "explain('stein')", 'Versteinert') : ''}${C.petrifyNext ? chip('pet soon', 'pet', '!', "explain('stein')", 'Im nächsten Zug versteinert') : ''}
         ${C.oath ? chip('heat', 'oath', '+' + C.oath, "toast('Deine Angriffe in diesem Zug: +" + C.oath + " Schaden')", 'Angriffe +' + C.oath) : ''}
         ${C.mut ? chip('mut', 'mut', C.mut, "explain('mut')", 'Stärke ' + C.mut) : ''}${C.ruhe ? chip('blk', 'ruhe', C.ruhe, "explain('ruhe')", 'Abwehr ' + C.ruhe) : ''}
         ${C.weak ? chip('weak', 'weak', C.weak, "explain('schwaeche')", 'Schwäche ' + C.weak) : ''}${C.vuln ? chip('vul', 'vul', C.vuln, "explain('verwundbar')", 'Verwundbar ' + C.vuln) : ''}
@@ -359,13 +362,13 @@ function renderCombat() {
       const hits = shownDef && e.hp > 0 && shownDef.type === 'Angriff' && (shownDef.aoe || C.target === i);
       const pd = hits ? Math.min(e.hp, Math.max(0, previewDamage(shownDef, e) - e.block)) : 0;
       const big = e.sprite === 'bear';
-      return `<div class="actor enemy ${e.hp <= 0 ? 'dead' + ((C.totGezeigt = C.totGezeigt || {})[i] ? ' weg' : (C.totGezeigt[i] = 1, '')) : ''} ${C.target === i && e.hp > 0 ? 'target' : ''}" data-enemy="${i}" style="--atem-d:${-i * .7}s;--atem-t:${3.2 + i * .3}s;left:${x}%;top:${FUSS}%;width:${L.w.toFixed(1)}%;height:${L.h.toFixed(1)}%;z-index:${18 + L.z}" onclick="enemyInfo(${i})"><div class="spr ${FIG[e.key] === 'png' || FIG[e.key] === 'jpg' ? 'hat-bild' : ''}">${SPRITES[e.sprite]}${figurImg(e.key)}</div></div>
+      return `<div class="actor enemy ${e.hp <= 0 ? 'dead' + ((C.totGezeigt = C.totGezeigt || {})[i] ? ' weg' : (C.totGezeigt[i] = 1, '')) : ''} ${C.target === i && e.hp > 0 ? 'target' : ''}" data-enemy="${i}" style="--atem-d:${-i * .7}s;--atem-t:${3.2 + i * .3}s;left:${x}%;top:${FUSS}%;width:${L.w.toFixed(1)}%;height:${L.h.toFixed(1)}%;z-index:${18 + L.z}" onclick="enemyInfo(${i})"><div class="spr ${FIG[(e.bild || e.key)] === 'png' || FIG[(e.bild || e.key)] === 'jpg' ? 'hat-bild' : ''}">${SPRITES[e.sprite]}${figurImg((e.bild || e.key))}</div></div>
         ${C.speer && C.speer.i === i && e.hp > 0 ? `<svg class="speer-steckt" style="left:${x - L.w * .9}%;top:${FUSS - L.h * .8}%;width:${L.w}%;height:${L.h * .5}%" viewBox="0 0 100 60" preserveAspectRatio="none"><path d="M2 6 L96 48"/><path class="glut" d="M80 41 L96 48"/></svg>` : ''}
         ${e.hp > 0 ? `<div class="intent ${it.cls}" data-enemy="${i}" style="left:${x}%;top:${Math.max(19, FUSS - L.h - 1).toFixed(1)}%;transform:translate(-50%,-100%)" onclick="enemyInfo(${i})"><span class="ico">${it.cls === 'atk' ? '⚔' : it.cls === 'def' ? '⛨' : '◎'}</span> ${it.txt}</div>
         <div class="hpbox" data-enemy="${i}" style="left:${x}%;top:${FUSS + 1}%" onclick="enemyInfo(${i})">
           <div class="hpname"><span>${e.name}</span>${pd ? `<span style="color:var(--gold)">${pd >= e.hp ? 'tödlich' : '−' + pd}</span>` : ''}</div>
-          <div class="bar"><div class="fillr" style="width:${e.hp / e.maxHp * 100}%"></div>${pd ? `<div class="prev" style="left:${(e.hp - pd) / e.maxHp * 100}%;width:${pd / e.maxHp * 100}%"></div>` : ''}<div class="lbl">${e.trait === 'unbesiegbar' ? 'zu viele' : e.hp + '/' + e.maxHp}</div></div>
-          <div class="tags">${C.speer && C.speer.i === i ? chip('speer', 'speer', C.speer.zuege ? '+' + C.speer.zuege * SPEER_JE_ZUG : '', "explain('speer')", 'Speer steckt seit ' + C.speer.zuege + ' Zügen') : ''}${e.block ? chip('blk', 'blk', e.block, "explain('block')", 'Block ' + e.block) : ''}${e.vuln ? chip('vul', 'vul', e.vuln, "explain('verwundbar')", 'Verwundbar ' + e.vuln) : ''}${e.weak ? chip('weak', 'weak', e.weak, "explain('schwaeche')", 'Schwäche ' + e.weak) : ''}${e.frost ? chip('frost', 'frost', e.frost, "explain('frost')", 'Frost ' + e.frost) : ''}${e.mut ? chip('mut', 'mut', e.mut, "explain('mut')", 'Stärke ' + e.mut) : ''}${e.trait ? chip('trait', 'trait', '', `toast('${(e.traitText || '').replace(/'/g, '’')}')`, { raub: 'Raub', wut: 'Wut', auge: 'Adlerauge' }[e.trait] || 'Eigenart') : ''}${e.phase2 ? chip('trait', 'trait', e.phase + '/2', "toast('Phase 2 beginnt bei halber Lebenskraft.')", 'Phase ' + e.phase + '/2') : ''}</div>
+          <div class="bar"><div class="fillr" style="width:${e.hp / e.maxHp * 100}%"></div>${(e.phase2 && e.phase === 1) || (e.trait === 'wut' && !e.enraged) ? `<div class="phasenmarke" style="left:${(e.phase2 ? e.phase2.at : .5) * 100}%"></div>` : ''}${pd ? `<div class="prev" style="left:${(e.hp - pd) / e.maxHp * 100}%;width:${pd / e.maxHp * 100}%"></div>` : ''}<div class="lbl">${e.trait === 'unbesiegbar' ? 'zu viele' : e.hp + '/' + e.maxHp}</div></div>
+          <div class="tags">${C.speer && C.speer.i === i ? chip('speer', 'speer', C.speer.zuege ? '+' + C.speer.zuege * SPEER_JE_ZUG : '', "explain('speer')", 'Speer steckt seit ' + C.speer.zuege + ' Zügen') : ''}${e.block ? chip('blk', 'blk', e.block, "explain('block')", 'Block ' + e.block) : ''}${e.trait === 'siegel' ? chip('blk', 'trait', Math.max(0, SIEGEL - (e.runde || 0)), "toast('Siegel: So viel LP kann er in dieser Runde noch verlieren.')", 'Siegel') : ''}${e.vuln ? chip('vul', 'vul', e.vuln, "explain('verwundbar')", 'Verwundbar ' + e.vuln) : ''}${e.weak ? chip('weak', 'weak', e.weak, "explain('schwaeche')", 'Schwäche ' + e.weak) : ''}${e.frost ? chip('frost', 'frost', e.frost, "explain('frost')", 'Frost ' + e.frost) : ''}${e.mut ? chip('mut', 'mut', e.mut, "explain('mut')", 'Stärke ' + e.mut) : ''}${e.trait ? chip('trait', 'trait', '', `toast('${(e.traitText || '').replace(/'/g, '’')}')`, { raub: 'Raub', wut: 'Wut', auge: 'Adlerauge' }[e.trait] || 'Eigenart') : ''}${e.phase2 ? chip('trait', 'trait', e.phase + '/2', "toast('Phase 2 beginnt bei halber Lebenskraft.')", 'Phase ' + e.phase + '/2') : ''}</div>
         </div>` : ''}`;
     }).join('')}
 
@@ -376,23 +379,23 @@ function renderCombat() {
       const d = previewDamage(c, target), b = previewBlock(c);
       const prev = [d ? (c.aoe ? 'alle ' : '') + d : '', b.block ? '+' + b.block + ' Block' : '', b.stone ? '+' + b.stone + ' festen Block' : ''].filter(Boolean).join(' · ');
       return `<div class="cardslot ${SEL === i ? 'sel' : ''} ${DEAL ? 'deal' : ''} ${C.lern && ok && lernStep().ids.includes(inst.id) ? 'teach' : ''} ${ok ? 'ok' : ''}" data-i="${i}" style="margin-left:${i ? overlap / 2 : 0}px;margin-right:${i < total - 1 ? overlap / 2 : 0}px;--rot:${rot}deg;--yd:${yd}px;--dx:${Math.round(-off * (7.2 * fs + overlap))}px;--i:${i};z-index:${15 + i}"
-        >${cardHTML(inst, 'sm', { off: !ok, prev })}</div>`;
+        >${cardHTML(inst, 'sm', { off: !ok, prev, kampf: true })}</div>`;
     }).join('')}</div>
     <div class="pilebar right"><button class="btn red endturn ${!C.over && !C.pending && (C.hand.every((_, k) => !canPlay(k)) || (C.lern && lernStep().end)) ? 'glow' : ''}" onclick="endTurnUI()" ${C.over || C.pending ? 'disabled' : ''}>Zug beenden</button>
       <div style="display:flex;gap:.5em"><button class="pile" onclick="openPile('exhaust')" aria-label="Verbraucht">Weg<span class="n">${C.exhaust.length}</span></button>
       <button class="pile" onclick="openPile('discard')" aria-label="Ablagestapel">Ablage<span class="n">${C.discard.length}</span></button></div></div>
     ${C.lern && !C.over ? lernLineHTML() : ''}
     ${SEL !== null && C.hand[SEL] ? kwNotesHTML(C.hand[SEL]) : ''}
-    ${!C.lern && C.hand.length && C.turn === 1 && (G.flags.kampfNr || 0) <= 2 && !G.flags.dragHint && !C.discard.length && !C.exhaust.length ? '<div class="hint">Karten ziehen: Angriffe auf einen Gegner, alles andere nach oben</div>' : ''}`;
+    ${!C.lern && !G.tutOff && C.hand.length && C.turn === 1 && (G.flags.kampfNr || 0) <= 2 && !G.flags.dragHint && !C.discard.length && !C.exhaust.length ? '<div class="hint">Karten ziehen: Angriffe auf einen Gegner, alles andere nach oben</div>' : ''}`;
   startFx();
   bindDrag();
   if (COACH) coachRestore();
   else if (C.turn === 1 && !(G.tut || {}).kampf && !G.tutOff) coach('kampf', TUTORIAL.kampf);
-  else if (C.heat >= 3 && !(G.tut || {}).hitze) coach('hitze', [{ sel: '.tag.heat', t: 'Hitze', x: 'Funke-Karten heizen auf. Ab <b>4</b> bist du <b>glühend</b>, dann werden manche stärker. Endet dein Zug bei <b>5 oder mehr</b>, verbrennst du dich: −2 Max-LP bis zur Rast. Wärmeblase und Funke dämpfen kühlen.' }]);
+  else if (C.heat >= 3 && !(G.tut || {}).hitze) coach('hitze', [{ sel: '.tag.heat', t: 'Hitze', x: 'Funke-Karten heizen auf. Ab <b>4</b> bist du <b>glühend</b>, dann werden manche stärker. Endet dein Zug bei <b>5 oder mehr</b>, verbrennst du dich: −5 LP (im selben Kampf jedes Mal 3 mehr) und −2 Max-LP bis zur Rast. Wärmeblase und Funke dämpfen kühlen.' }]);
   else if (C.turn === 3 && !(G.tut || {}).stapel) coach('stapel', [{ sel: '.pilebar.left .pile', t: 'Stapel', x: 'Links dein <b>Nachziehstapel</b>, rechts die <b>Ablage</b>. Ist der Stapel leer, wird die Ablage neu gemischt. Antippen zeigt, was drin ist.' }]);
-  else if (C.speer && !(G.tut || {}).speer) coach('speer', [{ sel: '.tag.speer', t: 'Torvalds Speer', x: 'Der Speer <b>steckt</b>. Deine Angriffe auf diesen Gegner machen <b>+5 Schaden</b>, deine Block-Karten geben <b>2 weniger</b>. Eine Karte mit <b>Herausreißen</b> zieht ihn heraus. Je länger er steckt, desto härter.' }]);
+  else if (C.speer && !(G.tut || {}).speer) coach('speer', [{ sel: '.tag.speer', t: 'Torvalds Speer', x: 'Der Speer <b>steckt</b>. Deine Angriffe auf diesen Gegner machen <b>+5 Schaden</b>, deine Block-Karten geben <b>5 weniger</b>. Eine Karte mit <b>Herausreißen</b> zieht ihn heraus. Je länger er steckt, desto härter.' }]);
   else setTimeout(firstSightHint, 450);
-  if (C.pending && !AUTO && !$('ov-vorschau')) openVorschau();
+  if (C.pending && !AUTO && !C.over && !$('ov-vorschau')) { if (C.pending.type === 'wahl') openWahl(); else openVorschau(); }
 }
 
 // ---------- Ziehen & Antippen ----------
@@ -504,7 +507,7 @@ function stopAuto() { AUTO = false; clearTimeout(AUTO_T); }
 function autoTick() {
   clearTimeout(AUTO_T);
   if (!AUTO || !C || C.over) return;
-  AUTO_T = setTimeout(() => { if (!AUTO || !C || C.over) return; aiStep('klug'); renderCombat(); autoTick(); }, 420);
+  AUTO_T = setTimeout(() => { if (!AUTO || !C || C.over) return; if (C.klasse) { const f = kbZug(3, 5); if (f.length) kbTu(f[0]); else if (C.pending) kbTu(kbZuege()[0]); else endTurn(); } else aiStep('klug'); renderCombat(); autoTick(); }, 420);
 }
 
 function openVorschau() {
@@ -525,9 +528,9 @@ const EXPLAIN = {
   mut: 'Stärke: Jeder Angriff macht so viel mehr Schaden. Hält den ganzen Kampf.',
   ruhe: 'Abwehr: Jede Karte, die Block gibt, gibt so viel mehr.',
   faden: 'Verheddert: Du ziehst im nächsten Zug so viele Karten weniger.',
-  speer: 'Der Speer steckt: Deine Angriffe auf diesen Gegner machen +5 Schaden, deine Block-Karten geben 2 weniger. Herausreißen zieht ihn heraus: 8 Block und +5 Schaden je Zug, den er steckte.',
-  hitze: 'Hitze: Ab 4 bist du glühend, dann werden manche Funke-Karten stärker. Endet dein Zug bei 5 oder mehr, überhitzt der Funke: −2 Max-LP bis zur nächsten Rast. Wärmeblase, Funke dämpfen und Funke entfesseln senken die Hitze.',
-  stein: 'Starre: Viele Steinkarten machen dich starrer. Bei Starre 4 bist du im nächsten Zug versteinert: keine Angriffe, aber 10 festen Block.',
+  speer: 'Der Speer steckt: Deine Angriffe auf diesen Gegner machen +5 Schaden, deine Block-Karten geben 5 weniger. Herausreißen zieht ihn heraus: 8 Block und +5 Schaden je Zug, den er steckte.',
+  hitze: 'Hitze: Ab 4 bist du glühend, dann werden manche Funke-Karten stärker. Endet dein Zug bei 5 oder mehr, überhitzt der Funke: −5 LP (im selben Kampf jedes Mal 3 mehr) und −2 Max-LP bis zur nächsten Rast. Wärmeblase, Funke dämpfen und Funke entfesseln senken die Hitze.',
+  stein: 'Starre: Viele Steinkarten machen dich starrer. Bei Starre 4 bist du im nächsten Zug versteinert: keine Angriffe, aber 6 festen Block.',
   steinblock: 'Fester Block: Verfällt nicht am Zugende. Er wird nach deinem normalen Block verbraucht.',
   block: 'Block: fängt Schaden ab, bevor er die Lebenskraft trifft. Verfällt zu Beginn des eigenen Zuges.',
   verwundbar: 'Verwundbar: Das Ziel nimmt 25 % mehr Schaden. Sinkt nach jeder seiner Aktionen um 1.'
@@ -573,7 +576,7 @@ function firstSightHint() {
   }
   // Gefährten-Medaille beim ersten Kampf mit Gefährten
   const cp = activeCompanions()[0];
-  if (cp && !G.tut.kw_medaille) { const x = COMPANIONS[cp]; G.tut.kw_medaille = true; saveGame(); toast(`${x.name} kämpft mit (Bild oben links). ${x.hint} Bei 3/3 antippen: ${x.duo} – ${x.duoText}`); return; }
+  if (cp && !G.tut.kw_medaille) { const x = COMPANIONS[cp]; G.tut.kw_medaille = true; saveGame(); toast(`${x.name} kämpft mit (Bild oben links). ${x.hint} Bei 5/5 antippen: ${x.duo} – ${x.duoText}`); return; }
   // Gegner-Eigenart (Stern unter dem Namen)
   if (!G.tut.kw_eigenart && C.enemies.some(e => e.hp > 0 && e.trait)) { G.tut.kw_eigenart = true; saveGame(); toast('★ unter einem Gegner ist seine Eigenart. Antippen erklärt sie.'); }
 }

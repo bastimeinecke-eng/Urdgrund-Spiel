@@ -14,9 +14,9 @@ function topbarHTML(extra) {
       ${c ? `<span class="stat sup${warn(G.supplies <= 3)}">Vorräte <b>${G.supplies}</b></span>
       <span class="stat ppl" onclick="toast('Leute: die Überlebenden deiner Karawane. Szenen sagen oft „Überlebende“ – gemeint ist dieselbe Zahl.')">Leute <b>${G.survivors}</b></span>
       <span class="stat sick${warn(G.sick >= 10)}">Kranke <b>${G.sick}</b></span>
-      <span class="stat mor${warn(G.morale < 30)}">Moral <b>${G.morale}</b></span>` : ''}
+      <span class="stat mor${warn(G.morale < 30)}">Moral <b>${G.morale}</b></span>` : G.winter ? `<span class="stat sup" onclick="toast('Vorräte: Damit kaufst du beim Händler Karten, Relikte und Essen.')">Vorräte <b>${G.supplies}</b></span>` : ''}
     </div>
-    <div class="loc">Tag ${G.day} · ${G.km} km</div>
+    <div class="loc">${G.winter ? `Akt ${G.winter.floor >= AKT2_AB ? 'II' : 'I'} · Etappe ${G.winter.floor % AKT2_AB + 1}` : `Tag ${G.day} · ${G.km} km`}</div>
     <div class="btns">${extra || ''}
       ${handyKnopf('')}
       <button class="btn small testknopf${testModus() ? ' an' : ''}" onclick="testUmschalten()" title="Testmodus: Kämpfe sofort gewinnen">${testModus() ? '⏩ Test an' : '⏩ Test'}</button>
@@ -98,7 +98,7 @@ function renderScene() {
   // Schon gelesener Text fällt weg (Entwickler, 21.12.2026): Kommt in einer Szene neuer Text dazu, zeigen wir nur den neuen.
   if (!ans && sc.html && !sc.mapScene && !sc.prolog) sc.html = nurNeuerText(G.scene, sc.html);
   const pinFigur = l => { const m = /·\s*([A-ZÄÖÜ][\wäöüß]+)\s*$/.exec(String(l || '')); const id = m && typeof SPRECHER !== 'undefined' ? SPRECHER[m[1]] : null; return id ? `<img class="pinfig" src="assets/portraits/frei/${id}.webp" alt="" onerror="this.remove()">` : ''; };
-  const pins = (sc.pins || []).map((p, i) => `<button class="pin ${p.done ? 'done' : ''} ${p.new ? 'new' : ''} ${p.cls || ''}" style="left:${p.x}%;top:${p.y}%" onclick="window._pin(${i})">${pinFigur(p.label)}${p.icon ? `<b>${p.icon}</b>` : ''}<span>${p.done && !p.icon ? '✓ ' : ''}${p.label}</span><i></i></button>`).join('');
+  const pins = (sc.pins || []).map((p, i) => `<button class="pin ${p.done && !p.new ? 'done' : ''} ${p.new ? 'new' : ''} ${p.cls || ''}" style="left:${p.x}%;top:${p.y}%" onclick="window._pin(${i})">${pinFigur(p.label)}${p.icon ? `<b>${p.icon}</b>` : ''}<span>${p.done && !p.new && !p.icon && !String(p.label).includes('✓') ? '✓ ' : ''}${p.label}${p.new && p.done ? '<em class="pin-neu">Neues</em>' : ''}</span><i></i></button>`).join('');
   // Ortsbilder: beim ersten Betreten erst das Bild zeigen, dann den Text. Jederzeit „Bild ansehen“.
   const town = sc.pins && !sc.mapScene;
   G.seenPlace = G.seenPlace || {};
@@ -124,7 +124,11 @@ function renderScene() {
   const personen = (town || sc.mapScene || sc.prolog) ? [] : gespraechPersonen((ans || '') + sc.html);
   s.classList.toggle('gespraech', personen.length > 0);
   s.classList.toggle('etappe-rat', !!sc.etappeRat);
-  ['p1', 'p2', 'p3'].forEach((c, k) => s.classList.toggle(c, personen.length === k + 1));
+  // Zwischenspiele (andere Sicht als Karis) tragen einen eigenen Rahmen: Glut an den Rändern, Kopfzeile „Währenddessen“
+  const zsJetzt = /^ZWISCHENSPIEL/i.test(String(sc.kicker || ''));
+  if (s.classList.contains('zwischenspiel') && !zsJetzt && !sc.prolog) setTimeout(() => toast('Zurück bei Kari.'), 300);   // Neuling-Test: Rückkehr ansagen
+  s.classList.toggle('zwischenspiel', zsJetzt);
+  ['p1', 'p2', 'p3'].forEach((c, k) => s.classList.toggle(c, Math.min(2, personen.length) === k + 1));   // Bühne v2: höchstens zwei
   // Ausgang immer oben rechts, benannt nach dem Ort (Entwickler, 21.12.2026)
   const ausgang = (sc.choices || []).find(c => c.kind === 'back');
   // Geht es hier nicht mehr weiter (nur noch der Rückweg, Fragen erledigt), steht der Ausgang unten als Hauptknopf (Entwickler, 21.12.2026).
@@ -132,7 +136,7 @@ function renderScene() {
   window._ausgang = () => { G.answer = null; G.fragenListe = null; ausgang.action(); };
   // Zurück aus einer Antwort: gleich zur Fragenliste, ohne den Einstieg noch einmal zu erzählen
   const nurFragen = !ans && G.fragenListe === G.scene;
-  const personenHTML = personen.length ? `<div class="personen">${personen.map((p, k) => `<div class="person ${['links', 'rechts', 'mitte'][k]}" data-who="${p.who}"><div class="bust">${figurFrei(p.id, ['links', 'rechts', 'mitte'][k])}</div></div>`).join('')}</div>` : '';
+  const personenHTML = personen.length ? `<div class="personen">${personen.map((p, k) => `<div class="person weg" data-who="${p.who}"><div class="bust">${figurFrei(p.id, ['links', 'rechts', 'mitte'][k])}</div></div>`).join('')}</div>` : '';
   const oldLayer = bgKey && !reveal ? s.querySelector(`.layer[data-bg="${bgKey}"]`) : null;
   s.innerHTML = `<div class="layer ${reveal ? 'kb-pan' : ''}" data-bg="${bgKey}">${sc.bgHTML || (detail ? bgDetail(sc.bg, detail) : bgFor(sc.bg))}</div><canvas id="fx"></canvas>${personenHTML}${ausgang && !ausgangUnten ? `<button class="btn ausgang" onclick="window._ausgang()">${ausgangText(sc)}</button>` : ''}${sc.prolog ? '' : topbarHTML()}${town ? `<div class="pinbox">${pins}</div>` : pins}
     ${town || (!sc.prolog && !sc.mapScene && pic && IMG_OK[pic]) ? `<button class="btn small peekbtn" id="peekbtn" onclick="togglePeek()">Bild ansehen</button>` : ''}
@@ -154,13 +158,14 @@ function renderScene() {
     b.className = 'btn choice' + (ch.kind === 'ask' ? ' ask' : ch.kind === 'back' ? ' back' : ' act') + (ch.red ? ' red' : '') + (ch.done ? ' done' : '');
     // „Hat Folgen“ ohne zu verraten, wann und wie (Entwickler, 21.12.2026)
     const meta = ch.meta ? String(ch.meta).split(' · ').filter(t => !/Akt\s*[IV]+|wirkt|später|liest .* vor|Kreuz-Wissen/i.test(t)).join(' · ') : '';
-    b.innerHTML = `<span class="ct">${ch.text}</span>${ch.echo ? '<span class="echo" title="Diese Entscheidung wird nicht vergessen">⟲ hat Folgen</span>' : ''}${meta ? `<span class="meta">${lohnMarken(meta)}</span>` : ''}`;
+    b.innerHTML = `<span class="ct">${ch.text}</span>${ch.echo ? '<span class="echo" title="Diese Entscheidung wird nicht vergessen">⚖ wird nicht vergessen</span>' : ''}${meta ? `<span class="meta">${lohnMarken(meta)}</span>` : ''}`;
     if (ch.meta && /Kreuz-Wissen/.test(ch.meta)) b.classList.add('wissen');
+    if (ch.kind !== 'ask' && ch.kind !== 'back' && ch.echo) b.classList.add('entscheid'); // Entscheidungen sehen aus wie die anderen Karten, nur kräftiger umrandet (Entwickler, 22.12.2026)
     if (ch.cls) b.classList.add(...ch.cls.split(' ').filter(Boolean));
     if (ch.disabled) b.disabled = true;
     b.onclick = () => { if (ch.disabled) return; G.lastQ = ch.text; ch.action(); };
     // UX-13: „↻ wirkt nach“ erklärt sich beim ersten Auftauchen einmal selbst
-    if (ch.echo && !G.tutOff && !(G.tut || {}).echo) { G.tut = G.tut || {}; G.tut.echo = true; saveGame(); setTimeout(() => toast('↻ wirkt nach: Diese Entscheidung hat später Folgen – manchmal erst Tage später.'), 600); }
+    if (ch.echo && !G.tutOff && !(G.tut || {}).echo) { G.tut = G.tut || {}; G.tut.echo = true; saveGame(); setTimeout(() => toast('⚖ wird nicht vergessen: Diese Entscheidung hat später Folgen – manchmal erst Tage später.'), 600); }
     return b;
   };
   // Drei feste Zonen (Entscheidung des Entwicklers, 21.12.2026):
@@ -245,7 +250,7 @@ function sceneTutorial(sc, town, reveal) {
       || once('kw_heilen', G.hp < maxHpEff() * 0.6, 'So heilst du: Rast an Rast-Orten, Salbe beim Händler, warme Quellen unterwegs.');
   }
   if (G.caravanActive) coach('karawane', TUTORIAL.karawane);
-  if (G.scene === 'weg') coach('weg', TUTORIAL.weg);
+  if (G.scene === 'weg' && G.route && G.route.schritt !== 'lager' && !G.route.reise) coach('weg', TUTORIAL.weg);   // erst, wenn die Karte zu sehen ist (Neuling-Test 22.12.2026)
   if (sc.title === 'Die Wärmeblase') coach('nacht', TUTORIAL.nacht);
   if (town && document.querySelector('.daylight')) coach('tageslicht', TUTORIAL.tageslicht);
 }
@@ -322,7 +327,7 @@ let FIGHT = null; // aktuelle Kampf-Konfiguration inkl. Rückrufen
 function startFight(cfg) {
   // Vor dem Kampf: Wer steht an Karis Seite? (nur wenn es etwas zu wählen gibt, nie im Lernkampf und am Schrein)
   const da = Object.keys(COMPANIONS).filter(k => G.companions.includes(k));
-  if (da.length > 1 && cfg.scripted !== 'schrein' && !cfg.isTraining && !cfg.lern && !testModus()) return heldWahl(cfg, da);
+  if (da.length > 1 && !cfg.scripted && !cfg.isTraining && !cfg.lern && !testModus()) return heldWahl(cfg, da);
   kampfBeginnen(cfg);
 }
 function heldWahl(cfg, da) {
@@ -335,7 +340,7 @@ function heldWahl(cfg, da) {
 function kampfBeginnen(cfg) {
   if (G && G.flags) G.flags.kampfNr = (G.flags.kampfNr || 0) + 1;   // Hinweise nur in den ersten Kämpfen
   FIGHT = cfg; G.log.fights += cfg.isTraining ? 0 : 1;
-  combatStart({ title: cfg.title, enemies: cfg.enemies, isTraining: cfg.isTraining, isElite: cfg.isElite, isBoss: cfg.isBoss, hpBonus: cfg.hpBonus, hpEach: cfg.hpEach, scripted: cfg.scripted, gedaempft: cfg.gedaempft });
+  combatStart({ title: cfg.title, enemies: cfg.enemies, isTraining: cfg.isTraining, isElite: cfg.isElite, isBoss: cfg.isBoss, hpBonus: cfg.hpBonus, dmgBonus: cfg.dmgBonus, akt2: cfg.akt2, hpEach: cfg.hpEach, scripted: cfg.scripted, gedaempft: cfg.gedaempft });
   C.hpStart = G.hp;
   if (cfg.lern && !G.tutOff) lernkampfSetup();
   renderCombat();
@@ -371,7 +376,7 @@ function afterCombat() {
     saveGame();
     const rew = cfg.rewards || 'normal';
     if (rew === 'none') return cfg.onWin();
-    return openReward(rew === 'elite', () => cfg.onWin());
+    return openReward(['elite', 'boss'].includes(rew) ? rew : false, () => cfg.onWin());
   }
   // Niederlage
   if (cfg.isTraining) { C = null; return (cfg.onLose || cfg.onWin)(); }
@@ -432,23 +437,42 @@ function gespraechPersonen(html) {
   const out = [], seen = new Set();
   for (const m of html.matchAll(/<span class="who">([^<]+)<\/span>/g)) {
     const who = m[1].trim(), id = typeof SPRECHER !== 'undefined' ? SPRECHER[who] : null;
-    if (!id || seen.has(who)) continue;
+    if (!id || seen.has(who) || who === 'Kari' || id === 'kaelen') continue;   // Bühne v2: Kari steht nie im Bild, der Spieler ist Kari
     seen.add(who); out.push({ who, id });
     if (out.length === 3) break;
   }
   return out;
 }
-// Wer gerade spricht, steht hell im Bild, die anderen treten zurück.
+// Gesprächsbühne v2 (Art-Director, 22.12.2026): Bühne je Seite, höchstens zwei Figuren, Kari nie.
+// Die Reihenfolge der Auftritte bis zur aktuellen Seite wird nachgespielt: Neue Figur → freier Platz, sonst verdrängt sie
+// die, die am längsten nicht gesprochen hat. Wer steht, wechselt nie die Seite. Wer spricht, ist hell, wer zuhört, dunkler.
 function markiereSprecher() {
-  const t = $('scenetext'); if (!t) return;
-  const qs = [...t.querySelectorAll('.quote')].filter(q => q.offsetParent !== null);
-  const last = qs.length ? qs[qs.length - 1].querySelector('.who') : null;
-  const who = last ? last.textContent.trim() : null;
-  document.querySelectorAll('.personen .person').forEach(p => p.classList.toggle('aktiv', p.dataset.who === who));
+  const t = $('scenetext'), st = stage(); if (!t || !st) return;
+  const els = [...document.querySelectorAll('.personen .person')]; if (!els.length) return;
+  const cast = els.map(p => p.dataset.who);
+  const bl = [...t.querySelectorAll('.quote, .regie, p')].filter(b => !b.parentElement.closest('.quote'));
+  let last = -1; bl.forEach((b, i) => { if (b.offsetParent !== null) last = i; });
+  const seq = [];
+  bl.slice(0, last + 1).forEach(b => {
+    let who = null;
+    if (b.matches('.quote')) { const w = b.querySelector('.who'); who = w ? w.textContent.trim().split(/[ ,·]/)[0] : null; }
+    else { const anf = b.textContent.slice(0, 40); let best = 99;   // wer zuerst genannt wird, handelt
+      cast.forEach(n => { const m = new RegExp('(^|[^\\wäöüß])' + n + '($|[^\\wäöüß])').exec(anf); if (m && m.index < best) { best = m.index; who = n; } }); }
+    seq.push(who && cast.includes(who) ? who : null);
+  });
+  const B = { links: null, rechts: null }, zeit = {};
+  seq.forEach((who, i) => { if (!who) return; zeit[who] = i;
+    if (B.links !== who && B.rechts !== who) { const s = !B.links ? 'links' : !B.rechts ? 'rechts' : ((zeit[B.links] || 0) <= (zeit[B.rechts] || 0) ? 'links' : 'rechts'); B[s] = who; } });
+  const jetzt = seq.length ? seq[seq.length - 1] : null;
+  els.forEach(p => { const w = p.dataset.who, seite = B.links === w ? 'links' : B.rechts === w ? 'rechts' : null;
+    const neu = seite && !p.classList.contains(seite);
+    p.classList.remove('links', 'rechts', 'mitte', 'weg', 'kommt'); p.classList.add(seite || 'weg');
+    if (neu) p.classList.add('kommt'); p.classList.toggle('aktiv', !!seite && w === jetzt); });
+  st.classList.toggle('buehne-leer', !B.links && !B.rechts);
 }
 
 // Statt „Mehr erfahren“ fragt Kari nach, wie man im Gespräch nachfragt (Entwickler, 21.12.2026).
-const NACHFRAGEN = ['„Und dann?“', '„Erzähl weiter.“', '„Was heißt das?“', '„Wie meinst du das?“', '„Und warum?“', '„Weiter.“'];
+const NACHFRAGEN = ['Weiter zuhören ›'];  // schlicht statt „Und dann?“ (Entwickler, 22.12.2026)
 function nachfrage(text) { let h = 0; for (const ch of String(text || '')) h = (h * 31 + ch.charCodeAt(0)) >>> 0; return NACHFRAGEN[h % NACHFRAGEN.length]; }
 // Der Rückweg heißt, was er ist: im Gespräch verabschiedet man sich, an einem Ort sieht man sich weiter um.
 function rueckwegText(ch, imGespraech) { return ch.text && ch.text !== 'Noch etwas anderes …' ? ch.text : (imGespraech ? 'Sich verabschieden' : 'Weiter umsehen'); }
@@ -488,3 +512,13 @@ function testUmschalten() {
   if (testModus() && typeof C !== 'undefined' && C && !C.over) return testSieg();
   if (typeof C !== 'undefined' && C && !C.over) renderCombat(); else if (G) renderScene();
 }
+
+// Nachfrage öffnet eine neue Seite: der alte Text verschwindet, nur das Neue steht da (Entwickler, 22.12.2026)
+document.addEventListener('toggle', e => {
+  const d = e.target;
+  if (!d.matches || !d.matches('details.more') || !d.open) return;
+  const box = d.closest('#scenetext') || d.parentElement;
+  const neu = [...d.childNodes].filter(n => n.nodeName !== 'SUMMARY');
+  box.innerHTML = ''; neu.forEach(n => box.appendChild(n)); box.scrollTop = 0;
+  box.classList.remove('neue-seite'); void box.offsetWidth; box.classList.add('neue-seite');
+}, true);

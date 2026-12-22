@@ -93,7 +93,7 @@ const HANDBUCH = [
     <p><b>So spielst du:</b></p>
     <ul><li><b>Orte antippen:</b> Die Schilder im Bild sind Orte und Menschen. Gespräche kosten nichts.</li>
     <li><b>Rote Knöpfe</b> bringen die Geschichte voran. Andere Knöpfe sind Fragen oder Nebenwege.</li>
-    <li><b>↻ wirkt nach</b> heißt: Diese Entscheidung hat später Folgen.</li>
+    <li><b>⚖ wird nicht vergessen</b> heißt: Diese Entscheidung hat später Folgen.</li>
     <li><b>Unterstrichene Wörter</b> kannst du antippen, dann werden sie erklärt.</li>
     <li><b>Weiter ›</b> blättert lange Texte um.</li></ul>
     <p>Die drei Säulen des Spiels: <b>Geschichte</b> (Entscheidungen), <b>Karawane</b> (Vorräte, Menschen) und <b>Kämpfe</b> (Karten).</p>` },
@@ -105,11 +105,13 @@ const HANDBUCH = [
     <li><b>Block</b> fängt Schaden ab und verfällt am Ende der Runde. „−12 droht“ zeigt, was dich ohne Block trifft.</li>
     <li><b>Zug beenden:</b> Übrige Karten gehen auf die Ablage, du ziehst 5 neue. Ist der Stapel leer, wird die Ablage gemischt.</li></ul>
     <p><b>Besondere Werte</b> (antippen im Kampf zeigt sie auch):</p>
-    <ul><li><b>Speer:</b> Geworfen bleibt er im Gegner stecken. Deine Angriffe auf ihn machen +5 Schaden, deine Block-Karten geben 2 weniger. Herausreißen zieht ihn heraus: +5 Schaden je Zug, den er steckte.</li>
-    <li><b>Hitze:</b> Funke-Karten heizen auf. Ab 4 bist du <b>glühend</b>, dann werden manche stärker. Endet dein Zug bei 5 oder mehr, verbrennst du dich: −2 Max-LP bis zur Rast.</li>
+    <ul><li><b>Speer:</b> Geworfen bleibt er im Gegner stecken. Deine Angriffe auf ihn machen +5 Schaden, deine Block-Karten geben 5 weniger. Herausreißen zieht ihn heraus: +5 Schaden je Zug, den er steckte, und 8 Block. Fällt der Gegner, in dem er steckt, kommt der Speer von selbst zurück und du ziehst 1 Karte.</li>
+    <li><b>Hitze:</b> Funke-Karten heizen auf. Ab 4 bist du <b>glühend</b>, dann werden manche stärker. Endet dein Zug bei 5 oder mehr, verbrennst du dich: −5 LP (im selben Kampf jedes Mal 3 mehr) und −2 Max-LP bis zur Rast. Danach fällt die Hitze auf knapp unter glühend.</li>
     <li><b>Fester Block:</b> verfällt nicht. Aber viele Steinkarten geben <b>Starre</b>, und bei Starre 4 bist du einen Zug lang versteinert.</li>
     <li><b>Verwundbar:</b> Das Ziel nimmt 25 % mehr Schaden.</li>
-    <li><b>Gefährten</b> (Medaillen links oben) laden sich durch passende Karten auf. Bei 3/3 antippen für ihr <b>Duo</b>, einen großen Moment. Jedes Duo gibt es einmal pro Kampf, also wähle den Zeitpunkt gut.</li></ul>
+    <li><b>Frost:</b> Am Zugende verliert das Ziel so viel LP, wie es Frost hat. Block hilft nicht. Danach sinkt Frost um 1.</li>
+    <li><b>Stärke</b> gibt jedem Angriff mehr Schaden, <b>Abwehr</b> gibt jeder Block-Karte mehr Block.</li>
+    <li><b>Gefährten</b> (Medaillen links oben) laden sich durch passende Karten auf. Bei 5/5 antippen für ihr <b>Duo</b>, einen großen Moment. Jedes Duo gibt es einmal pro Kampf, also wähle den Zeitpunkt gut.</li></ul>
     <p><b>Niederlage:</b> Du darfst es nochmal versuchen, die Gegner werden etwas schwächer. Aber Menschen der Karawane sterben und die Moral sinkt.</p>` },
   { id: 'karawane', t: 'Karawane & Heilen', html: `
     <p>Nach dem Überfall führst du die Überlebenden. Oben in der Leiste stehen fünf Werte:</p>
@@ -142,6 +144,13 @@ const HANDBUCH = [
     <li><b>Ballast</b> sind schlechte Karten (Hunger, Zweifel …), die dein Deck verstopfen. Entferne sie bei einer Rast oder beim Händler.</li>
     <li><b>Verbessern</b> (bei Rast mit Odd, an Ambossen) macht eine Karte stärker.</li>
     <li>Ein kleines Deck mit guten Karten ist oft stärker als ein großes.</li></ul>` },
+  { id: 'charaktere', t: 'Charaktere', html: `
+    <p>In der Geschichte spielst du Kari. Im <b>Winterlauf</b> wählst du:</p>
+    <ul><li><b>Kari:</b> Speer werfen, stecken lassen, herausreißen. Ab Hitze 4 glüht er. Oder er zahlt mit LP („Eigene Wärme“).</li>
+    <li><b>Ylva:</b> Bolzen kosten nichts und sind danach weg. Frost trifft am Zugende. Verbrennen wirft Karten für diesen Kampf weg und macht heiß. Zielen lädt einen großen Schuss auf. Sie glüht ab Hitze 3 und überhitzt bei 5 (−7 LP).</li>
+    <li><b>Runa:</b> Drei Fäden hängen am Webstuhl und wirken am Zugende. Schneiden löst sie sofort und stärker aus. Skuld wächst, bis sie über 24 reißt (−10 LP).</li>
+    <li><b>Bror:</b> In <b>Berg</b> bleibt Block liegen, in <b>Lawine</b> zählt aller Schaden doppelt. Ein Wechsel pro Zug. Geduld 9 weckt Ymir: ein Zug mit dreifachem Schaden.</li></ul>
+    <p><b>Stärker werden:</b> Alle fangen mit wenig LP an. Elites und Bosse geben +3 Max-LP, Essen beim Händler +5.</p>` },
   { id: 'begriffe', t: 'Begriffe', html: '' },
   { id: 'optionen', t: 'Einstellungen', html: '' }
 ];
@@ -252,7 +261,7 @@ const TUTORIAL = {
     { sel: '.endturn', t: 'Zug beenden', x: 'Fertig? Zug beenden. Du ziehst 5 neue Karten. Hitze, Speer und Stapel erklären sich, sobald sie wichtig werden.' }
   ],
   karawane: [
-    { sel: '.stat.sup', t: 'Die Karawane', x: 'Ab jetzt führst du <b>120 Menschen</b> (<b>Leute</b>) nach Osten. <b>Vorräte</b> sind Essen in Tagen: Jeder Marschtag kostet 1, bei 0 hungern alle. Die anderen Werte erklären sich, sobald sie sich ändern.' }
+    { sel: '.stat.sup', t: 'Die Karawane', x: 'Ab jetzt führst du <b>120 Menschen</b> (<b>Leute</b>), erst die Fjorde hinauf nach Norden, dann nach Osten. <b>Vorräte</b> sind Essen in Tagen: Jeder Marschtag kostet 1, bei 0 hungern alle. Die anderen Werte erklären sich, sobald sie sich ändern.' }
   ],
   weg: [
     { t: 'Die Weltkarte', x: 'Zwischen zwei Orten wählst du einen von <b>zwei Wegen</b>. Der schnelle hat wenige Stationen, der lange mehr Beute und mehr Gefahr.' },
@@ -288,7 +297,9 @@ function paginateScene(sc, renderChoices) {
   blocks.forEach(b => {
     const bh = b.getBoundingClientRect().height + 8;
     // Gespräch: jeder Satz ein eigener Bildschirm (Entwickler, 21.12.2026)
-    if (cur.length && (s.classList.contains('gespraech') || h + bh > maxH)) { pages.push(cur); cur = []; h = 0; }
+    // Takt (Entwickler + Art-Director, 22.12.2026): eine kurze Regiezeile (bis 12 Wörter) bleibt mit der folgenden Rede auf einer Seite
+    const kurzeRegie = cur.length === 1 && cur[0].matches('.regie') && cur[0].textContent.trim().split(/\s+/).length <= 12 && b.matches('.quote');
+    if (cur.length && !kurzeRegie && (s.classList.contains('gespraech') || h + bh > maxH)) { pages.push(cur); cur = []; h = 0; }
     cur.push(b); h += bh;
   });
   if (cur.length) pages.push(cur);

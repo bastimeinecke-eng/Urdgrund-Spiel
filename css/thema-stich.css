@@ -629,7 +629,7 @@ body.nofx .gegner-fig { animation: none !important; }
 .hand .cardslot:not(.sel) .card .type { display: none; }
 .hand .cardslot:not(.sel) .card .art { height: auto; flex: 1 1 auto; }
 .hand .cardslot:not(.sel) .card .kurz { display: flex; justify-content: center; gap: .35em; flex: none; font-family: var(--title); font-size: .78em; font-weight: 800; color: #231d16; background: rgba(255,250,235,.7); border-top: 1px dotted var(--ink-l, #8a7a62); padding: .1em 0; white-space: nowrap; }
-.card .kurz .k-atk { color: #8e1d14; } .card .kurz .k-blk { color: #2f4a5a; } .card .kurz .k-stn { color: #4b4f55; } .card .kurz .k-heat { color: #b3561a; }
+.card .kurz .k-atk { color: #8e1d14; } .card .kurz .k-blk { color: #2f4a5a; } .card .kurz .k-blk.gebremst { color: #8e1d14; } .card .kurz .k-stn { color: #4b4f55; } .card .kurz .k-heat { color: #b3561a; }
 .card .kurz i { font-weight: 400; font-style: italic; color: #4a3f33; }
 .cardslot.sel { transform: translateY(-6.2em) scale(1.9) !important; }
 /* Drei Zonen für die Auswahl in Szenen (21.12.2026): Fragen · Entscheidungen · Fußzeile */
@@ -1069,3 +1069,174 @@ body.nofx .aktfx { display: none; }
 /* Vanen-Karte (Kanon 22.12.2026): Die Karte zeichnet nach Bedeutung, nicht nach Maß */
 .mapvp { position: relative; }
 .mapnote { position: absolute; right: 2%; top: 3%; max-width: 30%; font-style: italic; font-size: 13px; line-height: 1.3; color: #3a2e22; text-align: right; pointer-events: none; opacity: .85; }
+
+/* Entscheidungen (22.12.2026): wie die anderen Karten, dunkler Grund, aber kräftiger Rahmen in Rost-Rot statt rot gefüllt */
+#stage .scene-panel .choice.entscheid, #stage .scene-panel .choice.red.entscheid { background: rgba(18,14,11,.88); background-image: none; border: 2px solid #b4432b; color: #f3ead6; box-shadow: inset 0 0 0 1px rgba(215,166,90,.18); }
+#stage .scene-panel .choice.entscheid:hover, #stage .scene-panel .choice.entscheid:focus { background: rgba(180,67,43,.22); color: #fff; }
+#stage .scene-panel .choice.entscheid .echo { color: #e08a5c; }
+#stage .scene-panel .choice.red.entscheid .meta { color: #d8c9ae !important; }
+/* Nachfrage: neue Seite blendet weich ein */
+.neue-seite { animation: neueSeite .35s ease both; }
+@keyframes neueSeite { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+/* Eine Person im Gespräch: nicht so nah heran (Entwickler, 22.12.2026) */
+#stage.gespraech.p1 .person, #stage.gespraech.p1 .person.links { height: 80% !important; bottom: 0 !important; left: 2%; }
+#stage .scene-panel .choice.entscheid .echo { display: block; margin-top: .2em; }
+
+/* ---- Kampf-Feedback Entwickler 22.12.2026 ---- */
+/* Schildwall: statt einer flachen Scheibe ein heller Schildbogen vor Kari, der kurz aufzieht und verblasst */
+.aktfx.schildscheibe { background: repeating-radial-gradient(circle at 50% 50%, transparent 0 7px, rgba(240,232,214,.16) 7px 8px);
+  border: 3px solid rgba(244,236,218,.95); box-shadow: 0 0 0 2px rgba(143,126,86,.85), 0 0 22px 6px rgba(244,236,218,.45), inset 0 0 26px rgba(244,236,218,.4);
+  clip-path: inset(-10% -10% -10% 48%); animation: schildBogen .9s cubic-bezier(.2,.8,.3,1) forwards !important; }
+@keyframes schildBogen { 0% { opacity: 0; transform: translate(-50%, -50%) scale(.55); } 25% { opacity: 1; transform: translate(-50%, -50%) scale(1.06); }
+  60% { opacity: .95; transform: translate(-50%, -50%) scale(1); } 100% { opacity: 0; transform: translate(-50%, -50%) scale(1.12); } }
+/* Figuren nicht wie Papier: mehr Tiefe und Kontrast, dunkle Kontur und Schatten trennen sie vom Hintergrund */
+.actor .spr .gegner-fig { filter: contrast(1.22) brightness(.86) drop-shadow(0 0 1.2px rgba(10,8,6,.95)) drop-shadow(0 8px 10px rgba(0,0,0,.5)); }
+.actor.dead .gegner-fig { filter: grayscale(1) brightness(.6); }
+/* Gefährte halb am Rand ergibt keinen Sinn: nur noch als Medaillon oben links */
+.held-figur { display: none !important; }
+/* Medaillon und „Bereit“ größer */
+.companions { top: 3.2em; }
+.medal { width: 4.4em; height: 4.4em; }
+.medal-lbl { font-size: .78em; padding: .05em .5em; }
+.medal.ready { box-shadow: 0 0 0 3px #d7a65a, 0 0 16px 4px rgba(217,83,30,.55); }
+.held-tat { left: calc(5.6em + 1%); }
+/* Neues an einem besuchten Ort: kein ✓, sondern glühender Rahmen, Puls und Marke „Neues“ (Entwickler, 22.12.2026) */
+#stage .pin.new span { background: #2a1510; color: #fff3e2; border: 2px solid var(--ember, #D9531E); box-shadow: 0 0 0 2px rgba(217,83,30,.35), 0 0 14px 3px rgba(217,83,30,.55); animation: pinNeu 1.6s ease-in-out infinite; opacity: 1; }
+#stage .pin.new .pinfig { filter: drop-shadow(0 0 8px rgba(217,83,30,.8)) !important; }
+.pin-neu { display: inline-block; margin-left: .5em; padding: 0 .4em; border-radius: 3px; background: var(--ember, #D9531E); color: #fff; font-style: normal; font-size: .78em; letter-spacing: .05em; }
+@keyframes pinNeu { 0%, 100% { box-shadow: 0 0 0 2px rgba(217,83,30,.35), 0 0 10px 2px rgba(217,83,30,.4); } 50% { box-shadow: 0 0 0 3px rgba(217,83,30,.6), 0 0 20px 6px rgba(217,83,30,.7); } }
+body.nofx #stage .pin.new span { animation: none; }
+/* Einzelperson weiter herausgezoomt; die Bildkanten (z. B. Torvalds Speer) laufen weich aus statt hart abzubrechen */
+#stage.gespraech.p1 .person, #stage.gespraech.p1 .person.links { height: 66% !important; bottom: 2% !important; left: 4% !important; }
+#stage.gespraech.p1 .person .bust { -webkit-mask-image: radial-gradient(ellipse 50% 55% at 50% 50%, #000 70%, transparent 100%); mask-image: radial-gradient(ellipse 50% 55% at 50% 50%, #000 70%, transparent 100%); }
+/* Zwischenspiel (Entwickler, 22.12.2026): dezent, aber sichtbar anders als Karis Sicht – Glut-Vignette an den Rändern und feiner Doppelrahmen */
+#stage.zwischenspiel::after { content: ''; position: absolute; inset: 0; z-index: 30; pointer-events: none;
+  box-shadow: inset 0 0 0 2px rgba(217,83,30,.75), inset 0 0 0 7px rgba(20,12,8,.85), inset 0 0 0 8px rgba(217,83,30,.4), inset 0 0 70px 18px rgba(120,35,10,.55);
+  animation: zsGlut 4s ease-in-out infinite; }
+#stage.zwischenspiel .scene-kicker, #stage.zwischenspiel .kicker { color: #e0632c; }
+@keyframes zsGlut { 0%, 100% { opacity: .85; } 50% { opacity: 1; } }
+body.nofx #stage.zwischenspiel::after { animation: none; }
+/* Gewählter Weg zieht sich einmal leuchtend durch (Entwickler, 22.12.2026) */
+.etappe-linien path.weg-einblenden { stroke-dasharray: 1000; stroke-dashoffset: 1000; animation: wegZiehen 1.4s ease-out forwards, wegGlut 1.4s ease-out; }
+@keyframes wegZiehen { to { stroke-dashoffset: 0; } }
+@keyframes wegGlut { 0%, 60% { filter: drop-shadow(0 0 3px #ffb070) drop-shadow(0 0 8px #e0632c); } 100% { filter: none; } }
+body.nofx .etappe-linien path.weg-einblenden { animation: none; stroke-dasharray: none; stroke-dashoffset: 0; }
+
+/* ==== Designsprache (Art-Director, 22.12.2026) ====
+   Glut-Orange = jetzt handeln · Rost-Rot = Preis/Folge (ruhig) · Messing-Gold = wohin ich gehen kann (Neues, Ausgang)
+   Frost-Silber/Weiß = nicht Karis Sicht (Zwischenspiel, Traum, Kreuz-Wissen) */
+:root { --messing: #e2b65e; --messing-hell: #f6dc9c; --rost: #b4432b; --rost-hell: #d98a6e; --frost-hell: #dfe7ee; --frost-mitte: #9fb6c9; }
+#stage .scene-panel .choice.entscheid, #stage .scene-panel .choice.red.entscheid {
+  background: rgba(18,14,11,.9) !important; background-image: none !important; border: 2px solid var(--rost) !important; color: #f3ead6 !important;
+  box-shadow: inset 0 0 0 1px rgba(180,67,43,.25), inset 0 -14px 22px -14px rgba(180,67,43,.35) !important; animation: none !important; }
+#stage .scene-panel .choice.entscheid:hover, #stage .scene-panel .choice.entscheid:focus { background: rgba(180,67,43,.2) !important; color: #fff !important; }
+#stage .scene-panel .choice.entscheid .echo { color: var(--rost-hell) !important; font-style: italic; letter-spacing: .02em; }
+#stage .pin.new span { background: #1d1710 !important; color: var(--messing-hell) !important; border: 2px solid var(--messing) !important; opacity: 1 !important;
+  box-shadow: 0 0 0 2px rgba(226,182,94,.28), 0 0 12px 2px rgba(226,182,94,.45) !important; animation: pinMessing 3s ease-in-out infinite !important; }
+#stage .pin.new .pinfig { filter: drop-shadow(0 0 7px rgba(240,200,120,.8)) drop-shadow(0 2px 6px rgba(0,0,0,.6)) !important; }
+#stage .pin.new .pin-neu, .pin-neu { background: var(--messing) !important; color: #1c1813 !important; font-weight: 700; border-radius: 2px; }
+@keyframes pinMessing { 0%, 100% { box-shadow: 0 0 0 2px rgba(226,182,94,.28), 0 0 10px 2px rgba(226,182,94,.35); }
+  50% { box-shadow: 0 0 0 3px rgba(226,182,94,.55), 0 0 22px 6px rgba(246,220,156,.6); } }
+body.nofx #stage .pin.new span { animation: none !important; box-shadow: 0 0 0 3px rgba(226,182,94,.5), 0 0 16px 4px rgba(226,182,94,.5) !important; }
+#stage.zwischenspiel > .layer { filter: grayscale(.9) brightness(1.06) contrast(.88) sepia(.08) hue-rotate(170deg) saturate(.6); }
+#stage.zwischenspiel::after { content: ''; position: absolute; inset: 0; z-index: 15; pointer-events: none;
+  background: radial-gradient(ellipse 75% 70% at 50% 45%, transparent 55%, rgba(223,231,238,.18) 82%, rgba(236,242,247,.42) 100%);
+  box-shadow: inset 0 0 0 1px rgba(223,231,238,.75), inset 0 0 0 6px rgba(12,14,18,.45), inset 0 0 0 7px rgba(159,182,201,.5), inset 0 0 60px 14px rgba(223,231,238,.28) !important;
+  animation: zsTraum 7s ease-in-out infinite !important; }
+@keyframes zsTraum { 0%, 100% { opacity: .78; } 50% { opacity: 1; } }
+body.nofx #stage.zwischenspiel::after { animation: none !important; opacity: .92; }
+#stage.zwischenspiel .scene-kicker, #stage.zwischenspiel .kicker { color: var(--frost-mitte) !important; font-style: italic; letter-spacing: .25em; }
+#stage.zwischenspiel .scene-panel { border: 1px solid rgba(159,182,201,.55) !important; box-shadow: 0 0 18px rgba(223,231,238,.18), inset 0 0 0 1px rgba(223,231,238,.12) !important; }
+#stage.zwischenspiel .scene-panel .h { color: var(--frost-hell) !important; }
+#stage.zwischenspiel .person .bust { filter: grayscale(.7) brightness(1.05) drop-shadow(0 0 10px rgba(223,231,238,.35)); }
+#stage.zwischenspiel .zs-intro { border-left-color: var(--frost-mitte) !important; color: var(--frost-hell); }
+/* Neuling-Test 22.12.2026: ⚖ nur bei echten Folgen, Zwischenspiel deutlicher, unbesuchte Orte mit Gold-Punkt */
+.z-entscheid .wahl:not(.entscheid)::before { content: none; }
+.z-entscheid .wahl:not(.entscheid) { padding-left: .9em; }
+#stage.zwischenspiel::after { box-shadow: inset 0 0 0 2px rgba(223,231,238,.9), inset 0 0 0 7px rgba(12,14,18,.5), inset 0 0 0 9px rgba(159,182,201,.7), inset 0 0 110px 34px rgba(230,238,244,.5) !important; }
+#stage.zwischenspiel::before { content: 'Währenddessen · Kari ist nicht dabei'; position: absolute; top: 3.6em; left: 50%; transform: translateX(-50%); z-index: 31; pointer-events: none;
+  padding: .25em 1em; border-radius: 3px; background: rgba(223,231,238,.92); color: #1c2430; font-size: .8em; letter-spacing: .12em; text-transform: uppercase; font-style: italic; white-space: nowrap; }
+#stage .pin:not(.done):not(.new):not(.node):not(.station):not(.wegname):not(.hier) span::after { content: ''; display: inline-block; width: .5em; height: .5em; margin-left: .45em; border-radius: 50%;
+  background: var(--messing, #e2b65e); box-shadow: 0 0 6px rgba(226,182,94,.8); vertical-align: middle; }
+
+/* ---------- Klassen: Figur, Webstuhl, Haltung, Geduld (22.12.2026) ---------- */
+.klassen-held { transform-origin: 50% 100%; }
+.klassen-held img { position: absolute; left: 50%; bottom: -2%; width: 158%; max-width: none; transform: translateX(-50%) scaleX(-1); filter: drop-shadow(0 .2em .5em rgba(0,0,0,.75)) contrast(1.08);
+  -webkit-mask-image: linear-gradient(#000 78%, transparent 98%); mask-image: linear-gradient(#000 78%, transparent 98%); }
+.klassen-held.h-berg img { filter: drop-shadow(0 .2em .5em rgba(0,0,0,.75)) grayscale(1) brightness(.85) contrast(1.15); }
+.klassen-held.h-lawine img { filter: drop-shadow(0 0 .7em rgba(230,240,248,.9)) contrast(1.15); }
+.klassen-held.h-ymir img { filter: drop-shadow(0 0 1em rgba(238,120,40,.95)) contrast(1.2); }
+.klassen-leiste { position: absolute; z-index: 24; left: 35%; top: 12.2%; display: flex; gap: .3em; align-items: stretch; }
+.held-tat.schmal { max-width: 24%; }
+.klassen-held.b-bror img { width: 118%; }
+.klassen-leiste button { font: inherit; color: #e9e2d3; background: rgba(20,17,14,.92); border: 1px solid #6e5536; border-radius: .5em; padding: .25em .5em; min-height: 40px; cursor: pointer; }
+.klassen-leiste em { font-style: normal; font-size: 11px; opacity: .85; display: block; white-space: nowrap; }
+.faden { min-width: 3.4em; display: grid; grid-template-columns: auto auto; column-gap: .3em; align-items: center; justify-content: center; line-height: 1.1; }
+.faden i { font-style: normal; font-size: 1.25em; color: var(--gold); }
+.faden b { font-size: 1.2em; }
+.faden em { grid-column: 1 / 3; text-align: center; }
+.faden.leer { opacity: .5; border-style: dashed; }
+.faden.leer i { grid-column: 1 / 3; }
+.faden.alt { border-color: var(--gold); box-shadow: inset 0 -2px 0 var(--gold); }
+.faden.f-urd i { color: #b9c9d2; } .faden.f-verdandi i { color: #e9e2d3; } .faden.f-skuld i { color: #d8a24a; }
+.faden.reisst { border-color: var(--ember2); color: #ffd9b8; animation: fadenReisst .9s ease-in-out infinite alternate; }
+@keyframes fadenReisst { to { box-shadow: 0 0 .9em rgba(238,120,40,.8); } }
+.halt { text-align: left; } .halt b { display: block; line-height: 1.15; }
+.halt.an-berg { border-color: #9fb0ba; } .halt.an-berg b { color: #cdd8de; }
+.halt.an-lawine { border-color: #b5482a; } .halt.an-lawine b { color: #ffb48a; }
+.halt.an-ymir { border-color: var(--ember2); box-shadow: 0 0 .8em rgba(238,120,40,.6); }
+.geduld { min-width: 6.2em; display: flex; flex-direction: column; justify-content: center; gap: .25em; }
+.gbar { display: block; height: .5em; background: #0e0c0b; border: 1px solid #6e5536; border-radius: .3em; overflow: hidden; }
+.gbar i { display: block; height: 100%; background: #9fb0ba; }
+.geduld.voll { border-color: var(--ember2); } .geduld.voll .gbar i { background: var(--ember2); }
+.tag.ziel, .tag.gegen { border-color: #c9a35a; }
+.card.f-niflheim { --f1: #141a22; }
+.k-frost { color: #a9c7d8; }
+.klassenwahl .held-karte { max-width: 13em; }
+.klassenwahl .held-karte span:last-child { font-size: 13px; line-height: 1.25; }
+body.nofx .faden.reisst { animation: none; }
+
+.klassen-leiste.haltung { flex-direction: column; width: 9.6em; } .klassen-leiste.haltung button { min-height: 0; padding: .2em .5em .3em; }
+.klassen-leiste.webstuhl { flex-wrap: wrap; width: 11.2em; } .klassen-leiste.webstuhl .faden em { font-size: 10px; } .klassen-leiste.webstuhl .faden { flex: 0 0 3.45em; min-width: 0; padding: .2em .2em .3em; }
+.hpbox.hero-hp.eng .tags { max-width: 10.5em; }
+.wahlgrid { justify-content: center; }
+/* Hier ändert der Gegner sein Verhalten (zweite Phase, Wut) */
+.hpbox .bar .phasenmarke { position: absolute; top: -2px; height: 6px; width: 3px; margin-left: -1px; background: #f2c879; box-shadow: 0 0 3px #000; z-index: 2; }
+/* Gesprächsbühne v2 (Art-Director, 22.12.2026): höchstens zwei, wer zuhört wird dunkler statt blasser, leere Bühne = scharfes Bild */
+.person.weg { display: none !important; }
+.person { filter: brightness(.45) !important; transform: scale(.94) translateY(2%); transform-origin: 50% 100%; transition: filter .22s, transform .22s, opacity .22s; }
+.person.aktiv { filter: none !important; transform: none; z-index: 2; }
+.personen:not(:has(.aktiv)) .person { filter: brightness(.72) !important; transform: scale(.97) translateY(1%); }
+#stage.gespraech.p1 .person { filter: none !important; transform: none; }
+#stage.gespraech.p1 .person.rechts { left: 4% !important; right: auto !important; }
+#stage.buehne-leer .layer { filter: none !important; transform: none !important; }
+.person.kommt.links { animation: reinL .24s ease-out; } .person.kommt.rechts { animation: reinR .24s ease-out; }
+@keyframes reinL { from { opacity: 0; transform: translateX(-6%) scale(.94); } }
+@keyframes reinR { from { opacity: 0; transform: translateX(6%) scale(.94); } }
+body.nofx .person { transition: none; animation: none !important; }
+#stage.gespraech.entscheidung .person { filter: brightness(.35) !important; }
+/* Seltenheit deutlich (Art-Director 22.12.2026): hell → Eisen+Messing-Ecken → breites Messing. Kein Blau. Übergang bis zu den gemalten Rahmen (welle3/rahmen.txt). */
+:root { --ms-hell:#cdb377; --ms:#9a8150; --ms-dunkel:#5a4826; }
+.card.r-uncommon .name { background:linear-gradient(180deg,#4a443d,#1f1c19) !important; color:#f1e8d4 !important; border:1px solid var(--ms-hell) !important; text-shadow:0 1px 1px #000; }
+.card.r-story .name { background:#efe7d6 !important; color:#2a2118 !important; font-style:italic; border:0 !important; border-top:1px solid #2a2118 !important; border-bottom:3px double #2a2118 !important; border-radius:0 !important; }
+.card.r-uncommon .seal { background:#24211d; color:var(--ms-hell); box-shadow:inset 0 0 0 1.5px var(--ms-hell); }
+.card.r-uncommon::after, .card.r-rare::after { --m:linear-gradient(135deg,var(--ms-hell),var(--ms) 55%,var(--ms-dunkel)); }
+.card.r-uncommon::after { background:
+  var(--m) 0 0/20% 3.6% no-repeat, var(--m) 0 0/5.4% 13% no-repeat,
+  var(--m) 100% 0/20% 3.6% no-repeat, var(--m) 100% 0/5.4% 13% no-repeat,
+  var(--m) 0 100%/20% 3.6% no-repeat, var(--m) 0 100%/5.4% 13% no-repeat,
+  var(--m) 100% 100%/20% 3.6% no-repeat, var(--m) 100% 100%/5.4% 13% no-repeat,
+  var(--rahmen) center/100% 100% no-repeat; }
+.card.r-rare::after { --b:radial-gradient(circle,#1a1816 0 36%,var(--ms-hell) 42%,var(--ms-dunkel) 50%,transparent 56%); background:
+  var(--b) 0 0/9% 6% no-repeat, var(--b) 100% 0/9% 6% no-repeat, var(--b) 0 100%/9% 6% no-repeat, var(--b) 100% 100%/9% 6% no-repeat,
+  var(--m) 0 0/30% 5% no-repeat, var(--m) 0 0/7.5% 20% no-repeat,
+  var(--m) 100% 0/30% 5% no-repeat, var(--m) 100% 0/7.5% 20% no-repeat,
+  var(--m) 0 100%/30% 5% no-repeat, var(--m) 0 100%/7.5% 20% no-repeat,
+  var(--m) 100% 100%/30% 5% no-repeat, var(--m) 100% 100%/7.5% 20% no-repeat,
+  var(--rahmen) center/100% 100% no-repeat; }
+.card.r-story::after { --k:radial-gradient(circle,#241d16 0 42%,#5c4a35 48%,transparent 56%); background:
+  var(--k) 0 0/10% 6.7% no-repeat, var(--k) 100% 0/10% 6.7% no-repeat, var(--k) 0 100%/10% 6.7% no-repeat, var(--k) 100% 100%/10% 6.7% no-repeat,
+  var(--rahmen) center/100% 100% no-repeat; }
+.reward-card.r-uncommon .rlabel { color:#d9cdb0 !important; }
+.reward-card.r-uncommon .halo { background:radial-gradient(circle,rgba(205,179,119,.45),transparent 65%) !important; }
+.reward-screen .burst.r-uncommon::before { background:radial-gradient(circle,rgba(250,244,228,.95),rgba(205,179,119,.4) 30%,transparent 62%) !important; }

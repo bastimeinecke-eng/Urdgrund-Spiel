@@ -33,9 +33,9 @@ function unlockName(id) { return id.startsWith('r:') ? 'Relikt: ' + RELICS[id.sl
 // ---------- Kartenchronik ----------
 function openCardChronik() {
   const m = metaLoad();
-  const ids = Object.keys(CARDS).filter(id => CARDS[id].rarity !== 'ballast');
+  const ids = Object.keys(CARDS).filter(id => !['ballast', 'token'].includes(CARDS[id].rarity));
   const seen = ids.filter(id => m.seen[id]).length;
-  const groups = ['vanen', 'funke', 'jotunn', 'nornen', 'loki', 'kueste', 'zwerge', 'reise'];
+  const groups = ['vanen', 'funke', 'jotunn', 'nornen', 'niflheim', 'loki', 'kueste', 'zwerge', 'reise'];
   window._cz = id => { if (m.seen[id]) zoomCard(id, 0, 0); else toast(`Noch nicht gefunden · ${RARITY_LABEL[CARDS[id].rarity] || ''}`); };
   overlay('ov-chronik', `Kartenchronik · ${seen} von ${ids.length} gefunden`, groups.map(f => {
     const list = ids.filter(id => CARDS[id].faction === f); if (!list.length) return '';
@@ -57,42 +57,7 @@ const WINTERSTUFEN = [
   { n: 9, text: 'Ein Fluch begleitet dich von Beginn an.', aktiv: false },
   { n: 10, text: 'Zwei Bosse am Ende.', aktiv: false }
 ];
-const WINTER_FIGHTS = {
-  leicht: [{ t: 'Plünderer im Schnee', e: ['pluenderer', 'fackel'] }, { t: 'Zwei Frostwölfe', e: ['frostwolf', 'frostwolf'] }, { t: 'Ein Schütze auf dem Grat', e: ['schuetze'], hp: 1.15 },
-    { t: 'Aschewanderer', e: ['aschenwanderer', 'frostwolf'] }],
-  mittel: [{ t: 'Kesselhunde', e: ['schuetze', 'hundemeister'] }, { t: 'Läuterer und Sonde', e: ['laeuterer', 'sonde'] }, { t: 'Ruß-Trupp', e: ['pluenderer', 'schuetze', 'fackel'], each: [0.8, 0.8, 0.8] },
-    { t: 'Ertrunkene Wächter', e: ['schleusenwaechter', 'schmiedeautomat'] }, { t: 'Aschewanderer-Rotte', e: ['aschenwanderer', 'aschenwanderer', 'frostwolf'], each: [0.85, 0.85, 0.85] }],
-  elite: [{ t: 'Egil, Waffenmeister', e: ['ketill'] }, { t: 'Das Rudel', e: ['leitwolf', 'frostwolf'] }, { t: 'Die Frost-Läuterin', e: ['laeuterin'] }, { t: 'Der Frost-Bär', e: ['baer'] }],
-  boss: [{ t: 'Der Schildwächter vom Spiegel-See', e: ['schildwaechter', 'klingenautomat'] }]
-};
 const WINTER_TYPES = { kampf: { icon: '⚔', label: 'Kampf' }, elite: { icon: '☠', label: 'Elite' }, '?': { icon: '?', label: 'Unbekannt' }, haendler: { icon: '⚖', label: 'Händler' }, rast: { icon: '♨', label: 'Rast' }, boss: { icon: '♛', label: 'Boss' } };
-const WINTER_FLOORS = 12;
-
-function pickOf(a) { return a[Math.floor(rnd() * a.length)]; }
-function winterGenerate() {
-  const floors = [];
-  for (let f = 0; f < WINTER_FLOORS; f++) {
-    let types;
-    if (f === 0) types = ['kampf', 'kampf'];
-    else if (f === WINTER_FLOORS - 1) types = ['boss'];
-    else if (f === WINTER_FLOORS - 2) types = ['rast', 'haendler'];
-    else if (f === 5) types = ['rast', pickOf(['kampf', '?', 'haendler'])];
-    else {
-      const w = f < 3 ? [['kampf', 50], ['?', 35], ['haendler', 15]] : [['kampf', 40], ['elite', 18], ['?', 24], ['haendler', 8], ['rast', 10]];
-      const n = rnd() < 0.5 ? 2 : 3; types = [];
-      while (types.length < n) { let r = rnd() * 100, t = w[0][0]; for (const [k, p] of w) { if (r < p) { t = k; break; } r -= p; } if (!types.includes(t) || types.length > 1) types.push(t); }
-    }
-    floors.push(types.map(t => {
-      const node = { t };
-      if (t === 'kampf') node.fight = pickOf(f < 4 ? WINTER_FIGHTS.leicht : WINTER_FIGHTS.mittel);
-      if (t === 'elite') node.fight = pickOf(WINTER_FIGHTS.elite);
-      if (t === 'boss') node.fight = WINTER_FIGHTS.boss[0];
-      if (t === '?') node.ev = pickOf(Object.keys(WINTER_EVENTS));
-      return node;
-    }));
-  }
-  return floors;
-}
 function openWinterMenu() {
   const m = metaLoad(), maxS = Math.min(WINTERSTUFEN.filter(s => s.aktiv).length, m.maxStufe + 1);
   window._ws = n => { closeOverlay('ov-winter'); startWinter(n); };
@@ -106,9 +71,7 @@ function openWinterMenu() {
 function startWinter(stufe) {
   G = newGame('taktik');
   G.winter = { stufe, floor: 0, floors: winterGenerate(), picked: [], startDay: Date.now() };
-  G.scene = 'winter_start'; G.tutOff = true; G.supplies = 6; G.caravanActive = false; G.factions = ['vanen', 'funke']; G.companions = [];
-  if (stufe >= 3) addBallast('zweifel', 'Winterstufe 3'); // [Story] Autoren prüfen: Fundort in der Chronik
-  metaLoad(); META.runs++; metaSave();
+  G.scene = 'winter_start'; G.tutOff = true; G.supplies = 0; G.removeCost = 5; G.caravanActive = false; G.factions = ['vanen', 'funke']; G.companions = [];
   go('winter_start');
 }
 function winterNext() {
@@ -117,52 +80,50 @@ function winterNext() {
   go('winter_karte');
 }
 function winterFight(node) {
-  const f = node.fight, kind = node.t === 'boss' ? 'boss' : node.t === 'elite' ? 'elite' : 'normal';
-  startFight({ title: f.t, enemies: f.e, hpBonus: f.hp, hpEach: f.each, isElite: kind === 'elite', isBoss: kind === 'boss', rewards: kind,
-    onWin: () => { G.supplies += kind === 'elite' ? 4 : kind === 'boss' ? 0 : 2; if (kind === 'boss') { G.winter.won = true; return go('winter_ende'); } winterNext(); } });
+  const kind = node.t === 'boss' ? 'boss' : node.t === 'elite' ? 'elite' : 'normal', zwei = G.winter.floor >= AKT2_AB;
+  startFight({ ...winterCfg(node, G.winter.floor), rewards: kind === 'boss' && zwei ? 'none' : kind,
+    onWin: () => { G.supplies += WINTER_LOHN[kind];
+      if (kind === 'boss' && zwei) { G.winter.won = true; return go('winter_ende'); }
+      if (kind === 'boss') { G.auszehrung = 0; G.hp = maxHpEff(); toast('Hinter dem See: Akt II. Ihr rastet, bis die Wunden zu sind.'); }
+      winterNext(); } });
 }
 
-const WINTER_EVENTS = {
-  schlitten: { title: 'Ein verlassener Schlitten', html: '<p>Kufenspuren enden an einem umgestürzten Schlitten. Die Hunde sind fort, die Ladung nicht.</p>',
-    choices: () => [{ text: 'Durchsuchen', meta: '+2 Vorräte, vielleicht ein Trank', red: true, action: () => { G.supplies += 2; const p = randomPotion(); const ok = gainPotion(p); toast(ok ? `Gefunden: ${POTIONS[p].name}` : '+2 Vorräte'); winterNext(); } },
-      { text: 'Liegen lassen', action: () => winterNext() }] },
-  runenstein: { title: 'Ein Runenstein im Eis', html: '<p>Die Runen sind warm unter der Hand. Wer sie liest, versteht etwas, aber der Stein nimmt dafür etwas Blut.</p>',
-    choices: () => [{ text: 'Die Hand auflegen', meta: '−6 LP, verbessere eine Karte', red: true, disabled: G.hp <= 6, action: () => { G.hp -= 6; pickCard('Welche Karte verbessert der Stein?', c => !c.up && CARDS[c.id].up, i => { G.deck[i].up = true; kartenEreignis(G.deck[i].id, 'up', 'Runenstein'); winterNext(); }); } }, // [Story] Autoren prüfen: Fundort in der Chronik
-      { text: 'Weiterziehen', action: () => winterNext() }] },
-  wanderin: { title: 'Eine Wanderin aus Niflheim', html: '<p>Eine Frau mit Ruß im Gesicht und einem Kind auf dem Rücken. Sie bittet um Essen und bietet einen Talisman dafür.</p>',
-    choices: () => [{ text: '2 Vorräte geben', meta: 'ein zufälliges Relikt', red: true, disabled: G.supplies < 2, action: () => { G.supplies -= 2; const r = randomRelic(['common', 'uncommon']); if (r) { gainRelic(r); toast(`Relikt: ${RELICS[r].name}`); } winterNext(); } },
-      { text: 'Ablehnen', action: () => winterNext() }] },
-  quelle: { title: 'Eine warme Quelle', html: '<p>Dampf zwischen den Steinen. Für eine Stunde ist der Winter weit weg.</p>',
-    choices: () => [{ text: 'Baden', meta: `heile ${Math.round(maxHpEff() * 0.25)} LP`, red: true, action: () => { G.hp = Math.min(maxHpEff(), G.hp + Math.round(maxHpEff() * 0.25)); winterNext(); } },
-      { text: 'Wasser abfüllen', meta: 'Trank: Heilkraut', action: () => { gainPotion('heilkraut'); winterNext(); } }] },
-  loki: { title: 'Ein Fremder auf einem Pfahl', html: `<p>Er hat ein grünes und ein graues Auge und wirft Knochenwürfel in den Schnee.</p>${typeof Q === 'function' ? Q('Der Fremde', 'Gerade gewinnt, ungerade lernt. Beides ist billiger als Hoffnung.') : ''}`,
-    choices: () => [{ text: 'Würfeln', meta: 'seltene Karte oder ein Fluch', red: true, action: () => { if (rnd() < 0.5) { const pool = rewardPool().filter(id => CARDS[id].rarity === 'rare'); const id = pool.length ? pickOf(pool) : 'kein_zurueck'; gainCard(id, false); toast(`Gerade! ${CARDS[id].name}`); } else { addBallast('hintere_wagen', 'Lokis Würfel'); toast('Ungerade. Ein Fluch: Die hinteren Schlitten.'); } winterNext(); } }, // [Story] Autoren prüfen: Fundort in der Chronik
-      { text: 'Vorbeigehen', action: () => winterNext() }] },
-  schmiede: { title: 'Eine kalte Zwergenschmiede', html: '<p>Ein Amboss, größer als ein Ochse. Wer hier etwas wegschmiedet, verbrennt sich daran.</p>',
-    choices: () => [{ text: 'Eine Karte einschmelzen', meta: '−8 LP, entferne eine Karte', red: true, disabled: G.hp <= 8, action: () => { G.hp -= 8; pickCard('Welche Karte schmilzt du ein?', () => true, i => { const c = G.deck.splice(i, 1)[0]; kartenEreignis(c.id, 'weg', 'Zwergenschmiede'); winterNext(); }); } }, // [Story] Autoren prüfen: Fundort in der Chronik
-      { text: 'Weiter', action: () => winterNext() }] }
-};
+// Ereignis zeigen: Daten in js/daten/winterlauf.js
+function winterWahl(x) {
+  if (!x.tun) return winterNext();
+  const r = x.tun(); saveGame();
+  if (r === 'up') return pickCard('Welche Karte verbesserst du?', c => !c.up && CARDS[c.id].up, i => { G.deck[i].up = true; kartenEreignis(G.deck[i].id, 'up', 'Winterlauf'); winterNext(); }, true);
+  if (r === 'weg') return pickCard('Welche Karte schmilzt du ein?', () => true, i => { const c = G.deck.splice(i, 1)[0]; kartenEreignis(c.id, 'weg', 'Zwergenschmiede'); winterNext(); }, true);
+  if (r === 'doppel') return pickCard('Welche Karte verdoppelst du?', c => CARDS[c.id].type !== 'Ballast', i => { const c = G.deck[i]; gainCard(c.id, c.up); winterNext(); }, true);
+  openInfo(WINTER_EVENTS[G.winter.ev].title, `<p>${r}</p>`, 'Weiter', () => winterNext());
+}
 
 Object.assign(SCENES, {
-  winter_start: () => ({ bg: 'marsch', portrait: 'astrid', kicker: `WINTERLAUF${G.winter.stufe ? ' · STUFE ' + G.winter.stufe : ''}`, title: 'Wer geht mit dir?',
-    html: `<p>Ein Winter, ein Weg, zwölf Etappen bis zum Schildwächter am Spiegel-See. Astrid geht immer mit. Wer kommt dazu? Mit dem Gefährten kommen seine Karten und sein Volk.</p>`,
+  winter_start: () => { setTimeout(winterKlassenWahl, 30); return { bg: 'marsch', portrait: 'astrid', kicker: `WINTERLAUF${G.winter.stufe ? ' · STUFE ' + G.winter.stufe : ''}`, title: 'Wer geht durch den Winter?',
+    html: '<p>Zwei Akte, zwei Wächter, ein Weg.</p>', choices: [{ text: 'Charakter wählen', red: true, action: () => winterKlassenWahl() }] }; },
+  winter_gefaehrte: () => ({ bg: 'marsch', portrait: 'kaelen', kicker: 'WINTERLAUF · KARI', title: 'Wer geht mit dir?',
+    html: '<p>Mit dem Gefährten kommen seine Karten und sein Volk.</p>',
     choices: [
-      { text: 'Bror, der junge Riese', meta: 'Stein und Starre · Jotunn-Karten · Brors Kiesel', red: true, action: () => winterBegin('bror') },
-      { text: 'Odd, der Räder-Schmied', meta: 'Weben und Ziehen · Nornen-Karten · Odds Eule', action: () => winterBegin('odr') },
-      { text: 'Niemand. Nur Astrid und ich.', meta: 'Nur ihr zwei · dafür ein zusätzliches Relikt', action: () => winterBegin(null) }
+      { text: 'Bror, der junge Riese', meta: 'Stein und Starre · Jotunn-Karten', red: true, action: () => winterBegin('bror') },
+      { text: 'Odd, der Räder-Schmied', meta: 'Weben und Ziehen · Nornen-Karten', action: () => winterBegin('odr') }
     ] }),
+  winter_relikt: () => { const W = G.winter; if (!W.startRelikte) { W.startRelikte = []; let n = 0; while (W.startRelikte.length < 3 && n++ < 60) { const r = randomRelic(['common', 'common', 'uncommon']); if (r && !W.startRelikte.includes(r)) W.startRelikte.push(r); } saveGame(); }
+    return { bg: 'marsch', portrait: WINTER_KLASSEN[G.klasse].bild, kicker: `WINTERLAUF · ${KLASSEN[G.klasse].name.toUpperCase()}`, title: 'Eines nimmst du mit',
+      html: '<p>Drei Dinge liegen auf dem Schlitten. Für eines ist Platz.</p>',
+      choices: W.startRelikte.map((r, i) => ({ text: RELICS[r].name, meta: RELICS[r].text, red: i === 0, action: () => { gainRelic(r); go('winter_karte'); } })) }; },
   winter_karte: () => {
     const W = G.winter, opts = W.floors[W.floor];
-    const strip = W.floors.map((fl, i) => `<span class="${i < W.floor ? 'done' : i === W.floor ? 'now' : ''} ${fl[0].t === 'boss' ? 'boss' : ''}">${i < W.floor ? (WINTER_TYPES[W.picked[i]] || {}).icon || '·' : i === W.floor ? '◆' : fl[0].t === 'boss' ? '♛' : i + 1}</span>`).join('');
-    return { bg: ['kluft', 'kluft', 'vindheimr', 'vindheimr', 'marsch', 'marsch', 'nebelkamm', 'nebelkamm', 'marsch', 'nida', 'spiegelsee', 'spiegelsee'][W.floor] || 'marsch', portrait: G.companions[0] || 'kaelen', kicker: `WINTERLAUF · ETAPPE ${W.floor + 1} VON ${WINTER_FLOORS}${W.stufe ? ' · STUFE ' + W.stufe : ''}`, title: 'Der Weg durch den Winter',
+    const zwei = W.floor >= AKT2_AB, ab = zwei ? AKT2_AB : 0, teil = W.floors.slice(ab, zwei ? WINTER_FLOORS : AKT2_AB);
+    const strip = teil.map((fl, j) => [fl, j + ab]).map(([fl, i]) => `<span class="${i < W.floor ? 'done' : i === W.floor ? 'now' : ''} ${fl[0].t === 'boss' ? 'boss' : ''}">${i < W.floor ? (WINTER_TYPES[W.picked[i]] || {}).icon || '·' : i === W.floor ? '◆' : fl[0].t === 'boss' ? '♛' : i - ab + 1}</span>`).join('');
+    return { bg: ['kluft', 'kluft', 'vindheimr', 'vindheimr', 'marsch', 'marsch', 'nebelkamm', 'nebelkamm', 'marsch', 'nida', 'spiegelsee', 'spiegelsee'][W.floor] || 'marsch', portrait: WINTER_KLASSEN[G.klasse || 'kari'].bild, kicker: `WINTERLAUF · AKT ${zwei ? 'II' : 'I'} · ETAPPE ${W.floor - ab + 1} VON ${teil.length}${W.stufe ? ' · STUFE ' + W.stufe : ''}`, title: 'Der Weg durch den Winter',
       html: `<div class="winter-strip">${strip}</div><p>LP ${G.hp}/${maxHpEff()} · Vorräte ${G.supplies} · Deck ${G.deck.length} · Relikte ${G.relics.length} · Tränke ${G.potions.length}/${POTION_SLOTS}</p>
-        <p class="note boss-note">♛ Am Ende wartet: <strong>${WINTER_FIGHTS.boss[0].t}</strong> – zwei Phasen, dazu ein Klingen-Automat.</p><p>Wohin führst du die kleine Schar?</p>`,
-      choices: opts.map((n, i) => ({ text: `${WINTER_TYPES[n.t].icon} ${WINTER_TYPES[n.t].label}`, red: i === 0, meta: n.t === 'elite' ? 'harter Kampf · garantiert ein Relikt' : n.t === 'kampf' ? 'Kartenbelohnung, 2 Vorräte' : n.t === 'haendler' ? 'Karten, Relikt, Trank, Karte abgeben' : n.t === 'rast' ? 'heilen oder verbessern' : n.t === 'boss' ? 'Schlusskampf' : 'ein Ereignis',
+        <p class="note boss-note">♛ Am Ende wartet: <strong>${teil[teil.length - 1][0].fight.t}</strong> – ${teil[teil.length - 1][0].fight.text || ''}.</p><p>Wohin führst du die kleine Schar?</p>`,
+      choices: opts.map((n, i) => ({ text: `${WINTER_TYPES[n.t].icon} ${WINTER_TYPES[n.t].label}`, red: i === 0, meta: n.t === 'elite' ? `${n.fight.t} · Relikt, +${NARBE} Max-LP, ${WINTER_LOHN.elite} Vorräte` : n.t === 'kampf' ? `${n.fight.t} · Karte, ${WINTER_LOHN.normal} Vorräte` : n.t === 'haendler' ? 'Karten, Relikte, Essen, Karte abgeben' : n.t === 'rast' ? 'heilen oder verbessern' : n.t === 'boss' ? 'Schlusskampf' : 'ein Ereignis',
         action: () => winterEnter(n) })).concat([{ text: 'Deck ansehen', action: () => openDeck() }]) };
   },
-  winter_ereignis: () => { const ev = WINTER_EVENTS[G.winter.ev]; return { bg: 'marsch', portrait: G.companions[0] || 'kaelen', kicker: '? · UNBEKANNT', title: ev.title, html: ev.html, choices: ev.choices() }; },
+  winter_ereignis: () => { const ev = WINTER_EVENTS[G.winter.ev]; return { bg: 'marsch', portrait: WINTER_KLASSEN[G.klasse || 'kari'].bild, kicker: '? · UNBEKANNT', title: ev.title, html: ev.html, choices: ev.c.map((x, i) => ({ text: x.text, meta: x.meta, red: i === 0, disabled: !!(x.ok && !x.ok()), action: () => winterWahl(x) })) }; },
   winter_haendler: () => ({ bg: 'hrafnvik', portrait: 'soren', kicker: '⚖ HÄNDLER', title: 'Ein Tauschplatz im Schnee', html: '<p>Zwei Schlitten, ein Feuer, eine Waage. Hier wird nicht gefeilscht, hier wird gewogen.</p>',
-    choices: [{ text: 'Handeln', red: true, action: () => openShop('winter' + G.winter.floor, 'Händler im Schnee', 'Zwei Schlitten, ein Feuer, eine Waage.', () => renderScene()) }, { text: 'Weiterziehen', action: () => winterNext() }] }),
+    choices: [{ text: 'Handeln', red: true, action: () => openShop('winter' + G.winter.floor, 'Händler im Schnee', 'Zwei Schlitten, ein Feuer, eine Waage.', () => winterNext()) }, { text: 'Weiterziehen', action: () => winterNext() }] }),
   winter_ende: () => {
     const W = G.winter, won = !!W.won, m = metaLoad();
     if (!W.closed) {
@@ -171,28 +132,46 @@ Object.assign(SCENES, {
       m.best = Math.max(m.best || 0, W.floor + (won ? 1 : 0));
       W.unlocks = metaUnlockNext(won ? 4 : 3); metaSave(); saveGame();
     }
-    return { bg: won ? 'spiegelsee' : 'marsch', portrait: G.companions[0] || 'kaelen', kicker: won ? 'WINTERLAUF GEWONNEN' : 'WINTERLAUF VERLOREN', title: won ? 'Der Schildwächter fällt' : 'Der Winter war stärker',
-      html: `<p>${won ? 'Hinter dem Brising liegt nur Schnee. Aber es ist euer Schnee.' : `Etappe ${W.floor + 1} von ${WINTER_FLOORS}. Der Nebel nimmt den Weg, nicht den Namen.`}</p>${statsHTML()}
+    return { bg: won ? 'spiegelsee' : 'marsch', portrait: WINTER_KLASSEN[G.klasse || 'kari'].bild, kicker: won ? 'WINTERLAUF GEWONNEN' : 'WINTERLAUF VERLOREN', title: won ? 'Der letzte Wächter fällt' : 'Der Winter war stärker',
+      html: `<p>${won ? 'Dahinter liegt nur noch mehr Schnee. Aber es ist euer Schnee.' : `Akt ${W.floor >= AKT2_AB ? 'II' : 'I'}, Etappe ${W.floor % AKT2_AB + 1}. Der Nebel nimmt den Weg, nicht den Namen.`}</p>${statsHTML()}
         ${W.unlocks && W.unlocks.length ? `<p class="t" style="color:var(--gold);margin:.6em 0 .2em">Neu freigeschaltet</p><p>${W.unlocks.map(id => `<span class="effect">${unlockName(id)}</span>`).join(' ')}</p>` : '<p class="note">Alles ist freigeschaltet.</p>'}`,
       choices: [{ text: 'Neuer Winterlauf', red: true, action: () => { try { localStorage.removeItem(WINTER_KEY); } catch (e) {} openWinterMenu(); } },
         { text: 'Kartenchronik', action: () => openCardChronik() }, { text: 'Zum Titel', action: () => { try { localStorage.removeItem(WINTER_KEY); } catch (e) {} showTitle(); } }] };
   }
 });
+// Kurzvorstellung in der Charakterwahl
+const WINTER_KLASSEN = {
+  kari: { bild: 'kaelen', kurz: 'Speer & Hitze', text: 'Speer stecken lassen, Hitze reiten, für andere bluten.' },
+  ylva: { bild: 'ylva', kurz: 'Bolzen & Frost', text: 'Viele kleine Bolzen oder ein großer Schuss. Verbrennt Karten, wird heiß.' },
+  runa: { bild: 'runa', kurz: 'Fäden & Schere', text: 'Hängt Fäden auf und schneidet sie im rechten Moment. Skuld wächst, bis sie reißt.' },
+  bror: { bild: 'bror', kurz: 'Berg & Lawine', text: 'Sitzt wie ein Berg oder bricht los wie eine Lawine. Geduld weckt Ymir.' }
+};
+function winterKlassenWahl() {
+  if (!G || !G.winter || G.scene !== 'winter_start') return;
+  overlay('ov-klasse', 'Wer geht durch den Winter?', `<div class="heldwahl klassenwahl">${Object.keys(KLASSEN).map(k => { const x = WINTER_KLASSEN[k];
+    return `<button class="pick held-karte" onclick="winterKlasse('${k}')"><img src="assets/portraits/${x.bild}.jpg" alt=""><b>${KLASSEN[k].name}</b><i>${KLASSEN[k].hp} LP</i><span class="tat">${x.kurz}</span><span>${x.text}</span></button>`; }).join('')}</div>`,
+    [{ text: 'Zurück zum Titel', action: () => { closeOverlay('ov-klasse'); try { localStorage.removeItem(WINTER_KEY); } catch (e) {} showTitle(); } }], true);
+}
+function winterKlasse(k) {
+  closeOverlay('ov-klasse');
+  const K = KLASSEN[k]; metaLoad(); META.runs++; metaSave(); G.klasse = k; G.hp = G.maxHp = K.hp; G.deck = K.start.map(id => ({ id, up: false }));
+  if (G.winter.stufe >= 3) addBallast('zweifel', 'Winterstufe 3');
+  if (k === 'kari') return go('winter_gefaehrte');
+  G.companions = K.comps.slice(); G.factions = []; G.relics.push('schildbuckel');
+  go('winter_relikt');
+}
 function winterBegin(k) {
-  G.companions = ['astrid'].concat(k ? [k] : []);
-  G.factions = ['vanen', 'funke'].concat(k === 'bror' ? ['jotunn'] : k === 'odr' ? ['nornen'] : []);
-  G.relics.push('schildbuckel'); if (k === 'odr') G.relics.push('odrs_eule'); if (k === 'bror') G.relics.push('brors_kiesel');
-  if (!k) { const r = randomRelic(['uncommon', 'rare']); if (r) gainRelic(r); }
-  if (rnd() < 0.5) G.factions.push(pickOf(['loki', 'zwerge']));
-  gainRelic('torvalds_speer');
-  go('winter_karte');
+  G.companions = ['astrid', k];
+  G.factions = ['vanen', 'funke', k === 'bror' ? 'jotunn' : 'nornen'];
+  G.relics.push('schildbuckel'); gainRelic('torvalds_speer');
+  go('winter_relikt');
 }
 function winterEnter(n) {
   G.winter.picked[G.winter.floor] = n.t;
   if (n.t === 'kampf' || n.t === 'elite' || n.t === 'boss') return winterFight(n);
   if (n.t === '?') { G.winter.ev = n.ev; return go('winter_ereignis'); }
   if (n.t === 'haendler') return go('winter_haendler');
-  if (n.t === 'rast') return openRest({ heal: Math.round(maxHpEff() * 0.3), upgrade: true, onDone: () => winterNext() });
+  if (n.t === 'rast') return openRest({ heal: Math.round(maxHpEff() * (G.relics.includes('fimbulherz') ? .15 : G.winter.stufe >= 3 ? .22 : .3)), upgrade: true, onDone: () => winterNext() });
 }
 
 // Laufstatistik am Ende von Akt I

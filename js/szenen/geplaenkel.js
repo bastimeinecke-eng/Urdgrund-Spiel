@@ -3,7 +3,7 @@
 const has = id => id === 'kaelen' || (id === 'andvari' ? G.flags.andvari : id === 'bror' ? G.flags.saved_bror : G.companions.includes(id));
 const BANTER = [
   { need: [], when: () => !G.flags.ragna_tot, lines: [['Dagny', 'Wenn ich falle, kriegt Grauhuf meinen Mantel. Der friert schneller als ich.'], ['Astrid', 'Du fällst nicht.'], ['Dagny', 'Sag das dem Pferd. Es glaubt mir nie.']] },
-  { need: [], lines: [['Ivar', 'Inga, das Feuer ist zu groß. Das sieht man bis Niflheim.'], ['Inga', 'Gut. Dann sehen sie wenigstens, dass wir es können.'], ['Ivar', 'Fünfzig Jahre, und sie hat nie einmal Recht gehabt.'], ['Inga', 'Ich habe dich geheiratet. Da hatte ich Recht. Das hat für fünfzig Jahre gereicht.']] },
+  { need: [], when: () => G.flags.lager_l1, lines: [['Ivar', 'Inga, das Feuer ist zu groß. Das sieht man bis Niflheim.'], ['Inga', 'Gut. Dann sehen sie wenigstens, dass wir es können.'], ['Ivar', 'Fünfzig Jahre, und sie hat nie einmal Recht gehabt.'], ['Inga', 'Ich habe dich geheiratet. Da hatte ich Recht. Das hat für fünfzig Jahre gereicht.']] },
   // Designrunde Schlangengift 22.12.2026 (Brown, Tolkien): nur wenn Loki mitreist und das Gift im Deck liegt
   { need: [], when: () => G.flags.took_loki && (G.deck || []).some(k => k.id === 'schlangengift'), lines: [['Loki', 'Mein Sohn. Vierzig Jahre erstarrt und immer noch nützlicher als Thor.'], ['Kari', 'Du hast nie von ihm erzählt.'], ['Loki', 'Du hast nie nach ihm gefragt. Wie alle.'], ['Kari', 'Die Schuppe brennt nicht, wenn ich glühe.'], ['Loki', 'Wenigstens einer in der Familie hält etwas aus.']] },
   { need: [], lines: [['Nils', 'Kari, wie schreibt man deinen Namen?'], ['Kari', 'Warum?'], ['Nils', 'Nur so. Für später.']] },

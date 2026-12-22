@@ -27,7 +27,7 @@ Object.assign(SCENES, {
           ? `<p>Ylva wischt Ruß von der Armbrust, länger als nötig. Hinter ihr hockt Egil am Feuer, Hrimnirs ältester Hauptmann. Er hat ihr das Schießen beigebracht, als sie noch nicht über den Schaft sehen konnte.</p>
              ${EGIL('Du triffst einen Hasen auf zweihundert Schritt. Heute Nacht hast du einen Schlitten auf vierzig verfehlt.')}
              <p>Er sieht sie nicht an. Er wartet.</p>`
-          : `<p>Unten am Hang liegt der Schlitten, den ihr Bolzen getroffen hat. Das Pferd lebt noch. Egil, Hrimnirs ältester Hauptmann, klopft ihr auf die Schulter.</p>
+          : `<p>Unten am Hang liegt der Schlitten, den ihr Bolzen getroffen hat. Das Reifrind lebt noch. Egil, Hrimnirs ältester Hauptmann, klopft ihr auf die Schulter.</p>
              ${EGIL('Sauberer Schuss. Hrimnir wird zufrieden sein.')}
              <p>Zwischen den Rädern bewegt sich etwas. Ein Mensch, der nicht mehr aufstehen kann.</p>`),
       choices: verschont ? [
@@ -43,7 +43,7 @@ Object.assign(SCENES, {
   zs_ylva1: () => ({ bg: 'hr_nebelsteg', img: 'zs_rabe', portrait: 'ylva', kicker: `ZWISCHENSPIEL · YLVA · TAG ${G.day}`, title: 'Ein Brief aus Kessel drei',
     html: ZS_INTRO('Währenddessen, in den Klippen über Hrafnvik.') +
       `<p>Ein Runen-Rabe landet auf Ylvas Unterarm, die Federn steif vor Frost. An seinem Bein ein Röllchen aus Birkenrinde.</p>
-       <div class="quote"><span class="who">Maren, Kessel-Ärztin</span>„Pelle isst wieder. Heute hat er nach einem Wort gesucht und es nicht gefunden. Ich glaube, es war <em>Sommer</em>. Er hat dich gemalt, mit einem Bogen, der größer ist als du. Schreib ihm. Er fragt jeden Tag.“</div>
+       <div class="quote"><span class="who">Brief aus Kessel drei</span>„Pelle isst wieder. Heute hat er nach einem Wort gesucht und es nicht gefunden. Ich glaube, es war <em>Sommer</em>. Er hat dich gemalt, mit einem Bogen, der größer ist als du. Schreib ihm. Er fragt jeden Tag. – M.“</div>
        <p>Ylva liest es dreimal. Dann sucht sie nach einem Stück Kohle.</p>`,
     choices: [
       { text: '„Ich weiß nicht, ob ich etwas mitbringe. Aber ich komme.“', meta: 'Ehrlich · Pelle liest es Kari in Akt II vor', echo: true, action: () => { G.flags.ylva_brief = 'ehrlich'; zsWeiter(1); } },
@@ -121,7 +121,7 @@ Object.assign(SCENES, {
          ? `<p>Ein Stuhl am Pult ist leer. Der Automat wartet auf den nächsten Namen. Verdandi hält inne.</p>${Q('Verdandi', 'Runa. Streich sie nicht. Schreib: <em>vermisst</em>.')}`
          : `<p>Runa sitzt an ihrem Pult und rechnet, zu schnell, um wirklich zu rechnen.</p>${Q('Verdandi', 'Du hast gezögert, als sie gezählt wurden. Schreib das nicht auf.')}`}
        <p>Dann hebt sie das Brisingband über ihren Augen ein wenig an. Darunter liegt weiße Seide. Sie berührt sie kurz, wie man eine alte Narbe berührt, und legt das Band zurück.</p>`,
-    choices: [{ text: 'Weiter', red: true, action: () => go('akt1_ende') }] })
+    choices: [{ text: 'Weiter', red: true, action: () => { aufenthalt(5); go('akt1_ende'); } }] })   // Tag 30–32 am Spiegel-See (Drehbuch b1)
 });
 
 KNOWLEDGE_LABELS.hrimnir_befehl = KNOWLEDGE_LABELS.hrimnir_befehl || 'Hrimnirs Befehl I: „Da sind Kinder drin.“';

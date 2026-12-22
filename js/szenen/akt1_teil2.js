@@ -13,7 +13,7 @@ Object.assign(SCENES, {
       { x: 90, y: 68, label: G.flags.schlucht ? 'Eisschlucht ✓' : 'Abstieg in die Eisschlucht', done: G.flags.schlucht, action: () => go('kluft_schlucht') }
     ]),
     html: `<p>Der Wind pfeift durch die Seile der Brücke. Die Karawane sammelt sich im Windschatten des Pfeilers, Verwundete werden verbunden. Die Späher sind tot oder geflohen – für den Moment seid ihr sicher.</p>${daylightLine('kluft')}`,
-    choices: [{ text: 'Weiter nach Vindheimr', meta: 'Wegwahl auf der Karte', red: true, action: () => departOrWarn(2, () => startRoute(2), 'rest_k') }]
+    choices: [{ text: 'Weiter nach Vindheimr', meta: aufenthaltMeta(2, 'Wegwahl auf der Karte'), red: true, action: () => departOrWarn(2, () => startRoute(2), 'rest_k') }]
   }),
 
   kluft_bror: () => ({ bg: 'kluft', portrait: 'bror', kicker: 'KLUFT-BRÜCKE · BRORS LAGER', title: 'Bror am Feuer',
@@ -33,11 +33,11 @@ Object.assign(SCENES, {
       back(null, 'kluft_hub')
     ] }),
 
-  kluft_spaeher: () => { addKnowledge('hrimnir_befehl');
+  kluft_spaeher: () => { addKnowledge('hrimnir_befehl'); G.flags.hrimnir_1 = true;   // Befehl I, Anlage für Akt III/IV (hrimnir_1)
     return { bg: 'kluft', portrait: 'ylva', kicker: 'KLUFT-BRÜCKE · DIE TOTEN SPÄHER', title: 'Hrimnirs Befehl',
       html: `<p>Bei einem der toten Späher steckt ein gefaltetes Leder, mit Ruß beschrieben. Die Schrift ist ungelenk, aber lesbar:</p>
         <div class="quote"><span class="who">Hrimnir an seine Späher</span>„Den Keim lebend. Den Träger lebend, wenn es geht. Keine Brände in den Schlitten, da sind Kinder drin. Die Unteren Stollen haben noch einen Winter, vielleicht zwei. Danach entscheiden die Kessel, wer weiterlebt.“</div>
-        <p>${G.flags.ylva === 'verschont' ? 'Darunter, in anderer Hand, nachgetragen: <em>„Nicht auf den Träger schießen. – Y.“</em>' : 'Darunter ein rotes Siegel: das Banner der Ylva.'}</p>`,
+        <p>${G.flags.ylva === 'verschont' ? 'Darunter, in anderer Hand, nachgetragen: <em>„Nicht auf den Träger schießen. – Y.“</em>' : 'Darunter ein rotes Siegel: das Banner vom Südhang.'} Astrid kennt das Zeichen. „<strong>Ylva</strong>. Hrimnirs Bannerträgerin.“</p>`,
       choices: [
         ask('Das Leder Astrid zeigen', 'q_sp1', 0, () => setNote('spaeher', 'Astrid liest lange. „Er hätte uns fragen können“, sagt sie schließlich. „Vor vierzig Jahren. Wir hätten nein gesagt.“ Sie gibt dir das Leder zurück. „Behalt es. Irgendwann musst du ihm in die Augen sehen.“')),
         back(null, 'kluft_hub')
@@ -70,7 +70,7 @@ Object.assign(SCENES, {
       { x: 55, y: 70, label: 'Uhrwerk-Werkstatt', done: G.flags.werkstatt, action: () => go('vindheimr_werkstatt') }
     ]),
     html: `<p>Die eingefrorenen Flügel von <strong>Vindheimr</strong> ragen aus dem Nebel, sieben Mühlen auf einem Hügel. Einst mahlten sie Gerste für die Außen-Kuppeln der Nornen; jetzt drehen sie sich nur noch, wenn der Sturm sie zwingt. Aus der mittleren Mühle kommt ein feines, regelmäßiges Ticken.</p>${daylightLine('vindheimr')}`,
-    choices: [{ text: 'Aufstieg zum Nebel-Kamm', meta: 'Wegwahl auf der Karte', red: true, action: () => departOrWarn(3, () => startRoute(3), 'rest_v') }]
+    choices: [{ text: 'Aufstieg zum Nebel-Kamm', meta: aufenthaltMeta(3, 'Wegwahl auf der Karte'), red: true, action: () => departOrWarn(3, () => startRoute(3), 'rest_v') }]
   }),
 
   vindheimr_odr: () => {
@@ -130,7 +130,7 @@ Object.assign(SCENES, {
       { x: 82, y: 70, label: 'Am Nebelrand', done: G.flags.nebelrand, action: () => go('nebelkamm_rand') }
     ]),
     html: `<p>Der Nebel-Kamm liegt neunhundert Meter über den Fjorden. Hier oben ist die Luft so dünn, dass die Kinder beim Laufen keuchen. Zwischen den Brising-Skeletten der aufgegebenen Kuppeln liegt Schnee, der nie taut. Und im Norden, zum Greifen nah, steht die weiße Wand.</p>${daylightLine('nebelkamm')}`,
-    choices: [{ text: 'Weiter zum Spiegel-See', meta: 'Wegwahl auf der Karte', red: true, action: () => departOrWarn(4, () => startRoute(4), 'rest_n') }]
+    choices: [{ text: 'Weiter zum Spiegel-See', meta: aufenthaltMeta(4, 'Wegwahl auf der Karte'), red: true, action: () => departOrWarn(4, () => startRoute(4), 'rest_n') }]
   }),
 
   nebelkamm_kuppel: () => { addKnowledge('geister_kuppeln');
@@ -292,7 +292,7 @@ Object.assign(SCENES, {
 
   akt1_ende: () => {
     const hooks = [];
-    if (G.flags.soren === 'gestaendnis') hooks.push('Soren hat gestanden – und ist frei. Freya wird davon erfahren.');
+    if (G.flags.soren === 'gestaendnis') hooks.push('Soren hat gestanden – und ist frei. Die Küste wird davon erfahren.');
     else if (G.flags.soren === 'angeklagt') hooks.push('Soren liegt in Hrafnvik in Ketten.');
     else hooks.push('Soren handelt weiter in Hrafnvik. Niemand hat ihn zur Rede gestellt.');
     hooks.push(G.flags.saved_bror ? 'Bror geht mit euch nach Osten.' : 'Unter der Kluft-Brücke liegt ein junger Jotunn, den niemand ausgegraben hat.');

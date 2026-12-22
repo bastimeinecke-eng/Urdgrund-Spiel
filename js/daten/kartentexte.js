@@ -13,7 +13,7 @@ const KARTEN_ZITAT = {
   urdfunke: ['Loki', 'Ich hab ihn gelegt. Anzünden darfst du ihn selbst, Kleiner.'],
   waermeblase: ['Jon', 'Atme ruhig. Die Kinder frieren schneller, wenn du keuchst.'],
   torvalds_wurf: ['Leif', 'Wirf ihn und lauf hinterher. Torvald hatte nur einen Speer.'],
-  fjordklinge: ['Freya', 'Am Fjord schneidet man flach und breit, wie ein Ruder.'],
+  fjordklinge: ['Soren', 'Am Fjord schneidet man flach und breit, wie ein Ruder.'],
   eschenwall: ['Astrid', 'Esche splittert nicht. Sie biegt sich und wartet. Wie ich.'],
   sippentreue: ['Nils', 'Ich schreib alle Namen auf. Dann friert keiner allein.'],
   glutatem: ['Loki', 'Atme aus, Kleiner. So habe ich einmal eine Halle geheizt. Kurz.'],

@@ -78,7 +78,7 @@ Object.assign(EVENTS, {
   u_a2_kind: { when: () => G.station >= 5, run: () => ({ title: 'Ein Kind aus Niflheim', portrait: 'halfdan',
     html: `<p>Im Schnee sitzt ein Junge, vielleicht acht, in einem Mantel aus Robbenfell, der ihm bis zu den Knöcheln geht. Er sagt seinen Namen nicht. Er sagt nur: „Kessel drei.“ Dann sagt er es noch einmal, als hätte er Angst, es zu vergessen.</p>`,
     choices: [
-      { text: 'Ihn mitnehmen', meta: '+1 Überlebender · Moral +3 · −1 Tag Vorräte', action: () => { G.survivors += 1; changeMorale(3); G.supplies = Math.max(0, G.supplies - 1); G.flags.a2_kind = true; addChronik(`Tag ${G.day}: Ein Junge aus Kessel drei geht mit der Karawane.`); nodeDone(); } },
+      { text: 'Ihn mitnehmen', meta: 'Leute +1 · Moral +3 · −1 Tag Vorräte', action: () => { G.survivors += 1; changeMorale(3); G.supplies = Math.max(0, G.supplies - 1); G.flags.a2_kind = true; addChronik(`Tag ${G.day}: Ein Junge aus Kessel drei geht mit der Karawane.`); nodeDone(); } },
       { text: 'Ihm Essen geben und ihn nach Süden schicken', meta: '−1 Tag Vorräte', action: () => { G.supplies = Math.max(0, G.supplies - 1); nodeDone(); } }
     ] }) },
   u_a2_schlitten: { when: () => G.station >= 5, run: () => ({ title: 'Ein Brising-Schlitten', portrait: 'kaelen',
@@ -125,13 +125,15 @@ const A2_RESTS = { a2_bootshaus: { title: 'Das Bootshaus am Eis', img: 'a2_kliff
 // ==================== Szenen ====================
 Object.assign(SCENES, {
   // ---------- Titelkarte ----------
-  a2_titel: () => ({ bg: 'a2_marsch', portrait: 'kaelen', kicker: 'AKT II', title: 'Der Bruch des Fadens',
+  a2_titel: () => ({ bg: 'reise_garten', img: 'reise_garten', portrait: 'kaelen', kicker: 'AKT II', title: 'Der Bruch des Fadens',
     html: `<p class="zs-intro">Tag ${G.day}. Hinter euch schließt Verdandi die Riegel der Herz-Kuppel. Vor euch liegt das Niemandsland und, irgendwo dahinter, der Wurzelschrein, um den Hrimnir einen Kreis gezogen hat.</p>
       <p>Am Kraterrand dürft ihr einen Tag lang ruhen. Der Fels ist warm. Die Kranken schlafen, die Kinder spielen zum ersten Mal seit Tagen. Kari sitzt abseits und legt die Hand auf die Brust. Der Keim schlägt schneller als sonst.</p>
       ${G.flags.runa_trust ? '<p>Im Schnee hinter euch steht eine einzelne Gestalt mit einem Brising-Astrolabium und wartet, bis ihr aufbrecht.</p>' : ''}`,
     choices: [{ text: 'Aufbrechen nach Osten', meta: 'Rast am Kraterrand: Auszehrung endet, +15 LP', red: true, action: () => {
-      G.flags.akt2 = true; G.day = Math.min(G.day, 32); G.station = 5; G.caravanActive = true; restAt(); G.hp = Math.min(maxHpEff(), G.hp + 15);
-      addChronik(`Tag ${G.day}: Die Karawane verlässt den Spiegel-See nach Osten. Akt II beginnt.`); startRoute(5); } }] }),
+      // Aufenthalt am Spiegel-See (Tag 30–32, Drehbuch b1): schon vor „Ende Akt I“ verbucht, hier nur für alte Spielstände. Die Tage werden nicht mehr zurückgestellt.
+      G.flags.akt2 = true; aufenthalt(5); G.station = 5; G.caravanActive = true; restAt(); G.hp = Math.min(maxHpEff(), G.hp + 15);
+      addChronik(`Tag ${G.day}: Die Karawane verlässt den Spiegel-See nach Osten. Akt II beginnt.`);
+      openReward('boss', () => startRoute(5), 'DER SCHILDWÄCHTER IST GEFALLEN'); } }] }),
 
   // ---------- Nachtlager der Etappen ----------
   a2_nacht1: () => legScene(5, { title: 'Die Wärme der anderen', portrait: 'halfdan',
@@ -157,7 +159,7 @@ Object.assign(SCENES, {
     const s = a2Step('aq'), runaDa = !!G.flags.runa_trust;
     const head = { bg: 'a2_aquaedukt', kicker: `GLETSCHERTAL · AQUÄDUKT · TAG ${G.day}` };
     if (s === 0) { a2Tote('Ivar', 'Schlief am warmen Rohr ein und wachte nicht mehr auf. Inga schimpfte weiter mit ihm.');
-      return Object.assign(head, { portrait: 'halfdan', title: 'Was andere haben',
+      return Object.assign(head, { bg: 'zs_a2_morgen', img: 'zs_a2_morgen', portrait: 'halfdan', title: 'Was andere haben',
         html: `<p>Drei Tage nach dem Ausbruch. Die Karawane schläft im Windschatten eines riesigen Rohrs, das summt wie ein Bienenstock. Wer die Hand auflegt, spürt Wärme.</p>
           <p>Am Morgen wacht Ivar nicht auf. Inga schimpft weiter mit ihm, dass er aufstehen soll, die Schlitten warten, bis Jon sie wegführt. Danach sagt sie nichts mehr.</p>
           ${SZ('Zum ersten Mal ist Wärme etwas, das andere haben.')}`,
@@ -237,11 +239,58 @@ Object.assign(SCENES, {
         { text: '„Sag Hrimnir, ich komme nicht.“', meta: 'Hrimnir verdoppelt die Jäger · ein Kampf mehr vor den Mooren', echo: true, action: () => { G.flags.a2_trotz = true; G.a2.vg = 4; saveGame(); setNote('vg', `<p>Egil grinst. Ylva sagt nichts.</p>`); } },
         { text: 'Schweigen', action: () => { G.a2.vg = 4; saveGame(); setNote('vg', '<p>Die Reiter verschwinden im Nebel.</p>'); } }
       ] });
-    // s === 4: Übergang
+    // s 4–8: Das Duell auf dem Eis (Drehbuch b2, Szene 2). Bis zum Abbruch ist er für Kari nur „der Alte“.
+    if (s === 4) return Object.assign(head, { portrait: 'ylva', title: 'Der Alte',
+      html: `<p>Nur ein alter Mann wendet nicht. Er steigt vom Schlitten, legt den Mantel in den Schnee und geht mit zwei Männern über das Eis unter der Brücke, langsam, als wüsste er genau, wo es trägt.</p>
+        ${Q('Ylva', 'Alter! Das ist nicht der Befehl!')}${Q('Der Alte', 'Ich habe dreiundsiebzig Winter keine Befehle gebraucht, Mädchen. Ich brauche Saft.')}`,
+      choices: [{ text: 'Ihm auf dem Eis entgegengehen', meta: 'Mini-Boss · Galdr: Er nimmt dir deine teuerste Karte', red: true,
+        action: () => startFight({ title: 'Das Duell auf dem Eis', enemies: ['eisgaenger', 'hallvard', 'eisgaenger'], isElite: true, rewards: 'none',
+          onWin: () => a2Next('vg', 5) }) }] });
+    if (s === 5) return Object.assign(head, { portrait: 'kaelen', title: 'Das Lied',
+      html: `<p>Der Kampf hält an. Der Keim glüht so hell, dass der Schnee rot wird. Kari summt eine Melodie, ohne es zu merken.</p>
+        ${Q('Der Alte', 'Wo hast du das Lied her?')}${Q('Kari', 'Ich weiß es nicht. Ich hatte es schon immer.')}
+        ${Q('Der Alte', MEHR('Sie hat es gesungen. In der Nacht, in der der Baum brannte.', 'In der Mulde, mitten in der Glut.'))}
+        ${SZ('Er sieht Kari ins Gesicht, lange.')}${Q('Der Alte', 'Bei allen toten Göttern. Du hast Gydas Gesicht.')}`,
+      choices: [a2Weiter('vg', '„Wer bist du?“')] });
+    if (s === 6) return Object.assign(head, { portrait: 'kaelen', title: 'Der Name',
+      html: `${Q('Hallvard', 'Hallvard, Sohn des Ulf. Torvalds Bruder.')}${SZ('Pause.')}${Q('Hallvard', 'Und dein Vater.')}
+        <p>Kari versteht nicht sofort. Dann sieht er auf den Speer. Die Runen glühen noch.</p>
+        ${G.flags.a2_einherjar ? Q('Kari', 'Der Tote in der Gruft trug deinen Ring.') + Q('Hallvard', 'Ich habe ihn einem Sterbenden gegeben, damit niemand nach mir sucht.') : ''}
+        ${Q('Hallvard', 'Ich wollte tot sein. Es war einfacher, als dein Vater zu sein.')}`,
+      choices: [a2Weiter('vg', '„Du warst in Skjoldvik.“')] });
+    if (s === 7) return Object.assign(head, { portrait: 'kaelen', title: 'Das Tor',
+      html: `${Q('Kari', 'Du warst am Tor. Du hast den Stoßtrupp geführt.')}
+        ${Q('Hallvard', 'Ich habe das Tor genommen. Ein alter Mann hat es gehalten. Er hat gut gekämpft, bis er plötzlich aufhörte.')}
+        ${Q('Kari', 'Er hat den Speer gesenkt, als er dein Gesicht sah. Das war Torvald.')}
+        <p>Hallvard sagt nichts. Er sieht auf seine Hände, als gehörten sie jemand anderem.</p>
+        ${Q('Hallvard', MEHR('Ich habe ihn nicht erkannt. Er mich schon.', 'Zwanzig Jahre Saft. Er nimmt zuerst die Gesichter, dann die Namen.'))}`,
+      choices: [{ text: 'Der letzte Zug', meta: 'Auf der Hand liegt nur noch eine Karte', red: true,
+        action: () => startFight({ title: 'Der letzte Zug', enemies: ['hallvard'], scripted: 'senken', rewards: 'none',
+          onWin: () => { G.flags.a2_duell = 'gesenkt'; addKnowledge('hallvard_vater');
+            addChronik(`Tag ${G.day} · Vigrid: Auf dem Eis senkt Kari den Speer vor Hallvard, Sohn des Ulf. Torvalds Bruder. Sein Vater.`); a2Next('vg', 8); } }) }] });
+    if (s === 8) return Object.assign(head, { bg: 'key_vigridr_duell', portrait: 'kaelen', title: 'Derselbe Speer',
+      html: `<p>Hallvard sieht den gesenkten Speer an. Derselbe Speer, dieselbe Geste. Dann dreht er sich um und schlägt den ersten seiner eigenen Männer nieder. Der andere flieht über das Eis. Am anderen Ufer sieht Ylva zu. Sie sagt nichts.</p>
+        ${G.knowledge.asen_geiseln ? `<p class="kreuz">◆ ${Q('Kari', 'Ich habe deinen Namen einmal von einem Stein abgeschrieben. Ich dachte, du wärst ein Toter, den niemand mehr kennt.')}${Q('Hallvard', 'Das war ich auch. Zwanzig Jahre lang.')}</p>` : ''}`,
+      choices: [{ text: 'Weiter', red: true, action: () => openReward('elite', () => a2Next('vg', 9), 'Das Duell auf dem Eis') }] });
+    // s === 9: Die Nacht danach (b2, Autoren-Backlog 22.12.2026): Hallvard am Lagerrand, der halbe Ring, der Keim in seinen Händen, der Zweig, der Brief im Mantel
+    if (s === 9) { const zweig = G.flags.a2_zweig;
+      if (!G.flags.hrimnir_4_gelesen) { G.flags.hrimnir_4 = true; G.flags.hrimnir_4_gelesen = true; }
+      return Object.assign(head, { bg: 'lager', portrait: 'halfdan', kicker: `VIGRID · DIE NACHT DANACH · TAG ${G.day}`, title: 'Die Nacht danach',
+        html: zweig ? `<p>Die Spur im Schnee endet im Weiß.</p>${Q('Bror', 'Wer zum Sterben geht, nimmt keine drei Schwerter mit.')}` :
+          `${SZ('Hallvard sitzt am Rand des Lagers, nicht am Feuer. Jon bringt ihm Suppe und sagt kein Wort. An Hallvards Hals hängt ein halber Ring. Die andere Hälfte hing über Torvalds Tür.')}
+          ${Q('Hallvard', MEHR('Er hat sie nie abgenommen? Dann hat er länger gewartet als ich.', 'Für dich hat nie einer einen Ring gebrochen. Ich wusste, dass es dich gibt. Ich bin trotzdem nicht gekommen. Weil ich wusste, was du in dir trägst. Und was ich dann tun würde.'))}
+          <p>Du schläfst ein und hältst es für ein Geständnis. ${MEHR('Es war eine Warnung.', 'In der Nacht kniet Hallvard neben dir und spricht Galdr, die Worte, mit denen die Asen den Saft aus der Wurzel riefen. Der Keim hebt sich aus deiner Brust wie Glut aus Asche. Er wartet auf den Saft. Es kommt keiner. In seinen Händen liegt ein Samen, warm, mit einer Hülle wie Holz. Er legt ihn zurück, ohne Galdr, nur mit den Händen, wie man ein Kind zudeckt.')}</p>
+          <p>Am Morgen hast du Reif in den Wimpern. Neben dir liegt ein grüner Zweig mit drei Blättern, Runen in der Rinde, und eine Spur führt aus dem Lager. Astrid sagt: „Er ist gegangen.“ ${MEHR('In seinem Mantel steckt ein Brief.', '<blockquote class="brief">„Ylva. Du warst die Einzige, die mir widersprochen hat. In zwölf Jahren. Ich habe dich dafür gehasst und dich behalten. Komm zurück. Bring den Keim oder bring ihn nicht. Aber komm zurück.“</blockquote>Nie abgeschickt. Du steckst ihn ein.')}</p>
+          ${Q('Jon', 'Nein. Er ist hinausgegangen. Das ist bei uns ein Unterschied.')}`,
+        choices: zweig ? [{ text: 'Weiter', red: true, action: () => a2Next('vg', 10) }] : [
+          { text: 'Den Zweig behalten', meta: 'Kari trägt ihn am Speer · Max-LP −4 (Reif)', echo: true, action: () => { G.flags.a2_zweig = 'zweig'; maxHpLoss(4, 'Vigrid: Reif in Karis Brust, nach Hallvards Galdr'); addChronik(`Tag ${G.day} · Vigrid: Hallvard geht hinaus. Kari behält den grünen Zweig.`); a2Next('vg', 10); } },
+          { text: 'Ihn in die Spur legen', meta: 'Moral +4 · Max-LP −4 (Reif)', action: () => { G.flags.a2_zweig = 'spur'; changeMorale(4); maxHpLoss(4, 'Vigrid: Reif in Karis Brust, nach Hallvards Galdr'); addChronik(`Tag ${G.day} · Vigrid: Kari legt den Zweig in Hallvards Spur. Runa hat die Runen vorher abgeschrieben.`); a2Next('vg', 10); } },
+          { text: 'Jon bitten, den Namen aufzuschreiben', meta: 'Chronik · Max-LP −4 (Reif)', action: () => { G.flags.a2_zweig = 'name'; G.flags.namen = true; maxHpLoss(4, 'Vigrid: Reif in Karis Brust, nach Hallvards Galdr'); addChronik(`Tag ${G.day} · Vigrid: Hallvard, Sohn des Ulf, ging hinaus.`); a2Next('vg', 10); } }] }); }
+    // s === 10: Übergang
     const ch = [{ text: 'Den Umweg um die Brücke', meta: '+2 Tage auf dem nächsten Weg', action: () => { startRoute(8); G.route.extra = 2; renderScene(); } }];
     if (G.flags.saved_bror) ch.unshift({ text: 'Bror trägt die Schlitten über das Eis', meta: 'Moral +5 · kein Umweg', red: true, action: () => { changeMorale(5); G.flags.a2_bror_eis = true; addChronik(`Tag ${G.day} · Vigrid: Bror trägt die Schlitten einzeln über den gefrorenen Fluss.`); startRoute(8); } });
     return Object.assign(head, { portrait: G.flags.saved_bror ? 'bror' : 'astrid', title: 'Über den Fluss',
-      html: `<p>Thema dieser Brücke: Der Feind hat einen Namen. Danach kann man ihn nicht mehr einfach hassen.</p><p>Die Lücke bleibt. Ihr müsst über den Fluss.</p>`,
+      html: `<p>Die Lücke bleibt. Ihr müsst über den Fluss.</p>`,
       choices: ch });
   },
 
@@ -314,9 +363,9 @@ Object.assign(SCENES, {
     if (s === 0 && G.flags.a2_trotz && !G.flags.a2_trotz_kampf) return Object.assign(head, { portrait: 'astrid', title: 'Hrimnirs doppelte Jäger',
       html: `<p>Egil hat Hrimnir ausgerichtet, was Kari gerufen hat. Am Rand des Moors warten jetzt doppelt so viele Jäger.</p>`,
       choices: [{ text: 'Kämpfen', red: true, action: () => startFight({ title: 'Doppelte Jäger', enemies: ['hrimnirs_jaeger', 'hrimnirs_jaeger', 'kampfhund'], rewards: 'normal', onWin: () => { G.flags.a2_trotz_kampf = true; go('a2_moor'); } }) }] });
-    if (s === 0) return Object.assign(head, { portrait: 'halfdan', title: 'Sigrun',
+    if (s === 0) return Object.assign(head, { portrait: 'halfdan', title: 'Die Weberin',
       html: `<p>Der Nebel liegt flach. Wer stehen bleibt, versinkt bis zum Knöchel. Wer weitergeht, hört Namen aus den Nebelfeldern.</p>
-        <p>Sigrun, eine alte Weberin aus Skjoldvik, seit dem Nebel-Kamm krank, bleibt zurück. Sie hört jemanden rufen: ihren Mann, tot seit zwanzig Jahren. Sie lächelt. Dann geht sie vom Weg ab, in den Nebel.</p>
+        <p>Eine alte Weberin aus Skjoldvik, seit dem Nebel-Kamm krank, bleibt zurück. Sie hört jemanden rufen: ihren Mann, tot seit zwanzig Jahren. Sie lächelt. Dann geht sie vom Weg ab, in den Nebel.</p>
         <p>Kari geht ihr nach. Im Nebel steht Loki auf einem Bulten, trocken, als wäre er nie nass geworden.</p>`,
       choices: [a2Weiter('mo', 'Loki')] });
     if (s === 1) return Object.assign(head, { portrait: 'loki', title: 'Der zweite Pakt',
@@ -329,17 +378,18 @@ Object.assign(SCENES, {
       choices: [
         { text: 'Annehmen', meta: 'Niemand geht verloren · +4 Tage Vorräte gespart · am Schrein hast du einen Zug weniger', echo: true, action: () => {
           G.flags.a2_loki_pfad = true; G.flags.a2_sigrun = 'loki'; G.supplies += 4; addChronik(`Tag ${G.day} · Moore: Kari nimmt Lokis Pfad. Ein Jahr aus seinem Leben.`); a2Next('mo', 4); } },
-        { text: 'Ablehnen und Sigrun selbst suchen', meta: 'Kampf gegen Nebelgänger · Sigrun wird gerettet · 3 andere verschwinden', red: true, echo: true, action: () =>
+        { text: 'Ablehnen und die Weberin selbst suchen', meta: 'Kampf gegen Nebelgänger · die Weberin wird gerettet · 3 andere verschwinden', red: true, echo: true, action: () =>
           startFight({ title: 'Die Nebelgänger', enemies: ['nebelgaenger', 'nebelgaenger'], rewards: 'normal', onWin: () => {
             G.flags.a2_sigrun = 'gerettet'; loseSurvivors(3, 'Drei Menschen gehen im Nebel der Moore verloren'); vergessen(STIMMEN.slice(0, 3)); a2Next('mo', 2); } }) },
-        { text: 'Ablehnen und weiterziehen', meta: 'Sigrun und 6 andere verschwinden · Moral −8', echo: true, action: () => {
-          G.flags.a2_sigrun = 'verloren'; loseSurvivors(7, 'Sigrun und sechs andere gehen im Nebel der Moore verloren'); changeMorale(-8);
+        { text: 'Ablehnen und weiterziehen', meta: 'Die Weberin und 6 andere verschwinden · Moral −8', echo: true, action: () => {
+          G.flags.a2_sigrun = 'verloren'; loseSurvivors(7, 'Die Weberin und sechs andere gehen im Nebel der Moore verloren'); changeMorale(-8);
           a2Tote('Sigrun', 'Weberin aus Skjoldvik. Sie ging ihrem Mann nach, in den Nebel der Moore.'); vergessen(['Sigrun, die Weberin'].concat(STIMMEN.slice(0, 6))); a2Next('mo', 2); } }
       ] });
     if (s === 2) return Object.assign(head, { portrait: 'keim', title: 'Das Verschwinden',
       html: `${SZ('Die Chronik öffnet sich von selbst. Zeilen verblassen. Ein Name ist ausgekratzt, dann noch einer.')}
         <div class="chronik mini">${G.chronik.slice(0, 7).map(e => `<p>${e}</p>`).join('')}</div>
-        ${G.flags.a2_sigrun === 'gerettet' ? '<p>Sigrun sitzt auf dem Schlitten, in Decken. Sie sagt immer wieder: „Er hat so deutlich gerufen.“</p>' : ''}`,
+        ${G.flags.a2_sigrun === 'gerettet' ? '<p>Die Weberin sitzt auf dem Schlitten, in Decken. Sie sagt immer wieder: „Er hat so deutlich gerufen.“</p>' + Q('Nils', 'Sie heißt Sigrun. Ich hab sie mal gefragt.')
+          : G.flags.a2_sigrun === 'verloren' ? Q('Nils', 'Sie hieß Sigrun. Ich hab sie mal gefragt.') : ''}`,
       choices: [a2Weiter('mo')] });
     if (s === 3) return Object.assign(head, { portrait: 'halfdan', title: 'Jons Leder',
       html: `${Q('Jon', MEHR('Ich habe sie aufgeschrieben. Alle, die im Moor geblieben sind.', 'Auf das Leder, in dem ich die Kräuter wickle. Das Moor kann die Chronik fressen. Mein Leder nicht.'))}
@@ -358,25 +408,24 @@ Object.assign(SCENES, {
 
   // ==================== SZENE 5 · DIE BASALTHÖHLE ====================
   a2_hoehle: () => {
-    const s = a2Step('hh'), name = G.flags.a2_toke_name;
+    const s = a2Step('hh'), name = G.flags.a2_toke_name, PJ = name ? 'Pelle' : 'Der Junge';   // Namensregel: ohne Frage nach dem Namen heißt er erst in Nacht 2 Pelle
     const head = { bg: 'a2_hoehle', kicker: `BASALTHÖHLE · TAG ${G.day}` };
     if (s === 0) return Object.assign(head, { portrait: 'ylva', title: 'Der Sturm',
       html: `${(G.a2last || []).length ? `<p class="note">${G.a2last.join(' ')}</p>` : ''}
-        <p>Ylva hat Pelle und Maren mitgenommen, weil Maren glaubt, dass schon die Nähe zum Keim den Jungen am Leben hält. Astrid treibt die vordersten Schlitten in einen Spalt im Basalt. Drinnen: ein Feuer, das schon brennt. Daneben eine Armbrust, gespannt.</p>
-        ${Q('Ylva', 'Noch einen Schritt, Vanen.')}${SZ('Maren steht auf, zwischen beiden.')}
-        ${Q('Maren', 'Nein. Kein Schritt und kein Bolzen. Draußen sind es vierzig Grad unter null. Wer hier schießt, schießt auf alle.')}
-        ${Q('Kari', 'Du bist Maren. Aus Kessel drei.')}${Q('Maren', 'Woher …')}
+        <p>Ylva hat ihren kranken Bruder mitgenommen und eine Ärztin, die glaubt, dass schon die Nähe zum Keim den Jungen am Leben hält. Astrid treibt die vordersten Schlitten in einen Spalt im Basalt. Drinnen: ein Feuer, das schon brennt. Daneben eine Armbrust, gespannt.</p>
+        ${Q('Ylva', 'Noch einen Schritt, Vanen.')}${SZ('Die Ärztin steht auf, zwischen beiden.')}
+        ${Q('Ylva', 'Maren, setz dich.')}${Q('Maren', 'Nein. Kein Schritt und kein Bolzen. Draußen sind es vierzig Grad unter null. Wer hier schießt, schießt auf alle.')}
         ${name ? Q('Kari', 'Und das ist Pelle.') : ''}${SZ('Der Junge sieht auf. Er hat Ylvas Augen und keine Angst, nur Neugier.')}`,
       choices: [a2Weiter('hh', 'Die erste Nacht')] });
     if (s === 1) return Object.assign(head, { portrait: 'toke', title: 'Erste Nacht · Misstrauen',
       html: `<p>Zwei Feuer, fünf Schritt voneinander. Ylva schläft nicht. Kari auch nicht. Sie sehen sich über die Flammen an, die ganze Nacht.</p>
-        ${Q('Pelle', 'Warum glüht er?')}${Q('Ylva', 'Schlaf.')}${Q('Pelle', 'Er glüht wie ein Ofen. Kann ich mich da hinsetzen?')}${Q('Ylva', 'Nein.')}`,
+        ${Q(PJ, 'Warum glüht er?')}${Q('Ylva', 'Schlaf.')}${Q(PJ, 'Er glüht wie ein Ofen. Kann ich mich da hinsetzen?')}${Q('Ylva', 'Nein.')}`,
       choices: [
-        { text: 'Die Wärmeblase über die fünf Schritt reichen lassen', meta: 'Kari −2 Max-LP · Pelle schläft zum ersten Mal ohne Husten', echo: true, action: () => { G.flags.a2_nacht1_warm = true; maxHpLoss(2); setNote('hh', '<p>Ylva sieht es. Sie sagt nichts.</p>'); } },
-        { text: 'Sie eng halten', action: () => { a2Nacht(); G.a2.hh = 2; saveGame(); setNote('hh', '<p>Pelle hustet die halbe Nacht. Ylva sieht dich an, als hätte sie nichts anderes erwartet.</p>'); } }
+        { text: 'Die Wärmeblase über die fünf Schritt reichen lassen', meta: `Kari −2 Max-LP · ${name ? 'Pelle' : 'Der Junge'} schläft zum ersten Mal ohne Husten`, echo: true, action: () => { G.flags.a2_nacht1_warm = true; maxHpLoss(2); setNote('hh', '<p>Ylva sieht es. Sie sagt nichts.</p>'); } },
+        { text: 'Sie eng halten', action: () => { a2Nacht(); G.a2.hh = 2; saveGame(); setNote('hh', `<p>${name ? 'Pelle' : 'Der Junge'} hustet die halbe Nacht. Ylva sieht dich an, als hätte sie nichts anderes erwartet.</p>`); } }
       ] });
     if (s === 2) return Object.assign(head, { bg: 'key_hoehle_nacht2', portrait: 'maren', title: 'Zweite Nacht · Pelle vergisst',
-      html: `<p>Pelle hustet Blut. Maren arbeitet mit Händen, die nicht zittern dürfen. Pelle sieht Ylva an und weiß nicht, wer sie ist.</p>
+      html: `${G.flags.a2_toke_name ? '' : '<p>Ylva sagt seinen Namen in die Dunkelheit, immer wieder: „Pelle.“ Jetzt kennst du ihn.</p>'}<p>Pelle hustet Blut. Maren arbeitet mit Händen, die nicht zittern dürfen. Pelle sieht Ylva an und weiß nicht, wer sie ist.</p>
         ${Q('Pelle', 'Du hast schöne Haare. Bist du von hier?')}
         ${SZ('Ylva steht auf und geht in den Sturm hinaus. Drei Schritte. Dann bleibt sie stehen, weil weiter draußen nichts ist als Tod.')}
         ${Q('Maren', 'Er braucht Wärme. Echte. Nicht Kohle. Nicht Kessel.')}${Q('Kari', 'Wie viel?')}${Q('Maren', 'Mehr als du hast, wenn du klug bist.')}`,
@@ -419,7 +468,7 @@ Object.assign(SCENES, {
     return Object.assign(head, { portrait: 'ylva', title: 'Ylva geht',
       html: `${Q('Ylva', 'Ich gehe zurück. Zu Hrimnir. Mit Pelle.')}${Q('Kari', 'Er wird dich fragen, wo du warst.')}${Q('Ylva', 'Und ich werde ihm antworten. Das ist das Problem.')}
         ${SZ('Sie geht, ohne sich umzudrehen. Pelle dreht sich um und winkt.')}
-        <p class="note">Aus dem Feind wird ein Mensch, aus dem Menschen eine Liebe. Und beides macht den Weg nicht leichter.</p>`,
+`,
       choices: [{ text: 'Weiter zur Küste', meta: 'Wegwahl auf der Karte', red: true, action: () => { addChronik(`Tag ${G.day} · Basalthöhle: Drei Nächte mit Ylva, Pelle und Maren. ${G.flags.a2_toke === 'gerettet' ? 'Pelle erinnert sich an Ylvas Namen.' : ''}`); departOrWarn(10, () => startRoute(10)); } }] });
   },
 
@@ -473,7 +522,10 @@ Object.assign(SCENES, {
         ${Q('Kari', 'Dann bin ich der Grund. Wie bei meiner Mutter.')}
         ${Q('Freya', 'Nein. Du bist das, wofür es getan wurde. Das ist schlimmer, aber es ist nicht dasselbe.')}
         ${G.knowledge.torvald_bruder ? `<p class="kreuz">◆ ${Q('Kari', 'Die Asen haben ihm den Bruder als Pfand genommen. Er hat nie wieder etwas hergegeben.')}${Q('Freya', 'Das erklärt es. Es entschuldigt es nicht.')}${SZ('Sie sieht ihn lange an.')}${Q('Freya', 'Aber es ist gut, dass du es weißt.')}</p>` : ''}`,
-      choices: [a2Weiter('fr', 'Soren')] });
+      choices: [   // Entscheidung aus b2 („Was geschieht mit Astrid?“), Anlage für Akt III/IV (`a2_astrid`), nachgetragen 22.12.2026
+        { text: 'Astrid schützen', meta: '„Sie hat vierzig Jahre auf der Mauer gestanden. Ich brauche sie.“', action: () => { G.flags.a2_astrid = 'geschuetzt'; addChronik(`Tag ${G.day} · Kliff: Kari schützt Astrid. Die Küstenleute murren.`); a2Next('fr', 2); } },
+        { text: 'Freya richten lassen', meta: 'Freya nimmt Astrids Schildbuckel', action: () => { G.flags.a2_astrid = 'freja'; addChronik(`Tag ${G.day} · Kliff: Freya reißt den Buckel von Astrids Schild und wirft ihn ins Meer. Mehr nicht.`); a2Next('fr', 2); } },
+        { text: 'Astrid vor allen verurteilen', meta: 'Moral −4 · Astrid geht ans Ende der Karawane', action: () => { G.flags.a2_astrid = 'verurteilt'; changeMorale(-4); addChronik(`Tag ${G.day} · Kliff: Kari spricht das Urteil, das Torvald nie sprach. Astrid geht ans Ende der Karawane.`); a2Next('fr', 2); } }] });
     if (s === 2) { const so = G.flags.soren;
       const txt = so === 'gestaendnis' ? `${Q('Freya', 'Soren hat dir die Wahrheit gesagt und du hast ihn gehen lassen?')}${SZ('Pause.')}${Q('Freya', 'Dann bist du nicht ganz wie dein Vater.')}${EFF('Freya vertraut leichter · Moral +6')}`
         : so === 'angeklagt' ? `${Q('Freya', 'Du hast ihn vor allen angeklagt, ohne ihn anzuhören. Du machst es wie dein Vater. Du richtest, ohne zuzuhören.')}${EFF('Die Sippen fordern einen Preis')}`
@@ -643,7 +695,8 @@ Object.assign(SCENES, {
 // Typischer Stand am Ende von Akt I: mittlere Entscheidungen, ein gewachsenes Deck.
 function startAkt2Direkt(mode) {
   G = newGame(mode || selectedMode || 'taktik');
-  Object.assign(G, { day: 32, km: 380, station: 5, survivors: 78, sick: 4, morale: 55, supplies: 10, caravanActive: true, hp: 70, maxHp: 75, scene: 'a2_titel', tutOff: true });
+  Object.assign(G, { day: 32, km: 380, station: 5, survivors: 78, sick: 4, morale: 55, supplies: 10, aufenthaltVon: 5,   // Aufenthalt am See (30–32) gilt als verbucht
+    caravanActive: true, hp: 64, maxHp: 68, scene: 'a2_titel', tutOff: true });
   G.companions = ['astrid', 'bror', 'odr']; G.factions = ['vanen', 'funke', 'jotunn', 'nornen'];
   G.relics = ['torvalds_speer', 'schildbuckel', 'odrs_eule', 'brors_kiesel', 'gerstenkorn'];
   ['speerwurf', 'glutstoss', 'basaltwache', 'steinhaut', 'uhrwerk', 'doppelstoss', 'bror_schulter', 'funkenschild'].forEach(id => CARDS[id] && G.deck.push({ id, up: false }));

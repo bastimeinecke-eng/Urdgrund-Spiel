@@ -125,7 +125,8 @@ function preloadScenes() {
   const rest = ['zs_lager', 'kampf_schneefeld', 'raid', 'hrafnvik', 'kluft', 'vindheimr', 'nebelkamm', 'spiegelsee', 'nida', 'zs_lager'].concat(Object.values(SCENE_IMG),
     ['ev_koehler', 'ev_eisfischen', 'ev_baer', 'ev_sturm', 'ev_kraterspalt', 'ev_quelle'],
     ['skjoldvik', 'fjord', 'kluft', 'hochland', 'grat', 'nida', 'spiegelsee', 'schneefeld', 'boss', 'aquaedukt', 'vigridr', 'asenwacht', 'moor', 'hoehle', 'kliff', 'schrein'].map(r => 'kampf_' + r),
-    ['skjoldvik', 'fjord', 'kluft', 'hochland', 'grat', 'boss', 'nida', 'spiegelsee', 'schneefeld'].map(r => `kampf_${r}_fern`)).filter(k => !first.includes(k));
+    ['skjoldvik', 'fjord', 'kluft', 'hochland', 'grat', 'boss', 'nida', 'spiegelsee', 'schneefeld'].map(r => `kampf_${r}_fern`),
+    ['reise_terrassen', 'reise_eismeer', 'reise_hochpfad', 'reise_muehlenstrasse', 'reise_garten', 'key_a2_rohr', 'zs_a2_rohr', 'zs_a2_morgen']).filter(k => !first.includes(k));
   // Kampffiguren früh laden, damit im ersten Kampf keine Silhouette aufblitzt
   ['kaelen', 'torvald', 'pluenderer', 'fackel', 'schuetze', 'hundemeister', 'frostwolf', 'baer', 'laeuterer', 'sonde', 'schildwaechter', 'klingenautomat', 'schleusenwaechter', 'schmiedeautomat', 'ketill', 'hrimnirs_garde', 'hrimnirs_jaeger', 'laeuterin', 'pluenderer_hauptmann', 'aschenwanderer', 'einherjar', 'messingwaechter', 'messing_brille', 'nebelgaenger', 'leitwolf', 'kampfhund', 'kesselhund']
     .forEach(k => { const im = new Image(); im.onload = () => { if (typeof FIG !== 'undefined' && !FIG[k]) FIG[k] = 'png'; }; im.src = `assets/gegner/${k}.png`; });

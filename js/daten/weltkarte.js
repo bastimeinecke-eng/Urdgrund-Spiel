@@ -10,31 +10,31 @@ const MAP_NODES = [
   },
   {
     id: 'hrafnvik', name: 'Hrafnvik', x: 296, y: 126, actOrder: 1,
-    day: 'Tag 6', dist: '75 km', region: 'Hrafnfjord · Küstenposten',
+    day: 'Tag 5', dist: '75 km', region: 'Hrafnfjord · Küstenposten',
     dossierVisited: 'Windgepeitschter Handelsposten am äußeren Fjord. Heimat verbannter Küsten-Sippen – und des auffällig nervösen Händlers Soren, in dessen Lager Niflheim-Kohlemarken auftauchten.',
     dossierUnknown: 'Alter Handelsposten am Hrafnfjord. Seit der Vanen-Spaltung vor 14 Jahren gemieden.'
   },
   {
     id: 'kluft', name: 'Kluft-Brücke', x: 406, y: 402, actOrder: 2,
-    day: 'Tag 14', dist: '165 km', region: 'Fjord-Pass',
+    day: 'Tag 12', dist: '165 km', region: 'Fjord-Pass',
     dossierVisited: 'Alte Basalt- und Seilbrücke über eine tiefe Eisschlucht. Hier lag der junge, verstoßene Jotunn Bror unter Geröll begraben.',
     dossierUnknown: 'Schmaler Übergang ins zerklüftete Vorland des Hochlands.'
   },
   {
     id: 'vindheimr', name: 'Vindheimr', x: 505, y: 245, actOrder: 3,
-    day: 'Tag 21', dist: '245 km', region: 'Vorland des Urdar-Hochlands',
+    day: 'Tag 19', dist: '245 km', region: 'Vorland des Urdar-Hochlands',
     dossierVisited: 'Verlassene Windmühlen-Siedlung am Fuß des Nebel-Kamms. Zuflucht des verbannten Nornen-Mechanikers Odd und seiner Uhrwerk-Eule.',
     dossierUnknown: 'Verlassene Mühlen am Fuß des steilen Hochlands.'
   },
   {
     id: 'nebelkamm', name: 'Nebel-Kamm', x: 535, y: 318, actOrder: 4,
-    day: 'Tag 27', dist: '320 km', region: 'Aufstieg (+900 m)',
+    day: 'Tag 26', dist: '320 km', region: 'Aufstieg (+900 m)',
     dossierVisited: 'Steiler Terrassen-Aufstieg auf das +900 m hohe Urdar-Hochland. Gesäumt von geplünderten, aufgegebenen Außen-Kuppeln (Geister-Kuppeln) und dem schleichenden Weißen Webnebel.',
     dossierUnknown: 'Steiler Aufstieg zum terrassierten Hochland der Nornen (+900 m).'
   },
   {
     id: 'spiegelsee', name: 'Spiegel-See', x: 520, y: 446, actOrder: 5,
-    day: 'Tag 32', dist: '380 km', region: 'Urdar-Hochland (+900 m) · Nornen',
+    day: 'Tag 30', dist: '380 km', region: 'Urdar-Hochland (+900 m) · Nornen',
     dossierVisited: 'Durch den Großen Dämpfer um -40 m abgesunkener, zugefrorener Kratersee. Die Nornen überleben hier von Tiefenfischen unter dem Eis, Pilzkellern und der zentralen Herz-Kuppel, hinter deren Panzerglas Verdandi sich zurückzog.',
     dossierUnknown: 'Sitz der Nornen auf dem Hochland. Gerüchte sprechen von einem abgesunkenen, zugefrorenen See.'
   },

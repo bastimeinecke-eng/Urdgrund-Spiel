@@ -1,6 +1,6 @@
 // Kartenbilder: gezeichnete Motive nach Fraktion und Kartentyp.
 // Liegt ein Bild unter assets/karten/<id>.jpg (z. B. aus Gemini), wird es stattdessen gezeigt.
-const FACTION_COLORS = {
+const FACTION_COLORS = { niflheim: ['#141a22', '#7c93a6'],
   vanen: ['#5a2a1c', '#c4703a'], funke: ['#4a1a0c', '#f0a040'], jotunn: ['#2c343a', '#8fa3b0'],
   nornen: ['#173040', '#c89b4b'], loki: ['#22182e', '#9f6bc9'], reise: ['#1c1c22', '#6c6c7a'], zwerge: ['#2a2016', '#e0b060']
 };

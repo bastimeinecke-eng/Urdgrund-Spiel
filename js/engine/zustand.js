@@ -1,14 +1,15 @@
 // Spielzustand, Speicherstand und Karawanen-Regeln (Version 2.0)
 const SAVE_KEY = 'urdgrund_v10_save';
+const START_LP = 58;
 let G = null;
 
 function newGame(mode) {
   return {
     version: '1.0', mode,
-    hp: 75, maxHp: 75, auszehrung: 0,
+    klasse: 'kari', hp: START_LP, maxHp: START_LP, auszehrung: 0,   // wenig LP am Anfang, stärker werden unterwegs (Entwickler 22.12.2026)
     deck: START_DECK.map(id => ({ id, up: false })),
     relics: [], companions: ['astrid'], factions: ['vanen', 'funke'],
-    supplies: 12, survivors: 120, sick: 0, morale: 60, caravanActive: false,
+    supplies: 14, survivors: 120, sick: 0, morale: 60, caravanActive: false,
     day: 1, km: 0, station: 0, scene: 'skjoldvik_hub',
     visited: {}, knowledge: {}, flags: {}, note: {},
     chronik: ['Tag 1 · Skjoldvik: Vierzig Jahre lang wärmte der Urd-Keim das Fjordtal. Doch der Weiße Webnebel kriecht näher an die Nordmauer.'],
@@ -24,6 +25,7 @@ const ALTE_KARTEN = { blutschwur: 'torvalds_wurf', saateid: 'herausreissen', blu
 // Spielstände aus Version 1.x um die Felder von 2.0 ergänzen
 function migrateSave(g) {
   if (!g) return g;
+  if (!g.klasse) g.klasse = 'kari';
   if (!Array.isArray(g.potions)) g.potions = [];
   if (typeof g.pity !== 'number') g.pity = -5;
   if (typeof g.potionChance !== 'number') g.potionChance = 40;
@@ -79,7 +81,7 @@ function kartenEreignis(id, art, wo, standard) {
   if (t) addChronik(t);
 }
 function saveGame() { try { localStorage.setItem(G && G.winter ? 'urdgrund_winter_v2' : SAVE_KEY, JSON.stringify(G)); } catch (e) {} }
-function loadWinter() { try { const r = localStorage.getItem('urdgrund_winter_v2'); const g = r ? migrateSave(JSON.parse(r)) : null; return g && g.winter && !g.winter.closed ? g : null; } catch (e) { return null; } }
+function loadWinter() { try { const r = localStorage.getItem('urdgrund_winter_v2'); const g = r ? migrateSave(JSON.parse(r)) : null; return g && g.winter && !g.winter.closed && (g.winter.floors || []).length === WINTER_FLOORS ? g : null; } catch (e) { return null; } }
 function loadSave() { try { const r = localStorage.getItem(SAVE_KEY); return r ? migrateSave(JSON.parse(r)) : null; } catch (e) { return null; } }
 function hasSave() { return !!loadSave(); }
 
@@ -91,18 +93,21 @@ function changeMorale(d) { G.morale += d; clampMorale(); }
 function loseSurvivors(n, why) {
   if (n <= 0) return;
   G.survivors = Math.max(0, G.survivors - n); G.log.dead += n;
-  if (why) addChronik(`Tag ${G.day}: ${why} (−${n} Überlebende).`);
+  if (why) addChronik(`Tag ${G.day}: ${why} (Leute −${n}).`);
 }
 function addBallast(id, wo) { gainCard(id, false, { where: wo }); }
 
 // ---------- Etappen ----------
-// Tage und Kilometer laut Kompendium (Akt I: Tag 1 → 32, 380 km)
+// Tage und Kilometer nach Drehbuch b1 (Akt I: Tag 1 → 32, 380 km). days = Marschtage des schnellen Weges,
+// rast = Aufenthalt an der Station, von der die Etappe abgeht (Hrafnvik 5–8, Kluft 12–15, Vindheimr 19–22, Nebel-Kamm 26–27).
+// Ankunft auf dem schnellen Weg: Hrafnvik 5, Kluft 12, Vindheimr 19, Nebel-Kamm 26, Spiegel-See 30 (Spieldesigner, 22.12.2026).
+// Rund 20 km je Marschtag; mit den Aufenthalten im Schnitt 12 km am Tag wie in der Chronik.
 const LEGS = [
-  { from: 'skjoldvik', to: 'hrafnvik', days: 5, km: 75, scene: 'marsch1' },
-  { from: 'hrafnvik', to: 'kluft', days: 8, km: 90, scene: 'marsch2' },
-  { from: 'kluft', to: 'vindheimr', days: 7, km: 80, scene: 'marsch3' },
-  { from: 'vindheimr', to: 'nebelkamm', days: 6, km: 75, scene: 'marsch4' },
-  { from: 'nebelkamm', to: 'spiegelsee', days: 5, km: 60, scene: 'marsch5' }
+  { from: 'skjoldvik', to: 'hrafnvik', days: 4, km: 75, scene: 'marsch1' },
+  { from: 'hrafnvik', to: 'kluft', days: 4, rast: 3, km: 90, scene: 'marsch2' },
+  { from: 'kluft', to: 'vindheimr', days: 4, rast: 3, km: 80, scene: 'marsch3' },
+  { from: 'vindheimr', to: 'nebelkamm', days: 4, rast: 3, km: 75, scene: 'marsch4' },
+  { from: 'nebelkamm', to: 'spiegelsee', days: 3, rast: 1, km: 60, scene: 'marsch5' }
 ];
 
 // Nachtlager: Wärmeblase weit (Kari zehrt sich aus) oder eng (hintere Schlitten erkranken)
@@ -138,9 +143,11 @@ function finishLeg(legIdx, extraDays) {
   const leg = LEGS[legIdx]; const days = leg.days + (extraDays || 0);
   const lines = [];
   G.day += days; G.km += leg.km;
-  const short = Math.max(0, days - G.supplies);
+  // Hunger aus dem Aufenthalt an der letzten Station (Vorräte reichten dort nicht) zählt mit
+  const short = Math.max(0, days - G.supplies) + (G.aufenthaltHunger || 0);
   G.supplies = Math.max(0, G.supplies - days);
-  lines.push(`${days} Tage Marsch, ${leg.km} km.`);
+  const rast = G.aufenthaltTage || 0; G.aufenthaltHunger = 0; G.aufenthaltTage = 0;
+  lines.push(`${rast ? `${rast} ${rast === 1 ? 'Tag' : 'Tage'} in ${placeName(leg.from)}, ` : ''}${days} ${days === 1 ? 'Tag' : 'Tage'} Marsch, ${leg.km} km.`);
   if (short > 0) {
     // Hunger: die Karawane sucht Nahrung – 1 Mensch pro fehlendem Tag, Moral −3 pro Tag (höchstens −12 je Etappe)
     const dead = half(short); loseSurvivors(dead, `Hunger auf dem Marsch nach ${placeName(leg.to)}`);
@@ -148,13 +155,13 @@ function finishLeg(legIdx, extraDays) {
     const toter = dead > 0 ? hungertoter(legIdx >= 5 ? 2 : 1) : null;
     if (G.deck.filter(c => c.id === 'hunger').length < 2) { const k = gainCard('hunger', false, { still: !!toter }); if (toter) k.mensch = toter.name; }
     if (toter) lines.push(`<b>${toter.name}</b> wacht nicht mehr auf. ${toter.was}`);
-    lines.push(`<span class="effect">Vorräte fehlten ${short} Tage: −${dead} Überlebende, Moral sinkt, Ballastkarte „Hunger“</span>`);
+    lines.push(`<span class="effect">Vorräte fehlten ${short} Tage: Leute −${dead}, Moral sinkt, Ballastkarte „Hunger“</span>`);
   }
   if (G.sick > 0) {
     if (G.sick >= 10) {
       const dead = half(Math.floor(G.sick / 4)); G.sick -= dead; loseSurvivors(dead, 'Die Kälte-Sucht fordert Opfer');
       changeMorale(-half(4));
-      lines.push(`<span class="effect">Kälte-Sucht: −${dead} Überlebende</span>`);
+      lines.push(`<span class="effect">Kälte-Sucht: Leute −${dead}</span>`);
       if (!G.deck.some(c => c.id === 'frostfinger')) { addBallast('frostfinger'); lines.push('<span class="effect">Ballastkarte „Frostfinger“</span>'); }
     } else G.sick += 2;
   }
@@ -176,14 +183,30 @@ function supplyMeta(legIdx, extra) {
   const days = LEGS[legIdx].days + (extra || 0);
   return G.supplies >= days ? `${days} Tage · Vorräte reichen` : `⚠\uFE0E ${days} Tage · Vorräte nur für ${G.supplies} – ${days - G.supplies} Tage Hunger`;
 }
+// Aufenthalt an einer Station (Drehbuch: drei Tage an jeder Station). Wird beim Aufbruch einmal verbucht:
+// Tage vergehen, die Karawane isst. Fehlen Vorräte, zählt der Hunger beim nächsten Marsch mit.
+function aufenthaltTage(legIdx) { const L = LEGS[legIdx]; return (L && L.rast) || 0; }
+function aufenthalt(legIdx) {
+  const r = aufenthaltTage(legIdx);
+  if (!r || G.aufenthaltVon === legIdx) return;
+  G.aufenthaltVon = legIdx; G.aufenthaltTage = r;
+  const iss = Math.min(G.supplies, r);
+  G.day += r; G.supplies -= iss; G.aufenthaltHunger = r - iss;
+}
+// Text für den Aufbruch-Knopf: was der Aufenthalt kostet
+function aufenthaltMeta(legIdx, vorne) {
+  const r = aufenthaltTage(legIdx), t = r ? `${r} ${r === 1 ? 'Tag' : 'Tage'} hier · Vorräte −${r}` : '';
+  return [vorne, t].filter(Boolean).join(' · ');
+}
 function departOrWarn(legIdx, fn, restFlag) {
-  const days = LEGS[legIdx].days;
+  const rast = aufenthaltTage(legIdx), days = LEGS[legIdx].days + rast;
+  const los = () => { aufenthalt(legIdx); fn(); };
   if (restFlag && !G.flags[restFlag] && G.hp < maxHpEff() * 0.7 && !G.flags['warned_' + restFlag]) {
     G.flags['warned_' + restFlag] = true;
     return openInfo2('Ohne Rast weiter?', `<p>Du hast <strong>${G.hp} von ${maxHpEff()} LP</strong> und hier noch nicht gerastet. Der nächste Kampf kommt bestimmt.</p>`, 'Trotzdem aufbrechen', () => departOrWarn(legIdx, fn), 'Noch bleiben');
   }
-  if (G.supplies >= days) return fn();
-  openInfo2('Zu wenig Vorräte', `<p>Ihr habt Vorräte für <strong>${G.supplies} Tage</strong>, der Marsch dauert <strong>${days} Tage</strong>. Jeder Tag ohne Essen kostet Menschen und Moral.</p><p>Hier gibt es vielleicht noch etwas zu tauschen oder zu holen.</p>`,
-    'Trotzdem aufbrechen', fn, 'Noch bleiben');
+  if (G.supplies >= days || G.aufenthaltVon === legIdx) return los();
+  openInfo2('Zu wenig Vorräte', `<p>Ihr habt Vorräte für <strong>${G.supplies} Tage</strong>, ${rast ? `der Aufenthalt hier dauert <strong>${rast} Tage</strong> und ` : ''}der Marsch mindestens <strong>${LEGS[legIdx].days} Tage</strong>. Jeder Tag ohne Essen kostet Menschen und Moral.</p><p>Hier gibt es vielleicht noch etwas zu tauschen oder zu holen.</p>`,
+    'Trotzdem aufbrechen', los, 'Noch bleiben');
 }
 function placeName(id) { const n = MAP_NODES.find(x => x.id === id); return n ? n.name : id; }
