@@ -232,6 +232,10 @@ const CARDS = {
     energy: 2, up: { draw: 2 }, text: c => `+${c.energy} Energie.${c.draw ? ` Ziehe ${c.draw}.` : ''} Einmalig.` },
   verm_andvari: { name: 'Andvaris Chronik', cost: 0, type: 'Fertigkeit', faction: 'reise', rarity: 'story', exhaust: true,
     draw: 3, up: { draw: 4 }, text: c => `Ziehe ${c.draw}. Einmalig.`, fl: 'Die erste Seite ist seine Warnung.' },
+  // Akt III · Karis Echo (b3 „Ylvas Spielweise“): einmal pro Kampf „Kari fragen“. Liegt nie im Deck, das Relikt „Karis Echo“ legt sie auf die Hand.
+  // Wirkung im Relikt (js/daten/relikte.js, play-Hook), damit kampf-logik.js unberührt bleibt. [Story] Flavor: Satz des Echos am Ende von Akt II.
+  kari_fragen: { name: 'Kari fragen', cost: 0, type: 'Fertigkeit', faction: 'reise', rarity: 'story', special: 'kari_fragen', exhaust: true, retain: true, echoN: 1,
+    text: c => `Lege ${c.echoN} zufällige Karte aus Karis Deck auf die Hand. Einmalig. Behalten.`, fl: 'Hüte es besser als ich.' },
 
   // ================= Ballast und Flüche =================
   hunger: { name: 'Hunger', cost: null, type: 'Ballast', faction: 'reise', rarity: 'ballast', unplayable: true,

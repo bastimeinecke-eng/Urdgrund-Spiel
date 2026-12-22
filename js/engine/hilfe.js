@@ -40,7 +40,7 @@ const LEXIKON = {
     lang: 'Loki handelt damit. Seidr-Karten kosten wenig, bringen aber Ballast ins Deck oder fordern später etwas ein.' },
   hrimnir: { name: 'Hrimnir', w: ['Hrimnirs', 'Hrimnir'], kurz: 'Kriegsherr aus Niflheim. Er will den Keim für seine Kessel.',
     lang: 'Ein Bär von einem Mann mit grauem Bart. Er befahl, den Träger lebend zu fangen und keine Schlitten mit Kindern anzuzünden.' },
-  vigridr: { name: 'Vigrid', w: ['Vigrid'], kurz: 'Das Niemandsland im Osten, Schauplatz der letzten Götterschlacht.' },
+  vigridr: { name: 'Vigrid', w: ['Vigrid'], kurz: 'Das Niemandsland im Osten. Hier sollte die letzte Schlacht der Götter stattfinden. Niemand kam.' },
   waermeblase: { name: 'Wärmeblase', w: ['Wärmeblase'], kurz: 'Die warme Zone um Kari. Nachts entscheidest du, wie weit sie reicht.',
     lang: 'Weit: Alle schlafen warm, aber Kari verliert Max-LP (Auszehrung) bis zur nächsten Rast. Eng: Kari schont sich, aber am Rand erkranken Menschen.' },
   auszehrung: { name: 'Auszehrung', w: ['Auszehrung'], kurz: 'Vorübergehend weniger Max-LP, weil Kari sich verausgabt hat. Endet bei einer Rast.' },
@@ -222,10 +222,12 @@ function drawCoach() {
     <div class="kicker">TUTORIAL · ${COACH.i + 1}/${COACH.steps.length}</div><div class="h">${st.t}</div><p>${st.x}</p>
     <div class="coach-btns"><button class="btn small" id="coach-off">Tutorial aus</button><button class="btn red" id="coach-next">${COACH.i + 1 < COACH.steps.length ? 'Weiter' : 'Verstanden'}</button></div></div>`;
   s.appendChild(d);
-  // Fenster immer ganz im Bild halten (sonst ragt es oben oder unten heraus)
+  // Fenster immer ganz im Bild halten (sonst ragt es oben, unten oder seitlich heraus)
   const bx = d.querySelector('.coach-box'), br = bx.getBoundingClientRect();
   if (br.top < sr.top + 4) { bx.style.top = '4px'; bx.style.bottom = 'auto'; }
   else if (br.bottom > sr.bottom - 4) { bx.style.top = 'auto'; bx.style.bottom = '4px'; }
+  const links = sr.left + 4 - br.left, rechts = sr.right - 4 - br.right;
+  if (links > 0 || rechts < 0) bx.style.marginLeft = (links > 0 ? links : rechts) + 'px';
   d.querySelector('#coach-next').onclick = () => { COACH.i++; if (COACH.i >= COACH.steps.length) { COACH = null; d.remove(); } else drawCoach(); };
   // „Tutorial aus“ braucht zwei Tipps, damit ein Fehltipp nicht alles abschaltet
   const off = d.querySelector('#coach-off');
@@ -290,7 +292,7 @@ const TUTORIAL = {
 function paginateScene(sc, renderChoices) {
   const t = document.getElementById('scenetext'), box = document.getElementById('choices');
   if (!t || !box) return renderChoices();
-  const blocks = [...t.children];
+  const blocks = [...t.children].filter(b => !b.matches('.daylight'));   // Tageslicht steht als Marke oben rechts, nie als eigene Seite
   const s = stage(), town = !!sc.pins;
   const maxH = s.clientHeight * (town ? 0.22 : 0.4);
   const pages = []; let cur = [], h = 0;
@@ -303,7 +305,7 @@ function paginateScene(sc, renderChoices) {
     cur.push(b); h += bh;
   });
   if (cur.length) pages.push(cur);
-  if (pages.length <= 1) return renderChoices();
+  if (pages.length <= 1) { merkeNamen(); return renderChoices(); }
   let p = 0;
   let show = () => {
     blocks.forEach(b => { b.style.display = 'none'; });
@@ -311,9 +313,8 @@ function paginateScene(sc, renderChoices) {
     t.scrollTop = 0;
     box.innerHTML = '';
     if (p < pages.length - 1) {
-      // Fußzeile wie in den Szenen: ‹ Zurück links, Weiter rechts
+      // Fußzeile: nur Weiter rechts, kein Zurückblättern (Entwickler, 22.12.2026)
       const fuss = document.createElement('div'); fuss.className = 'zone z-fuss'; box.appendChild(fuss);
-      if (p > 0) { const bk = document.createElement('button'); bk.className = 'btn choice zurueck'; bk.textContent = '‹'; bk.setAttribute('aria-label', 'Vorige Seite'); bk.onclick = () => { p--; show(); }; fuss.appendChild(bk); }
       const lu = document.createElement('span'); lu.className = 'z-luecke'; fuss.appendChild(lu);
       const nx = document.createElement('button'); nx.className = 'btn red choice pagebtn weiter'; nx.innerHTML = `Weiter › <span class="meta">Seite ${p + 1} von ${pages.length}</span>`;
       nx.onclick = () => { p++; sfx('page'); show(); }; fuss.appendChild(nx);
@@ -321,12 +322,8 @@ function paginateScene(sc, renderChoices) {
       t.onclick = e => { if (e.target.closest('button, a, [onclick], .term, .kw, details')) return; if (p < pages.length - 1) { p++; sfx('page'); show(); } };
     } else {
       renderChoices();
-      const bk = document.createElement('button'); bk.className = 'btn choice zurueck'; bk.textContent = '‹'; bk.setAttribute('aria-label', 'Vorige Seite'); bk.onclick = () => { p--; show(); };
-      let fuss = box.querySelector('.z-fuss');
-      if (!fuss) { fuss = document.createElement('div'); fuss.className = 'zone z-fuss'; fuss.innerHTML = '<span class="z-luecke"></span>'; box.appendChild(fuss); }
-      fuss.insertBefore(bk, fuss.firstChild);
     }
   };
-  const show0 = show; show = () => { show0(); if (typeof markiereSprecher === 'function') markiereSprecher(); };
+  const show0 = show; show = () => { show0(); if (typeof markiereSprecher === 'function') markiereSprecher(); merkeNamen(); if (town && typeof fitTown === 'function') fitTown(); };   // Textfeld ändert die Höhe: Ortsbild neu einpassen
   show();
 }

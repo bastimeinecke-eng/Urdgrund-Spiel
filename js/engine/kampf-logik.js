@@ -495,7 +495,7 @@ function playCard(idx, targetIdx) {
     else if (!C.over && c.type !== 'Kraft') { const st = c.exhaust ? C.exhaust : C.discard, k = st.indexOf(inst); if (k >= 0) { st.splice(k, 1); inst.frei = true; C.hand.push(inst); checkWin(); if (!C.over) playCard(C.hand.length - 1); } }
   }
   // Resonanz
-  activeCompanions().forEach(k => { if (!C.duoDone[k] && COMPANIONS[k].charges(c) && C.res[k] < RES_MAX) C.res[k]++; });
+  activeCompanions().forEach(k => { if (!C.duoDone[k] && COMPANIONS[k].charges(c) && C.res[k] < RES_MAX) { C.res[k]++; KAMPF_HOOKS.fx({ type: 'laden', k }); } });
   relicHook('play', c);
 
   clog(`${c.kurz || c.name}${c.isUp ? '+' : ''} gespielt.`);
@@ -596,7 +596,7 @@ function usePotion(i) {
 
 // ---------- Zugende & Gegnerzug ----------
 function damagePlayer(d, src, pierce, von) {
-  if (C.mitDemSchlag && d > 0 && d >= (C.schlagMax || 0)) { C.mitDemSchlag = false; d -= Math.min(TAT_ASTRID, Math.ceil(d / 2)); clog(`Astrid nimmt den Schlag mit: nur noch ${d}.`); }
+  if (C.mitDemSchlag && d > 0 && d >= (C.schlagMax || 0)) { C.mitDemSchlag = false; d -= Math.min(TAT_ASTRID, Math.ceil(d / 2)); KAMPF_HOOKS.fx({ type: 'schlag' }); clog(`Astrid nimmt den Schlag mit: nur noch ${d}.`); }
   let rem = d;
   if (!pierce || C.block >= 999) { const a = Math.min(C.block, rem); C.block -= a; rem -= a; }
   if (!pierce || C.block >= 999) { const s = Math.min(C.stoneBlock, rem); C.stoneBlock -= s; rem -= s; }
@@ -739,7 +739,7 @@ function combatDefeat() { C.over = true; C.lost = true; clog('Niederlage.'); KAM
 function schreinTurn() {
   const loki = G.flags.a2_loki_pfad === true, t = C.turn;
   const phase = loki ? (t >= 3 ? 4 : t >= 2 ? 3 : 1) : Math.min(4, t);
-  if (C.schreinPhase !== phase) KAMPF_HOOKS.fx({ type: 'phase', text: ['', 'Die Nebelwand rückt einen Schritt vor. Hrimnirs Männer greifen die Schlitten an.', 'Der Nebel erreicht den Schrein. Die Wärmeblase schrumpft.', 'Ein Bolzen fliegt auf Pelles Schlitten.', 'Stille.'][phase] });
+  if (C.schreinPhase !== phase) KAMPF_HOOKS.fx({ type: 'phase', text: ['', 'Die Nebelwand rückt einen Schritt vor. Hrimnirs Männer greifen die Schlitten an.', 'Kari legt seine Wärme unter das Eis. Acht Kohleschlitten der Garde sinken.', (loki ? 'Das Eis bricht, acht Kohleschlitten sinken. ' : '') + 'Ein Bolzen fliegt auf Pelles Schlitten.', 'Stille.'][phase] });
   C.schreinPhase = phase;
   if (phase >= 2) { G.maxHp = Math.max(20, G.maxHp - 5); G.hp = Math.max(1, Math.min(G.hp, maxHpEff())); clog('Der Nebel drückt die Wärmeblase zusammen: −5 Max-LP.'); }
   if (phase === 3 && !C.dazwischen) {

@@ -160,7 +160,7 @@ if (typeof MAP_NODES !== 'undefined') (function () {
       dossierVisited: 'Eine Höhle aus sechseckigen Säulen. Drei Nächte, zwei Feuer, die sich erst am Ende berühren.',
       dossierUnknown: 'Auf Hrimnirs Jagdkarten und auf Astrids alter Pässekarte: eine Höhle.' },
     { id: 'kliff', name: 'Kliff der Sturmtöchter', x: 700, y: 608, actOrder: 11, day: 'Tag 52', dist: '660 km', region: 'Küste am Eismeer',
-      dossierVisited: 'Eine Siedlung aus kieloben liegenden Booten auf einem Kliff über dem Eismeer. Hier hat Torvald vor vierzehn Jahren die Boote angezündet.',
+      dossierVisited: 'Eine Siedlung aus kieloben liegenden Booten auf einem Kliff über dem Eismeer. Das alte Kliff im Westen brannte vor vierzehn Jahren. In Skjoldvik sagt man, Torvald habe die Fackel gehalten.',
       dossierUnknown: 'Die Küsten-Sippen, die man in Skjoldvik nur „die Verbannten“ nennt.' },
     { id: 'senke', name: 'Lager der vier Völker', x: 872, y: 522, actOrder: 12, day: 'Tag 57', dist: '680 km', region: 'Senke vor dem Schrein',
       dossierVisited: 'Vanen-Schlitten, umgedrehte Küstenboote als Windschutz, ein Jotunn am Rand wie ein dunkler Fels, eine Brisinglampe bei Runa.',

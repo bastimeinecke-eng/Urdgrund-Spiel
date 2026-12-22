@@ -12,16 +12,16 @@ Object.assign(SCENES, {
       { x: 32, y: 62, label: 'Rune am Pfeiler', done: G.knowledge.zwergen_rune, action: () => go('kluft_rune') },
       { x: 90, y: 68, label: G.flags.schlucht ? 'Eisschlucht ✓' : 'Abstieg in die Eisschlucht', done: G.flags.schlucht, action: () => go('kluft_schlucht') }
     ]),
-    html: `<p>Der Wind pfeift durch die Seile der Brücke. Die Karawane sammelt sich im Windschatten des Pfeilers, Verwundete werden verbunden. Die Späher sind tot oder geflohen – für den Moment seid ihr sicher.</p>${daylightLine('kluft')}`,
+    html: `<p>Der Wind pfeift durch die Seile. Die Späher sind tot oder geflohen. Jon verbindet, wen er noch verbinden kann.</p>${daylightLine('kluft')}`,
     choices: [{ text: 'Weiter nach Vindheimr', meta: aufenthaltMeta(2, 'Wegwahl auf der Karte'), red: true, action: () => departOrWarn(2, () => startRoute(2), 'rest_k') }]
   }),
 
   kluft_bror: () => ({ bg: 'kluft', portrait: 'bror', kicker: 'KLUFT-BRÜCKE · BRORS LAGER', title: 'Bror am Feuer',
-    html: `<p>Bror sitzt am äußersten Rand des Lagers, weil er fürchtet, jemanden zu zertreten. Er ist jung für einen Jotunn – sechzig Winter – und so groß wie zwei Schlitten übereinander. Seine Haut sieht aus wie nasser Basalt; dort, wo sie riss, glimmt es rot.</p>${Q('Bror', 'Ihr seid laut, ihr Kleinen. Und ihr redet, als würdet ihr morgen sterben. Vielleicht stimmt das.')}`,
+    html: `<p class="regie">Bror sitzt am äußersten Rand, die Hände unter den Knien.</p>${Q('Bror', 'Ihr seid klein, und ihr lauft überall herum. Ich bewege mich lieber nicht. Ihr könnt aber näher kommen. Ich zähle euch.')}`,
     choices: [
-      ask('„Warum knien die Jotunn an den Wurzeln?“', 'q_b1', 0, () => { addKnowledge('jotunn_warten'); setNote('bror', '„Weil wir aus Ymir gemacht sind. Seine Knochen sind die Berge, sein Blut war das Meer.“<!--mehr-->„Die Asen haben ihn erschlagen und aus ihm die Welt gebaut – und uns, seine Kinder, haben sie an den Rand gestellt. Jetzt stirbt die Welt. Die Alten sagen: Das ist Ymir, der seinen Körper zurücknimmt. Man darf ihn nicht stören.“ Er zögert. „Ich glaube, sie haben nur Angst, sich zu bewegen.“'); }),
-      ask('„Was denkt ihr über die Asen?“', 'q_b2', 0, () => setNote('bror', 'Brors Stimme wird tief, der Boden zittert leicht. „Sie haben unseren Vater ermordet und in seinem Schädel ihren Himmel aufgehängt.“<!--mehr-->„Sie nannten es Ordnung. Wir nennen es Grabraub.“ Er sieht auf seine Hände. „Aber sie sind tot. Wen soll man hassen, wenn alle tot sind?“')),
-      ask('„Und über die Zwerge?“', 'q_b3', 0, () => { addKnowledge('zwerge_maden'); setNote('bror', '„Maden.“ Er sagt es ohne Bosheit, wie man einen Namen sagt. „So erzählen es die Alten: Die Zwerge krochen aus Ymirs Fleisch, als es schon faulte.“<!--mehr-->„Sie gruben in seinen Knochen nach Erz. Für die Asen. Thrym hatte einen Sohn. Den haben Plünderer aus dem Süden erschlagen, Männer mit Brising vor den Augen. Sie nahmen seinen Hammer mit – Zwergenarbeit, das Einzige, was er von ihnen je annahm.“ Er schweigt. „Aber unsere Brücken haben sie gebaut. Ohne sie wären wir nie über die Kluft gekommen.“'); }),
+      ask('„Warum knien die Jotunn an den Wurzeln?“', 'q_b1', 0, () => { addKnowledge('jotunn_warten'); setNote('bror', '„Die Welt ist aus Ymir gemacht, und wir auch. Die Alten sagen, jetzt nimmt er seinen Körper zurück, und man darf ihn nicht stören.“ Er zögert. „Ich glaube, sie haben nur Angst, sich zu bewegen. Das verstehe ich. Bei mir geht dann immer etwas kaputt.“'); }),
+      ask('„Was denkt ihr über die Asen?“', 'q_b2', 0, () => setNote('bror', '„Sie haben unseren Vater erschlagen und in seinem Schädel ihren Himmel aufgehängt.“ Er sieht auf seine Hände. „Aber sie sind tot. Wen soll man hassen, wenn alle tot sind?“')),
+      ask('„Und über die Zwerge?“', 'q_b3', 0, () => { addKnowledge('zwerge_maden'); setNote('bror', '„Maden.“ Er sagt es ohne Bosheit. „So nennen die Alten sie, weil sie in Ymirs Knochen gruben. Aber Thryms Sohn hatte einen Hammer von ihnen, den schönsten, den ich kenne. Männer mit Brising vor den Augen haben ihn dafür erschlagen.“'); }),
       ask('„Warum hast du das Menschenkind gewärmt?“', 'q_b4', 0, () => { changeMorale(3); setNote('bror', '„Es hat geweint. Ich habe es auf meinen Bauch gelegt, da ist es warm.“ Er versteht deine Frage nicht ganz. „Hätte ich es nicht tun sollen? Die Alten sagen nein. Du sagst?“ ' + EFF('Moral +3')); }),
       back(null, 'kluft_hub')
     ] }),
@@ -35,8 +35,8 @@ Object.assign(SCENES, {
 
   kluft_spaeher: () => { addKnowledge('hrimnir_befehl'); G.flags.hrimnir_1 = true;   // Befehl I, Anlage für Akt III/IV (hrimnir_1)
     return { bg: 'kluft', portrait: 'ylva', kicker: 'KLUFT-BRÜCKE · DIE TOTEN SPÄHER', title: 'Hrimnirs Befehl',
-      html: `<p>Bei einem der toten Späher steckt ein gefaltetes Leder, mit Ruß beschrieben. Die Schrift ist ungelenk, aber lesbar:</p>
-        <div class="quote"><span class="who">Hrimnir an seine Späher</span>„Den Keim lebend. Den Träger lebend, wenn es geht. Keine Brände in den Schlitten, da sind Kinder drin. Die Unteren Stollen haben noch einen Winter, vielleicht zwei. Danach entscheiden die Kessel, wer weiterlebt.“</div>
+      html: `<p>Bei einem der Toten steckt ein Leder, mit Ruß beschrieben.</p>
+        <div class="quote"><span class="who">Hrimnir an seine Späher</span>„Den Keim lebend. Den Träger lebend, wenn es geht. Keine Brände in den Schlitten, da sind Kinder drin. Die Unteren Stollen haben noch einen Winter, vielleicht zwei.“</div>
         <p>${G.flags.ylva === 'verschont' ? 'Darunter, in anderer Hand, nachgetragen: <em>„Nicht auf den Träger schießen. – Y.“</em>' : 'Darunter ein rotes Siegel: das Banner vom Südhang.'} Astrid kennt das Zeichen. „<strong>Ylva</strong>. Hrimnirs Bannerträgerin.“</p>`,
       choices: [
         ask('Das Leder Astrid zeigen', 'q_sp1', 0, () => setNote('spaeher', 'Astrid liest lange. „Er hätte uns fragen können“, sagt sie schließlich. „Vor vierzig Jahren. Wir hätten nein gesagt.“ Sie gibt dir das Leder zurück. „Behalt es. Irgendwann musst du ihm in die Augen sehen.“')),
@@ -45,15 +45,15 @@ Object.assign(SCENES, {
 
   kluft_rune: () => { addKnowledge('zwergen_rune');
     return { bg: 'kluft', portrait: G.flags.saved_bror ? 'bror' : 'kaelen', kicker: 'KLUFT-BRÜCKE · DER PFEILER', title: 'Die Rune am Pfeiler',
-      html: `<p>In den Basaltpfeiler ist eine Rune geschlagen, so scharf, als wäre es gestern gewesen. Darunter ein Zeichen, das du von Jons Nägeln kennst: ein Amboss in einem Kreis. Die Brücke ist Zwergenarbeit. Die Seile wurden ersetzt, viele Male – der Stein nie.</p>
-        ${G.flags.saved_bror ? Q('Bror', 'Da steht: „Gebaut für die Großen, damit sie nicht über unsere Dächer steigen.“ Sie haben uns Brücken gebaut, damit wir ihnen fernbleiben. Das ist sehr … zwergisch.') : '<p>Niemand von euch kann die Rune lesen. Aber jemand hat später ein Wort daruntergekratzt, in der Sprache der Menschen: <em>DANKE</em>.</p>'}`,
+      html: `<p>Im Basalt sitzt eine Rune, scharf wie gestern geschlagen, und ein Amboss in einem Kreis: Zwergenarbeit. Jemand hat später ein Wort daruntergekratzt, in der Sprache der Menschen: <em>DANKE</em>.</p>
+        ${G.flags.saved_bror ? Q('Bror', 'Da steht: „Gebaut für die Großen, damit sie nicht über unsere Dächer steigen.“ Das ist fast freundlich.') : '<p>Die Rune kann keiner von euch lesen.</p>'}`,
       choices: [back(null, 'kluft_hub')] }; },
 
   kluft_schlucht: () => ({ bg: 'kluft', portrait: 'astrid', kicker: 'KLUFT-BRÜCKE · ABSTIEG', title: 'In die Eisschlucht',
     html: `<p>Ein Pfad aus alten Eisenkrampen führt hinab in die Schlucht. Unten, im blauen Dämmer, liegt ein gefrorenes Reifrind – Fleisch für Tage. Aber von unten kommt auch ein Heulen.</p>`,
     choices: [
       { text: 'Hinabsteigen', meta: 'Kampf · +4 Vorräte · Karte', red: true, disabled: G.flags.schlucht, action: () => startFight({ title: 'Frostwölfe in der Eisschlucht', enemies: ['frostwolf', 'frostwolf'],
-        onWin: () => { G.flags.schlucht = true; G.supplies += 4; go('kluft_hub'); setNote('kluft', 'Ihr zieht den Ochsen in Stücken herauf. ' + EFF('+4 Tage Vorräte')); } }) },
+        onWin: () => { G.flags.schlucht = true; G.supplies += 4; go('kluft_hub'); setNote('kluft', 'Ihr zieht das Reifrind in Stücken herauf. ' + EFF('+4 Tage Vorräte')); } }) },
       back('Lieber nicht', 'kluft_hub')
     ] }),
 
@@ -69,33 +69,32 @@ Object.assign(SCENES, {
       { x: 20, y: 46, label: 'Friedhof der Müller', done: G.knowledge.quote_eins_von_vier && G.visited.friedhof, action: () => go('vindheimr_friedhof') },
       { x: 55, y: 70, label: 'Uhrwerk-Werkstatt', done: G.flags.werkstatt, action: () => go('vindheimr_werkstatt') }
     ]),
-    html: `<p>Die eingefrorenen Flügel von <strong>Vindheimr</strong> ragen aus dem Nebel, sieben Mühlen auf einem Hügel. Einst mahlten sie Gerste für die Außen-Kuppeln der Nornen; jetzt drehen sie sich nur noch, wenn der Sturm sie zwingt. Aus der mittleren Mühle kommt ein feines, regelmäßiges Ticken.</p>${daylightLine('vindheimr')}`,
+    html: `<p>Sieben eingefrorene Mühlen ragen aus dem Nebel. Aus der mittleren kommt ein feines, regelmäßiges Ticken.</p>${daylightLine('vindheimr')}`,
     choices: [{ text: 'Aufstieg zum Nebel-Kamm', meta: aufenthaltMeta(3, 'Wegwahl auf der Karte'), red: true, action: () => departOrWarn(3, () => startRoute(3), 'rest_v') }]
   }),
 
   vindheimr_odr: () => {
     const ch = [
-      ask('„Was ist am Spiegel-See passiert?“', 'q_o1', 0, () => { addKnowledge('grosser_daempfer'); setNote('odr', '„Kurz vor Ragnarök liefen die Schmieden von Nidavellir heiß. Die Zwerge schmiedeten für die Asen – Waffen für die letzte Schlacht –, und die Hitze stieg durch den Fels bis zu uns.“<!--mehr-->„Verdandi ließ die Schleusen sprengen. Der See stürzte in die Tiefe, vierzig Meter. Dreitausend Zwerge ertranken in einer Nacht. Wir nennen es den Großen Dämpfer. Wir sagen es mit Stolz.“ Er spuckt aus. „Ich nicht mehr.“'); }),
-      ask('„Wie standen die Nornen zu den Zwergen?“', 'q_o2', 0, () => { addKnowledge('kuehlvertrag'); setNote('odr', '„Wie zwei Männer, die in einem Bett schlafen müssen und sich hassen. Die Zwerge brauchten das Wasser, das an der Wurzel vorbei nach unten sickert. Für ihre Hämmer, ihre Bälge, ihre Essen.“<!--mehr-->„Wir brauchten ihr Brising. Der Kühlvertrag: Wasser gegen Brising, dreihundert Jahre lang. Sie hielten uns für Buchhalter mit Webstühlen, wir hielten sie für schmutzige Gräber. Jedes Zahnrad in der Herz-Kuppel ist Zwergenarbeit. Verdandi hat die Meister ertränkt und ihre Uhren behalten.“'); }),
-      ask('„Und die Asen?“', 'q_o3', 0, () => { addKnowledge('nornen_asen'); setNote('odr', '„Wir waren ihre Schreiber. Am Brunnen Urdarbrunnr haben wir das Schicksal gewoben – und die Asen haben uns gesagt, wie es auszusehen hat.“<!--mehr-->„Sie nannten es Rat. Es war Diktat.“ Seine Eule dreht den Kopf. „Als sie fielen, haben wir weitergewoben. Nur ohne Auftraggeber. Verdandi glaubt, dass sie jetzt selbst die Asen ist.“'); })
+      ask('„Was ist am Spiegel-See passiert?“', 'q_o1', 0, () => { addKnowledge('grosser_daempfer'); setNote('odr', '„Die Essen der Zwerge liefen heiß, und die Hitze stieg bis zu uns. Verdandi ließ die Schleusen öffnen. Dreitausend Zwerge in einer Nacht. Wir nennen es den Großen Dämpfer.“ Er wischt sich die Hände ab, obwohl sie sauber sind. „Befohlen hat es eine. Die Kurbel hat einer gedreht. Frag mich nicht, wer.“'); }),
+      ask('„Wie standen die Nornen zu den Zwergen?“', 'q_o2', 0, () => { addKnowledge('kuehlvertrag'); setNote('odr', '„Der Kühlvertrag: Wasser gegen Brising, dreihundert Jahre lang. Dann hat Verdandi die Meister ertränkt und ihre Uhren behalten. Sie gehen noch. Auf die Minute.“'); }),
+      ask('„Und die Asen?“', 'q_o3', 0, () => { addKnowledge('nornen_asen'); setNote('odr', '„Wir haben das Schicksal gewoben, und die Asen haben uns gesagt, wie es auszusehen hat. Dann fielen sie, und wir webten weiter. Ohne Auftraggeber.“ Seine Eule dreht den Kopf. „Verdandi glaubt, der Auftraggeber sei jetzt sie.“'); })
     ];
-    if (G.knowledge.zwergen_rune) ch.push(ask('Die Rune an der Kluft beschreiben', 'q_o4', 0, () => setNote('odr', 'Odd wird still. „Der Amboss im Kreis ist das Zeichen der Schleusenmeister von Nidavellir. Wenn einer überlebt hat, dann am Krater, wo die Luft noch warm aus dem Fels kommt.“<!--mehr-->„Diese Zunft bediente unsere Kühlung. Sie kannten jedes Rohr unter dem See – besser als wir.“')));
+    if (G.knowledge.zwergen_rune) ch.push(ask('Die Rune an der Kluft beschreiben', 'q_o4', 0, () => setNote('odr', '„Der Amboss im Kreis, das sind die Schleusenmeister von Nidavellir. Wenn einer überlebt hat, dann am Krater, wo warme Luft aus dem Fels kommt.“ Er wird still. „Ich hätte ihm etwas zu sagen. Ich weiß seit vierzig Jahren nicht, was.“')));
     ch.push({ text: G.companions.includes('odr') ? 'Odd ist in der Karawane' : 'Odd in die Karawane aufnehmen', meta: G.companions.includes('odr') ? '' : 'Gefährte · Nornen-Karten · Relikt „Brising-Eule“', echo: true,
       done: G.companions.includes('odr'), disabled: G.companions.includes('odr'), action: () => {
         G.companions.push('odr'); G.factions.push('nornen'); gainCard('uhrwerk', false, { where: 'Vindheimr, Odd' }); G.relics.push('odrs_eule'); // [Story] Autoren prüfen: Fundort in der Chronik
         addChronik('Vindheimr: Odd schließt sich mit seiner Uhrwerk-Eule an.'); setNote('odr', 'Odd schnallt seinen Werkzeugkasten auf einen Karren. <em>„Endlich wieder Arbeit an lebendigem Holz.“</em>'); } });
     ch.push(back(null, 'vindheimr_hub'));
     return { bg: 'vindheimr', portrait: 'odr', kicker: 'VINDHEIMR · MITTLERE MÜHLE', title: 'Odd, der Verbannte',
-      html: `<p>Zwischen Zahnrädern und Kurbelwellen sitzt <strong>Odd</strong>, ein Nornen-Mechaniker mit verbrannten Händen und einer klickenden <em>Brising-Eule</em> auf der Schulter. Verbannt, weil er Verdandis Zahlen nachgerechnet hat.</p>
-        ${Q('Odd', 'Ihr wollt hinauf zum Spiegel-See? Dann steckt Wachs in die Ohren, bevor Verdandi euch ihre sauberen Zahlen vorrechnet.')}`,
+      html: `<p>Zwischen Zahnrädern sitzt <strong>Odd</strong>, ein Mechaniker der Nornen, auf der Schulter eine klickende <em>Brising-Eule</em>. Verbannt, weil er Verdandis Zahlen nachgerechnet hat.</p>
+        ${Q('Odd', 'Zum Spiegel-See? Dann steckt euch Wachs in die Ohren. Verdandi hat sehr saubere Zahlen. Die Eule sagt, ihr kommt nicht an. Nehmt es nicht persönlich. Das sagt sie zu jedem.')}`,
       choices: ch };
   },
 
   vindheimr_friedhof: () => { G.visited.friedhof = true; addKnowledge('quote_eins_von_vier');
     return { bg: 'vindheimr', portrait: 'odr', kicker: 'VINDHEIMR · FRIEDHOF', title: 'Der Friedhof der Müller',
-      html: `<p>Hinter der letzten Mühle stehen Holzpfähle im Schnee, ordentlich in Reihen. An jedem hängt ein Brisingschild mit einer Nummer, keinem Namen. Vierhundert Pfähle. Vindheimr hatte fünfhundert Einwohner.</p>
-        <p>Auf einem Brett am Eingang, in sauberer Nornen-Schrift: <em>„Quote der Herz-Kuppel: Eins von vier. Auswahl nach Nutzen. Die Übrigen danken für ihren Dienst.“</em></p>
-        ${G.companions.includes('odr') ? Q('Odd', 'Ich habe die Schilder gegossen. Verdandi wollte, dass es ordentlich aussieht.') : ''}`,
+      html: `<p>Vierhundert Pfähle im Schnee, in Reihen, an jedem ein Schild mit einer Nummer, keinem Namen. Am Eingang steht: <em>„Quote der Herz-Kuppel: Eins von vier. Auswahl nach Nutzen. Den Übrigen danken wir für ihren Dienst.“</em></p>
+        ${G.companions.includes('odr') ? Q('Odd', 'Ich habe die Schilder gegossen. Verdandi wollte, dass es ordentlich aussieht. Es sieht ordentlich aus.') : ''}`,
       choices: [back(null, 'vindheimr_hub')] }; },
 
   vindheimr_werkstatt: () => ({ bg: 'vindheimr', portrait: 'odr', kicker: 'VINDHEIMR · WERKSTATT', title: 'Die Uhrwerk-Werkstatt',
@@ -110,7 +109,7 @@ Object.assign(SCENES, {
   // ==================== NEBEL-KAMM ====================
   nebelkamm_arrival: () => {
     if (G.flags.took_loki && !G.flags.loki_preis) return { bg: 'nebelkamm', portrait: 'loki', kicker: 'NEBEL-KAMM · +900 M', title: 'Loki fordert seinen Preis',
-      html: `<p>Zwischen den Brising-Skeletten der Geister-Kuppeln sitzt der Fremde aus Hrafnvik, als hätte er gewartet.</p>${Q('Loki', 'Ich sagte doch: später. Jetzt ist später. Siehst du, wie pünktlich ich bin? Die Nornen nennen das Schicksal. Ich nenne es Kerbholz: Jemand schnitzt, und irgendwann ist das Holz voll.')}${Q('Loki', 'Die Asen haben mich mit den Därmen meines eigenen Sohnes gebunden, weil ich ihnen die Wahrheit gesagt habe. Seitdem bin ich billiger geworden. Aber nicht umsonst. Umsonst ist nur der Tod, und selbst der lässt sich hier oben sehr viel Zeit.')}`,
+      html: `<p class="regie">Zwischen den Geister-Kuppeln sitzt der Fremde aus Hrafnvik, als hätte er gewartet.</p>${Q('Loki', 'Ich sagte doch: später. Siehst du, wie pünktlich ich bin? Die Asen haben mich mit den Därmen meines Sohnes gebunden. Seitdem bin ich billiger geworden. Aber nicht umsonst.')}`,
       choices: [
         { text: 'Mit Vorräten zahlen', meta: '−4 Tage Vorräte', action: () => { G.flags.loki_preis = 'vorraete'; G.supplies = Math.max(0, G.supplies - 4); renderScene(); } },
         { text: 'Mit dir selbst zahlen', meta: 'Ballastkarte „Lokis Fluch“ ins Deck', action: () => { G.flags.loki_preis = 'karte'; addBallast('seidr_schuld', 'Nebel-Kamm, Lokis Preis'); renderScene(); } } // [Story] Autoren prüfen: Fundort in der Chronik
@@ -129,7 +128,7 @@ Object.assign(SCENES, {
       { x: 58, y: 82, label: 'Hrimnirs Feuerstelle', done: G.knowledge.hrimnir_spur, action: () => go('nebelkamm_feuer') },
       { x: 82, y: 70, label: 'Am Nebelrand', done: G.flags.nebelrand, action: () => go('nebelkamm_rand') }
     ]),
-    html: `<p>Der Nebel-Kamm liegt neunhundert Meter über den Fjorden. Hier oben ist die Luft so dünn, dass die Kinder beim Laufen keuchen. Zwischen den Brising-Skeletten der aufgegebenen Kuppeln liegt Schnee, der nie taut. Und im Norden, zum Greifen nah, steht die weiße Wand.</p>${daylightLine('nebelkamm')}`,
+    html: `<p>Hier oben ist die Luft so dünn, dass die Kinder beim Laufen keuchen. Im Norden, zum Greifen nah, steht die weiße Wand.</p>${daylightLine('nebelkamm')}`,
     choices: [{ text: 'Weiter zum Spiegel-See', meta: aufenthaltMeta(4, 'Wegwahl auf der Karte'), red: true, action: () => departOrWarn(4, () => startRoute(4), 'rest_n') }]
   }),
 
@@ -140,8 +139,8 @@ Object.assign(SCENES, {
       choices: [back(null, 'nebelkamm_hub')] }; },
 
   nebelkamm_nadeln: () => ({ bg: 'nebelkamm', portrait: 'halfdan', kicker: 'NEBEL-KAMM · MESSWERK', title: 'Die Brising-Nadeln',
-    html: `<p>In einem Messwerk hängen hundert feine Nadeln an Fäden, jede auf eine Richtung ausgerichtet. Sie zittern, wenn der Nebel atmet. Die Nornen haben hier gemessen, wie schnell die Kälte kommt – und wer an ihr erkrankt.</p>
-      ${Q(G.flags.ylva === 'verschont' ? 'Jon' : 'Astrid', 'Wenn wir wissen, wo die Kälte zuerst zugreift, können wir die Kranken in die Mitte der Schlitten legen.')}`,
+    html: `<p class="regie">Hundert feine Nadeln an Fäden. Sie zittern, wenn der Nebel atmet.</p>
+      ${Q(G.flags.ylva === 'verschont' ? 'Jon' : 'Astrid', 'Die zeigen, wo die Kälte zuerst zugreift. Dann legen wir die Kranken woanders hin. So einfach wäre das gewesen.')}`,
     choices: [
       { text: 'Die Kranken neu verteilen', meta: 'Kranke −5 · Moral +2', disabled: G.flags.nadeln, action: () => { G.flags.nadeln = true; G.sick = Math.max(0, G.sick - 5); changeMorale(2); go('nebelkamm_hub'); setNote('nebel', 'Nach den Nadeln legt ihr die Kranken in die warme Mitte. Zum ersten Mal seit Tagen erkrankt in der Nacht niemand neu. ' + EFF('Kranke −5')); } },
       back(null, 'nebelkamm_hub')
@@ -149,8 +148,7 @@ Object.assign(SCENES, {
 
   nebelkamm_feuer: () => { addKnowledge('hrimnir_spur'); addKnowledge('hrimnir_3');
     return { bg: 'nebelkamm', portrait: 'ylva', kicker: 'NEBEL-KAMM · FEUERSTELLE', title: 'Hrimnirs Spur',
-      html: `<p>Eine Feuerstelle, kaum zwei Tage alt: Kohleschlacke aus Niflheim, Hundespuren, Kufen. Hrimnirs Trupp ist euch nicht gefolgt – er ist <em>vorausgegangen</em>, Richtung Spiegel-See.</p>
-        <p>In der Asche liegt ein halb verbranntes Leder: eine Liste mit Namen und Gewichten, unterschrieben mit Hrimnirs Siegel. Die Kälte-Waage. Ein Name ist mit fester Hand durchgestrichen, ein Mädchenname, und daneben steht klein: <em>meine</em>.</p>
+      html: `<p>Eine Feuerstelle, kaum zwei Tage alt. Hrimnirs Trupp ist <em>vorausgegangen</em>, zum Spiegel-See. In der Asche liegt ein Leder mit Namen und Gewichten: die Kälte-Waage. Ein Mädchenname ist mit fester Hand durchgestrichen. Daneben steht klein: <em>meine</em>.</p>
         ${G.flags.ylva === 'verschont' ? '<p>An einem Stab im Schnee flattert ein Streifen rotes Tuch. Darunter, in den Schnee geritzt: <em>„Am See zählen sie euch. Lasst euch nicht zählen. – Y.“</em></p>' : '<p>Im Schnee liegt ein zerbrochener Armbrustbolzen, rot bemalt. Ylvas Farbe.</p>'}`,
       choices: [back(null, 'nebelkamm_hub')] }; },
 
@@ -171,24 +169,21 @@ Object.assign(SCENES, {
       { x: 92, y: 58, label: G.flags.esse ? 'Brokkrs Esse ✓' : 'Brokkrs Esse', done: G.flags.esse, action: () => go('nida_esse') },
       { x: 72, y: 45, label: 'Das Schleusentor', done: G.flags.andvari, new: !G.visited.andvari, action: () => go('nida_andvari') }
     ],
-    html: `<p>Die Stufen enden in einer Halle, so groß, dass das Licht deiner Fackel die Decke nicht erreicht. Säulen, dick wie Türme, verschwinden nach oben im Dunkel. Auf dem Boden steht schwarzes Wasser, knöcheltief, glatt wie ein Spiegel. Hier unten ist es warm.</p>
-      <p>Dies war einmal die Torhalle von Nidavellir. Viertausend Zwerge lebten allein auf dieser Ebene. Unter dir liegen zwölf weitere.</p>`,
+    html: `<p>Säulen, dick wie Türme, darunter schwarzes Wasser. Viertausend Zwerge lebten auf dieser Ebene. Unter dir liegen zwölf weitere.</p>`,
     choices: [{ text: 'Zurück an die Oberfläche', meta: 'Weiter auf dem Weg zum Spiegel-See', red: true, action: () => { G.note = {}; nodeDone(); } }]
   }),
 
   nida_halle: () => { G.visited.nida_halle = true; addKnowledge('nida_groesse');
     return { bg: 'nida', portrait: 'keim', kicker: 'NIDAVELLIR · TORHALLE', title: 'Die Halle der tausend Säulen',
-      html: `<p>Jede Säule ist ein Haus. Fenster, Türen, Treppen sind in den Stein gehauen, zwanzig Stockwerke hoch. An manchen hängen noch Schilder: Bäckerei, Schule, Gildenhaus der Glasbläser. Brücken aus Eisen spannen sich zwischen ihnen, und über einer hängt ein Kinderschuh.</p>
-        <p>Jons Großvater hatte nicht übertrieben. Größer als zwanzig Skjoldviks. Allein diese Halle.</p>
-        ${G.flags.saved_bror ? Q('Bror', 'Sie haben in Ymirs Knochen gewohnt. Und sie haben es schön gemacht. Ich wusste nicht, dass Maden etwas schön machen können.') : ''}`,
+      html: `<p>Jede Säule ist ein Haus, zwanzig Stockwerke hoch: Bäckerei, Schule, Gildenhaus der Glasbläser. Über einer Brücke hängt ein Kinderschuh. Jons Großvater hat nicht übertrieben.</p>
+        ${G.flags.saved_bror ? Q('Bror', 'Sie haben in Ymirs Knochen gewohnt, und sie haben es schön gemacht. Ich wusste nicht, dass Maden das können. Die Alten auch nicht.') : ''}`,
       choices: [back(null, 'nida_hub')] }; },
 
   nida_archiv: () => { addKnowledge('asen_auftrag'); addKnowledge('kuehlvertrag');
     return { bg: 'nida', portrait: 'odr', kicker: 'NIDAVELLIR · DVALINSHEIM', title: 'Das Runenarchiv',
-      html: `<p>Hinter einer Brisingtür, die sich nur mit Gewalt öffnen lässt, liegen tausend Tafeln aus Kupfer, trocken und unversehrt. Zwei davon liegen auf einem Pult, als hätte jemand sie zuletzt gelesen.</p>
-        <p>Die erste ist der <strong>Kühlvertrag</strong>: Wasser vom Spiegel-See gegen Brising aus Nidavellir, gesiegelt von Verdandi und einem Schleusenmeister namens <em>Andvari</em>.</p>
-        <p>Die zweite trägt das goldene Siegel der Asen: <strong>„Auftrag für den Endkampf: zehntausend Klingen, dreihundert Kufen, ein Tor für Asgard. Lieferung vor dem Fimbulwinter. Ausfall wird als Verrat gewertet.“</strong> Die Essen liefen heiß, weil die Asen es befahlen. Und die Nornen ertränkten die Schmiede dafür.</p>
-        ${G.companions.includes('odr') ? Q('Odd', 'Sie haben nur getan, was Asgard verlangte. Wir auch. Und am Ende haben wir uns gegenseitig umgebracht, damit die Rechnung aufgeht.') : ''}`,
+      html: `<p>Tausend Kupfertafeln. Zwei liegen noch auf dem Pult. Die erste ist der <strong>Kühlvertrag</strong>: Wasser gegen Brising, gesiegelt von Verdandi und einem Schleusenmeister namens <em>Andvari</em>.</p>
+        <p>Die zweite trägt das goldene Siegel der Asen: <strong>„Auftrag für den Endkampf: zehntausend Klingen. Lieferung vor dem Fimbulwinter. Ausfall wird als Verrat gewertet.“</strong></p>
+        ${G.companions.includes('odr') ? Q('Odd', 'Darum liefen die Essen heiß. Sie haben getan, was Asgard verlangte. Wir auch. Dann haben wir uns gegenseitig umgebracht, damit die Rechnung aufgeht.') : ''}`,
       choices: [back(null, 'nida_hub')] }; },
 
   nida_esse: () => ({ bg: 'nida', portrait: 'kaelen', kicker: 'NIDAVELLIR · BROKKRS ESSE', title: 'Brokkrs Esse',
@@ -204,19 +199,19 @@ Object.assign(SCENES, {
     G.visited.andvari = true;
     const asked = ['q_an1', 'q_an2', 'q_an3', 'q_an4', 'q_an5'].filter(k => G.visited[k]).length;
     const ch = [
-      ask('„Wer bist du?“', 'q_an1', 0, () => setNote('andvari', '„Andvari. Schleusenmeister der dritten Ebene.“<!--mehr-->„Der einzige, der noch Schleusenmeister ist, weil der einzige, der noch ist.“ Er lacht, es klingt wie rostendes Eisen. „Ich lag in einer Luftblase unter dem Tor, drei Tage, bis das Wasser sich setzte. Dann vierzig Jahre hier. Man gewöhnt sich an alles. Nur nicht an die Stille.“')),
-      ask('„Was geschah beim Großen Dämpfer?“', 'q_an2', 0, () => { addKnowledge('andvari_schuld'); setNote('andvari', '„Verdandi schickte eine Nachricht: Kühlt die Essen, oder wir öffnen die Schleusen. Ich habe sie gelesen.“<!--mehr-->„Ich habe sie meinem König nicht gezeigt.“ Er sieht auf seine Hände. „Wir hatten den Auftrag der Asen. Ausfall wäre Verrat. Also habe ich gedacht: Sie bluffen. Sie brauchen unser Brising.“ Lange Stille. „Sie bluffte nicht. Dreitausend. Ich kannte jeden zweiten Namen.“'); }),
-      ask('„Wie standet ihr zu den Asen?“', 'q_an3', 0, () => setNote('andvari', '„Sie waren die besten Kunden, die man haben kann, und die schlimmsten. Sie zahlten in Gold und Versprechen, und sie nahmen Geiseln, damit wir pünktlich lieferten.“<!--mehr-->„Unsere Söhne saßen in Asgard und lernten dort, gute Gäste zu sein.“ Er zieht einen Ring vom Finger und dreht ihn. „Sie haben uns Brokkr genommen, unseren besten Schmied, weil er Loki eine Wette abgenommen hatte. Man widerspricht Asen nicht. Man liefert.“')),
-      ask('„Und zu den Nornen?“', 'q_an4', 0, () => setNote('andvari', '„Buchhalter mit Webstühlen. Sie zählten unser Wasser bis auf den letzten Becher und rümpften die Nase über unseren Ruß.“<!--mehr-->„Wir verkauften ihnen Uhren, damit sie pünktlich verachten konnten.“ Er wird leiser. „Und doch … Verdandi und ich haben den Vertrag zusammen gesiegelt. Sie hat einmal über einen meiner Witze gelacht. Ein einziges Mal.“')),
-      ask('„Und zu den Riesen?“', 'q_an5', 0, () => setNote('andvari', '„Die Großen sagen, wir hätten in Ymirs Leiche gegraben. Stimmt.“<!--mehr-->„Wo sollte man sonst graben? Die Welt ist Ymir.“ Er zuckt mit den Schultern. „Wir haben ihnen Brücken gebaut, damit sie nicht über unsere Dächer stiegen. Sie haben nie Danke gesagt. Einmal hat einer es in den Stein gekratzt, an der Kluft. Ich bin hingelaufen, um es zu sehen.“' + (G.knowledge.zwergen_rune ? ' <em>Du hast die Rune gesehen. Das Wort darunter auch.</em>' : '')))
+      ask('„Wer bist du?“', 'q_an1', 0, () => setNote('andvari', '„Andvari. Schleusenmeister der dritten Ebene. Der einzige, der es noch ist, weil der einzige, der noch ist. Man gewöhnt sich an alles. Nur nicht an die Stille.“')),
+      ask('„Was geschah beim Großen Dämpfer?“', 'q_an2', 0, () => { addKnowledge('andvari_schuld'); setNote('andvari', '„Verdandi schickte eine Warnung: Kühlt die Essen, oder wir öffnen die Schleusen. Ich habe sie gelesen. Meinem König habe ich sie nicht gezeigt. Ich dachte, sie blufft.“ Lange Stille. „Dreitausend. Ich kannte jeden zweiten Namen.“'); }),
+      ask('„Wie standet ihr zu den Asen?“', 'q_an3', 0, () => setNote('andvari', '„Die besten Kunden und die schlimmsten. Sie zahlten in Gold und nahmen unsere Söhne als Geiseln, damit wir pünktlich liefern. Man widerspricht Asen nicht. Man liefert.“')),
+      ask('„Und zu den Nornen?“', 'q_an4', 0, () => setNote('andvari', '„Wir verkauften ihnen Uhren, damit sie pünktlich verachten konnten.“ Er wird leiser. „Verdandi hat einmal über einen meiner Witze gelacht. Ein einziges Mal.“')),
+      ask('„Und zu den Riesen?“', 'q_an5', 0, () => setNote('andvari', '„Sie sagen, wir hätten in Ymirs Leiche gegraben. Stimmt. Wo sonst? Gedankt haben sie nie. Einmal hat es einer in den Stein gekratzt, an der Kluft. Ich bin hingelaufen, um es zu sehen.“' + (G.knowledge.zwergen_rune ? ' <em>Du hast die Rune gesehen. Das Wort darunter auch.</em>' : '')))
     ];
     if (!G.flags.andvari) ch.push({ text: '„Komm mit uns. Erzähl es denen, die noch leben.“', meta: asked >= 3 ? 'Andvari schließt sich an · Relikt „Andvaranaut“' : `Er vertraut dir noch nicht (${asked}/3 Gespräche)`, red: asked >= 3, echo: true, disabled: asked < 3,
       action: () => { G.flags.andvari = true; G.companionsLore = (G.companionsLore || []).concat('andvari'); if (!G.relics.includes('andvaranaut')) G.relics.push('andvaranaut');
         addChronik('Nidavellir: Andvari, der letzte Zwerg, schließt sich der Karawane an. Er will berichten.');
-        setNote('andvari', 'Andvari sieht lange in die Glut deines Keims. Dann legt er dir den Ring in die Hand.„Andvaranaut. Er hat Gold vermehrt, als es noch Gold gab. Jetzt macht er nur noch gierig. Pass auf ihn auf – und auf dich.“ Er schultert einen Hammer, der größer ist als er. „Ich komme mit. Irgendwer muss aufschreiben, wie es wirklich war.“ ' + EFF('Relikt: Andvaranaut') + EFF('Andvari reist mit')); } });
+        setNote('andvari', 'Er legt dir einen Ring in die Hand. „Andvaranaut. Er hat Gold vermehrt, als es noch Gold gab. Jetzt macht er nur noch gierig.“ Er schultert einen Hammer, der größer ist als er. „Ich komme mit. Einer muss aufschreiben, wie es wirklich war. Auch das mit mir.“ ' + EFF('Relikt: Andvaranaut') + EFF('Andvari reist mit')); } });
     ch.push(back(null, 'nida_hub'));
     return { bg: 'nida', portrait: 'andvari', kicker: 'NIDAVELLIR · DAS SCHLEUSENTOR', title: 'Andvari, der Letzte',
-      html: `<p>Vor dem riesigen Schleusentor, auf einem Floß aus Türen, sitzt ein Zwerg. Sein Bart ist weiß und reicht bis zu den Knien, seine Augen sind hell von zu wenig Licht. Er angelt. Im schwarzen Wasser unter ihm treiben Lichter – Leuchtfische, die er gezüchtet hat, damit es nicht so dunkel ist.</p>
+      html: `<p>Vor dem Schleusentor sitzt ein Zwerg auf einem Floß aus Türen und angelt. Unter ihm treiben Lichter: Leuchtfische. Er hat sie gezüchtet, damit es nicht so dunkel ist.</p>
         ${Q('Andvari', 'Besuch. Nach vierzig Jahren. Und er trägt ein Feuer in der Brust.' + (G.flags.saved_bror ? ' Und einen Riesen. Na, das wird ja gemütlich.' : ''))}`,
       choices: ch };
   },
@@ -230,7 +225,7 @@ Object.assign(SCENES, {
       { x: 45, y: 82, label: 'Die Eislöcher', done: G.visited.eisloch, action: () => go('spiegelsee_eisloch') },
       { x: 61, y: 45, label: 'Herz-Kuppel · Verdandi', new: true, action: () => go('spiegelsee_verdandi') }
     ],
-    html: `<p>Unter euch öffnet sich der Kessel des <strong>Spiegel-Sees</strong> – vierzig Meter unter seiner alten Uferlinie, vollständig zugefroren. An den Hängen sieht man noch die weiße Linie, wo einmal das heilige Wasser stand, und oben am Rand die leeren Gerippe der alten Kuppeln. Zwischen Eislöchern für Tiefenfische und Schächten zu den Pilzkellern erhebt sich die <strong>Herz-Kuppel</strong> aus Panzerglas und Brising. Rund zweitausend Nornen leben noch hier. Für fünfhundert ist Platz unter dem Glas.</p>`,
+    html: `<p>Auf dem zugefrorenen See steht die <strong>Herz-Kuppel</strong>. Zweitausend Nornen leben hier. Für fünfhundert ist Platz unter dem Glas.</p>`,
     choices: []
   }),
 
@@ -241,14 +236,14 @@ Object.assign(SCENES, {
       setNote('triage', 'Eine Heilerin zeichnet mit Kreide Zeichen auf ihre Stirnen: ein Kreis, ein Strich, ein Kreuz. Du fragst nicht, was die Zeichen bedeuten. Sie sagt es dir trotzdem. „Kreis: wird gesund. Strich: vielleicht. Kreuz: wir sind freundlich zu ihnen.“'); } });
     ch.push(back(null, 'spiegelsee_hub'));
     return { bg: 'spiegelsee', portrait: 'runa', kicker: 'SPIEGEL-SEE · HEILSTUBE', title: 'Die Heilstube der Nornen',
-      html: `<p>Lange Reihen von Liegen, sauber, warm, still. Auf jeder Stirn ein Kreidezeichen. Die Heilerinnen arbeiten schnell und ohne Hast, wie Uhrwerke. Niemand weint hier. Es ist der ordentlichste Ort, den du je gesehen hast, und der traurigste.</p>
+      html: `<p>Lange Reihen von Liegen, sauber, warm, still. Auf jeder Stirn ein Kreidezeichen. Niemand weint hier.</p>
         ${Q('Heilerin', 'Eure Kranken können hierbleiben. Wir behandeln jeden. Wir entscheiden nur nicht, wer danach in die Kuppel darf.')}`,
       choices: ch };
   },
 
   spiegelsee_eisloch: () => { G.visited.eisloch = true;
     return { bg: 'spiegelsee', portrait: G.flags.andvari ? 'andvari' : 'kaelen', kicker: 'SPIEGEL-SEE · EISLÖCHER', title: 'Was unter dem Eis liegt',
-      html: `<p>Durch die Eislöcher ziehen die Nornen Tiefenfische hoch, blass und blind. Wenn du hinunterschaust, siehst du in der Tiefe Lichter. Nicht Fische. Fenster. Die oberen Stockwerke einer Stadt, die einmal unter dem See lag und jetzt in ihm.</p>
+      html: `<p>Tief unter dem Eisloch siehst du Lichter. Keine Fische. Fenster. Eine Stadt, die einmal unter dem See lag und jetzt in ihm.</p>
         ${G.flags.andvari ? Q('Andvari', 'Das ist das Gildenhaus der Glasbläser. Da habe ich geheiratet.') : G.flags.seen_kraterspalt ? '<p>Du weißt jetzt, was das ist. Du warst dort.</p>' : '<p>Eine Fischerin bemerkt deinen Blick. „Nicht hinsehen“, sagt sie. „Da unten ist nichts mehr.“</p>'}`,
       choices: [back(null, 'spiegelsee_hub')] }; },
 
@@ -259,14 +254,14 @@ Object.assign(SCENES, {
       G.flags.runa_trust = true; addChronik('Spiegel-See: Runa vertraut Kari ihren Verdacht über den biologischen Blindfleck an.');
       setNote('runa', 'Runa atmet scharf ein. „Der Keim braucht ein <em>lebendes</em> Gefäß – kein totes Brising. In der Kuppel verglüht er in wenigen Jahren!“ Sie senkt die Stimme. „Der Klingen-Automat hat ein loses Ventil. Ich kann es lockern.“ ' + EFF('Der Klingen-Automat startet geschwächt')); } });
     if (G.knowledge.grosser_daempfer) ch.push(ask('Odds Protokolle ansprechen', 'q_r2', 0, () => setNote('runa', 'Runa blickt über die Schulter. „Odd lebt noch? Dann weißt du, dass Verdandi eher tausend Fremde opfert, als einen Rechenfehler zuzugeben.“')));
-    if (G.knowledge.quote_eins_von_vier) ch.push(ask('„Eins von vier. Bist du ausgewählt?“', 'q_r4', 0, () => { G.flags.runa_trust = true; setNote('runa', 'Runa sieht weg. „Ja. Meine Mutter nicht. Meine Schwester nicht.“ Sie dreht das Astrolabium in den Händen. „Ich habe nachgerechnet, immer wieder. Es geht nicht auf. Auch mit deinem Keim nicht. Verdandi weiß das.“ ' + EFF('Runa vertraut dir')); }));
+    if (G.knowledge.quote_eins_von_vier) ch.push(ask('„Eins von vier. Bist du ausgewählt?“', 'q_r4', 0, () => { G.flags.runa_trust = true; setNote('runa', 'Runa sieht weg. „Ja. Meine Mutter nicht. Meine Schwester nicht.“ Sie dreht das Astrolabium, bis es klemmt. „Dafür gibt es eine Spalte im Buch. Sie heißt: tragbar.“ ' + EFF('Runa vertraut dir')); }));
     if (G.flags.kuppel) ch.push(ask('Nach der Außen-Kuppel fragen', 'q_r3', 0, () => {
       if (G.flags.kuppel === 'verschont') { G.flags.runa_trust = true; setNote('runa', '„Ihr habt die Fässer liegen lassen? Für Familien, die nie kommen?“ Zum ersten Mal sieht sie dich an wie einen Menschen, nicht wie eine Zahl. ' + EFF('Runa vertraut dir')); }
       else setNote('runa', '„Die Wächter haben gemeldet, dass jemand die letzte Außen-Kuppel geleert hat.“ Sie sagt nichts weiter.'); }));
     ch.push(back(null, 'spiegelsee_hub'));
     return { bg: 'spiegelsee', portrait: 'runa', kicker: 'SPIEGEL-SEE · PILZKELLER', title: 'Runa, die Zweiflerin',
-      html: `<p>Runa hält ein kleines Brising-Astrolabium in klammen Fingern. Als sie den warmen Urd-Funken spürt, weiten sich ihre Augen – nicht vor Gier, sondern vor Unruhe.</p>
-        ${Q('Runa', 'Verdandi will deinen Keim in den Webstuhl der Herz-Kuppel spannen. Ein Ofen für exakt fünfhundert gesunde Seelen … aber meine Messungen stimmen nicht mit ihren überein.')}`,
+      html: `<p class="regie">Runa dreht ein Astrolabium in klammen Fingern. Sie sieht dich nicht an.</p>
+        ${Q('Runa', 'Verdandi will deinen Keim in den Webstuhl spannen. Wärme für fünfhundert, hundert Winter. Ich habe es sechsmal nachgerechnet. Sechsmal kam etwas anderes heraus. Verdandi verrechnet sich nicht. Also muss ich es sein. Bitte.')}`,
       choices: ch };
   },
 
@@ -281,12 +276,12 @@ Object.assign(SCENES, {
         hpEach: G.flags.runa_trust ? [1, 0.5] : null, onWin: () => go('zs_ylva5') }); } });
     ch.push(back('Noch nicht', 'spiegelsee_hub'));
     return { bg: 'spiegelsee', portrait: 'verdandi', kicker: 'FINALE AKT I', title: 'Die Zeit-Lüge',
-      html: `<p><strong>Verdandi</strong> steht vor dem Brising-Webstuhl der Herz-Kuppel. Ohne Augenlicht wendet sie ihr Gesicht exakt dem Puls deiner Brust zu.</p>
-        ${Q('Verdandi', 'Skjoldviks Rat hat euch belogen. Ein neuer Weltenbaum braucht achtzig bis hundert Jahre, um diese Eiswüste zu erwärmen. Niemand aus deiner Karawane erlebt diesen Frühling. Gib mir den Keim – hier rettet er fünfhundert Menschen.')}
-        ${G.flags.andvari ? '<p>Dann hält sie inne. Ihr Kopf wendet sich, sehr langsam, zu dem kleinen Mann hinter dir. „Andvari“, sagt sie. Zum ersten Mal klingt ihre Stimme nicht wie ein Uhrwerk. Andvari antwortet nicht.</p>' : ''}
-        ${G.flags.astrid_rede ? '<p>Astrid tritt vor die Vanen. „Ich habe vierzig Jahre geschwiegen, damit andere erfrieren. Ich werde nicht noch einmal schweigen.“ Einige, die schon gehen wollten, bleiben stehen.</p>' : ''}
-        <p>Ein Raunen geht durch deine Reihen. Vorne steht Gunnar, und er spricht schon mit einer Norne am Schildwall, leise, mit freundlichen Händen. Bei Moral ${G.morale} werden <strong>${Math.min(d, Math.max(0, G.survivors - 10))} Vanen</strong> mit ihm zu den Nornen überlaufen.</p>
-        ${G.flags.gunnar_saecke === 'schuldet' ? Q('Gunnar', 'Ich vergesse nicht, was ich dir schulde, Junge. Darum sage ich es dir ins Gesicht: Ich gehe. Hier ist es warm.') : Q('Gunnar', 'Ich denke an die Familien. Irgendjemand muss das ja.')}`,
+      html: `<p class="regie"><strong>Verdandi</strong> ist blind. Sie wendet das Gesicht genau deiner Brust zu.</p>
+        ${Q('Verdandi', 'Euer Rat hat euch belogen. Ein neuer Weltenbaum braucht achtzig bis hundert Jahre. Niemand aus deiner Karawane erlebt diesen Frühling. Gib mir den Keim. Hier rettet er fünfhundert.')}
+        ${G.flags.andvari ? '<p>Dann dreht sie den Kopf zu dem kleinen Mann hinter dir. „Andvari“, sagt sie, und es klingt nicht wie ein Uhrwerk. Er antwortet nicht.</p>' : ''}
+        ${G.flags.astrid_rede ? Q('Astrid', 'Vanen! Ich habe vierzig Jahre geschwiegen, damit andere erfrieren. Heute rede ich. Bleibt stehen.') : ''}
+        <p>Gunnar spricht am Schildwall schon mit einer Norne, leise, mit freundlichen Händen. Bei Moral ${G.morale} laufen <strong>${Math.min(d, Math.max(0, G.survivors - 10))} Vanen</strong> mit ihm über.</p>
+        ${G.flags.gunnar_saecke === 'schuldet' ? Q('Gunnar', 'Ich vergesse nicht, was ich dir schulde, Junge. Darum sage ich es dir ins Gesicht: Ich gehe. Hier ist es warm.') : Q('Gunnar', 'Ich denke an die Familien. Ich gehe schon mal vor.')}`,
       choices: ch };
   },
 
@@ -296,25 +291,20 @@ Object.assign(SCENES, {
     else if (G.flags.soren === 'angeklagt') hooks.push('Soren liegt in Hrafnvik in Ketten.');
     else hooks.push('Soren handelt weiter in Hrafnvik. Niemand hat ihn zur Rede gestellt.');
     hooks.push(G.flags.saved_bror ? 'Bror geht mit euch nach Osten.' : 'Unter der Kluft-Brücke liegt ein junger Jotunn, den niemand ausgegraben hat.');
-    if (G.flags.ylva === 'verschont') hooks.push('Irgendwo vor euch reitet eine Bannerträgerin, die nicht geschossen hat.');
+    if (G.flags.ylva === 'verschont') hooks.push('Vom Kraterrand sieht euch eine Bannerträgerin nach, die nicht geschossen hat.');
     if (G.flags.andvari) hooks.push('Andvari, der letzte Zwerg, geht mit euch. Abends schreibt er in ein Buch aus Kupferblech.');
     else if (G.flags.seen_kraterspalt) hooks.push('Unter dem Kraterrand sitzt ein alter Zwerg auf einem Floß und angelt. Er wird lange auf den nächsten Besuch warten.');
-    if (G.flags.zurueckgelassen) hooks.push(`${G.flags.zurueckgelassen} Kranke blieben am Nebel-Kamm zurück. Ylva wird davon hören.`);
-    if (G.flags.nifl_kind) hooks.push('Ein Mädchen aus Niflheim trägt jetzt den Mantel eines Vanen-Kindes.');
+    if (G.flags.zurueckgelassen) hooks.push(`${G.flags.zurueckgelassen} Kranke blieben am Nebel-Kamm zurück. Ylva hat sie gefunden.`);
     hooks.push(G.flags.runa_trust ? 'Im Schnee hinter euch folgt eine einzelne Gestalt mit Brising-Astrolabium: Runa.' : 'Runa bleibt hinter dem Panzerglas zurück. Noch.');
     if (G.flags.took_loki) hooks.push('Loki führt ein Schuldbuch. Dein Name steht darin.');
-    hooks.push('Gunnar ging mit den Überläufern in die Herz-Kuppel. Er hat sich nicht umgedreht.');
-    if (G.flags.apfel) hooks.push('In Gunnars Tasche: der letzte Apfel aus Skjoldvik. Er hat ihn immer noch nicht gegessen.');
-    if (G.flags.gerste) hooks.push('In Karis Beutel: zwei Hände voll Gerste aus der Mulde. Niemand weiß, ob sie noch keimt.');
+    hooks.push(G.flags.apfel ? 'Gunnar ging mit den Überläufern in die Herz-Kuppel, den letzten Apfel in der Tasche. Gegessen hat er ihn nicht.' : 'Gunnar ging mit den Überläufern in die Herz-Kuppel. Er hat sich nicht umgedreht.');
     if (G.flags.ylva_kind) hooks.push('Vor Ylvas Sattel reitet ein Vanen-Mädchen, das sie gegen Hrimnirs Befehl mitgenommen hat.');
-    if (G.flags.ylva_loki) hooks.push('Auch Ylva steht jetzt in Lokis Schuldbuch.');
     if (!G.flags.totenliste1) setTimeout(() => { if (G.scene === 'akt1_ende' && !G.flags.totenliste1) openTotenliste(); }, 700);
     return { bg: 'spiegelsee', portrait: 'runa', kicker: `ENDE AKT I · TAG ${G.day} · ${G.km} KM`, title: 'Der Weg ins Niemandsland',
-      html: `<p>Der Schildwall bricht. Verdandi weicht ohne Panik hinter das Panzerglas der Herz-Kuppel zurück; schwere Riegel schnappen ein. Eure Karawane jagt über den Kraterrand ostwärts, hinaus nach Vigrid, ins Niemandsland.</p>
+      html: `<p>Der Schildwall bricht. Hinter Verdandi schnappen die Riegel ein. Ihr jagt über den Kraterrand nach Osten, ins Niemandsland.</p>
         <div class="summary"><div><b>${G.survivors}</b>Überlebende</div><div><b>${G.flags.defection || 0}</b>Überläufer</div><div><b>${G.sick}</b>Kranke</div><div><b>${G.morale}</b>Moral</div><div><b>${G.deck.length}</b>Karten im Deck</div><div><b>${G.relics.length}</b>Relikte</div></div>
         <p>${hooks.join('<br>')}</p>
-        <p class="zs-intro">Am Kraterrand steckt ein Pfeil im Schnee, mit rotem Tuch. Darum gewickelt ist eine Karte des Weges nach Osten. Um einen Ort ist ein Kreis gezogen: den Wurzelschrein. Die Schrift ist Hrimnirs. Jemand hat ihm verraten, wohin ihr wollt.</p>
-        `,
+        <p class="zs-intro">Am Kraterrand steckt ein Bolzen mit rotem Tuch. Darum gewickelt: eine Karte eures Weges, ein Kreis um den Wurzelschrein. An ihm führt kein Weg zum Stumpf vorbei. Jemand hat Hrimnir verraten, wohin ihr wollt.</p>`,
       choices: [{ text: 'Weiter: Akt II', meta: 'Der Bruch des Fadens', red: true, action: () => go('a2_titel') }, { text: 'Die Toten nennen', action: () => openTotenliste() }, { text: 'Weltkarte ansehen', action: () => openMap() }, { text: 'Neues Spiel', action: () => showTitle() }] };
   },
 
@@ -328,7 +318,7 @@ Object.assign(SCENES, {
 
   // ==================== NACHTLAGER (Story-Ereignis jeder Etappe) ====================
   marsch3: () => legScene(2, { title: 'Brors Frage', portrait: G.flags.saved_bror ? 'bror' : 'kaelen',
-    html: G.flags.saved_bror ? `<p>Am Feuer stellt Bror die Frage, die alle meiden. „Wenn der Baum hundert Jahre braucht, für wen tragt ihr ihn dann?“ Niemand antwortet. Dann sagt ein kleines Mädchen: „Für meine Enkel.“ Bror nickt sehr langsam.</p>`
+    html: G.flags.saved_bror ? `<p>Am Feuer stellt Bror die Frage, die alle meiden. „Bäume wachsen langsam. Für wen tragt ihr ihn?“ Niemand antwortet. Dann sagt ein kleines Mädchen: „Für meine Enkel.“ Bror nickt sehr langsam.</p>`
       : `<p>Die Mühlen von Vindheimr sind schon am Horizont. Ein Kind fragt dich, ob der neue Baum auch Äpfel trägt. Du weißt es nicht.</p>`,
     choices: [
       { text: 'Eine Geschichte von Skjoldvik erzählen', meta: 'Moral +4', action: () => { changeMorale(4); legDone(); } },
@@ -348,7 +338,7 @@ Object.assign(SCENES, {
   },
 
   marsch5: () => legScene(4, { title: 'Die letzte Geister-Kuppel', portrait: 'kaelen',
-    html: `<p>Eine Außen-Kuppel ist noch nicht geplündert. Hinter dem gesprungenen Glas: Fässer mit Pilzmehl, ordentlich beschriftet für Familien, die nicht mehr kommen.</p>`,
+    html: `<p>Eine Außen-Kuppel ist noch nicht geplündert. Hinter dem gesprungenen Glas: Fässer mit Pilzmehl und gefaltete Decken, ordentlich beschriftet für Familien, die nicht mehr kommen.</p>`,
     choices: [
       { text: 'Plündern', meta: '+5 Tage Vorräte · die Nornen werden davon hören', echo: true, action: () => { G.supplies += 5; G.flags.kuppel = 'gepluendert'; legDone(); } },
       { text: 'Liegen lassen', meta: 'Moral −3 · Runa wird davon hören', echo: true, action: () => { G.flags.kuppel = 'verschont'; changeMorale(-3); legDone(); } }
@@ -372,8 +362,7 @@ function legScene(i, ev) {
   if (G.leg && G.leg.step === 'night') {
     if (G.leg.banterAt === undefined) G.leg.banterHTML = nextBanter(), G.leg.banterAt = 1;
     return Object.assign(head, { portrait: 'keim', title: 'Die Wärmeblase',
-      html: `${G.leg.banterHTML || ''}<p>Die Nächte auf dem Marsch sind lang. Die Wärmeblase des Keims reicht nur fünfzehn, zwanzig Schritt – nicht für ${G.survivors} Menschen.</p>
-        <p>Vorräte: <strong>${G.supplies} Tage</strong> für ${days} Tage Marsch. Kranke: <strong>${G.sick}</strong>. Auszehrung: <strong>−${G.auszehrung} Max-LP</strong>.</p>`,
+      html: `${G.leg.banterHTML || ''}<p>Die Wärmeblase reicht zwanzig Schritt weit, nicht für ${G.survivors} Menschen. Vorräte: <strong>${G.supplies} Tage</strong> für ${days} Tage Marsch. Auszehrung: <strong>−${G.auszehrung} Max-LP</strong>.</p>`,
       choices: [
         { text: 'Die Wärmeblase weiten', meta: `Alle schlafen warm · Kari −${half(3)} Max-LP bis zur nächsten Rast`, action: () => nightDone(true) },
         { text: 'Die Blase eng halten', meta: `Kari schont sich · ${half(5)} neue Kranke in den hinteren Schlitten`, action: () => nightDone(false) }

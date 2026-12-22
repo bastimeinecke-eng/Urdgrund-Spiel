@@ -5,7 +5,7 @@ let G = null;
 
 function newGame(mode) {
   return {
-    version: '1.0', mode,
+    version: '1.1', mode,
     klasse: 'kari', hp: START_LP, maxHp: START_LP, auszehrung: 0,   // wenig LP am Anfang, stärker werden unterwegs (Entwickler 22.12.2026)
     deck: START_DECK.map(id => ({ id, up: false })),
     relics: [], companions: ['astrid'], factions: ['vanen', 'funke'],
@@ -36,6 +36,8 @@ function migrateSave(g) {
   g.relics = (g.relics || []).filter(r => typeof RELICS === 'undefined' || RELICS[r]);
   (g.deck || []).forEach(c => { if (ALTE_KARTEN[c.id]) c.id = ALTE_KARTEN[c.id]; });
   g.deck = (g.deck || []).filter(c => CARDS[c.id]);
+  // gespeicherte Händler-Auslagen aus 1.0 enthalten noch ersetzte Karten
+  Object.values(g.shops || {}).forEach(s => { if (!s || !Array.isArray(s.picks)) return; s.picks.forEach(p => { if (p && ALTE_KARTEN[p.id]) p.id = ALTE_KARTEN[p.id]; }); });
   return g;
 }
 function gainRelic(id) {
@@ -82,6 +84,7 @@ function kartenEreignis(id, art, wo, standard) {
 }
 function saveGame() { try { localStorage.setItem(G && G.winter ? 'urdgrund_winter_v2' : SAVE_KEY, JSON.stringify(G)); } catch (e) {} }
 function loadWinter() { try { const r = localStorage.getItem('urdgrund_winter_v2'); const g = r ? migrateSave(JSON.parse(r)) : null; return g && g.winter && !g.winter.closed && (g.winter.floors || []).length === WINTER_FLOORS ? g : null; } catch (e) { return null; } }
+function winterVeraltet() { try { const g = JSON.parse(localStorage.getItem('urdgrund_winter_v2') || 'null'); return !!(g && g.winter && !g.winter.closed && !loadWinter()); } catch (e) { return false; } }   // laufender Winterlauf aus einer älteren Version
 function loadSave() { try { const r = localStorage.getItem(SAVE_KEY); return r ? migrateSave(JSON.parse(r)) : null; } catch (e) { return null; } }
 function hasSave() { return !!loadSave(); }
 
@@ -167,7 +170,7 @@ function finishLeg(legIdx, extraDays) {
   }
   if (G.morale < 30) { const d = half(3); loseSurvivors(d, 'Desertion in der Nacht'); lines.push(`<span class="effect">Moral unter 30: ${d} desertieren</span>`);
     if (!G.deck.some(c => c.id === 'zweifel')) addBallast('zweifel'); }
-  G.station = legIdx + 1;
+  G.station = legIdx + 1; (G.ankunft = G.ankunft || {})[G.station] = G.day;   // echter Ankunftstag für die Weltkarte
   return lines;
 }
 

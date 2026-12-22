@@ -14,6 +14,18 @@ const RELICS = {
     start: () => { const t = C.enemies.find(e => /wolf|hund|baer/.test(e.key)); if (t) { t.skip = true; clog(`Hundepfeife: ${t.name} setzt aus.`); } } },
   gerstenkorn: { name: 'Gerste von den Terrassen', tier: 'common', story: true, text: 'Die Wärme der Terrassen im Beutel: Zu Beginn jedes Kampfes heilst du 3 LP.',
     start: () => heal(3) },
+  // Akt III (b3): Ylva trägt Karis Echo. Jeder Kampf beginnt mit „Kari fragen“ auf der Hand; die Karte holt eine Karte aus Karis letztem Deck (G.kariDeck).
+  karis_echo: { name: 'Karis Echo', tier: 'start', story: true, text: 'Jeder Kampf beginnt mit „Kari fragen“ auf der Hand.',
+    start: () => { C.hand.push({ id: 'kari_fragen', up: false }); },
+    play: c => {
+      if (c.id !== 'kari_fragen') return;
+      const quelle = (G.kariDeck && G.kariDeck.length ? G.kariDeck : G.deck)
+        .filter(k => CARDS[k.id] && k.id !== 'kari_fragen' && CARDS[k.id].type !== 'Ballast' && CARDS[k.id].cost !== null && !CARDS[k.id].unplayable);
+      for (let n = 0; n < (c.echoN || 1) && quelle.length && C.hand.length < HAND_MAX; n++) {
+        const k = quelle[Math.floor(rnd() * quelle.length)];
+        C.hand.push({ id: k.id, up: !!k.up }); clog(`Kari fragen: „${CARDS[k.id].name}“ kommt auf die Hand.`);
+      }
+    } },
 
   // ---------- Gewöhnlich ----------
   rabenfeder: { name: 'Rabenfeder', tier: 'common', text: 'Nach jeder 10. gespielten Karte im Kampf: ziehe 1.',

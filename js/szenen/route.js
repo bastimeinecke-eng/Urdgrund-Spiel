@@ -57,6 +57,13 @@ function reiseAnimation(P, von, B2) {
     m.style.left = q.x + '%'; m.style.top = q.y + '%'; if (t < 1) requestAnimationFrame(schritt); else m.classList.add('da'); };
   requestAnimationFrame(schritt);
 }
+// Unterwegs (Art-Director 22.12.2026): Tag und km wandern mit der Karawane mit. Nur Anzeige; verbucht wird weiter in finishLeg.
+function unterwegsStand() {
+  const r = G && G.route; if (!r || r.p === null || r.p === undefined || (G.scene !== 'weg' && G.scene !== 'knoten')) return null;
+  const w = wegeDerEtappe(r.i)[r.p], L = LEGS[r.i]; if (!w || !L) return null;
+  const a = Math.min(1, (r.n + 1) / (w.nodes.length + 1));
+  return { tag: G.day + Math.round((w.days + (r.extra || 0)) * a), km: G.km + Math.round(L.km * a) };
+}
 function startRoute(i) { G.route = { i, p: null, n: 0, res: {}, extra: 0 }; G.note = {}; G.answer = null; go('weg'); }
 function nodeDone() {
   G.route.n++; G.note = {}; G.answer = null; go('weg');
@@ -110,7 +117,7 @@ const RAT = {   // Autorenrunde 21.12.2026 (Tolkien, Martin): höchstens zwei S�
        { wer: 'Dagny', text: 'Am Ufer laufen meine Kufen wie geschmiert. Kurz und hart, und keiner darf zurückfallen.' }],
       [{ wer: 'Leif', text: 'Im Birkenwald hat Torvald uns auf Stümpfe werfen lassen, bis die Hände bluteten. Lang ist der Wald und nicht leer, aber keiner kam da je mit leeren Händen raus.' },
        { wer: 'Astrid', text: 'Torvald hat mich als Mädchen dort auf Schneehühner mitgenommen und nie getroffen. Zwischen den Stümpfen steht heute mehr als Wind, aber auch mehr zu holen.' }]],
-  1: [[{ wer: 'Dagny', text: 'Grauhuf scheut auf blankem Eis, und sie irrt sich selten. Aber kurz ist kurz.' },
+  1: [[{ wer: 'Dagny', text: 'Grauhuf scheut auf blankem Eis, und er irrt sich selten. Aber kurz ist kurz.' },
        { wer: 'Astrid', text: 'Mein Vater hat seine Schlitten über dieses Eis gezogen, als es noch Brising zu verkaufen gab. Das Eis trägt, die Hunde darauf sind eine andere Frage.' }],
       [{ wer: 'Ivar', text: 'An der Robbenküste habe ich um Inga gefreit, mit einem Fass Tran, und sie hat das Fass genommen. Der Bogen ist lang, und die Jäger dort beißen, aber Tran haben sie noch.' },
        { wer: 'Jon', text: 'Der Älteste der Robbenjäger hat noch beide Arme, weil ich ihm keinen abgenommen habe. Lang ist der Weg, aber er schuldet mir was.' }]],
@@ -206,7 +213,7 @@ const ROUTE_FIGHTS = {
 const fightChoice = (cfg, text) => ({ text: text || 'Kämpfen', red: true, action: () => startFight(Object.assign({ onWin: () => nodeDone() }, cfg)) });
 const EVENTS = {
   koehler: { run: () => ({ title: 'Die Köhlerhütte', portrait: 'astrid',
-    html: `<p>Zwischen den Stümpfen des alten Birkenwalds steht eine Köhlerhütte. Im Meiler verkohlen die Balken eines verlassenen Hofs, noch warm. Holz wächst keins mehr, also verkohlt man Häuser. Die Köhler sind fort, ihr Brot liegt noch auf dem Tisch. Auf dem Boden: Spuren von Kinderstiefeln, nach Norden. Niflheim hat sie geholt, oder sie sind zu Niflheim gelaufen. Bei vierzig Jahren Winter ist das manchmal dasselbe.</p>`,
+    html: `<p>Eine Köhlerhütte zwischen den Stümpfen. Holz wächst keins mehr, also verkohlt man Häuser. Der Meiler ist noch warm, das Brot liegt auf dem Tisch. Spuren von Kinderstiefeln führen nach Norden. Niflheim hat sie geholt, oder sie sind hingelaufen. Manchmal ist das dasselbe.</p>`,
     choices: [
       { text: 'Die Vorräte mitnehmen', meta: '+4 Tage Vorräte', action: () => { G.supplies += 4; nodeDone(); } },
       { text: 'Eine Nacht am warmen Meiler schlafen', meta: 'Kranke −3 · Auszehrung −3', action: () => { G.sick = Math.max(0, G.sick - 3); G.auszehrung = Math.max(0, G.auszehrung - 3); nodeDone(); } }
@@ -218,17 +225,16 @@ const EVENTS = {
       { text: 'Weiterziehen', action: () => { G.flags.fished = 'nein'; nodeDone(); } }
     ] }) },
   sturm: { run: () => ({ title: 'Sturm auf dem Grat', portrait: 'astrid',
-    html: `<p>Auf dem Hochpfad kippt das Wetter innerhalb einer Stunde. Der Wind reißt Planen von den Schlitten, die Kinder weinen nicht mehr, weil ihnen dafür die Kraft fehlt.</p>${Q('Astrid', 'Wir können Zelte schlagen und warten. Oder wir laufen durch, solange wir die Füße noch spüren.')}`,
+    html: `<p class="regie">Der Wind reißt Planen von den Schlitten. Die Kinder weinen nicht mehr.</p>${Q('Astrid', 'Zelte oder durchlaufen, solange wir die Füße noch spüren. Ich spüre einen.')}`,
     choices: [
       { text: 'Zelte schlagen und warten', meta: '−2 Tage Vorräte', action: () => { G.supplies = Math.max(0, G.supplies - 2); nodeDone(); } },
       { text: 'Durchlaufen', meta: `+${half(6)} Kranke`, action: () => { G.sick += half(6); nodeDone(); } },
       { text: 'Die Wärmeblase weit öffnen', meta: `Kari −${half(4)} Max-LP bis zur Rast · niemand erkrankt`, action: () => { G.auszehrung = Math.min(30, G.auszehrung + half(4)); G.hp = Math.min(G.hp, maxHpEff()); nodeDone(); } }
     ] }) },
   kraterspalt: { run: () => { G.flags.seen_kraterspalt = true; return { title: 'Der Spalt im Kraterrand', portrait: 'keim', bg: 'nida',
-    html: `<p>Am Kraterrand zieht warme Luft aus einem Riss im Fels, mitten im Eis. Sie riecht nach Eisen und altem Rauch. Der Spalt ist breiter, als er von oben aussieht – dahinter führen Stufen hinab, zu regelmäßig für die Natur. Zu breit für Menschen.</p>
-      ${G.companions.includes('odr') ? Q('Odd', 'Zwergenstufen. Das hier ist ein Lüftungsschacht von Nidavellir. Wenn hier noch Luft zieht, dann ist da unten nicht alles ertrunken.') : ''}
-      ${G.flags.saved_bror ? Q('Bror', 'Mein Großvater sagte, die Kleinen haben in seinen Knochen gegraben. Ich will sehen, ob es stimmt.') : ''}
-      <p>${EFF('Optionaler Abstecher: +2 Tage Marsch')}</p>`,
+    html: `<p>Warme Luft zieht aus einem Riss im Fels, mitten im Eis. Sie riecht nach Eisen und altem Rauch. Dahinter führen Stufen hinab.</p>
+      ${G.companions.includes('odr') ? Q('Odd', 'Ein Lüftungsschacht von Nidavellir. Wenn hier noch Luft zieht, dann ist da unten nicht alles ertrunken. Ich warte hier. Nein. Ich komme mit.') : ''}
+      ${G.flags.saved_bror ? Q('Bror', 'Die Kleinen haben in Ymirs Knochen gegraben, sagen die Alten. Ich will sehen, ob es ihm wehgetan hat.') : ''}`,
     choices: [
       { text: 'Hinabsteigen nach Nidavellir', meta: '+2 Tage · Zwergenstadt erkunden', red: true, echo: true, action: () => { G.route.extra += 2; addChronik('Kraterrand: Kari steigt durch einen Lüftungsschacht hinab nach Nidavellir.'); go('nida_hub'); } },
       { text: 'Weiterziehen', meta: 'Die Karawane hat keine Zeit für Ruinen', action: () => nodeDone() }
@@ -321,13 +327,24 @@ const ROUTE_SHOPS = {
 // Lagerrunde vor der Etappe (Entwickler, 22.12.2026): erst am Feuer „Was nun?“, dann holt jemand die Karte,
 // man sieht sie einmal, dann spricht Gefährte A, dann B, und zuletzt entscheidet Kari auf der Karte.
 // [Story-Entwurf] von Claude, die Autoren prüfen Ton und Kanon.
+// Jon fragt jeden Abend anders: Er zählt, wer noch kann, und sagt nie die ganze Wahrheit.
+const JON_FRAGT = {
+  0: 'Und? Wohin jetzt, bevor wir hier festfrieren?',
+  1: 'Drei husten. Einer sagt, er hustet nicht, das ist der schlimmste. Wohin morgen?',
+  2: 'Verbände hab ich noch für zwei Tage. Den Leuten hab ich vier gesagt. Wohin?',
+  3: 'Nils hat gefragt, ob wir uns verlaufen haben. Ich hab Nein gesagt. Haben wir?',
+  4: 'Heute hat keiner geklagt. Das gefällt mir nicht. Wohin morgen?',
+  5: 'Die Knie sagen links. Meine Knie irren sich seit zehn Jahren. Wohin?',
+  6: 'Inga redet nicht mehr. Sucht einen Weg aus, bei dem man nicht viel fragen muss.',
+  7: 'Ich hab heute zwei Leuten gesagt, es sei nicht mehr weit. Macht mich nicht zum Lügner.',
+  8: 'Zwei Söhne hat Ulf gehabt. Heute hab ich den zweiten aufgeschrieben. Wohin?',
+  10: 'Am Meer war ich zuletzt, da war es noch Wasser. Wie kommen wir hin?'
+};
 function wegLager(r, A, B, legs, rat) {
   // Wer fragt: ein Mitreisender, der nicht Astrid ist (sie holt die Karte)
   const frage = ['Jon', 'Leif', 'Nils'].concat(rat.filter(Boolean).map(x => x.wer)).find(w => w !== 'Astrid' && ratDabei(w, r.i)) || 'Jon';
   return { bg: 'lager', kicker: `LAGER · ${A.name.toUpperCase()} · ABEND`, title: 'Wohin morgen?',
-    html: `<p>Die Schlitten stehen im Kreis, das Torffeuer glimmt mehr, als es brennt. Hinter euch liegt ${A.name}, vor euch nur Schnee.</p>`
-      + Q(frage, 'Und? Wohin jetzt, bevor wir hier festfrieren?')
-      + SZ('Astrid zieht die Karte aus dem Schlitten und rollt sie im Schnee aus, zwei Steine auf den Ecken.'),
+    html: SZ('Astrid rollt die Karte im Schnee aus, zwei Steine auf den Ecken.') + Q(frage, (frage === 'Jon' && JON_FRAGT[r.i]) || 'Und? Wohin jetzt, bevor wir hier festfrieren?'),
     choices: [{ text: 'Die Karte ansehen', red: true, action: () => { r.schritt = 'blick'; go('weg'); } }] };
 }
 
@@ -393,21 +410,21 @@ Object.assign(SCENES, {
       if (act) reise = { pts, von: r.n, kurve };
       if (act && r.einblenden) setTimeout(() => { r.einblenden = false; }, 0);
     });
-    [[A, SA, 0], [B, SB, 1]].forEach(([nd, p, k]) => pins.push({ x: p.x, y: p.y, icon: k ? '◎' : '●', cls: 'station' + (k ? '' : ' hier'), label: k ? nd.name : 'Hier · ' + nd.name, action: () => toast(k ? `Ziel: ${nd.name}` : `Aufbruch: ${nd.name}`) }));
+    [[A, SA, 0], [B, SB, 1]].forEach(([nd, p, k]) => pins.push({ x: p.x, y: p.y, icon: k ? '◎' : '●', cls: 'station' + (k || r.p !== null ? '' : ' hier'), label: k || r.p !== null ? nd.name : 'Hier · ' + nd.name, action: () => toast(k ? `Ziel: ${nd.name}` : `Aufbruch: ${nd.name}`) }));
     pins.forEach(p => { const q = B2(p); p.x = q.x; p.y = q.y; if (zeig >= 0) p.cls = (p.cls || '') + ' klein'; });
     // Die Karawane wandert zur nächsten Station (einmal pro Station)
     let marker = '';
     if (reise) {
       const P = reise.pts, a = P[Math.min(r.n, P.length - 2)], b = P[Math.min(r.n + 1, P.length - 1)];
       const ziel = B2(r.angekommen === r.n ? b : a);
-      marker = `<div class="reise-marker" style="left:${ziel.x}%;top:${ziel.y}%"></div>`;
+      const u = unterwegsStand(); marker = `<div class="reise-marker" style="left:${ziel.x}%;top:${ziel.y}%">${u ? `<span class="reise-hier">Hier · Tag ${u.tag}</span>` : ''}</div>`;
       if (r.angekommen !== r.n) { const von = r.n; setTimeout(() => reiseAnimation(P, von, B2), 60); r.angekommen = r.n; }
     }
     const etappeBg = `<div class="etappe-karte${zeig >= 0 ? ' klein' : ''}" style="left:${box.x}%;top:${box.y}%;width:${box.w}%;height:${box.h}%">${mapBgHTML(R, '')}<svg class="etappe-linien" viewBox="0 0 100 100" preserveAspectRatio="none">${svg}</svg></div>`
       + (zeig >= 0 && SPRECHER[rat[zeig].wer] ? `<div class="weg-sprecher links">${figurFrei(SPRECHER[rat[zeig].wer], 'links')}</div>` : '') + marker;
     const ch = [];
     let html = '';
-    const kopf = { bgHTML: etappeBg, mapScene: true, etappe: true, etappeRat: zeig >= 0, portrait: null, kicker: `WEG · ${A.name.toUpperCase()} → ${B.name.toUpperCase()} · TAG ${G.day}`, title: `Etappe nach ${B.name}`, pins };
+    const kopf = { bgHTML: etappeBg, mapScene: true, etappe: true, etappeRat: zeig >= 0, portrait: null, kicker: `WEG · ${A.name.toUpperCase()} → ${B.name.toUpperCase()} · TAG ${(unterwegsStand() || { tag: G.day }).tag}`, title: `Etappe nach ${B.name}`, pins };
     if (r.p === null) {
       if (r.schritt === 'blick') {
         html = `<p>Das Pergament ist steif vor Kälte. ${legs.length === 2 ? 'Zwei Wege' : legs.length + ' Wege'} führen nach ${B.name}.</p>`;
@@ -487,15 +504,15 @@ function daylightPins(st, pins) {
     const k = p.key || p.label;
     if (D.seen[k]) return p.action();
     if (D.left > 0) { D.left--; D.seen[k] = true; return p.action(); }
-    if (G.supplies < 1) return toast('Keine Vorräte mehr, um noch einen Tag zu bleiben.');
-    openInfo2('Die Sonne sinkt', `<p>Für heute ist es zu spät. Willst du noch einen Tag in ${placeName(st)} bleiben? Dann kannst du zwei weitere Orte besuchen.</p><p>${EFF('−1 Tag Vorräte')} ${EFF('+1 Tag')}</p>`,
+    if (G.supplies < 1) return toast('Keine Vorräte mehr, um einen Tag länger zu bleiben.');
+    openInfo2('Die Sonne sinkt', `<p>Für heute ist es zu spät. Willst du einen Tag länger in ${placeName(st)} bleiben? Dann kannst du zwei weitere Orte besuchen.</p><p>${EFF('−1 Tag Vorräte')} ${EFF('+1 Tag')}</p>`,
       'Einen Tag bleiben', () => { G.supplies -= 1; G.day += 1; D.left = 1; D.seen[k] = true; saveGame(); p.action(); }, 'Nein');
   } }));
 }
 function daylightLine(st) {
   daylightInit(st);
   const n = G.daylight.left;
-  return `<p class="daylight">☀ ${n > 0 ? `Heute noch <strong>${n} ${n === 1 ? 'Ort' : 'Orte'}</strong>` : 'Die Sonne ist untergegangen'} · Ein weiterer Tag kostet 1 Tag Vorräte. Gespräche an einem Ort sind frei.</p>`;
+  return `<p class="daylight" onclick="toast('Pro Tag schaffst du zwei Orte. Ein weiterer Tag kostet 1 Tag Vorräte. Gespräche an einem Ort sind frei.')">☀ ${n > 0 ? `Heute noch <b>${n} ${n === 1 ? 'Ort' : 'Orte'}</b>` : 'Die Sonne ist untergegangen'}</p>`;
 }
 
 // Händler (Hrafnvik, Weg, Unbekanntes, Winterlauf): Vorräte sind die Währung

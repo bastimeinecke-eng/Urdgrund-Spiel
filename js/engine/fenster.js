@@ -94,12 +94,13 @@ function openReward(kind, done, title) {
   if (kind === 'elite' || kind === 'boss') loot.unshift({ t: 'Narbe', name: `+${NARBE} Max-LP`, text: 'Was dich nicht umbringt.', cls: 'l-relic' });
   const picks = rollRewards(kind);
   const RL = { common: 'GEWÖHNLICH', uncommon: 'UNGEWÖHNLICH', rare: 'SELTEN' };
+  const sN = (G.schleif || 0) % 3;   // Schleifstein als vierter Platz in der Reihe (Art-Director 22.12.2026): spart eine Zeile, ist eine echte Wahl
+  const schleifKnopf = `<button class="btn skip schleif-slot" aria-label="Keine Karte, Schleifstein nehmen"><b>Schleifstein</b><span class="steine">${[0, 1, 2].map(i => `<i class="${i < sN ? 'an' : i === sN ? 'neu' : ''}"></i>`).join('')}</span><small>Keine Karte nehmen. Drei Steine verbessern eine Karte.</small></button>`;
   const el = document.createElement('div'); el.className = 'reward-screen'; el.id = 'ov-reward';
   el.innerHTML = `<h2>${title || (kind === 'elite' ? 'ELITE BEZWUNGEN' : kind === 'boss' ? 'BOSS BEZWUNGEN' : 'SIEG')}</h2>
     ${loot.length ? `<div class="loot">${loot.map(l => `<span class="loot-item ${l.cls}" title="${l.text}"><b>${l.t}:</b> ${l.name}<i>${l.text}</i></span>`).join('')}</div>` : ''}
-    <div class="sub">Wähle eine Karte für dein Deck${G.tut && G.tut.belohnung || G.tutOff ? '' : '<span class="sub-help">Passt keine zu deinem Deck? Dann nimm den Schleifstein. Drei Steine verbessern eine Karte.</span>'}</div>
-    <div class="reward-row">${picks.map(p => { const c = CARDS[p.id], r = c.rarity; return `<button class="pick reward-card r-${r} ${c.key ? 'is-key' : ''} ${p.rune ? 'is-rune' : ''}" data-id="${p.id}" data-rune="${p.rune ? 1 : ''}"><span class="halo"></span>${cardHTML({ id: p.id, up: p.up, rune: p.rune }, 'lg')}<span class="rlabel">${p.rune ? 'RUNENFASSUNG · ' : ''}${c.key ? 'SCHLÜSSELKARTE' : RL[r] || ''}</span></button>`; }).join('')}</div>
-    <button class="btn skip">Keine Karte · Schleifstein ${(G.schleif || 0) + 1}/3</button>`;
+    <div class="sub">Wähle eine Karte für dein Deck</div>
+    <div class="reward-row">${picks.map(p => { const c = CARDS[p.id], r = c.rarity; return `<button class="pick reward-card r-${r} ${c.key ? 'is-key' : ''} ${p.rune ? 'is-rune' : ''}" data-id="${p.id}" data-rune="${p.rune ? 1 : ''}"><span class="halo"></span>${cardHTML({ id: p.id, up: p.up, rune: p.rune }, 'lg')}<span class="rlabel">${p.rune ? 'RUNENFASSUNG · ' : ''}${c.key ? 'SCHLÜSSELKARTE' : RL[r] || ''}</span></button>`; }).join('')}${schleifKnopf}</div>`;
   stage().appendChild(el);
   if (picks.some(p => CARDS[p.id].rarity === 'rare')) { el.classList.add('has-rare'); setTimeout(() => sfx('chime'), 300); }
   let busy = false;
@@ -239,5 +240,31 @@ function mapCenter() { const vp = $('mapvp'); if (!vp) return; const n = MAP_NOD
 function mapInfo(id) {
   const n = MAP_NODES.find(x => x.id === id), seen = n.actOrder <= G.station;
   $('mapside').innerHTML = `<div class="kicker">${n.actOrder === G.station ? 'AKTUELLER STANDORT' : seen ? 'BEREIST' : 'LEGENDE'}</div><div class="h">${n.name}</div>
-    <p class="note">${n.day} · ${n.dist} · ${n.region}</p><p>${seen ? n.dossierVisited : n.dossierUnknown}</p>`;
+    <p class="note">${(G.ankunft || {})[n.actOrder] ? 'Tag ' + G.ankunft[n.actOrder] : n.actOrder > G.station ? 'ab ' + n.day : n.day} · ${n.dist} · ${n.region}</p><p>${seen ? n.dossierVisited : n.dossierUnknown}</p>`;
+}
+
+// ---------- Nils' Rinde: Wer ist wer (Art-Director 22.12.2026) ----------
+// Je Gruppe ein Reiter, höchstens acht Einträge in zwei Spalten: passt ohne Scrollen ins Querformat.
+const RINDE_GRUPPEN = [['karawane', 'Bei uns'], ['unterwegs', 'Unterwegs'], ['gegen', 'Gegen uns'], ['namen', 'Die Namen']];
+function openRinde(tab) {
+  const kennt = G.kennt || {}, gr = f => typeof f.gruppe === 'function' ? f.gruppe() : f.gruppe;
+  const wer = RINDE.filter(f => f.bekannt ? f.bekannt() : !!kennt[f.name]);
+  const ht = G.hungertote || [], ohne = Math.max(0, ((G.log && G.log.dead) || 0) - ht.length);
+  const da = RINDE_GRUPPEN.filter(([k]) => k === 'namen' ? ht.length || ohne : wer.some(f => gr(f) === k));
+  if (!da.some(([k]) => k === tab)) tab = (da[0] || RINDE_GRUPPEN[0])[0];
+  const zeile = (name, rolle, satz, tot, id) => `<div class="rinde-e${tot ? ' tot' : ''}"><span class="rinde-bild${id ? '' : ' leer'}">${id ? portraitHTML(id) : ''}</span>
+    <span class="rinde-t"><b>${name}</b>${rolle ? `<i>${rolle}</i>` : ''}<q>${satz}</q></span></div>`;
+  const body = tab === 'namen'
+    ? ht.map(t => zeile(t.name, '', t.was, true, null)).join('') + (ohne ? `<p class="rinde-rest">Und ${ohne}, deren Namen ich nicht weiß.</p>` : '')
+    : wer.filter(f => gr(f) === tab).map(f => zeile(f.name, f.rolle, typeof f.satz === 'function' ? f.satz() : f.satz, f.tot && f.tot(), SPRECHER[f.name])).join('');
+  overlay('ov-rinde', 'Nils\u2019 Rinde', `<div class="helptabs rinde-tabs">${da.map(([k, t]) => `<button class="btn small ${k === tab ? 'red' : ''}" onclick="openRinde('${k}')">${t}</button>`).join('')}</div>
+    <div class="rinde">${body || '<p class="rinde-rest">Noch steht hier niemand.</p>'}</div>`, []);
+}
+// Wer auf einer gezeigten Seite mit Namen spricht oder fett genannt wird, ist Kari ab jetzt bekannt (erster Tag wird gemerkt).
+function merkeNamen() {
+  const t = document.getElementById('scenetext'); if (!t || !G || typeof RINDE === 'undefined') return;
+  if (String(G.scene).startsWith('zs_')) return;   // Zwischenspiele: Nils und Kari waren nicht dabei
+  G.kennt = G.kennt || {};
+  t.querySelectorAll('.quote .who, strong').forEach(w => { if (w.offsetParent === null) return;
+    const n = w.textContent.trim().split(/[ ,·]/)[0]; if (!G.kennt[n] && RINDE.some(f => f.name === n)) G.kennt[n] = G.day; });
 }

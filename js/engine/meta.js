@@ -8,6 +8,7 @@ function metaLoad() {
   try { META = JSON.parse(localStorage.getItem(META_KEY) || 'null'); } catch (e) { META = null; }
   META = Object.assign({ runs: 0, wins: 0, maxStufe: 0, unlocked: [], seen: {}, best: 0 }, META || {});
   META.unlocked = META.unlocked.map(id => ALTE_KARTEN[id] || id);
+  Object.keys(META.seen).forEach(id => { if (ALTE_KARTEN[id]) META.seen[ALTE_KARTEN[id]] = META.seen[ALTE_KARTEN[id]] || META.seen[id]; });
   return META;
 }
 function metaSave() { try { localStorage.setItem(META_KEY, JSON.stringify(META)); } catch (e) {} }
@@ -62,6 +63,7 @@ function openWinterMenu() {
   const m = metaLoad(), maxS = Math.min(WINTERSTUFEN.filter(s => s.aktiv).length, m.maxStufe + 1);
   window._ws = n => { closeOverlay('ov-winter'); startWinter(n); };
   overlay('ov-winter', 'Winterlauf', `<p>Ein Lauf durch denselben Winter, aber jedes Mal anders: zufällige Wege, Kämpfe und Funde. Kein Spielstand der Saga wird berührt.</p>
+    ${winterVeraltet() ? '<p class="note">Dein alter Winterlauf passt nicht zur neuen Version. Ein neuer Lauf ersetzt ihn.</p>' : ''}
     <p class="note">Läufe: ${m.runs} · Siege: ${m.wins} · freigeschaltet: ${m.unlocked.length} von ${UNLOCK_ORDER.length}</p>
     <div class="relic-list">${[0].concat(WINTERSTUFEN.map(s => s.n)).map(n => {
       const s = WINTERSTUFEN.find(x => x.n === n), ok = n <= maxS && (!s || s.aktiv);

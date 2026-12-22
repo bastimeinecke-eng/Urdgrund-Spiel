@@ -6,6 +6,6 @@ const FIGUR_ROLLE = {
   ivar: 'Ingas Mann', inga: 'Magd vom Speicherhof', soren: 'Händler, „Salzhand“', freja: 'Kapitänin der Küste',
   bror: 'Junger Jotunn', odr: 'Mühlenmeister von Vindheimr', runa: 'Rechnerin der Nornen', verdandi: 'Norne der Gegenwart',
   andvari: 'Letzter Zwergenschmied', loki: 'Gefesselter Gott', ylva: 'Hrimnirs Bannerträgerin', hrimnir: 'Herr der Kälte-Waage',
-  ketill: 'Waagmeister', maren: 'Heilerin, Hrimnirs Tochter', toke: 'Hustender Junge', sten: 'Sohn des Fährmanns',
+  ketill: 'Hrimnirs Waffenmeister', maren: 'Heilerin, Hrimnirs Tochter', toke: 'Hustender Junge', sten: 'Sohn des Fährmanns',
   ari: 'Kesselkind', hauk: 'Freyas Bruder', skuld: 'Seherin am Webstuhl', svala: 'Sängerin der Knienden'
 };

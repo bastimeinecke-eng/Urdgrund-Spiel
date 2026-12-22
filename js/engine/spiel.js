@@ -16,10 +16,8 @@ function topbarHTML(extra) {
       <span class="stat sick${warn(G.sick >= 10)}">Kranke <b>${G.sick}</b></span>
       <span class="stat mor${warn(G.morale < 30)}">Moral <b>${G.morale}</b></span>` : G.winter ? `<span class="stat sup" onclick="toast('Vorräte: Damit kaufst du beim Händler Karten, Relikte und Essen.')">Vorräte <b>${G.supplies}</b></span>` : ''}
     </div>
-    <div class="loc">${G.winter ? `Akt ${G.winter.floor >= AKT2_AB ? 'II' : 'I'} · Etappe ${G.winter.floor % AKT2_AB + 1}` : `Tag ${G.day} · ${G.km} km`}</div>
+    <div class="loc">${G.winter ? `Akt ${G.winter.floor >= AKT2_AB ? 'II' : 'I'} · Etappe ${G.winter.floor % AKT2_AB + 1}` : (u => u ? `Tag ${u.tag} · ${u.km} km` : `Tag ${G.day} · ${G.km} km`)(typeof unterwegsStand === 'function' ? unterwegsStand() : null)}</div>
     <div class="btns">${extra || ''}
-      ${handyKnopf('')}
-      <button class="btn small testknopf${testModus() ? ' an' : ''}" onclick="testUmschalten()" title="Testmodus: Kämpfe sofort gewinnen">${testModus() ? '⏩ Test an' : '⏩ Test'}</button>
       ${G.caravanActive ? '<button class="btn small" onclick="openMap()">Karte</button>' : ''}
       <button class="btn small" onclick="openDeck()">Deck ${G.deck.length}</button>
       <button class="btn small menubtn" id="helpbtn" onclick="openMenu()" aria-label="Menü und Hilfe">≡</button>
@@ -29,10 +27,8 @@ function topbarHTML(extra) {
 function openMenu() {
   const inFight = typeof C !== 'undefined' && C && !C.over;
   const b = (text, fn) => ({ text, action: () => { closeOverlay('ov-menu'); fn(); } });
-  const btns = [b('Handbuch & Begriffe', () => openHandbuch()), b('Chronik der Karawane', () => openChronik())];
+  const btns = [b('Handbuch & Begriffe', () => openHandbuch()), b('Nils\u2019 Rinde · Wer ist wer', () => openRinde()), b('Chronik der Karawane', () => openChronik())];
   if (inFight) btns.push(b('Kampfprotokoll ' + (SHOWLOG ? 'aus' : 'an'), () => { SHOWLOG = !SHOWLOG; renderCombat(); }), b(AUTO ? 'Auto-Kampf aus' : 'Auto-Kampf an', () => toggleAuto()));
-  if (inFight) btns.push(b('Kampf sofort gewinnen (Test)', () => testSieg()));
-  btns.push(b(testModus() ? 'Testmodus aus' : 'Testmodus: alle Kämpfe überspringen', () => { try { localStorage.setItem('urdgrund_test', testModus() ? '0' : '1'); } catch (e) {} toast(testModus() ? 'Testmodus an: Kämpfe werden sofort gewonnen.' : 'Testmodus aus.'); if (testModus() && inFight) testSieg(); }));
   btns.push(b(SOUND_ON ? 'Ton aus' : 'Ton an', () => { toggleSound(); if (inFight) renderCombat(); else if (G) renderScene(); }));
   if (fsCan()) btns.push(b(fsOn() ? 'Vollbild verlassen' : 'Vollbild', () => toggleFs()));
   overlay('ov-menu', 'Menü', '<div class="menu-list"></div>', []);
@@ -66,6 +62,7 @@ function fitTown() {
   const W = s.clientWidth, Hs = s.clientHeight, peek = s.classList.contains('peek');
   const panel = s.querySelector('.scene-panel'), tb = (s.querySelector('.topbar') || { offsetHeight: 0 }).offsetHeight;
   const bottom = peek || !panel ? Hs : panel.offsetTop - 6;
+  box.querySelectorAll('.pin').forEach(p => { if (p.dataset.y) p.style.top = p.dataset.y; else p.dataset.y = p.style.top; });   // immer von der Ausgangslage rechnen
   const ys = [...box.querySelectorAll('.pin')].map(p => parseFloat(p.style.top)).filter(v => !isNaN(v));
   const lo = ys.length ? Math.min(...ys) : 30, hi = ys.length ? Math.max(...ys) : 60;
   // Bild mindestens so breit wie die Bühne und hoch genug bis unter das Textfeld
@@ -85,6 +82,12 @@ function fitTown() {
   const tbBottom = (s.querySelector('#topbar') || { getBoundingClientRect: () => ({ bottom: s.getBoundingClientRect().top }) }).getBoundingClientRect().bottom + 6;
   const ober = Math.min(...[...box.querySelectorAll('.pin')].map(p => p.getBoundingClientRect().top));
   if (isFinite(ober) && ober < tbBottom) { const d = tbBottom - ober; [layer, box].forEach(el => { el.style.top = (parseFloat(el.style.top) + d) + 'px'; }); }
+  // Kein Ort unter dem Textfeld: Reicht der Platz nicht, rücken die Schilder gleichmäßig nach oben zusammen
+  if (!peek && panel) {
+    const pins = [...box.querySelectorAll('.pin')], grenze = panel.getBoundingClientRect().top - 3, bh = box.clientHeight;
+    const unten = pins.map(p => p.getBoundingClientRect().bottom), max = Math.max(...unten), min = Math.min(...unten);
+    if (max > grenze && max > min) pins.forEach((p, i) => { const y = min + (unten[i] - min) * Math.max(0, grenze - min) / (max - min); p.style.top = (parseFloat(p.style.top) + (y - unten[i]) * 100 / bh) + '%'; });
+  }
 }
 window.addEventListener('resize', () => setTimeout(fitTown, 50));
 function renderScene() {
@@ -157,7 +160,7 @@ function renderScene() {
     const b = document.createElement('button');
     b.className = 'btn choice' + (ch.kind === 'ask' ? ' ask' : ch.kind === 'back' ? ' back' : ' act') + (ch.red ? ' red' : '') + (ch.done ? ' done' : '');
     // „Hat Folgen“ ohne zu verraten, wann und wie (Entwickler, 21.12.2026)
-    const meta = ch.meta ? String(ch.meta).split(' · ').filter(t => !/Akt\s*[IV]+|wirkt|später|liest .* vor|Kreuz-Wissen/i.test(t)).join(' · ') : '';
+    const meta = ch.meta ? String(ch.meta).split(' · ').filter(t => !/^Wegwahl auf der Karte$|Akt\s*[IV]+|wirkt|später|liest .* vor|Kreuz-Wissen/i.test(t)).join(' · ') : '';
     b.innerHTML = `<span class="ct">${ch.text}</span>${ch.echo ? '<span class="echo" title="Diese Entscheidung wird nicht vergessen">⚖ wird nicht vergessen</span>' : ''}${meta ? `<span class="meta">${lohnMarken(meta)}</span>` : ''}`;
     if (ch.meta && /Kreuz-Wissen/.test(ch.meta)) b.classList.add('wissen');
     if (ch.kind !== 'ask' && ch.kind !== 'back' && ch.echo) b.classList.add('entscheid'); // Entscheidungen sehen aus wie die anderen Karten, nur kräftiger umrandet (Entwickler, 22.12.2026)
@@ -191,7 +194,9 @@ function renderScene() {
       return;
     }
     const acts = sc.choices.filter(c => c.kind !== 'ask' && c.kind !== 'back' && !istWissen(c));
-    const weiter = acts.length === 1 ? acts : [], entscheid = acts.length === 1 ? [] : acts;
+    // Eine einzelne Handlung neben Fragen steht als hervorgehobene Option in derselben Reihe, nicht allein am Rand (Entwickler, 22.12.2026)
+    const inReihe = asks.length && acts.length === 1 && !acts[0].red;
+    const weiter = acts.length === 1 && !inReihe ? acts : [], entscheid = acts.length === 1 ? [] : acts;
     // Nicht alles auf einmal: erst die Fragen, dann auf eigenem Bildschirm die Entscheidung
     if (asks.length && entscheid.length && !box.dataset.entscheiden) {
       const g = document.createElement('div'); g.className = 'zone z-fragen';
@@ -214,7 +219,9 @@ function renderScene() {
     }
     if (asks.length) {
       const g = document.createElement('div'); g.className = 'zone z-fragen';
-      asks.forEach(c => { const b = mkBtn(c); b.classList.add('chip'); g.appendChild(b); }); box.appendChild(g);
+      asks.forEach(c => { const b = mkBtn(c); b.classList.add('chip'); g.appendChild(b); });
+      if (inReihe) { const b = mkBtn(acts[0]); b.classList.add('chip', 'wichtig'); g.appendChild(b); }
+      box.appendChild(g);
     }
     if (entscheid.length) {
       const g = document.createElement('div'); g.className = 'zone z-entscheid';
@@ -225,7 +232,7 @@ function renderScene() {
       const g = document.createElement('div'); g.className = 'zone z-fuss';
       backs.forEach(c => { const b = mkBtn(Object.assign({}, c, { text: rueckwegText(c, personen.length > 0) })); b.classList.add('zurueck'); g.appendChild(b); });
       const sp = document.createElement('span'); sp.className = 'z-luecke'; g.appendChild(sp);
-      weiter.forEach(c => { const b = mkBtn(c); b.classList.add('weiter', 'red'); g.appendChild(b); }); box.appendChild(g);
+      weiter.forEach(c => { const b = mkBtn(c); b.classList.add('weiter'); if (c.red !== false) b.classList.add('red'); g.appendChild(b); }); box.appendChild(g);   // red: false = Weiter noch nicht dran (Skjoldvik vor dem Übungskampf)
     }
   };
   annotateTerms($('scenetext'));
@@ -284,7 +291,6 @@ function merkeGelesen(key, bl, h) {
   bl.forEach(el => { const x = h(el); if (!a.includes(x)) a.push(x); });
   if (a.length > 40) a.splice(0, a.length - 40);
 }
-function handyKnopf(cls) { let pc = false; try { pc = window.name !== 'urdgrund-handy' && !matchMedia('(any-pointer: coarse)').matches; } catch (e) {} return pc ? `<button class="btn small ${cls}" onclick="location.href='handy.html'" title="Zurück in die Handy-Ansicht">📱 Handy</button>` : ''; }
 function fsButton() { return fsCan() ? `<button class="btn small" onclick="toggleFs()">${fsOn() ? 'Fenster' : 'Vollbild'}</button>` : ''; }
 function toggleFs() {
   const d = document.documentElement;
@@ -296,7 +302,6 @@ function showTitle() {
   const s = stage();
   const save = loadSave();
   s.innerHTML = `<div class="layer title-bg">${bgFor('skjoldvik')}</div><div class="title-vignette"></div><canvas id="fx"></canvas>
-    ${handyKnopf('handytitel')}
     ${fsCan() ? `<button class="btn small fsbtn" onclick="toggleFs()">${fsOn() ? 'Fenster' : 'Vollbild'}</button>` : ''}
     <div class="title-box">
       <div class="title-rune">ᚢ ᚱ ᛞ</div>
@@ -314,7 +319,7 @@ function showTitle() {
         </div>
         <p class="note">Winterlauf: jedes Mal ein neuer Weg durch denselben Winter, ohne deine Geschichte zu berühren.</p>
       </details>
-      <div class="title-ver">Version 1.0 · Akt I und II</div>
+      <div class="title-ver">Version 1.1 · Akt I und II, Auftakt von Akt III</div>
     </div>`;
   startFx();
 }
@@ -346,8 +351,8 @@ function kampfBeginnen(cfg) {
   renderCombat();
   if (testModus()) setTimeout(testSieg, 0);
 }
-// Testmodus (nur für die Entwicklung, fällt später weg): Kämpfe werden sofort gewonnen.
-function testModus() { try { return localStorage.getItem('urdgrund_test') === '1'; } catch (e) { return false; } }
+// Testmodus nur für die Entwicklung: „#test“ an die Adresse hängen, dann werden Kämpfe sofort gewonnen. Kein Knopf, wird nicht gespeichert.
+function testModus() { try { return location.hash === '#test'; } catch (e) { return false; } }
 function testSieg() { if (typeof C === 'undefined' || !C || C.over) return; C.enemies.forEach(e => { e.hp = 0; }); checkWin(); renderCombat(); }
 // UX-4: Geführter Lernkampf gegen Torvald. Feste Ziehreihenfolge, je Zug eine neue Sache:
 // Zug 1 Angriff und Block, Zug 2 Speer, Zug 3 Hitze. Hinweise als Torvalds Sprechzeilen, ohne Fenster.
@@ -504,13 +509,6 @@ function lohnInfo(ev, el) {
   }
   const id = Object.keys(CARDS).find(k => CARDS[k].name === el.dataset.karte);
   openInfo(el.dataset.karte, id ? `<div style="display:flex;justify-content:center">${cardHTML({ id, up: false }, 'lg')}</div>` : '<p>Eine Karte.</p>', 'Zurück', () => {});
-}
-// Übergangsweise (Entwicklungsphase): Testmodus mit einem Tipp in der Kopfleiste; im Kampf gewinnt er sofort.
-function testUmschalten() {
-  try { localStorage.setItem('urdgrund_test', testModus() ? '0' : '1'); } catch (e) {}
-  toast(testModus() ? 'Testmodus an: Kämpfe sind sofort vorbei.' : 'Testmodus aus.');
-  if (testModus() && typeof C !== 'undefined' && C && !C.over) return testSieg();
-  if (typeof C !== 'undefined' && C && !C.over) renderCombat(); else if (G) renderScene();
 }
 
 // Nachfrage öffnet eine neue Seite: der alte Text verschwindet, nur das Neue steht da (Entwickler, 22.12.2026)

@@ -64,13 +64,34 @@ function flushFx() {
     if (ev.type === 'overheat') { spawnPop(PLAYER_X, 18, 'Überhitzung!'); sparks(PLAYER_X, 36, 16); sfx('fire'); }
     if (ev.type === 'raub') spawnPop(70, 18, 'Vorräte geraubt!');
     if (ev.type === 'rohr') { spawnPop(50, 30, 'Ein Rohr platzt!', 'status s-frost'); sfx('fire'); }
-    if (ev.type === 'duo') { sparks(PLAYER_X, 34, 18); sfx('chime'); bigShake(); }
+    if (ev.type === 'duo') { sparks(PLAYER_X, 34, 18); sfx('chime'); bigShake(); duoEinwurf(ev.k); }
+    if (ev.type === 'laden') ladeFunke(ev.k);
+    if (ev.type === 'tat') { setTimeout(() => medalFlash(ev.k), 60); spawnPop(PLAYER_X, 14, `${COMPANIONS[ev.k].name}: ${HELDEN_TATEN[ev.k].name}`, 'status s-power'); }
+    if (ev.type === 'schlag') { spawnPop(PLAYER_X + 7, FUSS - 30, '½ Astrid', 'status s-power'); medalFlash('astrid'); }
     if (ev.type === 'status') { const lbl = { vuln: 'Verwundbar', weak: 'Schwäche', frost: 'Frost', mut: 'Stärke' }[ev.k] || ev.k; spawnPop(xs[ev.i], 14, `${lbl} +${ev.v}`, 'status s-' + ev.k); }
     if (ev.type === 'pstatus') { const lbl = { vuln: 'Verwundbar', weak: 'Schwäche', frost: 'Frost', faden: 'Verheddert' }[ev.k] || ev.k; spawnPop(PLAYER_X, 16, `${lbl} +${ev.v}`, 'status s-' + ev.k); }
     if (ev.type === 'power') { spawnPop(PLAYER_X, 14, '✦ ' + ev.name, 'status s-power'); sfx('chime'); }
     if (ev.type === 'potion') { spawnPop(PLAYER_X, 16, ev.name, 'status s-power'); }
     if (ev.type === 'phase') { banner(ev.text); bigShake(); sfx('hitBig'); }
   });
+}
+// Gefährten im Kampf (Art-Director 22.12.2026): kein Körper am Rand, aber jede ihrer Handlungen ist zu sehen.
+// Laden: ein Funke fliegt von der gespielten Karte in ihr Medaillon. Tat: Name über Kari. Duo: Einwurf in der Handzone.
+function medalFlash(k) { const m = stage().querySelector(`.medal-wrap[data-k="${k}"]`); if (!m) return; m.classList.remove('blitz'); void m.offsetWidth; m.classList.add('blitz'); }
+function ladeFunke(k) {
+  if (!fxAn()) return medalFlash(k);
+  const st = stage(), m = st.querySelector(`.medal-wrap[data-k="${k}"] .medal`); if (!m) return;
+  const sr = st.getBoundingClientRect(), r = m.getBoundingClientRect();
+  const f = document.createElement('i'); f.className = 'ladefunke'; f.style.left = '50%'; f.style.top = '55%';
+  f.style.setProperty('--zx', (r.left + r.width / 2 - sr.left - sr.width * .5) + 'px');
+  f.style.setProperty('--zy', (r.top + r.height / 2 - sr.top - sr.height * .55) + 'px');
+  st.appendChild(f); setTimeout(() => { f.remove(); medalFlash(k); }, 480);
+}
+function duoEinwurf(k) {
+  const st = stage(), cp = COMPANIONS[k]; if (!st || !cp || !fxAn()) return;
+  const d = document.createElement('div'); d.className = 'duo-einwurf';
+  d.innerHTML = `<img src="assets/portraits/frei/${cp.portrait}.webp" alt="" onerror="this.remove()"><div><b>${cp.name}</b><span>${cp.duo}</span></div>`;
+  st.appendChild(d); setTimeout(() => d.remove(), 1300);
 }
 function sparks(xPct, yPct, n) {
   const st = stage();
@@ -335,8 +356,9 @@ function renderCombat() {
 
     <div class="companions">${activeCompanions().map(k => {
       const cp = COMPANIONS[k], r = C.res[k], fertig = C.duoDone && C.duoDone[k];
-      return `<div class="medal-wrap"><button class="medal ${canDuo(k) ? 'ready' : ''} ${fertig ? 'off' : ''}" onclick="duo('${k}')" aria-label="${cp.name}: ${cp.duo}">${portraitHTML(cp.portrait)}</button>
-        <span class="medal-lbl">${fertig ? 'GETAN' : r >= RES_MAX ? 'BEREIT' : r + '/' + RES_MAX}</span></div>`; }).join('')}</div>
+      return `<div class="medal-wrap ${!fertig && r >= RES_MAX ? 'voll' : ''}" data-k="${k}" style="--res:${fertig ? 0 : r / RES_MAX}"><button class="medal ${canDuo(k) ? 'ready' : ''} ${fertig ? 'off' : ''}" onclick="duo('${k}')" aria-label="${cp.name}: ${cp.duo}">${portraitHTML(cp.portrait)}</button>
+        <span class="medal-lbl">${fertig ? 'GETAN' : r >= RES_MAX ? 'BEREIT' : cp.name + ' ' + r + '/' + RES_MAX}</span></div>`; }).join('')}</div>
+    ${C.mitDemSchlag && C.held ? `<button class="schlag-schild" style="left:${(PLAYER_X + lay.held.w * .62).toFixed(1)}%;top:${(FUSS - lay.held.h * .62).toFixed(1)}%" onclick="toast('${COMPANIONS[C.held].name} fängt den nächsten Treffer mit ab: nur halber Schaden.')" aria-label="${COMPANIONS[C.held].name} schützt: nächster Treffer halbiert">${portraitHTML(COMPANIONS[C.held].portrait)}<b>½</b></button>` : ''}
 
     <div class="arena ${arenaArt()}"><div class="arena-plane"></div><div class="arena-nebel"></div></div>
     <div class="actor hero" style="left:${PLAYER_X}%;top:${FUSS}%;width:${lay.held.w.toFixed(1)}%;height:${lay.held.h.toFixed(1)}%">${heldenFigur()}</div>${klassenLeiste()}
@@ -392,6 +414,7 @@ function renderCombat() {
   if (COACH) coachRestore();
   else if (C.turn === 1 && !(G.tut || {}).kampf && !G.tutOff) coach('kampf', TUTORIAL.kampf);
   else if (C.heat >= 3 && !(G.tut || {}).hitze) coach('hitze', [{ sel: '.tag.heat', t: 'Hitze', x: 'Funke-Karten heizen auf. Ab <b>4</b> bist du <b>glühend</b>, dann werden manche stärker. Endet dein Zug bei <b>5 oder mehr</b>, verbrennst du dich: −5 LP (im selben Kampf jedes Mal 3 mehr) und −2 Max-LP bis zur Rast. Wärmeblase und Funke dämpfen kühlen.' }]);
+  else if (C.turn === 2 && C.held && !(G.tut || {}).tat) coach('tat', [{ sel: '.held-tat', t: `${COMPANIONS[C.held].name}s Tat`, x: `Einmal pro Zug, kostet <b>1 Energie</b>: ${HELDEN_TATEN[C.held].text}` }]);
   else if (C.turn === 3 && !(G.tut || {}).stapel) coach('stapel', [{ sel: '.pilebar.left .pile', t: 'Stapel', x: 'Links dein <b>Nachziehstapel</b>, rechts die <b>Ablage</b>. Ist der Stapel leer, wird die Ablage neu gemischt. Antippen zeigt, was drin ist.' }]);
   else if (C.speer && !(G.tut || {}).speer) coach('speer', [{ sel: '.tag.speer', t: 'Torvalds Speer', x: 'Der Speer <b>steckt</b>. Deine Angriffe auf diesen Gegner machen <b>+5 Schaden</b>, deine Block-Karten geben <b>5 weniger</b>. Eine Karte mit <b>Herausreißen</b> zieht ihn heraus. Je länger er steckt, desto härter.' }]);
   else setTimeout(firstSightHint, 450);
@@ -576,7 +599,7 @@ function firstSightHint() {
   }
   // Gefährten-Medaille beim ersten Kampf mit Gefährten
   const cp = activeCompanions()[0];
-  if (cp && !G.tut.kw_medaille) { const x = COMPANIONS[cp]; G.tut.kw_medaille = true; saveGame(); toast(`${x.name} kämpft mit (Bild oben links). ${x.hint} Bei 5/5 antippen: ${x.duo} – ${x.duoText}`); return; }
+  if (cp && !G.tut.kw_medaille) { const x = COMPANIONS[cp]; G.tut.kw_medaille = true; coach('medaille', [{ sel: '.companions .medal-wrap', t: `${x.name} kämpft mit`, x: `${x.hint} Jede passende Karte füllt ihren Ring. Ist er voll, tippe sie an: <b>${x.duo}</b>. ${x.duoText}` }]); return; }
   // Gegner-Eigenart (Stern unter dem Namen)
   if (!G.tut.kw_eigenart && C.enemies.some(e => e.hp > 0 && e.trait)) { G.tut.kw_eigenart = true; saveGame(); toast('★ unter einem Gegner ist seine Eigenart. Antippen erklärt sie.'); }
 }
