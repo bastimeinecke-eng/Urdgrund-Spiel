@@ -210,12 +210,13 @@ const SCENES = {
         G.flags.soren = 'angeklagt'; changeMorale(10); addChronik('Hrafnvik: Kari klagt Soren öffentlich an. Die Sippen schließen ihre Speicher.');
         setNote('soren', 'Die Karawane jubelt, als Soren in Ketten gelegt wird. Die Sippen von Hrafnvik aber schließen ihre Speicher. „Ihr habt uns vierzehn Jahre ausgesperrt“, sagt ihre Älteste, „und jetzt richtet ihr unsere Leute?“ ' + EFF('Moral +10') + EFF('Kein Handel')); } });
     }
-    if (G.knowledge.soren_kohle && !G.flags.gunnar_saecke) ch.push({ text: 'Die Kornsäcke hinter Sorens Kisten ansehen', meta: 'Sie tragen das Zeichen von Skjoldvik', echo: true, action: () => { G.flags.gunnar_saecke = 'gefunden';
+    // erst Soren klären, dann Gunnar: vorher standen zwei Gespräche „unter vier Augen“ nebeneinander (Entwickler, 23.12.2026)
+    if (G.knowledge.soren_kohle && G.flags.soren && !G.flags.gunnar_saecke) ch.push({ text: 'Die Kornsäcke hinter Sorens Kisten ansehen', meta: 'Sie tragen das Zeichen von Skjoldvik', echo: true, action: () => { G.flags.gunnar_saecke = 'gefunden';
       setNote('soren', 'Zwei Säcke Gerste, von euren Schlitten. Soren hebt die Hände. „Euer Speicherwart hat getauscht. Robbenfett, für seinen eigenen Schlitten. Er sagt, er denkt an die Familien.“'); } });
-    if (G.flags.gunnar_saecke === 'gefunden') {
+    if (G.flags.soren && G.flags.gunnar_saecke === 'gefunden') {
       ch.push({ text: 'Gunnar vor allen bloßstellen', meta: 'Moral +4 · Gunnar wird gefährlicher', echo: true, action: () => { G.flags.gunnar_saecke = 'blossgestellt'; changeMorale(4); addChronik('Hrafnvik: Kari stellt Gunnar bloß. Er hatte Korn der Karawane gegen Robbenfett für seinen eigenen Schlitten getauscht.');
         setNote('soren', 'Gunnar wird erst rot, dann weiß. „Für die Familien! Ich habe für die Familien vorgesorgt!“ Niemand glaubt ihm. Aber einige merken sich, wer ihn bloßgestellt hat, und nicht alle sind dir dankbar. ' + EFF('Moral +4')); } });
-      ch.push({ text: 'Schweigen und Gunnar unter vier Augen sprechen', meta: '+3 Tage Vorräte · Gunnar schuldet dir etwas', echo: true, action: () => { G.flags.gunnar_saecke = 'schuldet'; G.supplies += 3;
+      ch.push({ text: 'Nichts sagen und später allein mit Gunnar reden', meta: '+3 Tage Vorräte · Gunnar schuldet dir etwas', echo: true, action: () => { G.flags.gunnar_saecke = 'schuldet'; G.supplies += 3;
         setNote('soren', 'Gunnar gibt die Säcke zurück, ohne ein Wort. Dann, sehr leise: „Das vergesse ich dir nicht, Junge.“ Du weißt nicht, ob das Dank ist. ' + EFF('+3 Tage Vorräte')); } });
     }
     ch.push({ kind: 'back', text: 'Noch etwas anderes …', action: () => { if (G.knowledge.soren_kohle && !G.flags.soren) G.flags.soren = 'gelassen'; G.note = {}; go('hrafnvik_hub'); } });

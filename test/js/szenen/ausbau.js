@@ -265,9 +265,9 @@ SCENES.hrafnvik_hub = () => { const sc = _hrafHubAlt();
   return sc; };
 SCENES.hrafnvik_depot = () => { G.visited.depot = true;
   const ch = G.flags.a1_kerbholz ? [] : [
-    { text: 'Zwei Fässer Tran auf Kerbholz nehmen', meta: 'Kranke −3 · Moral +2 · die Schuld wird eingelöst', echo: true, action: () => { G.flags.a1_kerbholz = true; G.sick = Math.max(0, G.sick - 3); changeMorale(2);
+    { text: 'Zwei Fässer Tran leihen', meta: '+4 Vorräte · Soren verlangt dafür irgendwann etwas zurück', echo: true, action: () => { G.flags.a1_kerbholz = true; G.supplies += 4; G.sick = Math.max(0, G.sick - 3); changeMorale(2);
       addChronik(`Tag ${G.day} · Hrafnvik: Soren kerbt eine Schuld quer über einen Stab und spaltet ihn.`); G.answer = Q('Soren', 'Eine Hälfte du, eine ich. Was du zahlst, sage ich dir, wenn ich es brauche.'); renderScene(); } },
-    { text: 'Nichts schulden', action: () => go('hrafnvik_hub') }];
+    { text: 'Nichts leihen', meta: 'Ihr schuldet niemandem etwas', action: () => go('hrafnvik_hub') }];
   return { bg: 'hrafnvik', portrait: 'soren', kicker: 'HRAFNVIK · DAS ALTE KONTOR', title: 'Sorens Depot',
     html: `${G.answer || ''}<p>Am Tor des alten Kontors hängt ein Netzknoten aus Tau. Drinnen liegt, was Soren aus der Brisingzeit geborgen hat: Nieten, Lager, Glas, Tran.</p>${Q('Soren', 'Bergerecht. Was das Meer nicht mehr will, gehört dem, der es aufhebt.')}`,
     choices: ch.length ? ch : [back(null, 'hrafnvik_hub')] }; };
