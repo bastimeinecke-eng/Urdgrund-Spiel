@@ -1,0 +1,330 @@
+// Hilfe für neue Spieler: Begriffe zum Antippen, Handbuch, geführtes Tutorial, Text in Seiten.
+// Grundsatz: Oberfläche einfach, Tiefe optional (Kurz erklärt → „Mehr erfahren“).
+
+// ---------- Begriffe ----------
+// w = Schreibweisen im Text, kurz = ein Satz, lang = optional mehr Hintergrund
+const LEXIKON = {
+  keim: { name: 'Urd-Keim', w: ['Urd-Keim', 'Urd-Funke', 'Urd-Funken', 'Keim'], kurz: 'Die letzte lebende Knospe des Weltenbaums. Sie schlägt in Karis Brust. Wo sie ist, wächst noch etwas. Sonst nirgends.',
+    lang: 'Als der Weltenbaum brannte, blieb eine einzige Knospe übrig. Ein Fremder brachte sie nach Skjoldvik. Sie springt beim Tod ihres Trägers in das nächste schlagende Herz – erst in Karis Mutter, dann in Kari. Wer sie zum Wurzelstumpf im Osten trägt, kann einen neuen Baum pflanzen, und der Winter endet. Krankheiten heilt sie nicht. Im Kampf ist sie der „Funke“: Feuerkarten, die Hitze erzeugen.' },
+  webnebel: { name: 'Weißer Webnebel', w: ['Weiße Webnebel', 'Weißen Webnebel', 'Weißer Webnebel', 'Webnebel'], kurz: 'Eine stille weiße Wand, die die Welt an ihren Rändern auslöscht.',
+    lang: 'Seit der Weltenbaum fiel, ist das Muster des Schicksals zerrissen. An den Rändern hört die Welt einfach auf. Wer zu lange in der Nähe bleibt, bekommt die Kälte-Sucht. Im Spiel ist der Nebel als leeres Papier gezeichnet: Dort ist nichts mehr.' },
+  kaelte: { name: 'Kälte-Sucht', w: ['Kälte-Sucht'], kurz: 'Eine Krankheit der Kälte: erst taube Finger, dann vergessene Namen.',
+    lang: 'Sie trifft zuerst die, die am Rand der Wärme schlafen. Im Spiel sind das die „Kranken“ in der oberen Leiste. Kranke entstehen nachts, wenn die Wärmeblase eng bleibt. Rasten senkt die Zahl.' },
+  skjoldvik: { name: 'Skjoldvik', w: ['Skjoldvik'], kurz: 'Karis Heimatdorf, das letzte warme Tal der Welt.',
+    lang: 'Ein Fischerdorf der Vanen am Fjord. Vierzig Jahre lang wärmte der Keim hier den Basalt. Auf den Terrassen wächst das letzte Korn, von dem man weiß, nicht viel, aber jedes Jahr. Am ersten Tag des Spiels wird es überfallen.' },
+  vanen: { name: 'Vanen', w: ['Vanen'], kurz: 'Karis Volk: Fischer und Bauern an den Fjorden.',
+    lang: 'Die Vanen hüteten den Keim und wurden darüber hart. Im Kampf stehen ihre Karten für Schild und Speer: werfen, stecken lassen, herausreißen.' },
+  nornen: { name: 'Nornen', w: ['Nornen', 'Norne'], kurz: 'Ein Volk von Rechnern und Uhrmachern am Spiegel-See. Sie entscheiden nach Zahlen, wer leben darf.',
+    lang: 'Früher hüteten die Nornen Urds Brunnen unter dem Weltenbaum und sahen das Schicksal voraus. Seit der Baum verbrannt ist, sind sie blind und rechnen stattdessen. Heute leben rund zweitausend von ihnen am Spiegel-See, aber nur fünfhundert passen in die warme Herz-Kuppel: eins von vier. Im Kampf: Uhrwerk-Karten, Vorschau und Kontrolle.' },
+  jotunn: { name: 'Jotunn', w: ['Jotunn', 'Riesen', 'Riese'], kurz: 'Riesen aus Stein. Sie knien an den Wurzeln des toten Baums und warten auf das Ende.',
+    lang: 'Die Jotunn stammen vom Urriesen Ymir ab, aus dessen Körper die Asen die Welt bauten. Sie hassen die Asen und misstrauen den Zwergen. Bror ist ein junger Jotunn. Im Kampf: fester Block, der nicht verfällt, aber zu viel Starre lässt dich versteinern.' },
+  niflheim: { name: 'Niflheim', w: ['Niflheims', 'Niflheim'], kurz: 'Das große Bergbauvolk im Norden. Es hat seine Herren gestürzt und wählt seitdem selbst. Jetzt verheizt es seine Städte, um die Kinder zu wärmen.',
+    lang: 'Mit rund neuntausend Menschen ist Niflheim das größte Volk. Kriegsherr Hrimnir überfällt Skjoldvik, weil seine Kessel nur noch einen Winter reichen. Bevor sie dort ein Haus verheizen, nehmen sie Abschied davon wie von einem Toten.' },
+  asen: { name: 'Asen', w: ['Asen'], kurz: 'Die alten Götter. Sie sind tot, aber ihre Taten wirken nach.',
+    lang: 'Die Asen herrschten von Asgard aus, nahmen Geiseln aus jedem Volk und ließen sich von den Zwergen Waffen schmieden, für eine letzte Schlacht gegen Surtr und die Riesen. Die Schlacht fand nie statt. Tot sind die Asen trotzdem. Viele Völker hassen sie bis heute.' },
+  ragnarok: { name: 'Ragnarök', w: ['Ragnarök'], kurz: 'Das Ende der Götter vor vierzig Jahren.',
+    lang: 'Die alten Lieder versprachen eine Schlacht, die Asen gegen Surtr und die Riesen, und danach einen neuen Frühling. Die Schlacht fiel aus. Der Weltenbaum brannte trotzdem. Der Frühling kam nie, seitdem friert die Welt.' },
+  baum: { name: 'Weltenbaum', w: ['Yggdrasil', 'Weltenbaum', 'Wurzelstumpf'], kurz: 'Yggdrasil, der Baum, der alle Welten trug. Er verbrannte in Ragnarök.',
+    lang: 'Sein Wurzelstumpf liegt tausend Kilometer im Osten. Dorthin muss der Keim, damit ein neuer Baum wachsen kann – das ist das Ziel der ganzen Reise.' },
+  brache: { name: 'Gesetz der Brache', w: ['Gesetz der Brache'], kurz: 'Skjoldviks Regel seit dem ersten Winter: niemand hinein, nichts hinaus.',
+    lang: 'Im ersten Winter reichte das Brot nicht für alle, die ans Tor kamen. Da schloss es der Rat. Aus der Not wurde Gewohnheit, und wer eine Gewohnheit hat, sucht keine Gründe mehr. Astrid stand die ganze Zeit auf der Mauer.' },
+  kuppel: { name: 'Herz-Kuppel', w: ['Herz-Kuppel'], kurz: 'Die warme Glaskuppel der Nornen am Spiegel-See. Platz für fünfhundert.',
+    lang: 'Verdandi will den Keim in ihren Brising-Webstuhl spannen, um die Kuppel zu heizen. Das würde fünfhundert Nornen retten – und die Reise beenden.' },
+  spiegelsee: { name: 'Spiegel-See', w: ['Spiegel-Sees', 'Spiegel-See'], kurz: 'Der zugefrorene Kratersee der Nornen. Hier endet Akt I.',
+    lang: 'Der See liegt vierzig Meter unter seiner alten Uferlinie. Die weiße Linie an den Wänden zeigt, wie hoch einst das heilige Wasser stand. Die warme Quelle im Norden nennen die Nornen Urds Brunnen. Darunter liegen die ertrunkenen Hallen der Zwerge.' },
+  zwerge: { name: 'Zwerge', w: ['Nidavellir', 'Zwerge', 'Zwergen'], kurz: 'Die Schmiede der alten Welt. Ihre Städte liegen ertrunken unter dem Hochland.',
+    lang: 'Einst lebten über hunderttausend Zwerge unter dem Hochland. Die Nornen fluteten ihre Schmieden im „Großen Dämpfer“. Die übrigen zerstreuten sich in die Minen von Niflheim oder verhungerten in den ersten Wintern. Andvari ist der letzte Meister von Nidavellir.' },
+  brising: { name: 'Brising', w: ['Brising'], kurz: 'Das Metall der Zwerge. Es hält Wärme länger als jedes andere. Seit vierzig Jahren gießt es keiner mehr.',
+    lang: 'Rohre, Uhrwerke, Automaten: Was von der alten Welt noch läuft, ist meist daraus. Bronze kann fast dasselbe, aber Bronze friert fest. Wie man Brising macht, wussten nur die Zwerge. Jedes Stück ist älter als der Winter, und jedes Jahr werden es weniger. In Karis Nähe wird es warm. Warum, musst du selbst herausfinden.' },
+  daempfer: { name: 'Großer Dämpfer', w: ['Großen Dämpfer', 'Großer Dämpfer'], kurz: 'Die Nacht, in der die Nornen die Zwergenstädte fluteten.',
+    lang: 'Die Schmieden liefen heiß, weil die Asen Waffen bestellt hatten. Verdandi war sicher, dass die Hitze die Wurzel des Weltenbaums unter dem See dörrt. Sie ließ die Schleusen öffnen, obwohl sie wusste, dass die Asen ohne Waffen verlieren würden. Dreitausend Zwerge ertranken.' },
+  seidr: { name: 'Seidr', w: ['Seidr'], kurz: 'Alte Schattenmagie. Mächtig, aber sie fordert immer einen Preis.',
+    lang: 'Loki handelt damit. Seidr-Karten kosten wenig, bringen aber Ballast ins Deck oder fordern später etwas ein.' },
+  hrimnir: { name: 'Hrimnir', w: ['Hrimnirs', 'Hrimnir'], kurz: 'Kriegsherr aus Niflheim. Er will den Keim für seine Kessel.',
+    lang: 'Ein Bär von einem Mann mit grauem Bart. Er befahl, den Träger lebend zu fangen und keine Schlitten mit Kindern anzuzünden.' },
+  surtr: { name: 'Surtr', w: ['Surtr'], kurz: 'Der letzte Feuerriese, weit im Süden hinter dem Meer. Vor ihm hatten die Asen am meisten Angst.',
+    lang: 'Surtr hütet die Vulkaninseln von Muspelheim. Die alten Lieder sagen, er werde kommen und die Welt verbrennen. Also rüsteten die Asen gegen ihn. Gefragt hat ihn keiner.' },
+  vigridr: { name: 'Vigrid', w: ['Vigrid'], kurz: 'Das Niemandsland im Osten. Hier sollte die letzte Schlacht stattfinden: die Asen gegen Surtr und die Riesen. Sie fiel aus.' },
+  waermeblase: { name: 'Wärmeblase', w: ['Wärmeblase'], kurz: 'Die warme Zone um Kari. Nachts entscheidest du, wie weit sie reicht.',
+    lang: 'Weit: Alle schlafen warm, aber Kari verliert Max-LP (Auszehrung) bis zur nächsten Rast. Eng: Kari schont sich, aber am Rand erkranken Menschen.' },
+  auszehrung: { name: 'Auszehrung', w: ['Auszehrung'], kurz: 'Vorübergehend weniger Max-LP, weil Kari sich verausgabt hat. Endet bei einer Rast.' },
+  verdandi: { name: 'Verdandi', w: ['Verdandi'], kurz: 'Die blinde Hohepriesterin der Nornen. Sie rechnet, wer leben darf.' },
+  loki: { name: 'Loki', w: ['Loki'], kurz: 'Ein gebrochener Riese, einst Gefährte der Asen. Er bietet Abkürzungen an – gegen einen Preis.' }
+};
+
+function annotateTerms(root) {
+  if (!root) return;
+  const used = new Set();
+  const entries = [];
+  Object.entries(LEXIKON).forEach(([k, v]) => v.w.forEach(w => entries.push([w, k])));
+  entries.sort((a, b) => b[0].length - a[0].length);
+  const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, { acceptNode: n => n.parentElement.closest('.term, button, .who') ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT });
+  const nodes = []; while (walker.nextNode()) nodes.push(walker.currentNode);
+  nodes.forEach(node => {
+    let text = node.nodeValue;
+    for (const [w, k] of entries) {
+      if (used.has(k)) continue;
+      const re = new RegExp(`(^|[^\\wÄÖÜäöüßðÐ-])(${w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')})(?![\\wÄÖÜäöüßðÐ])`);
+      const m = re.exec(text);
+      if (!m) continue;
+      used.add(k);
+      const start = m.index + m[1].length;
+      const before = text.slice(0, start), word = m[2], after = text.slice(start + word.length);
+      const span = document.createElement('span'); span.className = 'term'; span.dataset.k = k; span.textContent = word;
+      span.onclick = e => { e.stopPropagation(); showTerm(k); };
+      const frag = document.createDocumentFragment();
+      frag.append(document.createTextNode(before), span);
+      const rest = document.createTextNode(after); frag.append(rest);
+      node.replaceWith(frag);
+      node = rest; text = after;
+    }
+  });
+}
+function showTerm(k) {
+  const t = LEXIKON[k]; if (!t) return;
+  G.lex = G.lex || {}; G.lex[k] = true;
+  const old = document.getElementById('termpop'); if (old) old.remove();
+  const d = document.createElement('div'); d.id = 'termpop'; d.className = 'termpop panel';
+  d.innerHTML = `<div class="h">${t.name}</div><p>${t.kurz}</p>${t.lang ? `<details><summary>Mehr erfahren</summary><p>${t.lang}</p></details>` : ''}<button class="btn small">Schließen</button>`;
+  d.querySelector('button').onclick = () => d.remove();
+  stage().appendChild(d);
+}
+
+// ---------- Handbuch ----------
+const HANDBUCH = [
+  { id: 'start', t: 'Erste Schritte', html: `
+    <p><b>Worum geht es?</b> Die Götter sind tot, die Welt erfriert. Du bist <b>Kari</b>, und in deiner Brust schlägt der Urd-Keim, das letzte Stück Wärme der Welt. Nach einem Überfall führst du 120 Menschen nach Osten. Ziel von Akt I ist der Spiegel-See.</p>
+    <p><b>So spielst du:</b></p>
+    <ul><li><b>Orte antippen:</b> Die Schilder im Bild sind Orte und Menschen. Gespräche kosten nichts.</li>
+    <li><b>Rote Knöpfe</b> bringen die Geschichte voran. Andere Knöpfe sind Fragen oder Nebenwege.</li>
+    <li><b>⚖ wird nicht vergessen</b> heißt: Diese Entscheidung hat später Folgen.</li>
+    <li><b>Unterstrichene Wörter</b> kannst du antippen, dann werden sie erklärt.</li>
+    <li><b>Weiter ›</b> blättert lange Texte um.</li></ul>
+    <p>Die drei Säulen des Spiels: <b>Geschichte</b> (Entscheidungen), <b>Karawane</b> (Vorräte, Menschen) und <b>Kämpfe</b> (Karten).</p>` },
+  { id: 'kampf', t: 'Kampf', html: `
+    <p>Kämpfe laufen in <b>Zügen</b>. In deinem Zug spielst du Karten, dann handeln die Gegner.</p>
+    <ul><li><b>Energie</b> (Kugel links unten): 3 pro Zug. Jede Karte kostet so viel, wie oben links auf ihr steht.</li>
+    <li><b>Karten spielen:</b> Angriffe auf einen Gegner ziehen, alles andere nach oben ziehen. Oder: einmal tippen zum Anheben, nochmal tippen zum Spielen.</li>
+    <li><b>Absichten:</b> Über jedem Gegner steht, was er als Nächstes tut (⚔ Angriff, ⛨ Block). Gegner antippen zeigt die nächsten drei Züge.</li>
+    <li><b>Block</b> fängt Schaden ab und verfällt am Ende der Runde. „−12 droht“ zeigt, was dich ohne Block trifft.</li>
+    <li><b>Zug beenden:</b> Übrige Karten gehen auf die Ablage, du ziehst 5 neue. Ist der Stapel leer, wird die Ablage gemischt.</li></ul>
+    <p><b>Besondere Werte</b> (antippen im Kampf zeigt sie auch):</p>
+    <ul><li><b>Speer:</b> Geworfen bleibt er im Gegner stecken. Deine Angriffe auf ihn machen +2 Schaden. Herausreißen zieht ihn heraus: +2 Schaden je Zug, den er steckte, und 3 Block. Fällt der Gegner, in dem er steckt, kommt der Speer von selbst zurück und du ziehst 1 Karte.</li>
+    <li><b>Hitze:</b> Funke-Karten heizen auf. Ab 3 <b>glühst</b> du, dann werden manche stärker. Endet dein Zug bei 5 oder mehr, verbrennst du dich: −2 LP, im selben Kampf jedes Mal 1 mehr. In Akt II gilt dazu: <b>Brising glüht mit.</b> Glühst du, haben Wächter und Automaten keinen Block und nehmen +1 Schaden, schlagen aber mit +1 zu.</li>
+    <li><b>Fester Block:</b> verfällt nicht. Du trägst höchstens 12.</li>
+    <li><b>Verwundbar:</b> Jeder Angriff auf das Ziel macht +1 Schaden.</li>
+    <li><b>Frost:</b> Am Zugende verliert das Ziel so viel LP, wie es Frost hat. Block hilft nicht. Danach sinkt Frost um 1.</li>
+    <li><b>Stärke</b> gibt jedem Angriff mehr Schaden, <b>Abwehr</b> gibt jeder Block-Karte mehr Block.</li>
+    <li><b>Gefährten</b> kämpfen als Karte mit: Jeder hat genau eine, und sie trägt sein Gesicht. Stirbt er, ist sie weg.</li></ul>
+    <p><b>Niederlage:</b> Du hast einen zweiten Versuch mit vollem Leben. Aber Menschen der Karawane sterben. Danach gilt: <b>Erzählung</b> – ihr flieht und zahlt einen hohen Preis. <b>Ausgewogen</b> – der Lauf ist verloren. <b>Gnadenlos</b> – schon die erste Niederlage beendet den Lauf.</p>` },
+  { id: 'karawane', t: 'Karawane & Heilen', html: `
+    <p>Nach dem Überfall führst du die Überlebenden. Oben in der Leiste stehen zwei Zahlen für die Karawane und deine LP:</p>
+    <ul><li><b>LP:</b> Karis Leben, wichtig für Kämpfe.</li>
+    <li><b>Vorräte:</b> Essen für alle. Jeder Weg und jeder Aufenthalt kostet welche. Bei 0 hungern die Menschen, und manche sterben.</li>
+    <li><b>Menschen:</b> die Überlebenden. Am Ende zählt, wie viele du durchbringst.</li></ul>
+    <p><b>So heilst du Kari:</b></p>
+    <ul><li><b>Rast</b> an Rast-Orten (Schild „Rasten“ in Orten, ♨ auf der Karte): heilt LP. Statt zu heilen kannst du auch eine Karte abgeben oder verbessern.</li>
+    <li><b>Schleifen:</b> Wer nach einem Kampf keine neue Karte nimmt, verbessert dafür sofort eine aus seinem Deck.</li>
+    <li><b>Salbe</b> beim Händler: +4 LP für 2 Vorräte.</li>
+    <li><b>Warme Quellen</b> und manche Ereignisse unterwegs.</li>
+    <li>Nach dem Übungskampf mit Torvald bist du wieder ganz gesund.</li></ul>
+    <p><b>Die Nacht:</b> Jede Etappe endet mit der Wärmeblase. Weit = alle warm, aber Kari verliert Max-LP bis zur nächsten Rast. Eng = Kari schont sich, aber am Rand werden Menschen krank.</p>` },
+  { id: 'karte', t: 'Karte & Wege', html: `
+    <p>Zwischen zwei Orten wählst du auf der Weltkarte einen von zwei Wegen. Der schnelle Weg hat wenige Stationen, der lange mehr Beute und mehr Gefahr.</p>
+    <ul><li><b>⚔ Kampf:</b> normale Gegner, Belohnung: Karte und Beute.</li>
+    <li><b>☠ Elite:</b> schwerer Kampf, bessere Belohnung.</li>
+    <li><b>✦ Ereignis:</b> eine Geschichte mit Entscheidung.</li>
+    <li><b>? Unbekannt:</b> Überraschung – Ereignis, Fund, Händler oder Kampf.</li>
+    <li><b>⚖ Händler:</b> mit Vorräten bezahlen.</li>
+    <li><b>♨ Rast:</b> heilen.</li></ul>
+    <p>Tipp: Vergleiche, was der Weg kostet, mit deinen Vorräten oben.</p>` },
+  { id: 'karten', t: 'Karten', html: `
+    <ul><li><b>Farbstrich oben:</b> rot = Angriff, blau = Block, grün = Fertigkeit, grau = Ballast.</li>
+    <li><b>Runensiegel unten rechts:</b> die Rune zeigt das Volk (ᚠ Vanen, ᚲ Funke, ᚦ Jotunn, ᛈ Nornen, ᛚ Loki, ᛞ Zwerge), das Material die Seltenheit (schwarz, rot, Gold).</li>
+    <li><b>Relikte</b> stehen als runde Zeichen oben in der Leiste. Antippen zeigt, was sie tun. Wirken sie, leuchten sie auf.</li>
+    <li><b>Ballast</b> sind schlechte Karten (Hunger, Zweifel …), die dein Deck verstopfen. Entferne sie bei einer Rast oder beim Händler.</li>
+    <li><b>Verbessern</b> (bei Rast mit Odd, an Ambossen) macht eine Karte stärker.</li>
+    <li>Ein kleines Deck mit guten Karten ist oft stärker als ein großes.</li></ul>` },
+  { id: 'charaktere', t: 'Charaktere', html: `
+    <p>In der Geschichte spielst du Kari. Im <b>Winterlauf</b> wählst du:</p>
+    <ul><li><b>Kari:</b> Speer werfen, stecken lassen, herausreißen. Ab Hitze 4 glüht er. Oder er zahlt mit LP („Eigene Wärme“).</li>
+    <li><b>Ylva:</b> Bolzen kosten nichts und sind danach weg. Frost trifft am Zugende. Verbrennen wirft Karten für diesen Kampf weg und macht heiß. Zielen lädt einen großen Schuss auf. Sie glüht ab Hitze 3 und überhitzt bei 5 (−7 LP).</li>
+    <li><b>Runa:</b> Drei Fäden hängen am Webstuhl und wirken am Zugende. Schneiden löst sie sofort und stärker aus. Skuld wächst, bis sie über 24 reißt (−10 LP).</li>
+    <li><b>Bror:</b> In <b>Berg</b> bleibt Block liegen, in <b>Lawine</b> zählt aller Schaden doppelt. Ein Wechsel pro Zug. Geduld 9 weckt Ymir: ein Zug mit dreifachem Schaden.</li></ul>
+    <p><b>Stärker werden:</b> Alle fangen mit wenig LP an. Elites und Bosse geben +3 Max-LP, Essen beim Händler +5.</p>` },
+  { id: 'begriffe', t: 'Begriffe', html: '' },
+  { id: 'optionen', t: 'Einstellungen', html: '' }
+];
+// Einstellungen gelten für dieses Gerät, nicht für den Spielstand
+const OPT = (() => { try { return Object.assign({ text: 1, fx: true, tempo: 1 }, JSON.parse(localStorage.getItem('urdgrund_opt') || '{}')); } catch (e) { return { text: 1, fx: true, tempo: 1 }; } })();
+function applyOpt() {
+  document.documentElement.style.setProperty('--ts', OPT.text);
+  document.documentElement.style.setProperty('--tempo', OPT.tempo);
+  document.body.classList.toggle('nofx', !OPT.fx);
+}
+function setOpt(k, v) { OPT[k] = v; try { localStorage.setItem('urdgrund_opt', JSON.stringify(OPT)); } catch (e) {} applyOpt(); openHandbuch('optionen'); }
+function optionenHTML() {
+  const row = (label, k, vals) => `<div class="optrow"><span>${label}</span><span class="optbtns">${vals.map(([v, t]) => `<button class="btn small ${OPT[k] === v ? 'red' : ''}" onclick="setOpt('${k}', ${JSON.stringify(v)})">${t}</button>`).join('')}</span></div>`;
+  return row('Textgröße', 'text', [[1, 'Normal'], [1.15, 'Groß'], [1.3, 'Sehr groß']])
+    + row('Bewegung (Schnee, Kamerafahrt, Wackeln)', 'fx', [[true, 'An'], [false, 'Aus']])
+    + '<p class="note">Gilt nur auf diesem Gerät.</p>'
+    + logbuchHTML();
+}
+function logbuchHTML() {
+  if (typeof logbuchZusammenfassung !== 'function') return '';
+  const z = logbuchZusammenfassung();
+  return `<h3 style="margin-top:1em">Lauf-Logbuch</h3>
+    <p>Das Spiel merkt sich auf diesem Gerät deine Kämpfe und Kartenwahl, damit das Balancing besser wird. Nichts wird verschickt.</p>
+    <p><b>${z.laeufe}</b> ${z.laeufe === 1 ? "Lauf" : "Läufe"} · <b>${z.kaempfe}</b> Kämpfe · <b>${z.wahlen}</b> Kartenwahlen</p>
+    <div class="optrow"><span>Logbuch</span><span class="optbtns"><button class="btn small red" onclick="logbuchExport()">Herunterladen</button><button class="btn small" onclick="logbuchLoeschen()">Löschen</button></span></div>
+    <p class="note">Die Datei kannst du zum Auswerten weitergeben.</p>`;
+}
+applyOpt();
+function openHandbuch(tab) {
+  tab = tab || 'start';
+  const list = HANDBUCH.map(h => `<button class="btn small ${h.id === tab ? 'red' : ''}" onclick="openHandbuch('${h.id}')">${h.t}</button>`).join('');
+  const sec = HANDBUCH.find(h => h.id === tab);
+  const body = tab === 'optionen' ? optionenHTML() : tab === 'begriffe'
+    ? Object.values(LEXIKON).map(t => `<details class="lexitem"><summary><b>${t.name}</b> – ${t.kurz}</summary>${t.lang ? `<p>${t.lang}</p>` : ''}</details>`).join('')
+    : sec.html;
+  closeOverlay('ov-help');
+  overlay('ov-help', 'Handbuch', `<div class="helptabs">${list}</div><div class="helpbody">${body}</div>
+    <p class="note" style="margin-top:.8em">Das Tutorial kannst du hier neu starten: <button class="btn small" onclick="restartTutorial()">Tutorial neu</button></p>`,
+    [{ text: 'Schließen', red: true, action: () => closeOverlay('ov-help') }], true);
+}
+function restartTutorial() { G.tut = {}; G.tutOff = false; saveGame(); closeOverlay('ov-help'); if (C) renderCombat(); else renderScene(); }
+
+// ---------- Geführtes Tutorial ----------
+let COACH = null;
+function coach(id, steps) {
+  if (!G || G.tutOff) return;
+  G.tut = G.tut || {};
+  if (G.tut[id] || COACH) return;
+  G.tut[id] = true; saveGame();
+  COACH = { id, steps, i: 0, ctx: coachCtx() };
+  drawCoach();
+}
+function drawCoach() {
+  const old = document.getElementById('coach'); if (old) old.remove();
+  if (!COACH) return;
+  const s = stage(), st = COACH.steps[COACH.i];
+  const el = st.sel ? s.querySelector(st.sel) : null;
+  const sr = s.getBoundingClientRect();
+  const d = document.createElement('div'); d.id = 'coach';
+  let ring = '', boxStyle = 'left:50%;top:50%;transform:translate(-50%,-50%)';
+  if (el) {
+    const r = el.getBoundingClientRect(), pad = 6;
+    const x = r.left - sr.left - pad, y = r.top - sr.top - pad, w = r.width + pad * 2, h = r.height + pad * 2;
+    ring = `<div class="coach-ring" style="left:${x}px;top:${y}px;width:${w}px;height:${h}px"></div>`;
+    const cx = Math.min(Math.max(x + w / 2, sr.width * 0.22), sr.width * 0.78);
+    boxStyle = (y + h / 2 > sr.height / 2) ? `left:${cx}px;bottom:${sr.height - y + 10}px;transform:translateX(-50%)` : `left:${cx}px;top:${y + h + 10}px;transform:translateX(-50%)`;
+  }
+  d.innerHTML = `${el ? ring : '<div class="coach-dim"></div>'}<div class="coach-box panel" style="${boxStyle}">
+    <div class="kicker">TUTORIAL · ${COACH.i + 1}/${COACH.steps.length}</div><div class="h">${st.t}</div><p>${st.x}</p>
+    <div class="coach-btns"><button class="btn small" id="coach-off">Tutorial aus</button><button class="btn red" id="coach-next">${COACH.i + 1 < COACH.steps.length ? 'Weiter' : 'Verstanden'}</button></div></div>`;
+  s.appendChild(d);
+  // Fenster immer ganz im Bild halten (sonst ragt es oben, unten oder seitlich heraus)
+  const bx = d.querySelector('.coach-box'), br = bx.getBoundingClientRect();
+  if (br.top < sr.top + 4) { bx.style.top = '4px'; bx.style.bottom = 'auto'; }
+  else if (br.bottom > sr.bottom - 4) { bx.style.top = 'auto'; bx.style.bottom = '4px'; }
+  const links = sr.left + 4 - br.left, rechts = sr.right - 4 - br.right;
+  if (links > 0 || rechts < 0) bx.style.marginLeft = (links > 0 ? links : rechts) + 'px';
+  d.querySelector('#coach-next').onclick = () => { COACH.i++; if (COACH.i >= COACH.steps.length) { COACH = null; d.remove(); } else drawCoach(); };
+  // „Tutorial aus“ braucht zwei Tipps, damit ein Fehltipp nicht alles abschaltet
+  const off = d.querySelector('#coach-off');
+  off.onclick = () => {
+    if (!off.dataset.sure) { off.dataset.sure = '1'; off.textContent = 'Wirklich aus?'; return; }
+    G.tutOff = true; saveGame(); COACH = null; d.remove(); toast('Tutorial aus. Neu starten über „?“ → Handbuch.');
+  };
+}
+// Ein Hinweis gehört entweder zum Kampf oder zur Welt. Wechselt der Bildschirm, verschwindet er
+// und darf beim nächsten passenden Moment noch einmal kommen.
+function coachCtx() { return (typeof C !== 'undefined' && C && !C.over) ? 'kampf' : 'welt'; }
+function coachRestore() {
+  if (!COACH) return;
+  if (COACH.ctx !== coachCtx()) {
+    if (G.tut) { delete G.tut[COACH.id]; saveGame(); }
+    COACH = null; const o = document.getElementById('coach'); if (o) o.remove();
+    return;
+  }
+  drawCoach();
+}
+
+const TUTORIAL = {
+  ort: [
+    { sel: '.pin.start', t: 'Fang bei Torvald an', x: 'Die Schilder im Bild sind Orte und Menschen – tippe sie an. Beginne bei <b>Torvald</b>: Er bringt dir den Kampf bei, ohne Risiko.' }
+  ],
+  rot: [
+    { sel: '#choices .btn.red', t: 'Weiter geht es mit Rot', x: 'Rote Knöpfe bringen die Geschichte voran. Sieh dich ruhig noch um – Gespräche kosten nichts. Unter <b>≡</b> findest du jederzeit das Handbuch.' }
+  ],
+  kampf: [
+    { sel: '.intent', t: 'Was der Gegner vorhat', x: '<b>⚔ 3</b> heißt: Er greift gleich mit 3 an. Gegner antippen zeigt seine nächsten Züge.' },
+    { sel: '.orb', t: 'Energie', x: '3 Energie pro Zug. Die Zahl oben links auf einer Karte ist ihr Preis.' },
+    { sel: '#hand', t: 'Karten spielen', x: '<b>Angriffe</b> auf den Gegner ziehen, <b>alle anderen</b> nach oben. Oder: zweimal tippen. Block fängt Schaden ab, verfällt aber am Rundenende.' },
+    { sel: '.endturn', t: 'Zug beenden', x: 'Fertig? Zug beenden. Du ziehst 5 neue Karten. Mehr brauchst du jetzt nicht.' }
+  ],
+  karawane: [
+    { sel: '.stat.sup', t: 'Die Karawane', x: 'Ab jetzt führst du <b>120 Menschen</b>, erst die Fjorde hinauf nach Norden, dann nach Osten. Jeder Weg kostet <b>Vorräte</b>. Sind sie leer, sterben Menschen.' }
+  ],
+  weg: [
+    { t: 'Die Weltkarte', x: 'Zwischen zwei Orten wählst du einen von <b>zwei Wegen</b>. Der schnelle hat wenige Stationen, der lange mehr Beute und mehr Gefahr.' },
+    { sel: '.pin.node', t: 'Stationen', x: '<b>⚔</b> Kampf · <b>☠</b> Elite (schwer, gute Beute) · <b>✦</b> Ereignis · <b>?</b> Unbekannt · <b>⚖</b> Händler · <b>♨</b> Rast.' },
+    { sel: '#choices', t: 'Weg wählen', x: 'Hier siehst du, wie viele <b>Vorräte</b> jeder Weg kostet. Oben steht, was ihr habt.' }
+  ],
+  nacht: [
+    { sel: '#choices', t: 'Die Nacht', x: 'Jede Etappe endet mit dieser Wahl. <b>Weit</b>: Alle schlafen warm, aber Kari verliert Max-LP bis zur nächsten Rast. <b>Eng</b>: Kari schont sich, aber am Rand werden Menschen krank, und manche sterben.' }
+  ],
+  tageslicht: [
+    { sel: '.daylight', t: 'Tageslicht', x: 'Pro Tag schaffst du <b>zwei Orte</b>. Willst du mehr sehen, bleibst du einen Tag länger – das kostet 1 Tag Vorräte. Gespräche an einem Ort sind frei.' }
+  ],
+  rast: [
+    { sel: '#ov-rest .panel', t: 'Rast', x: 'Wähle eins: <b>Heilen</b>, eine Karte <b>entfernen</b> (macht dein Deck stärker) oder – mit Odd – eine Karte <b>verbessern</b>.' }
+  ],
+  belohnung: [
+    { sel: '.reward-row', t: 'Eine neue Karte', x: 'Nach einem Sieg wählst du eine Karte oder überspringst. Weniger, aber gute Karten sind oft stärker. <b>Blauer Rand</b> = ungewöhnlich, <b>Gold</b> = selten.' }
+  ],
+  handel: [
+    { sel: '#ov-shop .panel', t: 'Händler', x: 'Bezahlt wird mit <b>Vorräten</b>. Kaufe Karten, gib schwache Karten ab oder kauf Salbe zum Heilen.' }
+  ]
+};
+
+// ---------- Text in Seiten ----------
+// Lange Szenentexte werden in Seiten geteilt: wenig Text auf einmal, „Weiter ›“ blättert.
+function paginateScene(sc, renderChoices) {
+  const t = document.getElementById('scenetext'), box = document.getElementById('choices');
+  if (!t || !box) return renderChoices();
+  const blocks = [...t.children].filter(b => !b.matches('.daylight'));   // Tageslicht steht als Marke oben rechts, nie als eigene Seite
+  const s = stage(), town = !!sc.pins;
+  const maxH = s.clientHeight * (town ? 0.22 : 0.4);
+  const pages = []; let cur = [], h = 0;
+  blocks.forEach(b => {
+    const bh = b.getBoundingClientRect().height + 8;
+    // Gespräch: jeder Satz ein eigener Bildschirm (Entwickler, 21.12.2026)
+    // Takt (Entwickler + Art-Director, 22.12.2026): eine kurze Regiezeile (bis 12 Wörter) bleibt mit der folgenden Rede auf einer Seite
+    const kurzeRegie = cur.length === 1 && cur[0].matches('.regie') && cur[0].textContent.trim().split(/\s+/).length <= 12 && b.matches('.quote');
+    if (cur.length && !kurzeRegie && (s.classList.contains('gespraech') || s.classList.contains('schluessel') || h + bh > maxH)) { pages.push(cur); cur = []; h = 0; }
+    cur.push(b); h += bh;
+  });
+  if (cur.length) pages.push(cur);
+  if (pages.length <= 1) { merkeNamen(); return renderChoices(); }
+  let p = 0;
+  let show = () => {
+    blocks.forEach(b => { b.style.display = 'none'; });
+    pages[p].forEach(b => { b.style.display = ''; });
+    t.scrollTop = 0;
+    box.innerHTML = '';
+    if (p < pages.length - 1) {
+      // Fußzeile: nur Weiter rechts, kein Zurückblättern (Entwickler, 22.12.2026)
+      const fuss = document.createElement('div'); fuss.className = 'zone z-fuss'; box.appendChild(fuss);
+      const lu = document.createElement('span'); lu.className = 'z-luecke'; fuss.appendChild(lu);
+      const nx = document.createElement('button'); nx.className = 'btn red choice pagebtn weiter'; nx.innerHTML = `Weiter › <span class="meta">Seite ${p + 1} von ${pages.length}</span>`;
+      nx.onclick = () => { p++; sfx('page'); show(); }; fuss.appendChild(nx);
+      // UX-13: Ein Tipp auf den Text blättert weiter (Begriffe und Knöpfe im Text ausgenommen)
+      t.onclick = e => { if (e.target.closest('button, a, [onclick], .term, .kw, details')) return; if (p < pages.length - 1) { p++; sfx('page'); show(); } };
+    } else {
+      renderChoices();
+    }
+  };
+  const show0 = show; show = () => { show0(); if (typeof markiereSprecher === 'function') markiereSprecher(); merkeNamen(); if (town && typeof fitTown === 'function') fitTown(); };   // Textfeld ändert die Höhe: Ortsbild neu einpassen
+  show();
+}
