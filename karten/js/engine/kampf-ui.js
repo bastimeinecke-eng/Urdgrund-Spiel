@@ -369,7 +369,7 @@ function renderCombat() {
         ${C.heat || C.klasse === 'ylva' || kann('hitze') && C.hand.some(c => cardDef(c).faction === 'funke') ? `<span class="tag st heat" title="Hitze ${C.heat}" aria-label="Hitze ${C.heat}" onclick="explain('hitze')">${ico('heat')}${pips(C.heat, 6)}</span>` : ''}
         ${!einfach() && ((G.companions.includes('bror') && C.klasse !== 'bror') || C.stone) ? `<span class="tag st stn" title="Starre ${C.stone} von ${C.petrifyAt || PETRIFY_AT}" aria-label="Starre ${C.stone} von ${C.petrifyAt || PETRIFY_AT}" onclick="explain('stein')">${ico('stein')}${pips(C.stone, C.petrifyAt || PETRIFY_AT)}</span>` : ''}
         ${klassenTags()}${C.petrified ? chip('pet', 'pet', '', "explain('stein')", 'Versteinert') : ''}${C.petrifyNext ? chip('pet soon', 'pet', '!', "explain('stein')", 'Im nächsten Zug versteinert') : ''}
-        ${C.wund && kann('trotz') && einfach() ? chip('vul', 'vul', '', "explain('getroffen')", 'Getroffen').replace('</span>', '<em>Getroffen</em></span>') : ''}
+        ${einfach() && C.wunden && kann('trotz') ? chip('vul', 'vul', C.wunden, "explain('wunde')", 'Wunden ' + C.wunden) : ''}
         ${C.oath ? chip('heat', 'oath', '+' + C.oath, "toast('Deine Angriffe in diesem Zug: +" + C.oath + " Schaden')", 'Angriffe +' + C.oath) : ''}
         ${C.mut ? chip('mut', 'mut', C.mut, "explain('mut')", 'Stärke ' + C.mut) : ''}${C.ruhe ? chip('blk', 'ruhe', C.ruhe, "explain('ruhe')", 'Abwehr ' + C.ruhe) : ''}
         ${C.weak ? chip('weak', 'weak', C.weak, "explain('schwaeche')", 'Schwäche ' + C.weak) : ''}${C.vuln ? chip('vul', 'vul', C.vuln, "explain('verwundbar')", 'Verwundbar ' + C.vuln) : ''}

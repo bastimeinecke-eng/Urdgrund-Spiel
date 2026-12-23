@@ -398,7 +398,7 @@ function showTitle() {
         </div>
         <p class="note">Winterlauf: jedes Mal ein neuer Weg durch denselben Winter, ohne deine Geschichte zu berühren.</p>
       </details>
-      <div class="title-ver">Version 1.12 · Akt I und II, Auftakt von Akt III</div>
+      <div class="title-ver">Kartentest 2 · Akt I und II, Auftakt von Akt III</div>
     </div>`;
   startFx();
 }
@@ -464,7 +464,7 @@ function afterCombat() {
     const rew = cfg.rewards || 'normal';
     if (rew === 'none') return cfg.onWin();
     // Weniger Auswahl (S-38): Karten nur nach jedem zweiten normalen Kampf, sonst eine kurze Pause. Elites, Bosse und Kämpfe mit Relikt geben immer eine.
-    if (einfach() && !['elite', 'boss'].includes(rew) && !cfg.relikt && (G.siege = (G.siege || 0) + 1) % 2 === 0) return beuteOhneKarte(() => cfg.onWin());
+    if (einfach() && !kann('hitze') && !['elite', 'boss'].includes(rew) && !cfg.relikt && (G.siege = (G.siege || 0) + 1) % 2 === 0) return beuteOhneKarte(() => cfg.onWin());
     return openReward(['elite', 'boss'].includes(rew) ? rew : false, () => cfg.onWin());
   }
   // Niederlage

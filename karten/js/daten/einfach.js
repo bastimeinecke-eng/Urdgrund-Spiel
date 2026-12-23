@@ -26,12 +26,12 @@ function seltenePool() { return ['', 'trotz', 'hitze'].map(k => { const L = k39(
 const LERNWEG = {
   1: { k: 'wechsel', wer: 'astrid', titel: 'Stoß und Schild · Karis Art zu kämpfen', kurz: 'Stoß und Schild', name: 'Diese beiden Karten', karten: ['k_stoss', 'k_gabel'],
     text: ['Wechsle zwischen Angriff und Block. <b>Die Karte nach dem Wechsel bekommt +2.</b>', 'Erst Schild, dann Stoß: 2 Schaden mehr. Erst Stoß, dann Schild: 2 Block mehr. Karten, die gerade mehr bekommen, leuchten.'] },
-  3: { k: 'hitze', wer: 'halfdan', titel: 'Glut · Der Keim in dir', kurz: 'Glut', name: 'Glut-Karten', karten: ['glutstoss', 'waermeblase'],
-    text: ['Funke-Karten machen dich heiß. Ab <b>Hitze 3</b> glühst du: Alle deine Angriffe machen 1 Schaden mehr, manche noch viel mehr.', 'Endet dein Zug bei <b>5 oder mehr</b>, verbrennst du dich. Die Wärmeblase kühlt dich ab.'] },
+  3: { k: 'hitze', wer: 'halfdan', titel: 'Glut · Der Keim in dir', kurz: 'Glut', name: 'Glut-Karten', karten: ['k_kern', 'glutstoss', 'kohlenatem'],
+    text: ['Funke-Karten machen dich heiß. Ab <b>Hitze 3</b> glühst du, dann werden sie stärker. Mit dem <b>Glutkern</b> gilt das für alle deine Angriffe.', 'Endet dein Zug bei <b>5 oder mehr</b>, verbrennst du dich. Gib die Hitze vorher aus oder kühl dich ab.'] },
   2: { k: 'stein', wer: 'bror', titel: 'Bror kämpft mit dir', kurz: 'Bror', name: 'Brors Karten', karten: ['b_fels', 'b_grab'],
     text: ['Bror ist dein Partner und leiht dir seine Karten.', 'Normaler Block ist im nächsten Zug weg. <b>Fester Block</b> bleibt liegen, bis ihn jemand wegschlägt. Mehr als <b>12</b> kannst du nicht tragen.'] },
   4: { k: 'trotz', wer: 'astrid', titel: 'Trotz · Aufstehen, noch mal', kurz: 'Trotz', name: 'Trotz-Karten', karten: ['k_dick', 'k_aua', 'k_weh'],
-    text: ['Verlierst du im Gegnerzug LP oder deinen ganzen Block, bist du <b>getroffen</b>. Dann werden Trotz-Karten stärker.', '<b>Stärke</b> hält den ganzen Kampf: Jeder Angriff macht so viel mehr Schaden.'],
+    text: ['Jedes Mal, wenn du LP verlierst, ist das eine <b>Wunde</b>. Der <b>Dickkopf</b> macht aus jeder Wunde Stärke.', '<b>Stärke</b> hält den ganzen Kampf: Jeder Angriff macht so viel mehr Schaden.'],
     frei: '<b>Astrid:</b> „Glut oder Trotz. Such dir eins aus.“' }
 };
 const BUILDS39 = ['trotz', 'hitze'];   // Karis Builds. Stein kommt von Bror und ist kein eigener Build
@@ -49,9 +49,15 @@ function lernen(i) {
 function lernFertig(nehmen) {
   const i = G.lernOffen, L = LERNWEG[i]; delete G.lernOffen; G.kann[L.k] = true; if (BUILDS39.includes(L.k)) G.kann.saga = true;
   if (!nehmen) return;
-  if (BUILDS39.includes(L.k)) {   // Neuer Build: Die beiden Lernkarten des alten fahren auf dem Schlitten mit
-    const alt = Object.values(LERNWEG).find(x => x.k === G.fokus && x.k !== L.k);
-    if (alt) alt.karten.forEach(id => { const k = G.deck.findIndex(c => c.id === id && !c.up); if (k >= 0) { (G.schlitten = G.schlitten || []).push(G.deck.splice(k, 1)[0]); G.deck.push({ id: CARDS[id].type === 'Block' ? 'schildwall' : 'speerhieb', up: false }); } });
+  if (BUILDS39.includes(L.k)) {   // Neuer Build: Jede Karte des alten fährt auf dem Schlitten mit, dafür kommt eine des neuen. So trägt der Build sofort
+    if (G.fokus && G.fokus !== L.k) {
+      const alt = G.deck.filter(c => KARI39[c.id] && KARI39[c.id].g === G.fokus && c.id !== 'urdfunke');
+      alt.forEach(c => { (G.schlitten = G.schlitten || []).push(G.deck.splice(G.deck.indexOf(c), 1)[0]); });
+      const da = id => L.karten.includes(id) || G.deck.some(c => c.id === id), neu = shuffleArr(k39(L.k).filter(id => !da(id))).slice(0, Math.max(0, alt.length - L.karten.length));
+      G.fokus = L.k; L.karten.concat(neu).forEach(id => { gainCard(id, false, { still: true, wahl: true }); }); while (deckAnzahl() < Math.min(deckPlatz(), 12)) G.deck.push({ id: 'speerhieb', up: false }); G.uebung = L.k;
+      if (neu.length && typeof toast === 'function') toast(`Dein Deck trägt jetzt ${L.karten.length + neu.length} ${L.kurz}-Karten. Die alten liegen auf dem Schlitten.`);
+      return;
+    }
     G.fokus = L.k;
   }
   ersetze(L.karten); G.uebung = L.k;
@@ -75,11 +81,12 @@ const VORFUEHRUNG = {
     { hand: ['waermeblase'], sagt: () => `<b>${C.demoZahl} Schaden.</b> Aber jetzt sind es fünf Flammen. Endet dein Zug so, verbrennst du dich. Kühl dich ab.`, tu: () => { playCard(0, 0); } },
     { hand: [], sagt: () => `Wieder ${C.heat}. Heiß genug, um stark zu sein, und kühl genug, um zu leben.`, knopf: 'Verstanden' }],
   trotz: [
-    { hand: ['k_weh'], sagt: () => 'Schlag zu. Noch hat dir keiner etwas getan.', tu: () => { C.wund = false; C.zuletzt = ''; const v = C.enemies[0].hp; playCard(0, 0); C.demoZahl = v - C.enemies[0].hp; } },
-    { hand: [], sagt: () => `${C.demoZahl} Schaden. Jetzt lass ihn einmal durch.`, knopf: 'Einstecken', tu: () => { G.hp = Math.max(1, G.hp - 3); C.wund = true; C.zuletzt = ''; C.turn++; KAMPF_HOOKS.fx({ type: 'selfdmg', v: 3 }); } },
-    { hand: ['k_weh'], sagt: () => 'Tut weh. Gut. Du bist jetzt <b>getroffen</b>. Derselbe Schlag noch einmal.', tu: () => { const v = C.enemies[0].hp; playCard(0, 0); C.demoZahl = v - C.enemies[0].hp; } },
-    { hand: ['k_aua'], sagt: () => `<b>${C.demoZahl} Schaden.</b> Und diese hier macht dich für den ganzen Kampf stärker.`, tu: () => playCard(0, 0) },
-    { hand: ['speerhieb'], sagt: () => `Stärke ${C.mut}. Von jetzt an trifft alles härter. Du musst dich nicht hauen lassen. Aber wenn, dann soll es sich lohnen.`, knopf: 'Verstanden' }]
+    { hand: ['k_dick'], sagt: () => 'Zuerst der Dickkopf. Er bleibt den ganzen Kampf.', tu: () => { C.wunden = 0; C.zuletzt = ''; playCard(0, 0); } },
+    { hand: [], sagt: () => 'Jetzt lass ihn einmal durch.', knopf: 'Einstecken', tu: () => { G.hp = Math.max(1, G.hp - 3); wunde(); C.zuletzt = ''; C.turn++; KAMPF_HOOKS.fx({ type: 'selfdmg', v: 3 }); } },
+    { hand: ['speerhieb'], sagt: () => `Tut weh. Gut. Eine Wunde, <b>Stärke ${C.mut}</b>. Sieh auf deinen Speerhieb.`, tu: () => { C.zuletzt = ''; playCard(0, 0); } },
+    { hand: ['k_zaehne'], sagt: () => 'Manche Karten kosten dich selbst einen Tropfen. Auch das zählt.', tu: () => { C.zuletzt = ''; playCard(0, 0); } },
+    { hand: ['k_dreimal'], sagt: () => `${C.block} Block und schon <b>Stärke ${C.mut}</b>. Und jetzt stell dir das dreimal hintereinander vor.`, tu: () => { C.zuletzt = ''; const v = C.enemies[0].hp; playCard(0, 0); C.demoZahl = v - C.enemies[0].hp; } },
+    { hand: [], sagt: () => `<b>${C.demoZahl} Schaden</b> mit einer Karte, auf der eine 1 steht. Erst einstecken, dann austeilen.`, knopf: 'Verstanden' }]
 };
 const LEHRER = { astrid: 'Astrid', bror: 'Bror', halfdan: 'Jon' };
 function vorfuehren(k, wer, fertig) {
@@ -102,7 +109,7 @@ function lernZeigen() {
   const danach = () => saveGame();
   const alt = G.fokus && BUILDS39.includes(L.k) ? Object.values(LERNWEG).find(x => x.k === G.fokus) : null, wer = L.wer;
   const nimm = () => { closeOverlay('ov-lern'); lernFertig(true); danach(); };
-  const knoepfe = alt ? [{ text: `${alt.kurz} stärken: eine Karte schleifen`, cls: 'weg', action: () => { closeOverlay('ov-lern'); lernFertig(false); schleifstein(danach); } }, { text: `${L.kurz} beginnen: ${L.karten.length === 3 ? 'drei' : 'zwei'} neue Karten`, cls: 'weg', action: nimm }]
+  const knoepfe = alt ? [{ text: `${alt.kurz} stärken: eine Karte schleifen`, cls: 'weg', action: () => { closeOverlay('ov-lern'); lernFertig(false); schleifstein(danach); } }, { text: `${L.kurz} beginnen: ${alt.kurz}-Karten tauschen`, cls: 'weg', action: nimm }]
     : [{ text: 'Verstanden', red: true, action: nimm }];
   // Üben ist ein Angebot, kein Zwang (Entwickler, 23.12.2026). Danach steht dasselbe Fenster wieder da.
   if (VORFUEHRUNG[L.k]) knoepfe.unshift({ text: `${G.flags['demo_' + L.k] ? 'Noch einmal mit' : 'Mit'} ${LEHRER[L.wer]} üben`, cls: 'ueben', action: () => { closeOverlay('ov-lern'); vorfuehren(L.k, L.wer, () => { G.flags['demo_' + L.k] = true; saveGame(); renderScene(); }); } });
@@ -126,9 +133,9 @@ function uebungZeile() {
   if (C.funkeNeu && C.hand.some(c => c.id === 'urdfunke' && c.frei)) return ['Torvald', '„Auf den, der sich versteckt!“ Der Funke kostet in diesem Zug nichts und geht durch jeden Block.'];
   const hat = id => C.hand.some(c => c.id === id);
   if (C.uebung === 'wechsel' && C.turn <= 3) return !C.zuletzt ? ['Astrid', '„Erst der Schild, dann der Stoß. Die zweite Karte bekommt +2.“'] : C.zuletzt === 'B' ? ['Astrid', '„Jetzt stoßen! Der Angriff macht 2 mehr.“'] : ['Astrid', '„Jetzt den Schild hoch! Er hält 2 mehr.“'];
-  if (C.uebung === 'trotz' && C.turn <= 4) return C.wund ? ['Getroffen', 'Jetzt sind deine Trotz-Karten am stärksten.'] : ['Trotz', 'Nimm ruhig einen kleinen Treffer. Im nächsten Zug zahlst du ihn heim.'];
+  if (C.uebung === 'trotz' && C.turn <= 4) return !power('k_dick') ? ['Trotz', 'Spiel zuerst den Dickkopf, sobald er auf der Hand liegt.'] : C.wunden ? ['Wunden', `Stärke ${C.mut}. Jetzt lohnen sich viele kleine Schläge.`] : ['Dickkopf', 'Nimm ruhig einen kleinen Treffer. Er macht dich stärker.'];
   if (C.uebung === 'stein' && C.turn <= 3) return C.stoneBlock ? ['Fester Block', `${C.stoneBlock} liegen und verfallen nicht. Bau in ruhigen Zügen weiter.`] : ['Bror', 'Spiel den Grabstein. Sein Block bleibt auch im nächsten Zug liegen.'];
-  if (C.uebung === 'hitze' && C.turn <= 4) return C.heat >= 5 ? ['Zu heiß', 'Kühl dich ab, sonst verbrennst du dich am Zugende.'] : C.heat >= 3 ? ['Du glühst', 'Jetzt trifft Glutstoß mehr als doppelt so hart.'] : ['Hitze', 'Spiel Funke-Karten, bis drei Flammen brennen.'];
+  if (C.uebung === 'hitze' && C.turn <= 4) return C.heat >= 5 ? ['Zu heiß', 'Kühl dich ab, sonst verbrennst du dich am Zugende.'] : C.heat >= 3 ? ['Du glühst', 'Jetzt trifft Glutstoß doppelt so hart.'] : ['Hitze', 'Spiel Funke-Karten, bis drei Flammen brennen.'];
   return null;
 }
 
@@ -216,8 +223,8 @@ const EG_MUSTER = {
 const EG_LP = { torvald: 13, pluenderer: 17, fackel: 13 };
 // Aufschlag für Elites und Bosse, gemessen mit tests/akt1_balance.js
 // Mit jeder Station werden normale Gegner etwas härter, weil das Deck besser wird
-const KLEIN_WEG = { hp: [1, 1.1, 1.2, 1.35, 1.45], dmg: [1, 1.2, 1.4, 1.5, 1.4] };   // S-39: angehoben, weil Karis neue Karten stärker sind
-const KLEIN_PRUEFUNG = { elite: { hp: 1.45, dmg: 1.5 }, boss1: { hp: 1.9, dmg: 1.65 }, elite2: { hp: 1, dmg: .8 }, boss2: { hp: .95, dmg: .8 } };
+const KLEIN_WEG = { hp: [1, 1.1, 1.2, 1.35, 1.45], dmg: [1, 1.2, 1.35, 1.35, 1.35] };   // S-39: angehoben, weil Karis neue Karten stärker sind
+const KLEIN_PRUEFUNG = { elite: { hp: 1.4, dmg: 1.4 }, boss1: { hp: 1.9, dmg: 1.6 }, elite2: { hp: 1, dmg: .8 }, boss2: { hp: .95, dmg: .8 } };
 const EG_FERTIG = {};
 function kleinerGegner(key) {
   const akt1 = (G.station || 0) < 5 && !G.flags.akt2, k = key + (akt1 ? '1' : '2') + (kann('hitze') ? 'h' : '');
@@ -281,9 +288,9 @@ const EW = {
   Einmalig: 'Einmalig: Nach dem Spielen ist die Karte für diesen Kampf weg.',
   Werfen: 'Werfen: Der Speer bleibt im Gegner stecken. Deine Angriffe auf ihn machen +2 Schaden.',
   Herausreißen: 'Herausreißen: Zieht den Speer heraus. +2 Schaden je Zug, den er steckte, und 3 Block.',
-  Hitze: 'Hitze: Ab 3 glühst du, alle Angriffe machen +1. Endet dein Zug bei 5 oder mehr, verbrennst du dich: −2 LP.',
-  Glühend: 'Glühend: Ab Hitze 3 machen alle deine Angriffe 1 Schaden mehr, und dieser Teil der Karte wirkt.',
-  getroffen: 'Getroffen: Du hast im letzten Gegnerzug LP verloren, oder dein Block wurde ganz zerschlagen.',
+  Hitze: 'Hitze: Ab 3 glühst du. Endet dein Zug bei 5 oder mehr, verbrennst du dich: −2 LP.',
+  Glühend: 'Glühend: Ab Hitze 3 wirkt dieser Teil der Karte.',
+  Wunde: 'Wunde: Jedes Mal, wenn du im Kampf LP verlierst, durch Gegner oder eigene Karten.',
   Behalten: 'Behalten: Die Karte bleibt am Zugende auf der Hand.',
   Stärke: 'Stärke: Jeder Angriff macht so viel mehr Schaden, den ganzen Kampf lang.',
   Saga: 'Saga: Einmal spielen, wirkt bis zum Ende des Kampfes.',
@@ -293,7 +300,7 @@ const EW = {
 };
 const EE = {
   brising: 'Brising glüht mit: Glühst du, hat dieser Gegner keinen Block und nimmt +1 Schaden, schlägt aber mit +1 zu.', schwaeche: EW.Schwäche, verwundbar: EW.Verwundbar,
-  speer: 'Der Speer steckt: Deine Angriffe auf diesen Gegner machen +2 Schaden. Herausreißen: +2 je Zug, den er steckte, und 3 Block.', hitze: EW.Hitze, steinblock: EW['Fester Block'], getroffen: EW.getroffen, mut: EW.Stärke
+  speer: 'Der Speer steckt: Deine Angriffe auf diesen Gegner machen +2 Schaden. Herausreißen: +2 je Zug, den er steckte, und 3 Block.', hitze: EW.Hitze, steinblock: EW['Fester Block'], wunde: EW.Wunde, mut: EW.Stärke
 };
 const begriff = k => einfach() && EW[k] || KEYWORDS[k];
 const erklaerung = k => einfach() && EE[k] || EXPLAIN[k];

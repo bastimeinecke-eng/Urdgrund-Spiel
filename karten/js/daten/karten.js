@@ -276,7 +276,7 @@ const FACTION_LABEL = { vanen: 'Vanen', funke: 'Urd-Funke', jotunn: 'Jotunn', no
 
 // Schlüsselwörter mit Erklärung (Tooltip auf der Karte)
 const KEYWORDS = {
-  getroffen: 'Getroffen: Du hast im letzten Gegnerzug LP verloren, oder dein Block wurde ganz zerschlagen.',
+  Wunde: 'Wunde: Jedes Mal, wenn du im Kampf LP verlierst, durch Gegner oder eigene Karten.',
   Ballast: 'Ballast: Schlechte Karten wie Hunger oder Zweifel, die dein Deck verstopfen.',
   Einmalig: 'Einmalig: Nach dem Ausspielen ist die Karte für den Rest des Kampfes weg.',
   Verfällt: 'Verfällt: Ist die Karte am Zugende noch auf der Hand, ist sie für den Rest des Kampfes weg.',

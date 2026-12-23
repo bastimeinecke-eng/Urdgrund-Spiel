@@ -1,15 +1,16 @@
 // S-39: Regeln zu Karis neuen Karten. Nur in der Geschichte (einfach()), ohne Bildschirm, liegt als Schicht über kampf-logik.js.
 // Stoß und Schild: Angriff direkt nach Block oder Block direkt nach Angriff bekommt +2 (bei mehreren Treffern einmal).
-// Getroffen (Trotz): Im letzten Gegnerzug LP verloren, oder der Block wurde ganz zerschlagen.
-// Glühend (Glut): ab Hitze 3 machen alle Angriffe +1. Gemischt wird höchstens einmal pro Zug, damit nichts endlos läuft.
+// Glühend (Glut): ab Hitze 3 wirken Glut-Karten stärker, mit dem Glutkern alle Angriffe. Gemischt wird höchstens einmal pro Zug, damit nichts endlos läuft.
 const WECHSEL = 2;
 const wechselBereit = c => !!(C && !C.over && einfach() && kann('wechsel') && C.zuletzt && ((c.type === 'Angriff' && C.zuletzt === 'B') || (c.type === 'Block' && C.zuletzt === 'A')));
+// Trotz: Jeder Verlust von LP im Kampf ist eine Wunde, durch Gegner oder eigene Karten. Dickkopf macht daraus Stärke, Alte Narben Block.
+function wunde() { C.wunden = (C.wunden || 0) + 1; const d = C.powers.k_dick || 0, n = C.powers.k_narben || 0; if (d) { C.mut += d; KAMPF_HOOKS.fx({ type: 'pstatus', k: 'mut', v: d }); } if (n) C.block += n; }
 (() => {
   const P = k => (C && C.powers[k]) || 0;
   const gb = gainBlock;
   // ---------- Schaden und Vorschau ----------
   const dc = dmgCalc; dmgCalc = function (b, t, a) {
-    if (einfach() && a && kann('hitze') && (C.vorHitze === undefined ? C.heat : C.vorHitze) >= hotAt()) b += 1 + P('k_kern');
+    if (einfach() && a && kann('hitze') && (C.vorHitze === undefined ? C.heat : C.vorHitze) >= hotAt()) b += P('k_kern');
     return dc(b, t, a);
   };
   const vs = vorschauSchaden; vorschauSchaden = function (c, t) {
@@ -38,8 +39,8 @@ const wechselBereit = c => !!(C && !C.over && einfach() && kann('wechsel') && C.
   // ---------- Zugbeginn, Zugende, Treffer ----------
   const st = startTurn; startTurn = function (f) {
     if (!einfach()) return st(f);
-    if (f) { C.wund = false; C.lpweg = false; } else { C.wund = !!C.traf; if (C.wund && P('k_dick')) { C.mut += P('k_dick'); clog(`Dickkopf: Stärke +${P('k_dick')}.`); } C.mut += P('k_schule'); }
-    C.traf = false; C.zuletzt = ''; C.angr = 0; C.gemischt = false; C.ruhig = false; C.heute = false; C.waage = false;
+    if (f) { C.wunden = 0; C.lpweg = false; } else { C.mut += P('k_schule'); }
+    C.zuletzt = ''; C.angr = 0; C.gemischt = false; C.ruhig = false; C.heute = false; C.waage = false;
     const r = st(f); if (C.over) return r;
     if (!f) { if (C.tuer) { if (!C.lpweg) drawCards(2); C.tuer = false; } if (P('k_hieb')) C.firstAtkBonus = Math.max(C.firstAtkBonus || 0, P('k_hieb')); KAMPF_HOOKS.changed(); }
     return r;
@@ -47,10 +48,9 @@ const wechselBereit = c => !!(C && !C.over && einfach() && kann('wechsel') && C.
   const et = endTurn; endTurn = function () { if (einfach() && C && !C.over && !C.pending) { C.lpweg = false; C.esche = C.hand.some(x => x.id === 'eschenwall') ? 1 : 0; } return et(); };
   const dp = damagePlayer; damagePlayer = function (d, s, p, v) {
     if (!einfach()) return dp(d, s, p, v);
-    const h = G.hp, bl = C.block + C.stoneBlock; dp(d, s, p, v); const weg = h - G.hp;
-    if (weg > 0) { C.lpweg = true; C.traf = true; } if (d > 0 && bl > 0 && C.block + C.stoneBlock <= 0) C.traf = true;
+    const h = G.hp; dp(d, s, p, v); const weg = h - G.hp;
+    if (weg > 0) { C.lpweg = true; wunde(); }
     if (C.heute && G.hp < 1) { G.hp = 1; clog('Nicht heute.'); }
-    if (d > 0 && v && P('k_narben')) gb(P('k_narben'));
   };
   // Der vorausschauende Bot der Tests weiß, was Hitze wert ist
   if (typeof kbWert === 'function') { const kw = kbWert; kbWert = function () { let v = kw(); if (einfach() && C && !C.over && G.hp > 0) v += Math.min(4, C.heat) * 3 + (C.heat >= hotAt() ? 6 : 0); return v; }; }

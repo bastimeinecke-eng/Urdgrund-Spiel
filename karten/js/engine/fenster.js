@@ -38,8 +38,10 @@ function rollRewards(kind) {
   const picks = [];
   // Schwerpunkt (G.fokus): Nach Kämpfen gehören immer zwei Karten zu deinem Build, die dritte ist frei. So wird das Deck gezielt statt bunt.
   if (einfach() && kind === 'boss') { const P = seltenePool().map(id => ({ id, up: false })); P.forEach(p => typeof metaSee === 'function' && metaSee(p.id)); return P; }
-  if (einfach() && G.fokus && kind !== 'shop') shuffleArr(k39(G.fokus).filter(id => pool.includes(id) && !(G.letzteWahl || []).includes(id))).slice(0, 2).forEach(id => picks.push({ id, up: false }));
-  const frei = einfach() && G.fokus ? pool.filter(id => KARI39[id].g !== 'trotz' && KARI39[id].g !== 'hitze' || KARI39[id].g === G.fokus) : pool;   // die dritte Karte: Standard oder von Bror
+  // Ab dem ersten Build zeigt jede Wahl je eine Karte aus Trotz, Glut und dem Rest. Den Build baust du selbst, das Spiel schiebt ihn dir nicht zu (Entwickler, 23.12.2026: Synergien müssen sich lohnen).
+  if (einfach() && kann('hitze') && kind !== 'shop') (kann('trotz') ? ['trotz', 'hitze', G.companions.includes('bror') && rnd() < .5 ? 'stein' : ''] : ['hitze', '', G.companions.includes('bror') ? 'stein' : '']).forEach(g => {
+    const L = pool.filter(id => KARI39[id].g === g && KARI39[id].m.includes('s') === false && !picks.some(p => p.id === id)), M = L.filter(id => !(G.letzteWahl || []).includes(id)), W = M.length ? M : L; if (W.length) picks.push({ id: W[Math.floor(rnd() * W.length)], up: false }); });
+  const frei = pool;
   let guard = 0;
   while (picks.length < 3 && guard++ < 200) {
     const rareCh = Math.max(0, base.rare + (kind === 'boss' ? 0 : (G.pity || 0)));
