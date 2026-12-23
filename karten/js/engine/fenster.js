@@ -38,8 +38,9 @@ function rollRewards(kind) {
   const picks = [];
   // Schwerpunkt (G.fokus): Nach Kämpfen gehören immer zwei Karten zu deinem Build, die dritte ist frei. So wird das Deck gezielt statt bunt.
   if (einfach() && kind === 'boss') { const P = seltenePool().map(id => ({ id, up: false })); P.forEach(p => typeof metaSee === 'function' && metaSee(p.id)); return P; }
+  // Die erste Wahl danach zeigt sicher beide Build-Sagas (Dickes Fell, Hammer und Amboss), sie machen aus einfachen Karten Buildkarten.
   // Ab dem ersten Build zeigt jede Wahl je eine Karte aus Trotz, Glut und dem Rest. Den Build baust du selbst, das Spiel schiebt ihn dir nicht zu (Entwickler, 23.12.2026: Synergien müssen sich lohnen).
-  if (einfach() && kann('hitze') && kind !== 'shop') (kann('trotz') ? ['trotz', 'hitze', G.companions.includes('bror') && rnd() < .5 ? 'stein' : ''] : ['hitze', '', G.companions.includes('bror') ? 'stein' : '']).forEach(g => {
+  if (einfach() && kann('hitze') && kind !== 'shop') (kann('trotz') && !G.flags.sagen39 ? (G.flags.sagen39 = true, ['k_fell', 'k_hammer'].filter(id => !G.deck.concat(G.schlitten || []).some(c => c.id === id)).forEach(id => picks.push({ id, up: false })), ['']) : kann('trotz') ? ['trotz', 'hitze', G.companions.includes('bror') && rnd() < .5 ? 'stein' : ''] : ['hitze', '', G.companions.includes('bror') ? 'stein' : '']).forEach(g => {
     const L = pool.filter(id => KARI39[id].g === g && KARI39[id].m.includes('s') === false && !picks.some(p => p.id === id)), M = L.filter(id => !(G.letzteWahl || []).includes(id)), W = M.length ? M : L; if (W.length) picks.push({ id: W[Math.floor(rnd() * W.length)], up: false }); });
   const frei = pool;
   let guard = 0;

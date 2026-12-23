@@ -7,7 +7,7 @@
 let C = null;
 const KAMPF_HOOKS = { log() {}, fx() {}, changed() {} };
 
-const HEAT_MAX = 6, OVERHEAT_AT = 5, PETRIFY_AT = 4, HAND_MAX = 10;
+const HEAT_MAX = 6, OVERHEAT_AT = 5, HITZE_PLUS = 1, PETRIFY_AT = 4, HAND_MAX = 10;
 // Duos (Kartensystem 3.0): seltener, dafür ein echter Höhepunkt. Resonanz bis RES_MAX, dann ist das Duo bereit.
 // Jeder Gefährte hat einen großen Moment pro Kampf: Nach seinem Duo bleibt seine Medaille leer (C.duoDone).
 const RES_MAX = 5;
@@ -131,7 +131,7 @@ function zeigKarte(c) { return C && !C.over && C.speer && c.block && blockMalus(
 function addHeat(h) {
   const before = C.heat;
   if (h > 0 && C.cfg && C.cfg.gedaempft) h *= 2;   // Gedämpft: am Aquädukt zählt jede Hitze doppelt
-  C.heat = Math.max(0, Math.min(HEAT_MAX, C.heat + h)); if (h > 0) brisingSchmilzt();
+  C.heat = Math.max(0, Math.min(heatMax(), C.heat + h)); if (h > 0) brisingSchmilzt();
   if (C.heat < before && power('saatfeuer')) gainBlock(klein(6) * power('saatfeuer'));
   if (C.heat < before && power('runas_tafel') && (C.tafel || 0) < 2) { C.tafel = (C.tafel || 0) + 1; drawCards(power('runas_tafel')); }
   if (C.cfg && C.cfg.gedaempft && C.heat > 3 && h > 0) {
@@ -146,7 +146,9 @@ function applyEnemyStatus(e, k, n) {
   KAMPF_HOOKS.fx({ type: 'status', i: e.i, k, v: n });
 }
 function hotAt() { return C && C.klasse === 'ylva' ? 3 : (hasRelic('surts_glut') ? 3 : 4) - (einfach() ? 1 : 0); }
-function overheatAt() { return OVERHEAT_AT + (hasRelic('runas_rechenstab') ? 1 : 0) - (G.flags && G.flags.a2_hitzegrenze ? 1 : 0); }
+// Geschichte: eine Stufe mehr Luft, verbrennen erst ab 6 (Entwickler, 24.12.2026)
+const heatMax = () => HEAT_MAX + (einfach() ? HITZE_PLUS : 0);
+function overheatAt() { return OVERHEAT_AT + (einfach() ? HITZE_PLUS : 0) + (hasRelic('runas_rechenstab') ? 1 : 0) - (G.flags && G.flags.a2_hitzegrenze ? 1 : 0); }
 // Akt II · Finale am Wurzelschrein: ein Kampf, den man nicht gewinnen kann (siehe akt2.js)
 function isSchrein() { return C && C.cfg && C.cfg.scripted === 'schrein'; }
 function isSenken() { return C && C.cfg && C.cfg.scripted === 'senken'; }
@@ -298,7 +300,7 @@ function brisingGlueht(e) { return !!(C && !(einfach() && (G.station || 0) < 5 &
 // Hitze im Augenblick des Treffers, wie in playCard (T-26): erst heizt oder kühlt die Karte, dann trifft sie.
 function hitzeBeimTreffer(c) {
   if (c.special === 'entfesseln' || c.special === 'weltenbrand') return 0;
-  const h = c.heat || 0; return Math.max(0, Math.min(HEAT_MAX, C.heat + (h > 0 && C.cfg && C.cfg.gedaempft ? 2 * h : h)));
+  const h = c.heat || 0; return Math.max(0, Math.min(heatMax(), C.heat + (h > 0 && C.cfg && C.cfg.gedaempft ? 2 * h : h)));
 }
 function mitTrefferHitze(c, fn) { C.vorHitze = hitzeBeimTreffer(c); try { return fn(); } finally { delete C.vorHitze; } }
 function brisingSchmilzt() { C.enemies.forEach(e => { if (e.block > 0 && brisingGlueht(e)) { clog(`${e.name} glüht: Sein Block (${e.block}) schmilzt.`); e.block = 0; } }); }

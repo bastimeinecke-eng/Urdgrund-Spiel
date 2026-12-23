@@ -10,7 +10,7 @@ const KARI39 = {};   // id -> { g: '' Standard | trotz | hitze | stein, m: Marke
   const TYP = { A: 'Angriff', B: 'Block', F: 'Fertigkeit', S: 'Kraft' }, BILD = { k_gabel: 'doppelstoss', k_lehre: 'schildmutter', k_wand: 'torvalds_griff', k_aufb: 'blosse_haende', k_stoss: 'astrid_schildstoss', k_reihe: 'durchbohren', k_tspeer: 'speerwurf', k_hieb: 'torvalds_wurf',
     k_ausholen: 'herausreissen', k_kern: 'glutkern', k_entf: 'entfesseln', k_welt: 'funkenregen', k_brand: 'glutatem', b_nein: 'basaltwache', b_grab: 'grabstein', b_fels: 'felswurf', b_sfaust: 'steinfaust', b_beben: 'basaltbeben', b_locker: 'kieselhagel', b_ymir: 'steinhaut', b_drauf: 'bror_schulter' };
   const KURZ = { k_wand: 'Kopf vor Wand', k_zaehne: 'Zähne zusammen', k_erst: 'Jetzt erst recht', k_weh: 'Wehgetan', k_dreimal: 'Links, rechts', k_schule: 'Zehn Jahre', k_entf: 'Entfesseln', k_brand: 'Brandherz', b_locker: 'War locker', b_drauf: 'Draufgesetzt', b_brocken: 'Ganzer Tisch', k_dann: 'Der, dann der', k_schaufel: 'Schaufel' };
-  const NAMEN = ['Astrid', 'Jon', 'Nils', 'Inga', 'Leif', 'Loki', 'Die Frau mit den Kufen'];
+  const NAMEN = ['Astrid', 'Odd', 'Jon', 'Nils', 'Inga', 'Leif', 'Loki', 'Die Frau mit den Kufen'];
   let gruppe = '';
   const zeig = (f, a) => { if (a && f.dmg === undefined) { const d = f.d !== undefined ? f.d : f.b !== undefined ? f.b : f.n; if (d !== undefined && f.dx === undefined && f.a === undefined) f.dmg = d; } if (f.dmg === undefined) { const d = f.dx !== undefined ? f.dx : f.a !== undefined ? f.a : undefined; if (d !== undefined) f.dmg = d; } return f; };
   function K(id, name, cost, typ, text, f, up, spruch, m) {
@@ -40,10 +40,8 @@ const KARI39 = {};   // id -> { g: '' Standard | trotz | hitze | stein, m: Marke
   K('bannerruf', 'Bannerruf', 1, 'F', 'Deine Angriffe in diesem Zug: +{oath} Schaden. Ziehe 1.', { oath: 2, draw: 1 }, { oath: 3 }, 'Der Stoff ist neu. Die Löcher sind alt.');
   K('k_ball', 'Schneeball', 0, 'A', '{dmg} Schaden. Will das Ziel angreifen: 1 Schwäche.', { dmg: 1, nach: (c, t) => { if (t && t.hp > 0 && intentDamage(t) > 0) applyEnemyStatus(t, 'weak', 1); } }, { dmg: 3 }, 'Mit Stein drin. Torvald hat es verboten. Torvald hat es gezeigt.');
   K('k_brot', 'Jons Suppe', 1, 'F', 'Heile {heal} LP. Ziehe 1. Einmalig.', { heal: 4, draw: 1, exhaust: true }, { heal: 7 }, 'Jon: Frag nicht, was drin ist. Iss, bevor es fragt.');
-  K('k_schaufel', 'Schneeschaufel', 1, 'A', 'Schaufle den Block des Ziels weg. Dann {dmg} Schaden.', { dmg: 4, durchBlock: true, vor: (c, t) => { if (t) t.block = 0; } }, { dmg: 6 }, 'Räumt Wege frei. Auch bewohnte.');
   K('k_dann', 'Erst der, dann der', 1, 'A', '{dmg} Schaden. Besiegst du ihn: +1 Energie, ziehe 1.', { dmg: 5, nach: (c, t) => { if (t && t.hp <= 0) { C.energy++; drawCards(1); } } }, { dmg: 7 }, 'Der Plan ist einfach. Der Junge auch.');
   K('nachsetzen', 'Nachsetzen', 1, 'A', '{dmg} Schaden. War schon ein Angriff davor: ziehe 1.', { dmg: 4, nach: () => { if (C.angr > 0) drawCards(1); } }, { dmg: 6 }, 'Wer blutet, sieht nur den Speer. Nicht das Messer.');
-  K('k_anlauf', 'Anlauf', 0, 'F', 'Dein nächster Angriff: +{n} Schaden.', { n: 4, nach: c => { C.firstAtkBonus = (C.firstAtkBonus || 0) + c.n; } }, { n: 6 }, 'Drei Schritte zurück. Keiner davon war Flucht.');
   K('k_reihe', 'Leifs Wurf', 2, 'A', '{dmg} Schaden an alle Gegner. Steht nur einer da: +4.', { dmg: 6, aoe: true, nach: (c, t) => { const l = livingEnemies(); if (l.length === 1) hitEnemy(l[0], 4, true); } }, { dmg: 9 }, 'Leif: Einer fing ihn. Die anderen auch. Schreib das auf, Nils.');
   K('k_tuer', 'Tür zu!', 2, 'B', '{block} Block. Verlierst du bis zum nächsten Zug keine LP: ziehe dann 2 mehr.', { block: 7, nach: () => { C.tuer = true; } }, { block: 10 }, 'Inga: Es zieht. Und es schießt. In der Reihenfolge ärgert es mich.');
   K('k_tspeer', 'Torvalds Speer', 2, 'A', '{a} Schaden. Direkt nach einer Block-Karte: {b}.', { a: 10, b: 15, wert: c => C.zuletzt === 'B' ? c.b : c.a }, { a: 13, b: 19 }, 'Er hatte nur den einen. Also musste er treffen.', 's');
@@ -58,12 +56,14 @@ const KARI39 = {};   // id -> { g: '' Standard | trotz | hitze | stein, m: Marke
   K('k_dreimal', 'Links, rechts, links', 1, 'A', '{dmg} Schaden, dreimal.', { dmg: 1, hits: 3 }, { dmg: 2 }, 'Er wollte noch mal rechts. War keiner mehr da.', 'x');
   K('k_narben', 'Alte Narben', 1, 'S', 'Jedes Mal, wenn du LP verlierst: {amount} Block.', { amount: 3 }, { amount: 4 }, 'Jede hat eine Geschichte. Die meisten sind kurz.');
   K('k_nochda', 'Bin noch da', 0, 'F', 'Verliere 1 LP. Ziehe {draw}.', { draw: 2, vor: () => selbst(1) }, { draw: 3 }, 'Leider, sagt der Plünderer.');
+  K('k_fell', 'Dickes Fell', 1, 'S', 'Deine Stärke zählt auch für alle Block-Karten.{s}', { mut: 0, s: '' }, { mut: 1, s: ' Stärke +1.' }, 'Es ist kein Fell. Es sind drei Mäntel und ein Vorsatz.');
   K('k_bruell', 'Brüllen', 1, 'F', 'Stärke +1. Alle Gegner {weak} Schwäche. Ziehe 1.', { mut: 1, weak: 1, weakAll: true, draw: 1 }, { weak: 2 }, 'Kein Wort. Trotzdem hat es jeder verstanden.');
   K('k_heute', 'Nicht heute', 2, 'F', 'Bis zu deinem nächsten Zug fällst du nicht unter 1 LP. Stärke +1. Einmalig.', { mut: 1, exhaust: true, nach: () => { C.heute = true; } }, { cost: 1 }, 'Der Tod war da. Er kommt später wieder.', 'sx');
   K('k_schule', 'Zehn Jahre Übung', 2, 'S', 'Sofort und zu Beginn jedes Zuges: Stärke +1.', { mut: 1 }, { cost: 1 }, 'Der Griff stimmte längst.', 's');
   gruppe = 'hitze';
   K('k_kern', 'Glutkern', 1, 'S', 'Hitze +{heat}. Glühend machen alle deine Angriffe +{amount} Schaden.', { heat: 2, amount: 3 }, { amount: 4 }, 'Er schläft nie. Er wartet nur leiser.', 'k');
   K('urdfunke', 'Urd-Funke', 2, 'A', c => `${c.dmg} Schaden, ignoriert Block.${c.heat ? ` Hitze +${c.heat}.` : ''}`, { dmg: 8, durchBlock: true, heat: 2 }, { dmg: 11 }, 'Loki hat ihn geklaut. Kari hat ihn geerbt.');
+  K('k_hammer', 'Hammer und Amboss', 1, 'S', 'Jeder Angriff: Hitze +1. Jeder Block: Hitze −1 und 3 Block mehr.', { }, { cost: 0 }, 'Odd: Heiß machen, draufhauen, abkühlen. Mehr ist Schmieden nicht.');
   K('glutstoss', 'Glutstoß', 1, 'A', '{dmg} Schaden. Glühend: +{hotDmg}. Hitze +1.', { dmg: 4, hotDmg: 4, heat: 1 }, { dmg: 5, hotDmg: 6 }, 'Der Schnee ging zuerst.');
   K('funkenmesser', 'Funkenmesser', 0, 'A', '{dmg} Schaden. Glühend: ziehe 1. Hitze +1.', { dmg: 2, heat: 1, hotDraw: 1 }, { dmg: 4 }, 'Zum Brotschneiden zu heiß. Haben wir probiert.');
   K('funkenschild', 'Funkenschild', 1, 'B', '{block} Block. Glühend: +{hotBlock} Block. Hitze +1.', { block: 4, hotBlock: 4, heat: 1 }, { block: 5, hotBlock: 6 }, 'Wer ihn anfasst, lässt schnell wieder los.');

@@ -19,7 +19,7 @@ function newGame(mode) {
   };
 }
 // Karten, die mit dem Speer-Umbau (21.12.2026) ersetzt wurden: alte Spielstände bekommen die Nachfolger
-const ALTE_KARTEN = { blutschwur: 'torvalds_wurf', saateid: 'herausreissen', blutpreis: 'bohren', eid_torvald: 'torvalds_griff', schwurhieb: 'doppelstoss', thingurteil: 'durchbohren',
+const ALTE_KARTEN = { k_schaufel: 'nachsetzen', k_anlauf: 'bannerruf', blutschwur: 'torvalds_wurf', saateid: 'herausreissen', blutpreis: 'bohren', eid_torvald: 'torvalds_griff', schwurhieb: 'doppelstoss', thingurteil: 'durchbohren',
   thingrecht: 'blosse_haende', schuldwandel: 'nachsetzen', schuldglut: 'gluehender_speer', schwurbruder: 'speerbruder', ewiger_eid: 'torvalds_schule', blutgeld: 'offene_wunde',
   totenschuld: 'letzter_stoss', steinschwur: 'steinspitze', gluehender_eid: 'glutriss' };
 // Spielstände aus Version 1.x um die Felder von 2.0 ergänzen

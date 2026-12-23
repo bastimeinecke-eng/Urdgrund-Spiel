@@ -27,7 +27,7 @@ const LERNWEG = {
   1: { k: 'wechsel', wer: 'astrid', titel: 'Stoß und Schild · Karis Art zu kämpfen', kurz: 'Stoß und Schild', name: 'Diese beiden Karten', karten: ['k_stoss', 'k_gabel'],
     text: ['Wechsle zwischen Angriff und Block. <b>Die Karte nach dem Wechsel bekommt +2.</b>', 'Erst Schild, dann Stoß: 2 Schaden mehr. Erst Stoß, dann Schild: 2 Block mehr. Karten, die gerade mehr bekommen, leuchten.'] },
   3: { k: 'hitze', wer: 'halfdan', titel: 'Glut · Der Keim in dir', kurz: 'Glut', name: 'Glut-Karten', karten: ['k_kern', 'glutstoss', 'kohlenatem'],
-    text: ['Funke-Karten machen dich heiß. Ab <b>Hitze 3</b> glühst du, dann werden sie stärker. Mit dem <b>Glutkern</b> gilt das für alle deine Angriffe.', 'Endet dein Zug bei <b>5 oder mehr</b>, verbrennst du dich. Gib die Hitze vorher aus oder kühl dich ab.'] },
+    text: ['Funke-Karten machen dich heiß. Ab <b>Hitze 3</b> glühst du, dann werden sie stärker. Mit dem <b>Glutkern</b> gilt das für alle deine Angriffe.', 'Endet dein Zug bei <b>6 oder mehr</b>, verbrennst du dich. Gib die Hitze vorher aus oder kühl dich ab.'] },
   2: { k: 'stein', wer: 'bror', titel: 'Bror kämpft mit dir', kurz: 'Bror', name: 'Brors Karten', karten: ['b_fels', 'b_grab'],
     text: ['Bror ist dein Partner und leiht dir seine Karten.', 'Normaler Block ist im nächsten Zug weg. <b>Fester Block</b> bleibt liegen, bis ihn jemand wegschlägt. Mehr als <b>12</b> kannst du nicht tragen.'] },
   4: { k: 'trotz', wer: 'astrid', titel: 'Trotz · Aufstehen, noch mal', kurz: 'Trotz', name: 'Trotz-Karten', karten: ['k_dick', 'k_aua', 'k_weh'],
@@ -77,8 +77,8 @@ const VORFUEHRUNG = {
     { hand: [], sagt: () => `Dein Schildwall ist weg. Mein Stein liegt noch da: <b>${C.stoneBlock}</b>. Er bleibt, bis ihn jemand wegschlägt.`, knopf: 'Verstanden' }],
   hitze: [
     { hand: ['glutstoss'], sagt: () => 'Ein Glutstoß. Noch bist du kalt.', tu: () => { const v = C.enemies[0].hp; playCard(0, 0); C.demoZahl = v - C.enemies[0].hp; C.heat = Math.max(C.heat, 3); } },
-    { hand: ['glutstoss'], sagt: () => `${C.demoZahl} Schaden. Jetzt brennen drei Flammen, du <b>glühst</b>. Derselbe Stoß noch einmal.`, tu: () => { const v = C.enemies[0].hp; playCard(0, 0); C.demoZahl = v - C.enemies[0].hp; C.heat = Math.max(C.heat, 5); } },
-    { hand: ['waermeblase'], sagt: () => `<b>${C.demoZahl} Schaden.</b> Aber jetzt sind es fünf Flammen. Endet dein Zug so, verbrennst du dich. Kühl dich ab.`, tu: () => { playCard(0, 0); } },
+    { hand: ['glutstoss'], sagt: () => `${C.demoZahl} Schaden. Jetzt brennen drei Flammen, du <b>glühst</b>. Derselbe Stoß noch einmal.`, tu: () => { const v = C.enemies[0].hp; playCard(0, 0); C.demoZahl = v - C.enemies[0].hp; C.heat = Math.max(C.heat, 6); } },
+    { hand: ['waermeblase'], sagt: () => `<b>${C.demoZahl} Schaden.</b> Aber jetzt sind es sechs Flammen. Endet dein Zug so, verbrennst du dich. Kühl dich ab.`, tu: () => { playCard(0, 0); } },
     { hand: [], sagt: () => `Wieder ${C.heat}. Heiß genug, um stark zu sein, und kühl genug, um zu leben.`, knopf: 'Verstanden' }],
   trotz: [
     { hand: ['k_dick'], sagt: () => 'Zuerst der Dickkopf. Er bleibt den ganzen Kampf.', tu: () => { C.wunden = 0; C.zuletzt = ''; playCard(0, 0); } },
@@ -135,7 +135,7 @@ function uebungZeile() {
   if (C.uebung === 'wechsel' && C.turn <= 3) return !C.zuletzt ? ['Astrid', '„Erst der Schild, dann der Stoß. Die zweite Karte bekommt +2.“'] : C.zuletzt === 'B' ? ['Astrid', '„Jetzt stoßen! Der Angriff macht 2 mehr.“'] : ['Astrid', '„Jetzt den Schild hoch! Er hält 2 mehr.“'];
   if (C.uebung === 'trotz' && C.turn <= 4) return !power('k_dick') ? ['Trotz', 'Spiel zuerst den Dickkopf, sobald er auf der Hand liegt.'] : C.wunden ? ['Wunden', `Stärke ${C.mut}. Jetzt lohnen sich viele kleine Schläge.`] : ['Dickkopf', 'Nimm ruhig einen kleinen Treffer. Er macht dich stärker.'];
   if (C.uebung === 'stein' && C.turn <= 3) return C.stoneBlock ? ['Fester Block', `${C.stoneBlock} liegen und verfallen nicht. Bau in ruhigen Zügen weiter.`] : ['Bror', 'Spiel den Grabstein. Sein Block bleibt auch im nächsten Zug liegen.'];
-  if (C.uebung === 'hitze' && C.turn <= 4) return C.heat >= 5 ? ['Zu heiß', 'Kühl dich ab, sonst verbrennst du dich am Zugende.'] : C.heat >= 3 ? ['Du glühst', 'Jetzt trifft Glutstoß doppelt so hart.'] : ['Hitze', 'Spiel Funke-Karten, bis drei Flammen brennen.'];
+  if (C.uebung === 'hitze' && C.turn <= 4) return C.heat >= 6 ? ['Zu heiß', 'Kühl dich ab, sonst verbrennst du dich am Zugende.'] : C.heat >= 3 ? ['Du glühst', 'Jetzt trifft Glutstoß doppelt so hart.'] : ['Hitze', 'Spiel Funke-Karten, bis drei Flammen brennen.'];
   return null;
 }
 
@@ -224,7 +224,7 @@ const EG_LP = { torvald: 13, pluenderer: 17, fackel: 13 };
 // Aufschlag für Elites und Bosse, gemessen mit tests/akt1_balance.js
 // Mit jeder Station werden normale Gegner etwas härter, weil das Deck besser wird
 const KLEIN_WEG = { hp: [1, 1.1, 1.2, 1.35, 1.45], dmg: [1, 1.2, 1.35, 1.35, 1.35] };   // S-39: angehoben, weil Karis neue Karten stärker sind
-const KLEIN_PRUEFUNG = { elite: { hp: 1.4, dmg: 1.4 }, boss1: { hp: 1.9, dmg: 1.6 }, elite2: { hp: 1, dmg: .8 }, boss2: { hp: .95, dmg: .8 } };
+const KLEIN_PRUEFUNG = { elite: { hp: 1.4, dmg: 1.4 }, boss1: { hp: 1.95, dmg: 1.68 }, elite2: { hp: 1, dmg: .8 }, boss2: { hp: .95, dmg: .8 } };
 const EG_FERTIG = {};
 function kleinerGegner(key) {
   const akt1 = (G.station || 0) < 5 && !G.flags.akt2, k = key + (akt1 ? '1' : '2') + (kann('hitze') ? 'h' : '');
@@ -288,7 +288,7 @@ const EW = {
   Einmalig: 'Einmalig: Nach dem Spielen ist die Karte für diesen Kampf weg.',
   Werfen: 'Werfen: Der Speer bleibt im Gegner stecken. Deine Angriffe auf ihn machen +2 Schaden.',
   Herausreißen: 'Herausreißen: Zieht den Speer heraus. +2 Schaden je Zug, den er steckte, und 3 Block.',
-  Hitze: 'Hitze: Ab 3 glühst du. Endet dein Zug bei 5 oder mehr, verbrennst du dich: −2 LP.',
+  Hitze: 'Hitze: Ab 3 glühst du. Endet dein Zug bei 6 oder mehr, verbrennst du dich: −2 LP.',
   Glühend: 'Glühend: Ab Hitze 3 wirkt dieser Teil der Karte.',
   Wunde: 'Wunde: Jedes Mal, wenn du im Kampf LP verlierst, durch Gegner oder eigene Karten.',
   Behalten: 'Behalten: Die Karte bleibt am Zugende auf der Hand.',

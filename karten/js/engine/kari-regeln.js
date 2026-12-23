@@ -19,7 +19,8 @@ function wunde() { C.wunden = (C.wunden || 0) + 1; const d = C.powers.k_dick || 
     try { C.firstAtkBonus = 0; const v0 = vs(c, t); if (!bonus) return v0; C.firstAtkBonus = bonus; return v0 + Math.round((vs(c, t) - v0) / n); } finally { C.firstAtkBonus = alt; }
   };
   const pb = previewBlock; previewBlock = function (c) { const r = pb(c); if (!einfach()) return r;
-    if (c.type === 'Block' && wechselBereit(c)) r.block += WECHSEL; if (KARI39[c.id]) { r.stone += zeigStein(c); r.block += zeigBlock(c); } return r; };
+    if (c.type === 'Block') r.block += (wechselBereit(c) ? WECHSEL : 0) + blockSagas(); if (KARI39[c.id]) { r.stone += zeigStein(c); r.block += zeigBlock(c); } return r; };
+  const blockSagas = () => (P('k_hammer') && C.heat > 0 ? 3 * P('k_hammer') : 0) + (P('k_fell') ? Math.max(0, C.mut) : 0);
   // ---------- Karte spielen ----------
   const cp = canPlay; canPlay = function (i) { return !(C && C.ruhig && C.hand[i] && cardDef(C.hand[i]).type === 'Angriff') && cp(i); };
   const pc = playCard; playCard = function (i, z) {
@@ -27,7 +28,10 @@ function wunde() { C.wunden = (C.wunden || 0) + 1; const d = C.powers.k_dick || 
     const c = cardDef(C.hand[i]), art = c.type === 'Angriff' ? 'A' : c.type === 'Block' ? 'B' : '';
     if (wechselBereit(c)) { if (art === 'A') C.firstAtkBonus = (C.firstAtkBonus || 0) + WECHSEL; else gb(WECHSEL);
       if (hasRelic('nornenwaage') && !C.waage) { C.waage = true; gb(1); } C.stats.wechsel = (C.stats.wechsel || 0) + 1; KAMPF_HOOKS.fx({ type: 'wechsel', art }); }
+    // Sagas, die auf jede Karte wirken: Hammer und Amboss (Glut), Dickes Fell (Trotz)
+    if (art === 'B') { const n = blockSagas(); if (P('k_hammer') && C.heat > 0) addHeat(-1); if (n) gb(n); }
     const vorher = C.angr || 0, r = pc(i, z); if (C.over) return r;
+    if (art === 'A' && P('k_hammer')) addHeat(1);
     if (art) C.zuletzt = art; if (art === 'A') C.angr = vorher + 1;
     return r;
   };

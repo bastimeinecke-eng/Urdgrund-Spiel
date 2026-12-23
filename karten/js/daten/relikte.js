@@ -32,7 +32,7 @@ const RELICS = {
     play: () => { if (C.cardsTotal % 10 === 0) drawCards(1); } },
   robbenfett: { name: 'Robbenfett', tier: 'common', text: 'Nach jedem Sieg heilst du 5 LP.', win: () => { G.hp = Math.min(maxHpEff(), G.hp + klein(5)); } },
   eschenzweig: { name: 'Eschenzweig', tier: 'common', text: 'Jeder Kampf beginnt mit Stärke 1.', start: () => { C.mut += 1; } },
-  flintstein: { name: 'Feuerstein', tier: 'common', text: 'Jeder Kampf beginnt mit Hitze 2.', start: () => { C.heat = Math.min(HEAT_MAX, C.heat + 2); } },
+  flintstein: { name: 'Feuerstein', tier: 'common', text: 'Jeder Kampf beginnt mit Hitze 2.', start: () => { C.heat = Math.min(heatMax(), C.heat + 2); } },
   treibholz: { name: 'Treibholzschild', tier: 'common', text: 'Jeder Kampf beginnt mit 8 Block.', turn: first => { if (first) C.block += klein(8); } },
   salzbeutel: { name: 'Salzbeutel', tier: 'common', text: 'Zu Kampfbeginn erhalten alle Gegner 1 Verwundbar.',
     start: () => C.enemies.forEach(e => { e.vuln += 1; }) },

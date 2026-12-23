@@ -10,7 +10,7 @@ const EG_GROSS = {
   gef_astrid: { tut: c => `Astrid stellt sich vor dich: ${c.block} Block. Spielst du sie nicht, bleibt sie auf deiner Hand.`, wann: 'Heb sie auf, bis der große Treffer kommt.' },
   gef_bror: { tut: c => `Bror schlägt für ${c.dmg} zu und gibt dir ${c.stone} festen Block, der liegen bleibt.`, wann: 'Fast immer gut. Er greift an und schützt dich zugleich.', passt: 'Steinfaust und Basalt-Beben.' },
   gef_odr: { tut: c => `Odd zieht dir ${c.draw} Karten und gibt dir ${c.energy} Energie zurück. Danach ist er für diesen Kampf fertig.`, wann: 'In dem Zug, in dem du viel auf einmal spielen willst.' },
-  gef_runa: { tut: c => `Runa gibt dir ${c.block} Block und nimmt dir die ganze Hitze.`, wann: 'Wenn du über 5 stehst und dein Zug zu Ende geht.' },
+  gef_runa: { tut: c => `Runa gibt dir ${c.block} Block und nimmt dir die ganze Hitze.`, wann: 'Wenn du bei 6 oder mehr stehst und dein Zug zu Ende geht.' },
   gef_freja: { tut: c => `Freya trifft alle Gegner für ${c.dmg}.`, wann: 'Gegen zwei oder mehr Gegner.' },
   doppelstoss: { tut: c => `Du triffst zweimal für je ${c.dmg}, zusammen ${c.dmg * 2}.`, wann: 'Alles, was deine Angriffe stärker macht, zählt hier doppelt.', passt: 'Einem steckenden Speer: Dann sind es zweimal 2 mehr.' },
   schildmutter: { tut: c => `Du bekommst ${c.block} Block auf einmal.`, wann: 'Gegen schwere Schläge. Gegen kleine Treffer reicht ein Schildwall.' },
@@ -41,7 +41,7 @@ const EG_GROSS = {
 Object.entries({
   k_gabel: ['Gleich nach einer Block-Karte: Dann stichst du dreimal zu, und der erste Stich macht 2 mehr.', 'Schildstoß und Schildwall'],
   eschenwall: ['Behalte sie in ruhigen Zügen und spiel sie, wenn der große Angriff kommt.', 'Allem, was nach einem Block stärker wird'],
-  fjordklinge: ['Auf einen Gegner, der fast besiegt ist. Der Rest geht nicht verloren.', 'Bannerruf und Anlauf'],
+  fjordklinge: ['Auf einen Gegner, der fast besiegt ist. Der Rest geht nicht verloren.', 'Bannerruf'],
   sippentreue: ['Zuerst spielen, dann entscheiden.', 'Jedem Deck'],
   k_lehre: ['Am Zugende gegen einen schweren Schlag. Der Bonus wartet auf deinen nächsten Angriff.', 'Weit ausholen und Torvalds Speer'],
   k_wand: ['Wenn der Gegner schnell fallen muss. Den einen LP bist du los.', 'Trotz'],
@@ -50,14 +50,14 @@ Object.entries({
   bannerruf: ['Vor zwei oder drei Angriffen im selben Zug.', 'Funkenmesser und Links, rechts, links'],
   k_ball: ['Immer. Sie kostet nichts, und wer angreifen will, trifft danach schwächer.', 'Allem'],
   k_brot: ['In einem ruhigen Zug, wenn dir LP fehlen.', 'Trotz'],
-  k_schaufel: ['Gegen Gegner, die sich hinter Block verstecken.', 'Allem'],
   k_dann: ['Auf den Gegner, der gleich fällt. Dann geht dein Zug weiter.', 'Fjord-Klinge'],
   nachsetzen: ['Als zweiter Angriff im Zug.', 'Funkenmesser und Schneeball'],
-  k_anlauf: ['Vor deinem härtesten Angriff.', 'Torvalds Speer und Weit ausholen'],
   k_reihe: ['Gegen zwei oder mehr Gegner, aber auch allein ein harter Wurf.', 'Bannerruf'],
   k_tuer: ['Wenn sie den ganzen Angriff abfängt. Dann ziehst du im nächsten Zug 2 mehr.', 'Schildstoß'],
   k_tspeer: ['Immer direkt nach einer Block-Karte.', 'Allen Block-Karten'],
   k_hieb: ['So früh wie möglich, sie wirkt den ganzen Kampf.', 'Links, rechts, links und Funkenmesser'],
+  k_fell: ['Früh. Danach wird jeder Schildwall mit deiner Stärke dicker.', 'Dickkopf, Brüllen und allen Block-Karten.'],
+  k_hammer: ['Früh. Danach heizen auch Speerhieb und Mistgabel, und jeder Block kühlt mit Gewinn.', 'Glutkern und allen einfachen Karten.'],
   k_dick: ['So früh wie möglich. Danach macht dich jede Wunde stärker.', 'Zähne zusammenbeißen, Bin noch da und Links, rechts, links.'],
   k_erst: ['Wenn du schon ein paar Punkte Stärke hast.', 'Dickkopf und Brüllen.'],
   k_aua: ['Mit viel Stärke wird sie zu einer Mauer.', 'Dickkopf.'],
@@ -75,7 +75,7 @@ Object.entries({
   glutstoss: ['Ab Hitze 3 einer deiner besten Angriffe.', 'Funkenmesser und Kohlenatem'],
   funkenmesser: ['Heizt auf. Glühst du schon, bringt es dir eine neue Karte.', 'Glutkern und Funke entfesseln.'],
   funkenschild: ['Wenn du heiß bleiben und trotzdem blocken willst.', 'Glutkern'],
-  waermeblase: ['Wenn du über 5 stehst: Du kühlst ab und bekommst Block dafür.', 'Kohlenatem.'],
+  waermeblase: ['Wenn du bei 6 oder mehr stehst: Du kühlst ab und bekommst Block dafür.', 'Kohlenatem.'],
   daempfen: ['Macht aus zu viel Hitze einen längeren Zug.', 'Kohlenatem und Funkenmesser.'],
   herzofen: ['Bei Hitze 4 sind das 11 Block. Kalt bringt sie wenig.', 'Kohlenatem.'],
   k_entf: ['Kurz bevor du verbrennst. So wird die Gefahr zum Angriff.', 'Kohlenatem und Funkenmesser'],
@@ -105,7 +105,7 @@ function geradeJetzt(c) {
   const pb = previewBlock(c), b = pb.block + pb.stone;
   if (b > 0) { const droht = netIncoming(), hilft = (purgeComing() ? 0 : pb.block) + pb.stone, rest = Math.max(Math.min(droht, pierceDamage()), droht - hilft);
     S.push(droht > 0 ? `Dir drohen ${droht} Schaden, danach noch ${Math.max(0, rest)}.` : pb.stone ? 'Es droht kein Schaden, aber fester Block bleibt liegen.' : 'Es droht kein Schaden, der Block wäre verschenkt.'); }
-  if (c.heat && kann('hitze')) { const n = Math.max(0, Math.min(HEAT_MAX, C.heat + c.heat)); S.push(`Hitze ${C.heat} → ${n}${n >= overheatAt() ? ', <b>du würdest dich verbrennen</b>' : n >= hotAt() ? ', du glühst' : ''}.`); }
+  if (c.heat && kann('hitze')) { const n = Math.max(0, Math.min(heatMax(), C.heat + c.heat)); S.push(`Hitze ${C.heat} → ${n}${n >= overheatAt() ? ', <b>du würdest dich verbrennen</b>' : n >= hotAt() ? ', du glühst' : ''}.`); }
   if (c.reiss && !C.speer) S.push('Der Speer steckt gerade nicht, der Bonus fehlt.');
   return S.join(' ');
 }

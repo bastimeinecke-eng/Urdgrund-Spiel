@@ -398,7 +398,7 @@ function showTitle() {
         </div>
         <p class="note">Winterlauf: jedes Mal ein neuer Weg durch denselben Winter, ohne deine Geschichte zu berühren.</p>
       </details>
-      <div class="title-ver">Kartentest 2 · Akt I und II, Auftakt von Akt III</div>
+      <div class="title-ver">Kartentest 3 · Akt I und II, Auftakt von Akt III</div>
     </div>`;
   startFx();
 }
