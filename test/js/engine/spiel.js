@@ -10,11 +10,50 @@ const RELIKT_ZEICHEN = {
   torvalds_speer: 'M4 20L17 7M14 4l6 0 0 6-3-1-2-2z', odrs_eule: 'M6 5l3 3h6l3-3v9a6 6 0 0 1-12 0zM9.5 11h.01M14.5 11h.01M12 13l-1 2h2z', schildbuckel: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6z',
   robbenfett: 'M12 3c4 5 6 8 6 11a6 6 0 0 1-12 0c0-3 2-6 6-11zM9 15a3 3 0 0 0 3 3', treibholz: 'M4 7l16-3v6L4 13zM4 15l16-3v5L4 20z', eschenzweig: 'M5 21C9 15 12 10 19 4M10 14c-4 0-5-2-5-5 3 0 5 2 5 5zM14 9c0-3 1-5 4-5M14 11c3 1 5 0 6-2',
   flintstein: 'M5 16l3-9 7-3 5 7-4 8-8 1zM8 7l5 6 7-2M13 13l-1 7', baerenzahn: 'M8 3h8c1 7-1 13-6 18-1-6-3-11-2-18zM8 7h8', wolfspelz: 'M4 4l4 5h8l4-5v9l-5 5-3 3-3-3-5-5zM9 12h.01M15 12h.01M12 16h.01',
-  nornenwaage: 'M12 3v18M7 21h10M4 7h16M4 7l-2 6h5zM20 7l-3 6h5z', kupferplatte: 'M5 5h14v14H5zM8 8h.01M16 8h.01M8 16h.01M16 16h.01M9 12h6', mimirs_auge: 'M2 12c4-7 16-7 20 0-4 7-16 7-20 0zM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6z'
+  nornenwaage: 'M12 3v18M7 21h10M4 7h16M4 7l-2 6h5zM20 7l-3 6h5z', kupferplatte: 'M5 5h14v14H5zM8 8h.01M16 8h.01M8 16h.01M16 16h.01M9 12h6', mimirs_auge: 'M2 12c4-7 16-7 20 0-4 7-16 7-20 0zM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6z',
+  brors_kiesel: 'M4 15c0-5 4-8 9-8s7 4 7 7-3 5-8 5-8-1-8-4zM9 11c1-1 3-2 5-1',
+  andvaranaut: 'M12 9a6 6 0 1 0 0 12 6 6 0 0 0 0-12zM9 9L8 5l4-2 4 2-1 4M8 5h8',
+  hundepfeife: 'M3 9h11a5 5 0 1 1-4 8l-1-3H3zM14 9V6M15 14h.01M17 5l2-2M20 7l2-1',
+  gerstenkorn: 'M12 21V8M12 8c-2-2-2-4 0-6 2 2 2 4 0 6zM12 13c-3 0-4-2-4-4 3 0 4 2 4 4zM12 13c3 0 4-2 4-4-3 0-4 2-4 4zM12 18c-3 0-4-2-4-4 3 0 4 2 4 4zM12 18c3 0 4-2 4-4-3 0-4 2-4 4z',
+  karis_echo: 'M12 10a2 2 0 1 0 0 4 2 2 0 0 0 0-4zM8 8a6 6 0 0 0 0 8M16 8a6 6 0 0 1 0 8M5 5a10 10 0 0 0 0 14M19 5a10 10 0 0 1 0 14',
+  rabenfeder: 'M4 21L15 9M8 17C5 10 11 4 20 3c0 9-5 15-12 14zM11 13l5 0M13 11l0-4',
+  salzbeutel: 'M8 3l1 4h6l1-4M9 7c-4 3-5 6-5 9 0 4 3 5 8 5s8-1 8-5c0-3-1-6-5-9M10 13h.01M14 13h.01M12 16h.01M9 17h.01M15 17h.01',
+  wollmantel: 'M9 3h6l5 6-2 12H6L4 9zM9 3l3 5 3-5M12 8v13M10.500 11h3',
+  trockenfisch: 'M3 8c4-4 9-4 13 0l5-3v6l-5-3c-4 4-9 4-13 0zM3 17c4-4 9-4 13 0l5-3v6l-5-3c-4 4-9 4-13 0zM6.500 7.500h.01M6.500 16.500h.01',
+  kesselring: 'M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16zM12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 4v4M12 16v4M4 12h4M16 12h4',
+  hrimnirs_talisman: 'M6 3c0 4 3 6 6 7 3-1 6-3 6-7M12 10l5 5-5 6-5-6zM12 13v5M10 15.500h4',
+  basaltring: 'M8 3h8l5 5v8l-5 5H8l-5-5V8zM10 8h4l2 2v4l-2 2h-4l-2-2v-4z',
+  frostsplitter: 'M12 2l4 8-4 12-4-12zM8 10h8M12 2v20M4 6l2 3M20 6l-2 3',
+  runenstab: 'M9 2h6v20H9zM9 6h3M9 10h4M9 14h3M9 18h4',
+  gungnir_splitter: 'M13 2l6 9-5 2 2 4-4 5-2-6-4-2 5-3zM13 2v9',
+  idunns_kern: 'M12 7c-6-4-9 1-8 6s5 9 8 7c3 2 7-2 8-7s-2-10-8-6zM12 7c0-2 1-4 3-5M12 11c2 2 2 4 0 6-2-2-2-4 0-6z',
+  surts_glut: 'M12 2c1 5 6 7 6 13a6 6 0 0 1-12 0c0-3 2-4 2-7 2 1 3 2 3 4 1-3 1-6 1-10zM12 20c-2-2-1-4 0-5 1 1 2 3 0 5z',
+  hammerstiel: 'M3 5l8 5h10M11 10l-2 9c6 0 10-3 12-9M6 4l3 4',
+  helvegs_obolus: 'M4 17L17 4l3 3L7 20zM8 13l3 3M11 10l3 3M14 7l3 3',
+  fimbulherz: 'M12 21C5 16 3 12 3 8.500A4.500 4.500 0 0 1 12 6a4.500 4.500 0 0 1 9 2.500C21 12 19 16 12 21zM12 9v8M8.500 11l7 4M15.500 11l-7 4',
+  verdandis_band: 'M4 9c0-3 16-3 16 0v6c0 3-16 3-16 0zM4 9c0 3 16 3 16 0M12 12v5M9 14h6',
+  lokis_fessel: 'M7 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM17 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM10 12h4M7 8V4M17 16v4',
+  ymirs_zahn: 'M6 4c2-1 4 1 6 1s4-2 6-1c3 2 2 7 0 10-1 3-1 7-3 7s-1-6-3-6-1 6-3 6-2-4-3-7C4 11 3 6 6 4z',
+  runas_rechenstab: 'M4 5h16v14H4zM4 9h16M4 14h16M8 7h.01M12 7h.01M9 11.500h.01M15 11.500h.01M8 16.500h.01M13 16.500h.01M17 16.500h.01',
+  hallvards_ring: 'M12 8a6.500 6.500 0 1 0 0 13 6.500 6.500 0 0 0 0-13zM12 11a3.500 3.500 0 1 0 0 7 3.500 3.500 0 0 0 0-7zM8 8l1-5h6l1 5',
+  thryms_hammer: 'M4 4h16v8H4zM10 12v10h4V12M4 8h3M17 8h3',
+  frejas_ruder: 'M12 2v11M9 13h6l1 5-4 4-4-4zM9 2h6',
+  einherjar_gold: 'M9 4a5 5 0 1 0 0 10A5 5 0 0 0 9 4zM15 10a5 5 0 1 0 0 10 5 5 0 0 0 0-10z',
+  nebelstein: 'M7 11l5-6 5 6-2 4H9zM3 18c2-2 4-2 6 0s4 2 6 0 4-2 6 0M5 21c2-1 3-1 5 0s4 1 6 0 2-1 3 0',
+  gydas_kanne: 'M7 7h9l2 13H5zM7 7L4 5M9 7V4h5v3M17 10c4 0 4 7 .6 7',
+  gleipnir: 'M4 7c5-6 11 0 8 5s3 11 8 5M4 17c5 6 11 0 8-5s3-11 8-5',
+  drei_wurzeln: 'M12 2v8M12 10c-1 5-6 5-8 11M12 10c0 5-1 7 0 12M12 10c1 5 6 5 8 11M8 15l-3 0M16 15l3 0',
+  gjallarhorn: 'M3 6c1 9 7 14 17 13l1-8c-6 1-10-1-12-6zM3 6l6-1M15 11l-1 8',
+  egils_koecher: 'M7 9h10l-2 13H9zM9 9V3M12 9V2M15 9V3M7.500 13h9M8 4l1-2 1 2M14 4l1-2 1 2',
+  vierter_pfosten: 'M4 21V10M9 21V10M14 21V10M19 21V4M17 6l2-3 2 3M2 14h19M17 10h4',
+  moospolster: 'M3 17c0-3 2-4 4-4 0-3 3-5 5-3 2-3 6-1 6 2 2 0 3 2 3 5zM3 17c0 3 18 3 18 0M8 16v-1M12 15v-2M16 16v-1'
 };
+// Relikt als Medaillon: überall gleich, beim Händler, in der Beute, im Deck und in der Leiste (Entwickler, 23.12.2026)
+function reliktBild(id) { return RELIKT_ZEICHEN[id] ? `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${RELIKT_ZEICHEN[id]}"/></svg>` : `<b>${RELICS[id].name.replace(/^(Der|Die|Das|Ein|Eine)\s/, '').charAt(0)}</b>`; }
+function reliktMedaillon(id) { return `<i class="medaillon">${reliktBild(id)}</i>`; }
 function reliktLeiste() {
   const L = (G.relics || []).filter(id => RELICS[id]); if (!L.length) return '';
-  return `<div class="relikte${L.length > 5 ? ' eng' : ''}">${L.map(id => `<button class="relikt" data-relikt-id="${id}" aria-label="${RELICS[id].name}" onclick="event.stopPropagation();toast(\`\${RELICS['${id}'].name}: \${reliktText('${id}')}\`)">${RELIKT_ZEICHEN[id] ? `<svg viewBox="0 0 24 24"><path d="${RELIKT_ZEICHEN[id]}"/></svg>` : `<b>${RELICS[id].name.replace(/^(Der|Die|Das|Ein|Eine)\s/, '').charAt(0)}</b>`}</button>`).join('')}</div>`;
+  return `<div class="relikte${L.length > 5 ? ' eng' : ''}">${L.map(id => `<button class="relikt" data-relikt-id="${id}" aria-label="${RELICS[id].name}" onclick="event.stopPropagation();toast(\`\${RELICS['${id}'].name}: \${reliktText('${id}')}\`)">${reliktBild(id)}</button>`).join('')}</div>`;
 }
 function reliktBlinkt(id) { const e = document.querySelector(`.relikt[data-relikt-id="${id}"]`); if (!e) return; e.classList.remove('wirkt'); void e.offsetWidth; e.classList.add('wirkt'); }
 

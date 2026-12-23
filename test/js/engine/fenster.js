@@ -66,7 +66,7 @@ function randomPotion() { const ks = Object.keys(POTIONS).filter(k => !POTIONS[k
 function rollLoot(kind) {
   const loot = [];
   const kampf = typeof FIGHT !== 'undefined' && FIGHT || {};   // Relikte verdient man nur im Kampf (Entwickler, 23.12.2026): Elites und Kämpfe mit relikt: true
-  if (kind === 'elite' || einfach() && kampf.relikt) { const r = einfach() && RELICS[kampf.reliktId] && !G.relics.includes(kampf.reliktId) ? kampf.reliktId : randomRelic(rollRelicTier()) || randomRelic(['common', 'uncommon', 'rare']); if (r && gainRelic(r)) loot.push({ t: 'Relikt', name: RELICS[r].name, text: reliktText(r), cls: 'l-relic' }); }
+  if (kind === 'elite' || einfach() && kampf.relikt) { const r = einfach() && RELICS[kampf.reliktId] && !G.relics.includes(kampf.reliktId) ? kampf.reliktId : randomRelic(rollRelicTier()) || randomRelic(['common', 'uncommon', 'rare']); if (r && gainRelic(r)) loot.push({ t: 'Relikt', name: RELICS[r].name, text: reliktText(r), cls: 'l-relic', bild: r }); }
   if (kind !== 'boss' && !einfach()) {   // Tränke gibt es nur noch im Winterlauf
     if (rnd() * 100 < (G.potionChance || 40) + (kind === 'elite' ? 20 : 0)) {
       const p = randomPotion();
@@ -94,7 +94,7 @@ function openReward(kind, done, title) {
     const opts = []; for (let k = 0; k < 40 && opts.length < 3; k++) { const r = randomRelic(['boss']); if (r && !opts.includes(r)) opts.push(r); }
     if (opts.length) {
       window._br = id => { if (typeof logbuch === 'function') logbuch('bossrelikt', { angeboten: opts, gewaehlt: id || null }); if (id) gainRelic(id); closeOverlay('ov-bossrelic'); openReward._relicDone = true; openReward(kind, done, title); openReward._relicDone = false; };
-      return overlay('ov-bossrelic', 'Boss bezwungen · Wähle ein Relikt', `<div class="relic-row">${opts.map(r => `<button class="relic-pick" onclick="window._br('${r}')"><b>${RELICS[r].name}</b><span>${reliktText(r)}</span></button>`).join('')}</div>`,
+      return overlay('ov-bossrelic', 'Boss bezwungen · Wähle ein Relikt', `<div class="relic-row">${opts.map(r => `<button class="relic-pick" onclick="window._br('${r}')">${reliktMedaillon(r)}<b>${RELICS[r].name}</b><span>${reliktText(r)}</span></button>`).join('')}</div>`,
         [{ text: 'Keines nehmen', action: () => window._br(null) }], true);
     }
   }
@@ -107,7 +107,7 @@ function openReward(kind, done, title) {
   const schleifKnopf = einfach() ? `<button class="btn skip schleif-slot" aria-label="Keine Karte, dafür eine schleifen"><b>Schleifen</b><small>Keine neue Karte. Dafür machst du eine aus deinem Deck besser.</small></button>` : `<button class="btn skip schleif-slot" aria-label="Keine Karte, Schleifstein nehmen"><b>Schleifstein</b><span class="steine">${[0, 1, 2].map(i => `<i class="${i < sN ? 'an' : i === sN ? 'neu' : ''}"></i>`).join('')}</span><small>Keine Karte nehmen. Drei Steine verbessern eine Karte.</small></button>`;
   const el = document.createElement('div'); el.className = 'reward-screen'; el.id = 'ov-reward';
   el.innerHTML = `<h2>${title || (kind === 'elite' ? 'ELITE BEZWUNGEN' : kind === 'boss' ? 'BOSS BEZWUNGEN' : 'SIEG')}</h2>
-    ${loot.length ? `<div class="loot">${loot.map(l => `<span class="loot-item ${l.cls}" title="${l.text}"><b>${l.t}:</b> ${l.name}<i>${l.text}</i></span>`).join('')}</div>` : ''}
+    ${loot.length ? `<div class="loot">${loot.map(l => `<span class="loot-item ${l.cls}${l.bild ? ' mit-bild' : ''}" title="${l.text}">${l.bild ? reliktMedaillon(l.bild) : ''}<b>${l.t}:</b> ${l.name}<i>${l.text}</i></span>`).join('')}</div>` : ''}
     <div class="sub">Wähle eine Karte für dein Deck</div>
     <div class="reward-row">${picks.map(p => { const c = CARDS[p.id], r = c.rarity; return `<button class="pick reward-card r-${r} ${c.key ? 'is-key' : ''} ${p.rune ? 'is-rune' : ''}" data-id="${p.id}" data-rune="${p.rune ? 1 : ''}"><span class="halo"></span>${cardHTML({ id: p.id, up: p.up, rune: p.rune }, 'lg')}<span class="rlabel">${p.rune ? 'RUNENFASSUNG · ' : ''}${c.key ? 'SCHLÜSSELKARTE' : RL[r] || ''}</span></button>`; }).join('')}${schleifKnopf}</div>`;
   stage().appendChild(el);
@@ -200,7 +200,7 @@ function openDeck(tab) {
   const have = new Set(G.deck.map(c => CARDS[c.id].type));
   const tabs = TYPES.filter(t => t === 'Alle' || have.has(t)).map(t => `<button class="btn small ${t === DECK_TAB ? 'red' : ''}" onclick="openDeck('${t}')">${typName(t)}</button>`).join('');
   overlay('ov-deck', `Deck (${G.deck.length})`, `<div class="deck-tabs">${tabs}</div><div class="cardgrid deckgrid">${list.map(g => { const c = g.c, bal = CARDS[c.id].type === 'Ballast'; return `<button class="pick ${bal ? 'is-ballast' : ''}" onclick="zoomCard('${c.id}',${c.up ? 1 : 0},${c.rune ? 1 : 0},'${c.mensch || ''}')">${cardHTML(c, 'md')}${g.n > 1 ? `<span class="stackn">×${g.n}</span>` : ''}${bal ? '<span class="balnote">Bei Rast verbrennen</span>' : ''}</button>`; }).join('')}</div>
-    ${G.relics.length ? `<p class="t" style="color:var(--gold);margin:.6em 0 .2em">Relikte</p><div class="relic-list">${G.relics.map(r => `<span class="relic-chip"><b>${RELICS[r].name}</b> ${reliktText(r)}</span>`).join('')}</div>` : ''}
+    ${G.relics.length ? `<p class="t" style="color:var(--gold);margin:.6em 0 .2em">Relikte</p><div class="relic-list">${G.relics.map(r => `<span class="relic-chip mit-bild">${reliktMedaillon(r)}<span><b>${RELICS[r].name}</b> ${reliktText(r)}</span></span>`).join('')}</div>` : ''}
     ${G.potions.length && !einfach() ? `<p class="t" style="color:var(--gold);margin:.6em 0 .2em">Tränke (${G.potions.length}/${POTION_SLOTS})</p><div class="relic-list">${G.potions.map(p => `<span class="relic-chip"><b>${POTIONS[p].icon} ${POTIONS[p].name}</b> ${POTIONS[p].text}</span>`).join('')}</div>` : ''}
     <details style="margin:.4em 0"><summary class="t" style="cursor:pointer;color:var(--gold)">Regeln & Begriffe</summary>${Object.values(KEYWORDS).map(t => `<p style="margin:.3em 0;font-size:.88em">${t}</p>`).join('')}
       <p style="margin:.3em 0;font-size:.88em">Ballast: Kommt durch Hunger, Kälte-Sucht, Zweifel, Loki oder schwere Entscheidungen ins Deck. Bei einer Rast oder beim Händler kannst du jede Karte abgeben.</p>

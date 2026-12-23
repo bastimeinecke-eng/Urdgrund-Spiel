@@ -1437,3 +1437,31 @@ body.nofx .person { transition: none; animation: none !important; }
 #topbar .btns .btn.red { color: #ff9c86 !important; } .lz { height: 1.55em; width: 1.55em; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; } #topbar .menubtn { font-size: 1.35em; }
 #topbar.knapp .btns .btn .lz + span { display: none; }
 #stage .btn.ausgang, #stage #peekbtn { border: 0 !important; background: rgba(12,9,7,.6) !important; box-shadow: none !important; outline: 0 !important; } #stage .btn.ausgang { border-left: 3px solid #d7a65a !important; }
+
+/* Fenster, Karte, Kampf ohne Kästen (Entwickler, 23.12.2026) */
+/* Fenster */
+.overlay{background:rgba(8,6,5,.97)!important}.overlay .panel{border:0!important;background:none!important;box-shadow:none!important;outline:0!important}.overlay .ov-head{border-bottom:1px solid rgba(215,166,90,.4)!important}
+.overlay .relic-pick,.overlay .choices .btn:not(.red),.overlay .ov-head .btn,.helptabs .btn:not(.red),.deck-tabs .btn:not(.red){border:0!important;border-left:3px solid #c98f45!important;background:rgba(236,220,186,.11)!important;box-shadow:none!important;border-radius:2px!important}
+.helptabs .btn.red,.deck-tabs .btn.red{border:0!important;background:rgba(215,166,90,.35)!important}
+.reward-screen .schleif-slot{border:0!important;background:rgba(236,220,186,.1)!important}
+/* Karte: nur Zeichen, Orte als Schrift */
+.pin.node span{display:none!important}.pin.station span,.pin.wegname span{background:none!important;border:0!important;box-shadow:none!important;color:#1d1612!important;font-weight:700!important;text-shadow:0 0 5px #fff,0 0 5px #fff,0 0 9px #fff!important;font-size:1.15em!important}
+.pin.node b{transform:scale(1.18)}
+.pin.wegname.hell span{color:#8c2318!important}
+#stage.town-view .pin:not(.node):not(.station):not(.wegname) span{background:none!important;border:0!important;box-shadow:none!important;color:#1d1612!important;font-weight:700!important;text-shadow:0 0 5px #fff,0 0 5px #fff,0 0 10px #fff,0 0 14px #fff!important;font-size:1em!important;padding:.1em .15em!important;line-height:1.1!important}
+/* Kampf */
+.pilebar .pile{border:0!important;background:none!important;box-shadow:none!important}.intent{border:0!important;background:rgba(12,9,7,.72)!important;color:#ffe9c2!important;border-radius:2px!important;border-bottom:3px solid #c4513f!important}.intent *{color:#ffe9c2!important}
+.actor .name,.ename{background:none!important;border:0!important}.tag.st{border:0!important;background:rgba(12,9,7,.6)!important}
+.teach-line{background:rgba(12,9,7,.72)!important;border:0!important;border-left:3px solid #c98f45!important;color:#f3e6cb!important;box-shadow:none!important}.teach-line span{color:#d9ccb0!important}.teach-line b{color:#ffcf7a!important}
+.clog,.logline,#logline{border:0!important}
+
+/* Relikte: Medaillon überall */
+.medaillon { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 54px; height: 54px; padding: 9px; box-sizing: border-box; border-radius: 50%; border: 2px solid #c98f45; background: radial-gradient(circle at 35% 30%, #4a4037, #171310); color: #ffe0a6; font-style: normal; }
+.medaillon svg { width: 100%; height: 100%; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; } .medaillon b { font: 700 22px var(--title); color: inherit !important; }
+.relic-pick:has(.medaillon) { display: grid; grid-template-columns: auto 1fr; column-gap: .7em; align-items: center; } .relic-pick .medaillon { grid-row: 1 / span 3; } .relic-pick:has(.medaillon) > :not(.medaillon) { grid-column: 2; }
+.relic-chip.mit-bild { display: flex; align-items: center; gap: .6em; border: 0; background: none; width: min(100%, 20em); text-align: left; } .relic-chip .medaillon { width: 42px; height: 42px; padding: 7px; }
+.loot-item.mit-bild { display: inline-grid; grid-template-columns: auto auto 1fr; column-gap: .5em; align-items: center; text-align: left; } .loot-item .medaillon { grid-row: 1 / span 2; width: 46px; height: 46px; padding: 8px; } .loot-item.mit-bild > i:last-child { grid-column: 2 / span 2; }
+.overlay .panel .btn:not(.red) { border: 0 !important; border-left: 3px solid #c98f45 !important; background: rgba(236,220,186,.11) !important; box-shadow: none !important; border-radius: 2px !important; }
+.loot-item { border: 0 !important; background: none !important; } .overlay p.t, .overlay summary.t { color: #e2b56a !important; }
+#stage.town-view .pin > i { display: none !important; }
+@media (max-width: 780px) { #stage.town-view .pin:not(.node):not(.station):not(.wegname) span { font-size: .88em !important; padding: 0 !important; letter-spacing: -.01em; } }
