@@ -211,14 +211,14 @@ const reliktText = id => einfach() && ER_TEXT[id] || RELICS[id].text;
 
 // ---------- Karawane: eine Währung. Ein Tag kostet einen Vorrat, also steht überall nur noch der Vorrat (Entwickler, 23.12.2026) ----------
 const vorrat = n => `${n} ${Math.abs(n) === 1 ? 'Vorrat' : 'Vorräte'}`;
-// Eigene Zeichen für die drei Zahlen der Geschichte (Entwickler, 23.12.2026): Fisch = Vorräte, Köpfe = Menschen, Herz = LP
+// Eigene Zeichen für die drei Zahlen der Geschichte (Entwickler, 23.12.2026): Brot = Vorräte, Köpfe = Menschen, Herz = LP
 const ZEICHEN = {
-  vorrat: ['Vorräte', '<path d="M1.5 12c3-5.2 8.2-7.4 13-5.4 1.9.8 3.4 2 4.6 3.4l3.6-3.6c.5 1.6.7 3.6.7 5.6s-.2 4-.7 5.6L19.1 14c-1.2 1.4-2.7 2.6-4.6 3.4-4.8 2-10-.2-13-5.4z"/><circle class="loch" cx="6.6" cy="11" r=".7"/><path class="loch" d="M10 8.4c1.2 2.2 1.2 5 0 7.2M13.2 9.6l1.6 2.4-1.6 2.4"/>'],
+  vorrat: ['Vorräte', '<path d="M2 14.5C2 9 6.5 5.5 12 5.5s10 3.5 10 9c0 2.6-1.4 4-3.6 4H5.6C3.4 18.5 2 17.1 2 14.5z"/><path class="loch" d="M7.2 9.2l1.8 4.4M11.2 8l1.8 4.6M15.2 8.8l1.6 4"/>'],
   mensch: ['Menschen', '<circle cx="6.4" cy="8.6" r="2.7"/><path d="M1.4 19.8c0-4.2 2-7 5-7s5 2.8 5 7z"/><circle cx="17.6" cy="8.6" r="2.7"/><path d="M12.6 19.8c0-4.2 2-7 5-7s5 2.8 5 7z"/><circle class="rand" cx="12" cy="6.6" r="3.4"/><path class="rand" d="M5.8 21.5c0-5.4 2.5-9.4 6.2-9.4s6.2 4 6.2 9.4z"/>'],
   lp: ['LP', '<path d="M12 21.2C5.4 16.4 2 12.8 2 8.6 2 5.4 4.4 3.2 7.2 3.2c2 0 3.8 1.1 4.8 2.9 1-1.8 2.8-2.9 4.8-2.9 2.8 0 5.2 2.2 5.2 5.4 0 4.2-3.4 7.8-10 12.6z"/>']
 };
 const zeichen = k => `<svg class="zeichen z-${k}" viewBox="0 0 24 24" role="img" aria-label="${ZEICHEN[k][0]}">${ZEICHEN[k][1]}</svg>`;
-// „−4 Vorräte“ → „−4 [Fisch]“. Nur für HTML, nicht für Knöpfe mit reinem Text.
+// „−4 Vorräte“ → „−4 [Brot]“. Nur für HTML, nicht für Knöpfe mit reinem Text.
 function mitZeichen(t) {
   if (!einfach()) return t;
   return String(t).replace(/([+−]?\d+) (?:Vorräte|Vorrat)(?![a-zäöüß])/g, `<span class="wert">$1${zeichen('vorrat')}</span>`).replace(/([+−]?\d+) (?:Menschen|Mensch)(?![a-zäöüß])/g, `<span class="wert">$1${zeichen('mensch')}</span>`)

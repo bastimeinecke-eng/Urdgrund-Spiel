@@ -18,10 +18,11 @@ function reliktLeiste() {
 }
 function reliktBlinkt(id) { const e = document.querySelector(`.relikt[data-relikt-id="${id}"]`); if (!e) return; e.classList.remove('wirkt'); void e.offsetWidth; e.classList.add('wirkt'); }
 
+const LEISTE_ZEICHEN = { karte: '<svg class="lz" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6l6-2.5 6 2.500 6-2.500v14.500l-6 2.500-6-2.500-6 2.500zM9 3.500v14.500M15 6v14.500"/></svg>', deck: '<svg class="lz" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.500 6.500h11v14h-11zM5.500 17.500l-2-12 9.500-1.800"/></svg>' };
 function topbarHTML(extra) {
   const warn = v => v ? ' warn' : '';
   const c = G.caravanActive;
-  return `<div id="topbar">
+  return `<div id="topbar"${(G.relics || []).length > 3 || extra ? ' class="knapp"' : ''}>
     <div class="stats">
       <span class="stat hp" onclick="toast('LP: deine Lebenskraft. Die zweite Zahl ist dein Maximum (Max-LP). Eine Rast heilt dich.')">${einfach() ? zeichen('lp') : 'LP '}<b>${G.hp}/${maxHpEff()}</b></span>
       ${c ? `<span class="stat sup${warn(G.supplies <= 3)}" onclick="toast('Vorräte: Jeder Weg und jeder Aufenthalt kostet welche. Sind sie leer, sterben Menschen.')">${zeichen('vorrat')}<b>${G.supplies}</b></span>
@@ -29,8 +30,8 @@ function topbarHTML(extra) {
     </div>
     ${reliktLeiste()}<div class="loc">${G.winter ? `Akt ${G.winter.floor >= AKT2_AB ? 'II' : 'I'} · Etappe ${G.winter.floor % AKT2_AB + 1}` : (einfach() ? '' : `Tag ${G.day}`)}</div>
     <div class="btns">${extra || ''}
-      ${G.caravanActive ? '<button class="btn small" onclick="openMap()">Karte</button>' : ''}
-      <button class="btn small" onclick="openDeck()">Deck ${G.deck.length}</button>
+      ${G.caravanActive ? '<button class="btn small" onclick="openMap()" aria-label="Karte">' + LEISTE_ZEICHEN.karte + '<span>Karte</span></button>' : ''}
+      <button class="btn small" onclick="openDeck()" aria-label="Deck, ${G.deck.length} Karten">${LEISTE_ZEICHEN.deck}<span>Deck</span>${G.deck.length}</button>
       <button class="btn small menubtn" id="helpbtn" onclick="openMenu()" aria-label="Menü und Hilfe">≡</button>
     </div></div>`;
 }

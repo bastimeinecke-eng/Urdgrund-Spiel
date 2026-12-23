@@ -1380,7 +1380,7 @@ body.nofx .person { transition: none; animation: none !important; }
 .lohn-text { font-style: italic; }
 
 /* Erzählseite vor dem ersten Sprecher: Das Bild ist scharf, der Text liegt flach unten und lässt die Gesichter frei (Entwickler, 23.12.2026) */
-#stage.gespraech.buehne-leer .scene-panel:not(.town):not(.mapscene):not(.prolog) { left: 3% !important; right: 3% !important; bottom: 2% !important; }
+
 
 /* Entscheidung: Die Sprecher treten ab, statt halb hinter dem Feld zu stehen. Das Szenenbild kommt zurück. */
 #stage.gespraech.entscheidung .person { opacity: 0 !important; } #stage.gespraech.entscheidung .layer { filter: brightness(.7); transition: filter .5s; }
@@ -1408,3 +1408,32 @@ body.nofx .person { transition: none; animation: none !important; }
 
 .lohn .wert { font-size: 1.2em; } .lohn .zeichen { height: 1.35em; width: 1.35em; }
 .pin.wegname span span, .pin.wegname span .wert { background: none !important; border: 0 !important; padding: 0 !important; box-shadow: none !important; font-size: 1.15em; min-width: 0 !important; min-height: 0 !important; display: inline !important; }
+
+/* ========== Eine Ebene (Entwickler, 23.12.2026): nie Kasten im Kasten ==========
+   Das Textfeld hat keinen Rand, es läuft weich ins Bild. Auswahlen sind getönte Flächen mit Goldleiste links. Angaben darin sind Text mit Zeichen. */
+#stage .scene-panel:not(.prolog) { background: linear-gradient(180deg, transparent, rgba(8,6,5,.84) 2.6em, rgba(8,6,5,.94)) !important; border: 0 !important; outline: 0 !important; box-shadow: none !important; border-radius: 0 !important; padding-top: 2em !important; bottom: 0 !important; }
+#stage .scene-panel:not(.prolog)::before, #stage .scene-panel:not(.prolog)::after { display: none !important; }
+#stage .scene-panel:not(.prolog):not(.feld-links):not(.feld-rechts), #stage.gespraech.entscheidung .scene-panel:not(.town):not(.mapscene):not(.prolog), #stage.gespraech.buehne-leer .scene-panel:not(.town):not(.mapscene):not(.prolog) { left: 0 !important; right: 0 !important; padding-left: 3% !important; padding-right: 3% !important; }
+#stage.gespraech.p1:not(.entscheidung):not(.buehne-leer) .scene-panel:not(.prolog) { left: 34% !important; right: 0 !important; padding-left: 5% !important; padding-right: 2% !important; -webkit-mask-image: linear-gradient(90deg, transparent, #000 6%); mask-image: linear-gradient(90deg, transparent, #000 6%); }
+#stage.gespraech.p2:not(.entscheidung):not(.buehne-leer) .scene-panel:not(.prolog) { left: 24% !important; right: 24% !important; padding-left: 3% !important; padding-right: 3% !important; -webkit-mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent); mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent); }
+#stage.etappe-rat .scene-panel.mapscene { left: 0 !important; right: 60% !important; }
+#stage .scene-panel .choices .choice:not(.weiter):not(.schlafen):not(.gesicht):not(.pagebtn) { background: rgba(236,220,186,.11) !important; border: 0 !important; border-left: 3px solid #c98f45 !important; border-radius: 2px !important; box-shadow: none !important; outline: 0 !important; }
+#stage .scene-panel .choices .choice.entscheid:not(.gesicht) { border-left-color: #c4513f !important; }
+#stage .scene-panel .choices .choice:not(.weiter):not(.schlafen):not(.pagebtn):hover, #stage .scene-panel .choices .choice:not(.weiter):not(.schlafen):not(.pagebtn):active { background: rgba(236,220,186,.22) !important; }
+#stage .scene-panel .choices .choice.done:not(.gesicht) { border-left-color: #7a6a50 !important; }
+#stage .lohn { background: none !important; border: 0 !important; padding: 0 !important; min-height: 0 !important; margin-right: .9em; font-size: .92em; } #stage .lohn.l-minus { color: #f0a493; } #stage .lohn.l-plus { color: #a9d8b0; } #stage .lohn.l-relikt, #stage .lohn.l-karte { color: #ffd896; text-decoration: underline dotted; text-underline-offset: .2em; padding: .35em 0 !important; }
+#stage .choice .meta { display: flex; flex-wrap: wrap; align-items: center; }
+#stage .scene-panel .effect { background: none !important; border: 0 !important; box-shadow: none !important; padding: 0 !important; color: #ffd896 !important; }
+#stage .scene-panel .banter, #stage .scene-panel .answer, #stage .scene-panel .quote, #stage .scene-panel blockquote { border: 0 !important; background: none !important; box-shadow: none !important; }
+#stage .scene-panel .choices .choice.gesicht { border: 0 !important; background: none !important; }
+#stage .scene-panel .portrait { border: 0 !important; box-shadow: none !important; }
+#stage .scene-panel:not(.prolog) { padding-bottom: .7em !important; }
+#stage:not(.etappe-rat) .scene-panel.mapscene { background: linear-gradient(180deg, rgba(8,6,5,.0), rgba(8,6,5,.9) 1.3em, rgba(8,6,5,.95)) !important; padding-top: 1.5em !important; }
+#stage:not(.gespraech) .scene-panel.feld-links { left: 0 !important; padding-left: 3% !important; padding-right: 5% !important; -webkit-mask-image: linear-gradient(270deg, transparent, #000 9%); mask-image: linear-gradient(270deg, transparent, #000 9%); }
+#stage:not(.gespraech) .scene-panel.feld-rechts { right: 0 !important; padding-right: 3% !important; padding-left: 5% !important; -webkit-mask-image: linear-gradient(90deg, transparent, #000 9%); mask-image: linear-gradient(90deg, transparent, #000 9%); }
+
+/* Kopfleiste: Zeichen mit Wort, kein Rahmen. Wird es eng (Relikte, Kampf), fällt das Wort weg. */
+#topbar .btns .btn { border: 0 !important; background: none !important; box-shadow: none !important; color: #f0e2c4 !important; padding: .2em .55em !important; display: inline-flex; align-items: center; gap: .35em; } #topbar .btns .btn:active { background: rgba(236,220,186,.18) !important; }
+#topbar .btns .btn.red { color: #ff9c86 !important; } .lz { height: 1.55em; width: 1.55em; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; } #topbar .menubtn { font-size: 1.35em; }
+#topbar.knapp .btns .btn .lz + span { display: none; }
+#stage .btn.ausgang, #stage #peekbtn { border: 0 !important; background: rgba(12,9,7,.6) !important; box-shadow: none !important; outline: 0 !important; } #stage .btn.ausgang { border-left: 3px solid #d7a65a !important; }

@@ -295,7 +295,8 @@ function paginateScene(sc, renderChoices) {
   if (!t || !box) return renderChoices();
   const blocks = [...t.children].filter(b => !b.matches('.daylight'));   // Tageslicht steht als Marke oben rechts, nie als eigene Seite
   const s = stage(), town = !!sc.pins;
-  const maxH = s.clientHeight * (town ? 0.22 : 0.4);
+  const wahl = !town && (sc.choices || []).filter(c => c.kind !== 'ask' && c.kind !== 'back').length > 1;   // unter dem Text stehen noch Entscheidungen: früher umbrechen
+  const maxH = s.clientHeight * (town ? 0.22 : wahl ? 0.3 : 0.4);
   const pages = []; let cur = [], h = 0;
   blocks.forEach(b => {
     const bh = b.getBoundingClientRect().height + 8;
