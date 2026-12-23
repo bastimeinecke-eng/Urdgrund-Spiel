@@ -1,0 +1,18 @@
+// Start: Titelbild, Querformat-Hinweis, Tastenkürzel
+(function () {
+  const rot = $('rotate');
+  if (rot) {
+    try { if (!sessionStorage.getItem('urd_rot_ok')) rot.classList.add('on'); } catch (e) { rot.classList.add('on'); }
+    $('rotate-ok').onclick = () => { rot.classList.remove('on'); try { sessionStorage.setItem('urd_rot_ok', '1'); } catch (e) {} };
+  }
+  addEventListener('keydown', e => {
+    if (e.key === 'Escape') document.querySelectorAll('.overlay').forEach(o => { if (o.querySelector('.ov-head .btn')) o.remove(); });
+    if (C && !C.over && !document.querySelector('.overlay')) {
+      if (e.key === 'e' || e.key === 'E') endTurnUI();
+      const n = parseInt(e.key, 10); if (n >= 1 && n <= 9 && n <= C.hand.length) { SEL = null; tapCard(n - 1); if (isTouch()) tapCard(n - 1); }
+    }
+  });
+  let rt; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => { if (C) renderCombat(); else if (G) renderScene(); else showTitle(); }, 120); });
+  preloadScenes();
+  showTitle();
+})();
