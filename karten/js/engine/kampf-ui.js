@@ -215,7 +215,7 @@ function kurzwert(c, hand) {
   const viele = einfach() && KARI39[c.id] ? (c.treffer ? (C ? c.treffer(c) : 2) : c.hits || 1) : 0;
   if (viele > 1) w.push(`<b class="k-atk">⚔ ${jetzt !== null ? jetzt : c.dmg * viele}<small> in ${viele}</small></b>`);
   else if (c.dmg) w.push(`<b class="k-atk${jetzt !== null && jetzt > c.dmg ? ' mehr' : jetzt !== null && jetzt < c.dmg ? ' weniger' : ''}">⚔ ${jetzt !== null ? jetzt : c.dmg + (C && c.reiss ? reissBonus(c) : 0)}${c.hits > 1 ? '×' + c.hits : ''}</b>`);
-  const S = einfach() && KARI39[c.id] ? { b: hand && C && !C.over ? previewBlock(c).block : (c.block || 0) + zeigBlock(c), s: zeigStein(c) } : null;
+  const S = einfach() && KARI39[c.id] ? { b: hand && C && !C.over ? previewBlock(c).block : (c.block || 0) + zeigBlock(c), s: c.zeigS ? c[c.zeigS] : zeigStein(c) } : null;
   if (S ? S.b : c.block) w.push(`<b class="k-blk${c.gebremst ? ' gebremst' : ''}${S && hand && S.b > (c.block || 0) ? ' mehr' : ''}">⛨ ${S ? S.b : c.block}</b>`);
   if (S && S.s) w.push(`<b class="k-stn">◆ ${S.s}</b>`);
   if (c.frost) w.push(`<b class="k-frost">❄ ${c.frost}</b>`);
@@ -359,7 +359,7 @@ function renderCombat() {
     ${C.mitDemSchlag && C.held ? `<button class="schlag-schild" style="left:${(PLAYER_X + lay.held.w * .62).toFixed(1)}%;top:${(FUSS - lay.held.h * .62).toFixed(1)}%" onclick="toast('${COMPANIONS[C.held].name} fängt den nächsten Treffer mit ab: nur halber Schaden.')" aria-label="${COMPANIONS[C.held].name} schützt: nächster Treffer halbiert">${portraitHTML(COMPANIONS[C.held].portrait)}<b>½</b></button>` : ''}
 
     <div class="arena ${arenaArt()}"><div class="arena-plane"></div><div class="arena-nebel"></div></div>
-    <div class="actor hero" style="left:${PLAYER_X}%;top:${FUSS}%;width:${lay.held.w.toFixed(1)}%;height:${lay.held.h.toFixed(1)}%">${heldenFigur()}</div>${klassenLeiste()}
+    <div class="actor hero" style="left:${PLAYER_X}%;top:${FUSS}%;width:${lay.held.w.toFixed(1)}%;height:${lay.held.h.toFixed(1)}%">${heldenFigur()}</div>${klassenLeiste()}${volkLeiste()}
     <div class="hpbox hero-hp ${C.enemies.length > 2 ? 'eng' : ''}" style="left:${PLAYER_X}%;top:${FUSS + 1}%">
       <div style="position:relative"><div class="pblock">${C.block}</div>
         <div class="bar"><div class="fillr" style="width:${Math.max(0, G.hp / maxHpEff() * 100)}%"></div><div class="lbl">${G.hp} / ${maxHpEff()}</div></div></div>
@@ -368,7 +368,7 @@ function renderCombat() {
         ${C.stoneBlock ? chip('stn', 'stn', C.stoneBlock, "explain('steinblock')", 'Fester Block ' + C.stoneBlock) : ''}
         ${C.heat || C.klasse === 'ylva' || kann('hitze') && C.hand.some(c => cardDef(c).faction === 'funke') ? `<span class="tag st heat" title="Hitze ${C.heat}" aria-label="Hitze ${C.heat}" onclick="explain('hitze')">${ico('heat')}${pips(C.heat, heatMax())}</span>` : ''}
         ${!einfach() && ((G.companions.includes('bror') && C.klasse !== 'bror') || C.stone) ? `<span class="tag st stn" title="Starre ${C.stone} von ${C.petrifyAt || PETRIFY_AT}" aria-label="Starre ${C.stone} von ${C.petrifyAt || PETRIFY_AT}" onclick="explain('stein')">${ico('stein')}${pips(C.stone, C.petrifyAt || PETRIFY_AT)}</span>` : ''}
-        ${klassenTags()}${C.petrified ? chip('pet', 'pet', '', "explain('stein')", 'Versteinert') : ''}${C.petrifyNext ? chip('pet soon', 'pet', '!', "explain('stein')", 'Im nächsten Zug versteinert') : ''}
+        ${klassenTags()}${volkTags()}${C.petrified ? chip('pet', 'pet', '', "explain('stein')", 'Versteinert') : ''}${C.petrifyNext ? chip('pet soon', 'pet', '!', "explain('stein')", 'Im nächsten Zug versteinert') : ''}
         ${einfach() && C.wunden && kann('trotz') ? chip('vul', 'vul', C.wunden, "explain('wunde')", 'Wunden ' + C.wunden) : ''}
         ${C.oath ? chip('heat', 'oath', '+' + C.oath, "toast('Deine Angriffe in diesem Zug: +" + C.oath + " Schaden')", 'Angriffe +' + C.oath) : ''}
         ${C.mut ? chip('mut', 'mut', C.mut, "explain('mut')", 'Stärke ' + C.mut) : ''}${C.ruhe ? chip('blk', 'ruhe', C.ruhe, "explain('ruhe')", 'Abwehr ' + C.ruhe) : ''}
@@ -389,7 +389,7 @@ function renderCombat() {
         <div class="hpbox" data-enemy="${i}" style="left:${x}%;top:${FUSS + 1}%" onclick="enemyInfo(${i})">
           <div class="hpname"><span>${e.name}</span>${pd ? `<span style="color:var(--gold)">${pd >= e.hp ? 'tödlich' : '−' + pd}</span>` : ''}</div>
           <div class="bar"><div class="fillr" style="width:${e.hp / e.maxHp * 100}%"></div>${(e.phase2 && e.phase === 1) || (e.trait === 'wut' && !e.enraged) ? `<div class="phasenmarke" style="left:${(e.phase2 ? e.phase2.at : .5) * 100}%"></div>` : ''}${pd ? `<div class="prev" style="left:${(e.hp - pd) / e.maxHp * 100}%;width:${pd / e.maxHp * 100}%"></div>` : ''}<div class="lbl">${e.trait === 'unbesiegbar' ? 'zu viele' : e.hp + '/' + e.maxHp}</div></div>
-          <div class="tags">${C.speer && C.speer.i === i ? chip('speer', 'speer', C.speer.zuege ? '+' + C.speer.zuege * klein(SPEER_JE_ZUG) : '', "explain('speer')", 'Speer steckt seit ' + C.speer.zuege + ' Zügen') : ''}${brisingGlueht(e) ? chip('glut', 'heat', '', "explain('brising')", 'Glüht mit') : ''}${e.block ? chip('blk', 'blk', e.block, "explain('block')", 'Block ' + e.block) : ''}${e.trait === 'siegel' ? chip('blk', 'trait', Math.max(0, SIEGEL - (e.runde || 0)), "toast('Siegel: So viel LP kann er in dieser Runde noch verlieren.')", 'Siegel') : ''}${e.vuln ? chip('vul', 'vul', e.vuln, "explain('verwundbar')", 'Verwundbar ' + e.vuln) : ''}${e.weak ? chip('weak', 'weak', e.weak, "explain('schwaeche')", 'Schwäche ' + e.weak) : ''}${e.frost ? chip('frost', 'frost', e.frost, "explain('frost')", 'Frost ' + e.frost) : ''}${e.mut ? chip('mut', 'mut', e.mut, "explain('mut')", 'Stärke ' + e.mut) : ''}${e.trait ? chip('trait', 'trait', '', `toast('${(e.traitText || '').replace(/'/g, '’')}')`, { raub: 'Raub', wut: 'Wut', auge: 'Adlerauge' }[e.trait] || 'Eigenart') : ''}${e.phase2 ? chip('trait', 'trait', e.phase + '/2', "toast('Phase 2 beginnt bei halber Lebenskraft.')", 'Phase ' + e.phase + '/2') : ''}</div>
+          <div class="tags">${volkGegnerTag(e)}${C.speer && C.speer.i === i ? chip('speer', 'speer', C.speer.zuege ? '+' + C.speer.zuege * klein(SPEER_JE_ZUG) : '', "explain('speer')", 'Speer steckt seit ' + C.speer.zuege + ' Zügen') : ''}${brisingGlueht(e) ? chip('glut', 'heat', '', "explain('brising')", 'Glüht mit') : ''}${e.block ? chip('blk', 'blk', e.block, "explain('block')", 'Block ' + e.block) : ''}${e.trait === 'siegel' ? chip('blk', 'trait', Math.max(0, SIEGEL - (e.runde || 0)), "toast('Siegel: So viel LP kann er in dieser Runde noch verlieren.')", 'Siegel') : ''}${e.vuln ? chip('vul', 'vul', e.vuln, "explain('verwundbar')", 'Verwundbar ' + e.vuln) : ''}${e.weak ? chip('weak', 'weak', e.weak, "explain('schwaeche')", 'Schwäche ' + e.weak) : ''}${e.frost ? chip('frost', 'frost', e.frost, "explain('frost')", 'Frost ' + e.frost) : ''}${e.mut ? chip('mut', 'mut', e.mut, "explain('mut')", 'Stärke ' + e.mut) : ''}${e.trait ? chip('trait', 'trait', '', `toast('${(e.traitText || '').replace(/'/g, '’')}')`, { raub: 'Raub', wut: 'Wut', auge: 'Adlerauge' }[e.trait] || 'Eigenart') : ''}${e.phase2 ? chip('trait', 'trait', e.phase + '/2', "toast('Phase 2 beginnt bei halber Lebenskraft.')", 'Phase ' + e.phase + '/2') : ''}</div>
         </div>` : ''}`;
     }).join('')}
 
@@ -460,8 +460,8 @@ function bindDrag() {
       const c = cardDef(C.hand[d.i]);
       const st = stage().getBoundingClientRect();
       if (canPlay(d.i)) {
-        if (needsTarget(c)) { const hit = enemyAt(ev.clientX, ev.clientY); if (hit !== null) { SEL = null; HOVER = null; playCard(d.i, hit); } }
-        else if (ev.clientY - st.top < st.height * 0.62) { SEL = null; HOVER = null; playCard(d.i, C.target); }
+        if (needsTarget(c)) { const hit = enemyAt(ev.clientX, ev.clientY); if (hit !== null) { SEL = null; HOVER = null; handSpielen(d.i, hit); } }
+        else if (ev.clientY - st.top < st.height * 0.62) { SEL = null; HOVER = null; handSpielen(d.i, C.target); }
       } else toast(whyNot(d.i));
       renderCombat();
     });
@@ -479,12 +479,12 @@ function tapCard(i) {
   if (SEL !== i) { SEL = i; renderCombat(); G.tut = G.tut || {}; if (!G.tut.halten && !C.lern) { G.tut.halten = true; toast('Noch einmal tippen spielt die Karte. Gedrückt halten zeigt sie groß und erklärt sie.'); } return; }
   SEL = null; HOVER = null;
   if (!canPlay(i)) { toast(whyNot(i)); renderCombat(); return; }
-  playCard(i, C.target); renderCombat();
+  handSpielen(i, C.target); renderCombat();
 }
 function enemyInfo(i) {
   const e = C.enemies[i]; if (!e || e.hp <= 0) return;
   C.target = i;
-  if (SEL !== null && C.hand[SEL] && needsTarget(cardDef(C.hand[SEL])) && canPlay(SEL)) { const k = SEL; SEL = null; playCard(k, i); renderCombat(); return; }
+  if (SEL !== null && C.hand[SEL] && needsTarget(cardDef(C.hand[SEL])) && canPlay(SEL)) { const k = SEL; SEL = null; handSpielen(k, i); renderCombat(); return; }
   const next = [0, 1, 2].map(k => { const it = e.pattern[(e.pIdx + k) % e.pattern.length]; return `${k === 0 ? 'Jetzt' : k === 1 ? 'Dann' : 'Danach'}: ${it.n}${it.t === 'blk' || it.t === 'aim' ? '' : ' (' + attackValue(Object.assign({}, e, { aimed: false }), it) + ')'}`; });
   renderCombat();
   toast(`${e.name} – ${next.join(' · ')}${e.traitText ? ' · ' + e.traitText : ''}${e.herkunft ? ' · ' + e.herkunft : ''}`);

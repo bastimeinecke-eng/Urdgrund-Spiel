@@ -1511,3 +1511,15 @@ body.nofx .person { transition: none; animation: none !important; }
 .cardslot.wechsel::after { content: ''; position: absolute; inset: -3px; border: 2px solid var(--ember); border-radius: 4px; box-shadow: 0 0 14px rgba(224,99,44,.75); pointer-events: none; }
 .k-blk.mehr { color: #ffd98a; text-shadow: 0 0 6px rgba(255,190,90,.7); } .k-atk small { font-size: .72em; opacity: .85; }
 .ohne-bild { display: block; width: 100%; height: 100%; background: linear-gradient(160deg, #3a3f45, #23272c); }
+
+/* Völkerprobe (S-39): Auswahl, Belohnung, Automaten, Opfern */
+.probe-t { margin: .2em 0 .8em; } .probe-reihe { display: grid; grid-template-columns: repeat(3, 1fr); gap: .9em; }
+.probe-volk { font: inherit; color: inherit; background: rgba(236,226,205,.06); border: 0; border-left: 3px solid var(--gold); padding: .7em; text-align: left; cursor: pointer; display: grid; grid-template-columns: 72px 1fr; column-gap: .8em; align-content: start; }
+.probe-volk img { width: 72px; height: 72px; object-fit: cover; grid-row: 1 / 3; } .probe-volk b { font-size: 1.25em; } .probe-volk i { color: #d9b56a; align-self: start; font-style: normal; font-size: .85em; } .probe-volk span { grid-column: 1 / 3; margin-top: .5em; }
+.probe-builds { display: grid; grid-template-columns: 1fr 1fr; gap: 1.2em; } .probe-b { text-align: center; } .probe-b .lern-karten { justify-content: center; padding: .3em 0 0 .6em; } .probe-b .lern-karten .uk { --w: clamp(72px, 22vh, 108px) !important; } .probe-b p { margin: .35em 0; }
+.btn.probe-art { opacity: .7; } .btn.probe-art.an { opacity: 1; box-shadow: inset 0 -3px 0 var(--ember); }
+.probe-lohn .pick { background: none; border: 0; box-shadow: none; padding: 0; color: #ece2cd; } .probe-lohn { display: flex; gap: 1.4em; justify-content: center; } .probe-lohn .uk { --w: clamp(96px, 33vh, 165px) !important; } .probe-lohn small { display: block; text-align: center; letter-spacing: .12em; font-size: 11px; margin-top: .3em; opacity: .75; } .probe-lohn small.mein { color: #d9b56a; opacity: 1; }
+.automaten { position: absolute; z-index: 24; left: 28.5%; top: 34%; display: flex; gap: .3em; } .automat { position: relative; font: inherit; width: 54px; height: 72px; padding: 0; background: none; border: 0; color: #f3ead6; cursor: pointer; }
+.automat img { width: 100%; height: 56px; object-fit: contain; transform: scaleX(-1); } .automat b { display: block; font-size: 12px; background: rgba(20,17,14,.88); border-radius: .6em; line-height: 16px; } .automat em { position: absolute; right: 0; top: 0; font-size: 10px; font-style: normal; background: rgba(20,17,14,.8); padding: 0 3px; border-radius: 4px; }
+.automat.leer { border: 1px dashed rgba(236,226,205,.35); border-radius: 6px; height: 56px; }
+#stage .opfer-knopf { background: rgba(28,24,20,.94); color: #f0e6d0; border: 1px solid var(--ember); position: absolute; z-index: 24; left: 14.5%; bottom: 4%; padding: .4em .8em; line-height: 1.15; min-height: 44px; } .opfer-knopf small { display: block; font-size: 10px; opacity: .8; } .opfer-knopf.off { opacity: .45; }

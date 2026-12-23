@@ -302,18 +302,18 @@ SCENES.p1_danach = () => ({ bg: 'marsch', portrait: 'eyvind', kicker: 'NACH DEM 
   choices: [{ text: 'Weiter nach Vindheimr', red: true, action: () => startRoute(2) }] });
 
 // E-34 · Hitze: Jon misst das Fieber. Danach das Fenster „Neuer Build“ (startRoute → lernen).
-SCENES.feuer_loeffel = () => ({ bg: 'lager', portrait: 'halfdan', kicker: `LAGER VOR DEM AUFSTIEG · TAG ${G.day}`, title: 'Der Löffel',
+SCENES.feuer_loeffel = () => ({ bg: 'lager', portrait: 'halfdan', kicker: `LAGER AM NEBEL-KAMM · TAG ${G.day}`, title: 'Der Löffel',
   html: `${SZA('Jon hält dir einen Löffel Rindensud hin.')}${Q('Jon', 'Trink. Es hilft gegen gar nichts, aber es riecht nach Medizin. Seit dem Südtor hast du Fieber, Junge, und es wird schlimmer, sobald einer seinen Namen sagt.')}
     ${SZA('Er sagt „Torvald“. Der Löffel in deiner Hand wird rot, dann gelb.')}${Q('Jon', 'Lass los! Drei Stück hat mir deine Mutter so verdorben. Bei Rot hat sie das Eis vom Brunnen getaut. Bei Gelb hat sie sich die Finger verbrannt und gesagt, es sei nichts.')}
     ${SZA('Er drückt deine Hand in den Schnee, bis es aufhört zu zischen.')}${Q('Jon', 'Wütend sein darfst du, das wärmt uns alle. Nur kühl dich ab, bevor es gelb wird. Den Löffel kannst du behalten, ich habe ja noch einen. Genau einen.')}`,
-  choices: [{ text: 'Den Löffel einstecken', red: true, action: () => { G.flags.lernszene3 = true; startRoute(3); } }] });
+  choices: [{ text: 'Den Löffel einstecken', red: true, action: () => { G.flags.lernszene4 = true; startRoute(4); } }] });
 // E-34 · Sagas: Alle erzählen zusammen über Torvald, Kari beendet es.
 SCENES.feuer_torvald = () => ({ bg: 'lager', portrait: 'astrid', kicker: `LAGER · TAG ${G.day} · NACHT`, title: 'Das Schneehuhn',
   html: `${SZA('Keiner kann schlafen. Astrid fängt einfach an.')}${Q('Astrid', 'Torvald war der beste Speer an allen Fjorden. Als ich ein Mädchen war, hat er mich auf Schneehühner mitgenommen und kein einziges getroffen.')}
     <div class="banter"><p><b>Jon:</b> Er hat nur die nicht getroffen, die Junge hatten. Das waren komischerweise alle.</p><p><b>Nils:</b> Am Tor hat er den Speer auch runtergenommen. Vielleicht war das auch so einer.</p></div>
     <div class="banter">${G.flags.saved_bror ? '<p><b>Bror:</b> Ich kannte ihn nicht. Aber der Griff ist ganz dünn, da hat jemand sehr lange festgehalten.</p>' : ''}${G.companions.includes('odr') ? '<p><b>Odd:</b> Die Eule fragt, ob das alles stimmt. Ich habe ihr gesagt, darum geht es gerade nicht.</p>' : '<p>Gunnar sagt nichts. Aber er rückt näher.</p>'}</div>
     ${SZA('Das Feuer ist aus, und keiner friert. Alle sehen dich an.')}${Q('Kari', 'Jeden Morgen hat er mir den Griff gerade gerückt. Ich konnte es seit Jahren. Ich habe ihn jeden Morgen wieder ein bisschen falsch gehalten, damit er kommt.')}`,
-  choices: [{ text: 'Am kalten Feuer sitzen bleiben', red: true, action: () => { G.flags.lernszene4 = true; addChronik(`Tag ${G.day} · Am Feuer: eine Geschichte über Torvald, von allen erzählt. Das Ende wusste nur Kari.`); startRoute(4); } }] });
+  choices: [{ text: 'Am kalten Feuer sitzen bleiben', red: true, action: () => { G.flags.lernszene3 = true; addChronik(`Tag ${G.day} · Am Feuer: eine Geschichte über Torvald, von allen erzählt. Das Ende wusste nur Kari.`); startRoute(3); } }] });
 
 // C1 · Die Quote gegen sie wenden (Spiegel-See)
 const _verdAlt = SCENES.spiegelsee_verdandi;

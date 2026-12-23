@@ -93,7 +93,7 @@ function kartenEreignis(id, art, wo, standard) {
   if (!t && sachlich) t = wo ? sachlich.replace(/\.$/, ` (${wo}).`) : sachlich;
   if (t) addChronik(t);
 }
-function saveGame() { try { localStorage.setItem(G && G.winter ? 'urdgrund_winter_v2' : SAVE_KEY, JSON.stringify(G)); } catch (e) {} }
+function saveGame() { if (G && G.volk) return; try { localStorage.setItem(G && G.winter ? 'urdgrund_winter_v2' : SAVE_KEY, JSON.stringify(G)); } catch (e) {} }
 function loadWinter() { try { const r = localStorage.getItem('urdgrund_winter_v2'); const g = r ? migrateSave(JSON.parse(r)) : null; return g && g.winter && !g.winter.closed && (g.winter.floors || []).length === WINTER_FLOORS ? g : null; } catch (e) { return null; } }
 function winterVeraltet() { try { const g = JSON.parse(localStorage.getItem('urdgrund_winter_v2') || 'null'); return !!(g && g.winter && !g.winter.closed && !loadWinter()); } catch (e) { return false; } }   // laufender Winterlauf aus einer älteren Version
 function loadSave() { try { const r = localStorage.getItem(SAVE_KEY); return r ? migrateSave(JSON.parse(r)) : null; } catch (e) { return null; } }

@@ -9,10 +9,10 @@ const klein = n => einfach() ? (n === 0 ? 0 : Math.sign(n) * Math.max(1, Math.ro
 const KLEIN_START = ['speerhieb', 'speerhieb', 'speerhieb', 'speerhieb', 'speerhieb', 'schildwall', 'schildwall', 'schildwall', 'schildwall', 'schildwall'];   // der Funke kommt erst im ersten echten Kampf dazu (funkeErwacht)
 
 // ---------- Welche Karten es gibt (S-39): Standard, Karis zwei Builds, Brors Leihkarten. Liste und Wirkung in karten_kari.js ----------
-const k39 = (g, f) => Object.keys(KARI39).filter(id => KARI39[id].g === g && !KARI39[id].m.includes('1') && (f ? KARI39[id].m.includes('s') : !KARI39[id].m.includes('s')));
+const k39 = (g, f) => Object.keys(KARI39).filter(id => KARI39[id].g === g && !KARI39[id].m.includes('1') && (G.hard || !KARI39[id].m.includes('h')) && (f ? KARI39[id].m.includes('s') : !KARI39[id].m.includes('s')));
 const FACHWORT = ['eschenwall', 'k_brot'];   // Behalten und Einmalig kommen erst, wenn der erste Build da ist
 function einfachPool() {
-  const p = k39('').filter(id => kann('hitze') || !FACHWORT.includes(id));
+  const p = k39('').filter(id => hatBuild() || !FACHWORT.includes(id));
   ['trotz', 'hitze', 'stein'].filter(kann).forEach(k => p.push(...k39(k)));
   if (G.flags.akt2) ['', 'trotz', 'hitze'].filter(k => !k || kann(k)).forEach(k => p.push(...k39(k, true)));   // seltene gibt es sonst nur beim Boss
   return p;
@@ -26,15 +26,16 @@ function seltenePool() { return ['', 'trotz', 'hitze'].map(k => { const L = k39(
 const LERNWEG = {
   1: { k: 'wechsel', wer: 'astrid', titel: 'Stoß und Schild · Karis Art zu kämpfen', kurz: 'Stoß und Schild', name: 'Diese beiden Karten', karten: ['k_stoss', 'k_gabel'],
     text: ['Wechsle zwischen Angriff und Block. <b>Die Karte nach dem Wechsel bekommt +2.</b>', 'Erst Schild, dann Stoß: 2 Schaden mehr. Erst Stoß, dann Schild: 2 Block mehr. Karten, die gerade mehr bekommen, leuchten.'] },
-  3: { k: 'hitze', wer: 'halfdan', titel: 'Glut · Der Keim in dir', kurz: 'Glut', name: 'Glut-Karten', karten: ['k_kern', 'glutstoss', 'kohlenatem'],
-    text: ['Funke-Karten machen dich heiß. Ab <b>Hitze 3</b> glühst du, dann werden sie stärker. Mit dem <b>Glutkern</b> gilt das für alle deine Angriffe.', 'Endet dein Zug bei <b>6 oder mehr</b>, verbrennst du dich. Gib die Hitze vorher aus oder kühl dich ab.'] },
   2: { k: 'stein', wer: 'bror', titel: 'Bror kämpft mit dir', kurz: 'Bror', name: 'Brors Karten', karten: ['b_fels', 'b_grab'],
     text: ['Bror ist dein Partner und leiht dir seine Karten.', 'Normaler Block ist im nächsten Zug weg. <b>Fester Block</b> bleibt liegen, bis ihn jemand wegschlägt. Mehr als <b>12</b> kannst du nicht tragen.'] },
-  4: { k: 'trotz', wer: 'astrid', titel: 'Trotz · Aufstehen, noch mal', kurz: 'Trotz', name: 'Trotz-Karten', karten: ['k_dick', 'k_aua', 'k_weh'],
-    text: ['Jedes Mal, wenn du LP verlierst, ist das eine <b>Wunde</b>. Der <b>Dickkopf</b> macht aus jeder Wunde Stärke.', '<b>Stärke</b> hält den ganzen Kampf: Jeder Angriff macht so viel mehr Schaden.'],
+  // Trotz zuerst: Schaden kennt man schon, keine neue Anzeige. Glut bringt die Hitze-Leiste und kommt kurz vor dem Finale, in dem es um den Keim geht (24.12.2026)
+  3: { k: 'trotz', wer: 'astrid', titel: 'Trotz · Aufstehen, noch mal', kurz: 'Trotz', name: 'Trotz-Karten', karten: ['k_dick', 'k_aua', 'k_weh'],
+    text: ['Jedes Mal, wenn du LP verlierst, ist das eine <b>Wunde</b>. Der <b>Dickkopf</b> macht aus jeder Wunde Stärke.', '<b>Stärke</b> hält den ganzen Kampf: Jeder Angriff macht so viel mehr Schaden.']  },
+  4: { k: 'hitze', wer: 'halfdan', titel: 'Glut · Der Keim in dir', kurz: 'Glut', name: 'Glut-Karten', karten: ['k_kern', 'glutstoss', 'kohlenatem'],
+    text: ['Funke-Karten machen dich heiß. Ab <b>Hitze 3</b> glühst du, dann werden sie stärker. Mit dem <b>Glutkern</b> gilt das für alle deine Angriffe.', 'Endet dein Zug bei <b>6 oder mehr</b>, verbrennst du dich. Gib die Hitze vorher aus oder kühl dich ab.'],
     frei: '<b>Astrid:</b> „Glut oder Trotz. Such dir eins aus.“' }
 };
-const BUILDS39 = ['trotz', 'hitze'];   // Karis Builds. Stein kommt von Bror und ist kein eigener Build
+const BUILDS39 = ['trotz', 'hitze'], hatBuild = () => BUILDS39.some(kann);   // Karis Builds. Stein kommt von Bror und ist kein eigener Build
 const kann = k => !einfach() || !G.kann || !!G.kann[k];
 // Neue Karten ersetzen einfache derselben Sorte: Das Deck wird besser statt dicker
 function ersetze(ids) { ids.forEach(id => { const alt = CARDS[id].type === 'Block' ? 'schildwall' : 'speerhieb', k = G.deck.findIndex(c => c.id === alt && !c.up); if (k >= 0) G.deck.splice(k, 1); if (typeof gainCard === 'function') gainCard(id, false, { still: true }); else G.deck.push({ id, up: false }); }); }

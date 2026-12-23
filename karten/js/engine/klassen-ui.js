@@ -1,7 +1,7 @@
 // Anzeige der Klassen im Kampf: Figur, Webstuhl, Haltung, Geduld, Zielen, Gegenschlag und Kartenauswahl.
 // Regeln: js/daten/klassen.js und kampf-logik.js. Hier wird nur gezeichnet und angetippt.
 const KLASSE_BILD = { ylva: 'ylva', runa: 'runa', bror: 'bror' };
-const spielerKlasse = () => (G && G.klasse) || 'kari';
+const spielerKlasse = () => (G && (G.volk || G.klasse)) || 'kari';
 
 // Solange es keine Ganzkörperbilder gibt, stehen Ylva, Runa und Bror als freigestellte Brustbilder auf der Bühne (offene_bilder.md)
 function heldenFigur() {
@@ -14,7 +14,7 @@ const FADEN_ZEICHEN = { urd: 'ᚢ', verdandi: 'ᚹ', skuld: 'ᛋ' };
 const HALTUNG_TEXT = { berg: 'Berg', lawine: 'Lawine', ymir: 'Ymir' };
 // Leiste über der Figur: was die Klasse gerade tut
 function klassenLeiste() {
-  const k = spielerKlasse(); if (!KLASSE_BILD[k] || !C.klasse) return '';
+  const k = spielerKlasse(); if (!KLASSE_BILD[k] || !C.klasse || G.volk) return '';
   if (k === 'runa') {
     const p = []; for (let i = 0; i < C.plaetze; i++) { const f = C.faden[i];
       if (!f) { p.push('<button class="faden leer" onclick="explain(\'webstuhl\')" aria-label="Freier Platz"><i>·</i></button>'); continue; }

@@ -95,8 +95,8 @@ function unterwegsStand() {
   const a = Math.min(1, (r.n + 1) / (w.nodes.length + 1));
   return { tag: G.day + Math.round((w.days + (r.extra || 0)) * a), km: G.km + Math.round(L.km * a) };
 }
-// Vor Hitze (3) und Sagas (4) zeigt eine Szene am Feuer die Idee, danach kommt das Fenster „Neuer Build“ (E-34)
-const LERN_SZENE = { 3: 'feuer_loeffel', 4: 'feuer_torvald' };
+// Vor Trotz (3) und Glut (4) zeigt eine Szene am Feuer die Idee, danach kommt das Fenster „Neuer Build“ (E-34)
+const LERN_SZENE = { 3: 'feuer_torvald', 4: 'feuer_loeffel' };
 function startRoute(i) { if (einfach() && LERN_SZENE[i] && G.kann && !G.kann[LERNWEG[i].k] && !G.flags['lernszene' + i]) { G.note = {}; G.answer = null; return go(LERN_SZENE[i]); }
   lernen(i); G.route = { i, p: null, n: 0, res: {}, extra: 0 }; G.note = {}; G.answer = null; go('weg'); }
 function nodeDone() {

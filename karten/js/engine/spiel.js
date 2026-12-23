@@ -394,11 +394,12 @@ function showTitle() {
         <div class="choices">
           <button class="btn" onclick="openAkt2Start()">Akt II direkt</button>
           ${loadWinter() ? '<button class="btn" onclick="continueWinter()">Winterlauf fortsetzen</button>' : '<button class="btn" onclick="openWinterMenu()">Winterlauf</button>'}
+          <button class="btn" onclick="openProbe()">Völkerprobe: Bror, Runa, Ylva</button>
           <button class="btn" onclick="openCardChronik()">Kartenchronik</button>
         </div>
         <p class="note">Winterlauf: jedes Mal ein neuer Weg durch denselben Winter, ohne deine Geschichte zu berühren.</p>
       </details>
-      <div class="title-ver">Kartentest 3 · Akt I und II, Auftakt von Akt III</div>
+      <div class="title-ver">Kartentest 4 · Akt I und II, Auftakt von Akt III</div>
     </div>`;
   startFx();
 }
@@ -464,7 +465,7 @@ function afterCombat() {
     const rew = cfg.rewards || 'normal';
     if (rew === 'none') return cfg.onWin();
     // Weniger Auswahl (S-38): Karten nur nach jedem zweiten normalen Kampf, sonst eine kurze Pause. Elites, Bosse und Kämpfe mit Relikt geben immer eine.
-    if (einfach() && !kann('hitze') && !['elite', 'boss'].includes(rew) && !cfg.relikt && (G.siege = (G.siege || 0) + 1) % 2 === 0) return beuteOhneKarte(() => cfg.onWin());
+    if (einfach() && !hatBuild() && !['elite', 'boss'].includes(rew) && !cfg.relikt && (G.siege = (G.siege || 0) + 1) % 2 === 0) return beuteOhneKarte(() => cfg.onWin());
     return openReward(['elite', 'boss'].includes(rew) ? rew : false, () => cfg.onWin());
   }
   // Niederlage
