@@ -265,20 +265,13 @@ SCENES.hrafnvik_hub = () => { const sc = _hrafHubAlt();
   return sc; };
 SCENES.hrafnvik_depot = () => { G.visited.depot = true;
   const ch = G.flags.a1_kerbholz ? [] : [
-    { text: 'Zwei Fässer Tran leihen', meta: '+4 Vorräte · Soren verlangt dafür irgendwann etwas zurück', echo: true, action: () => { G.flags.a1_kerbholz = true; G.supplies += 4; G.sick = Math.max(0, G.sick - 3); changeMorale(2);
-      addChronik(`Tag ${G.day} · Hrafnvik: Soren kerbt eine Schuld quer über einen Stab und spaltet ihn.`); G.answer = Q('Soren', 'Eine Hälfte du, eine ich. Was du zahlst, sage ich dir, wenn ich es brauche.'); renderScene(); } },
-    { text: 'Nichts leihen', meta: 'Ihr schuldet niemandem etwas', action: () => go('hrafnvik_hub') }];
-  return { bg: 'hrafnvik', portrait: 'soren', kicker: 'HRAFNVIK · DAS ALTE KONTOR', title: 'Sorens Depot',
-    html: `${G.answer || ''}<p>Am Tor des alten Kontors hängt ein Netzknoten aus Tau. Drinnen liegt, was Soren aus der Brisingzeit geborgen hat: Nieten, Lager, Glas, Tran.</p>${Q('Soren', 'Bergerecht. Was das Meer nicht mehr will, gehört dem, der es aufhebt.')}`,
+    { text: 'Zwei Fässer Tran nehmen', meta: '+4 Vorräte · Soren hat dann einen Gefallen gut', echo: true, action: () => { G.flags.a1_kerbholz = true; G.supplies += 4; G.sick = Math.max(0, G.sick - 3); changeMorale(2);
+      addChronik(`Tag ${G.day} · Hrafnvik: Zwei Fässer Tran auf Schulden. Soren bricht einen Stock längs durch, jeder behält eine Hälfte.`);
+      setNote('depot', `Soren ritzt zwei Kerben in einen Stock, eine für jedes Fass, und bricht ihn längs durch. „Eine Hälfte du, eine ich. Wenn einer mit meiner Hälfte kommt und sie passt, dann komme ich.“ ${EFF('+4 Vorräte')}`); } },
+    { text: 'Nichts nehmen', meta: 'Ihr schuldet niemandem etwas', action: () => go('hrafnvik_hub') }];
+  return { bg: 'hrafnvik', portrait: 'soren', kicker: 'HRAFNVIK · HINTER DEM SCHUPPEN', title: 'Sorens Lager',
+    html: `<p>Ein altes Lagerhaus, halb im Eis. An der Tür hängt ein dicker Knoten aus Tau, Sorens Zeichen. Drinnen liegt, was er aus Wracks holt: Nägel, Glas und Fässer voll Tran. Das ist Öl aus Robbenfett, man kann es essen und damit heizen, nur nicht beides.</p>${Q('Soren', 'Zwei Fässer kann ich entbehren. Bezahlen müsst ihr heute nichts. Ich melde mich, wenn ich etwas brauche, und dann sagt ihr nicht Nein.')}`,
     choices: ch.length ? ch : [back(null, 'hrafnvik_hub')] }; };
-SCENES.hrafnvik_kufen = () => ({ bg: 'hrafnvik', portrait: 'freja', kicker: 'HRAFNVIK · EISRAND · NACHT', title: 'Die Kufen',
-  html: `${SZA('Nachts am Eisrand hackt eine Frau die festgefrorenen Kufen ihres Seglers frei.')}${Q('Die Frau am Eisrand', 'Bleib stehen, Vane. Soren hat keine Gerste. Vierzehn Winter kam welche. Dieses Jahr nicht.')}
-    ${SZA('Kari kniet und legt die Hände ans Eis. Es zischt.')}${Q('Die Frau am Eisrand', 'Was kostet dich das?')}
-    ${Q('Kari', 'Weiß ich noch nicht. Ich bin –')}
-    ${Q('Die Frau am Eisrand', 'Dann ist es zu teuer. Und behalt deinen Namen. Sonst weiß ich, zu wem du gehörst, und muss dich hassen. Ich habe einen halben Monat Eis vor mir.')}
-    ${SZA('Sie schneidet einen Span aus ihrem Ruder.')}${Q('Die Frau am Eisrand', 'Wer mit uns fährt, kriegt ein Ruder. Du hast mich nur losgemacht.')}
-    ${SZA('Sie stößt ab. Schon im Fahren:')}${Q('Die Frau am Eisrand', 'Siehst du an der Küste ein Feuer, das einmal in der Stunde aufflammt: Da lebt noch wer.')}`,
-  choices: [{ text: 'Den Span einstecken', red: true, action: () => { G.flags.kufen = true; G.flags.span = true; addChronik(`Tag ${G.day} · Hrafnvik: Eine Frau ohne Namen gibt Kari einen Span aus ihrem Ruder.`); startRoute(1); } }] });
 
 // P1 · Grauhufs Spur (Tag 17, nach der Kluft) und die Kufen vor dem Aufbruch
 const _startRouteAusbau = startRoute;
