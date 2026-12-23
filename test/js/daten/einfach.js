@@ -34,13 +34,15 @@ function einfachPool() {
 // Freigeschaltet wird in der Szene, zu der die Idee gehört: Speer = Torvalds Speer (marsch1), Stein = Bror (kluft_arrival), Hitze und Sagas bis zu den Texten aus E-34 beim Aufbruch.
 const LERNWEG = {
   1: { k: 'speer', wer: 'astrid', titel: 'Speer · Torvalds Erbe', kurz: 'Speer', name: 'Speer-Karten', karten: ['torvalds_wurf', 'herausreissen'],
-    text: ['<b>Werfen:</b> Der Speer bleibt im Gegner stecken. Deine Angriffe auf ihn machen dann <b>+2 Schaden</b>.', '<b>Herausreißen:</b> Je länger er steckte, desto härter der Treffer.'] },
+    text: ['<b>1. Wirf.</b> Der Speer bleibt im Gegner stecken.', '<b>2. Schlag nach.</b> Solange er steckt, machen alle deine Angriffe auf diesen Gegner <b>2 Schaden mehr</b>.', '<b>3. Reiß ihn heraus.</b> Je länger er steckte, desto härter der Treffer.'] },
   3: { k: 'hitze', wer: 'halfdan', titel: 'Hitze · Der Keim in dir', kurz: 'Hitze', name: 'Hitze-Karten', karten: ['glutstoss', 'waermeblase'],
-    text: ['Funke-Karten machen dich heiß. Ab <b>Hitze 3</b> glühst du, dann werden sie stärker.', 'Endet dein Zug bei <b>5 oder mehr</b>, verbrennst du dich. Blaue Funke-Karten kühlen.'] },
+    text: ['Funke-Karten machen dich heiß. Ab <b>Hitze 3</b> glühst du, und viele von ihnen werden stärker.', 'Endet dein Zug bei <b>5 oder mehr</b>, verbrennst du dich. Die Wärmeblase kühlt dich ab.'],
+    frei: '<b>Jon:</b> „Du musst es nicht benutzen, Junge. Es reicht, wenn du weißt, dass es da ist.“' },
   2: { k: 'stein', wer: 'bror', titel: 'Stein · Brors Geduld', kurz: 'Stein', name: 'Stein-Karten', karten: ['basaltwache', 'felswurf'],
-    text: ['Normaler Block verfällt. <b>Fester Block</b> bleibt liegen, bis ihn jemand wegschlägt.', 'Mehr als <b>12</b> kannst du nicht tragen.'] },
-  4: { k: 'saga', wer: 'odr', titel: 'Sagas · Was man sich am Feuer erzählt', kurz: 'Sagas', name: 'Sagas', karten: [],
-    text: ['Eine <b>Saga</b> spielst du einmal, und sie wirkt den ganzen Kampf.', 'Ab jetzt findest du auch Karten, die Speer, Hitze und Stein <b>verbinden</b>.'] }
+    text: ['Normaler Block ist im nächsten Zug weg. <b>Fester Block</b> bleibt liegen, bis ihn jemand wegschlägt. Mehr als <b>12</b> kannst du nicht tragen.'],
+    frei: '<b>Bror:</b> „Du musst nicht alles können. Ich kann nur stehen bleiben, und damit bin ich sechzig geworden. Bleib bei dem, was zu dir passt.“' },
+  4: { k: 'saga', wer: 'astrid', titel: 'Sagas · Was man sich am Feuer erzählt', kurz: 'Sagas', name: 'Sagas', karten: [],
+    text: ['Eine <b>Saga</b> spielst du einmal, und sie wirkt bis zum Ende des Kampfes.', 'Ab jetzt findest du auch Karten, die Speer, Hitze und Stein <b>verbinden</b>.'] }
 };
 const kann = k => !einfach() || !G.kann || !!G.kann[k];
 // Neue Karten ersetzen einfache derselben Sorte: Das Deck wird besser statt dicker
@@ -65,7 +67,7 @@ function lernZeigen() {
   const knoepfe = alt ? [{ text: `Bei ${alt.kurz} bleiben, eine Karte schleifen`, action: () => { closeOverlay('ov-lern'); lernFertig(false); schleifstein(danach); } }, { text: `${L.kurz}: beide Karten nehmen`, red: true, action: nimm }]
     : [{ text: 'Verstanden', red: true, action: nimm }];
   overlay('ov-lern', L.titel, `<div class="lern"><img class="lern-wer" src="assets/portraits/${wer}.jpg" alt="">${L.karten.length ? `<div class="lern-karten">${L.karten.map(id => cardHTML({ id, up: false }, 'lg')).join('')}</div>` : ''}<div class="lern-text">${L.text.map(x => `<p>${x}</p>`).join('')}
-    ${alt ? '<p class="lern-frei"><b>Du musst nicht alles können.</b> Ein Deck mit einem klaren Schwerpunkt schlägt eins, das von allem etwas hat.</p>' : `<p class="lern-frei"><b>Freigeschaltet:</b> ${L.name} gibt es ab jetzt nach Kämpfen und beim Händler.</p>`}</div></div>`, knoepfe, true);
+    ${alt ? `<p class="lern-frei">${L.frei || '<b>Du musst nicht alles können.</b>'}</p>` : `<p class="lern-frei"><b>Freigeschaltet:</b> ${L.name} gibt es ab jetzt nach Kämpfen und beim Händler.</p>`}</div></div>`, knoepfe, true);
 }
 // Der Funke bricht zum ersten Mal im Kampf hervor: Zug 2 am Südtor. Er liegt gratis auf der Hand und bleibt danach zweimal im Deck.
 function funkeErwacht() {
@@ -81,9 +83,9 @@ function uebungSetup() {
   C.uebung = L.k;
 }
 function uebungZeile() {
-  if (C.funkeNeu && C.hand.some(c => c.id === 'urdfunke' && c.frei)) return ['Kari', 'Der Funke ist frei. In diesem Zug kostet er nichts und geht durch jeden Block. Zieh ihn auf den Gegner, der sich deckt.'];
+  if (C.funkeNeu && C.hand.some(c => c.id === 'urdfunke' && c.frei)) return ['Torvald', '„Auf den, der sich versteckt!“ Der Funke kostet in diesem Zug nichts und geht durch jeden Block.'];
   const hat = id => C.hand.some(c => c.id === id);
-  if (C.uebung === 'speer') return C.speer ? [C.speer.zuege < 2 ? 'Der Speer steckt' : 'Jetzt lohnt es sich', C.speer.zuege < 2 ? 'Alle deine Angriffe treffen ihn jetzt für 2 mehr. Lass ihn noch einen Zug stecken.' : hat('herausreissen') ? 'Reiß ihn heraus.' : 'Warte auf „Herausreißen“, es wird mit jedem Zug stärker.'] : hat('torvalds_wurf') && !C.stats.gerissen ? ['Speer', 'Wirf ihn zuerst, dann stich nach.'] : null;
+  if (C.uebung === 'speer') return C.speer ? ['Astrid', C.speer.zuege < 2 ? '„Er steckt! Jeder Schlag tut jetzt 2 mehr weh. Lass ihn noch einen Zug drin.“' : hat('herausreissen') ? '„Jetzt. Reiß ihn heraus!“' : '„Noch nicht ziehen. Er wird mit jedem Zug schlimmer.“'] : hat('torvalds_wurf') && !C.stats.gerissen ? ['Astrid', '„Erst werfen. Dann schlag nach, solange er steckt.“'] : null;
   if (C.uebung === 'stein' && C.turn <= 3) return C.stoneBlock ? ['Fester Block', `${C.stoneBlock} liegen und verfallen nicht. Bau in ruhigen Zügen weiter.`] : ['Stein', 'Spiel die Basalt-Wache. Ihr Block bleibt auch im nächsten Zug liegen.'];
   if (C.uebung === 'hitze' && C.turn <= 4) return C.heat >= 5 ? ['Zu heiß', 'Kühl dich ab, sonst verbrennst du dich am Zugende.'] : C.heat >= 3 ? ['Du glühst', 'Jetzt trifft Glutstoß mehr als doppelt so hart.'] : ['Hitze', 'Spiel Funke-Karten, bis drei Flammen brennen.'];
   return null;
@@ -95,8 +97,8 @@ const EK = {
   schildwall: { block: 3, up: { block: 5 } },
   urdfunke: { cost: 2, durchBlock: true, dmg: 7, vuln: null, heat: 2, hotDmg: 4, up: { dmg: 10 }, text: c => `${c.dmg} Schaden, ignoriert Block.${c.heat ? ` Glühend: +${c.hotDmg}. Hitze +${c.heat}.` : ''}` },
   waermeblase: { block: 4, heal: 1, heat: -1, up: { block: 5, heal: 2 } },
-  torvalds_wurf: { dmg: 3, up: { dmg: 5 } },
-  herausreissen: { dmg: 2, reiss: 3, up: { dmg: 3, reiss: 5 }, text: c => `${c.dmg} Schaden. Herausreißen: +${c.reiss}${reissJetzt(c)}, 3 Block.` },
+  torvalds_wurf: { dmg: 3, up: { dmg: 5 }, text: c => `${c.dmg} Schaden. Der Speer bleibt stecken.` },
+  herausreissen: { dmg: 2, reiss: 3, up: { dmg: 3, reiss: 5 }, text: c => `${c.dmg} Schaden. Steckt der Speer: +${c.reiss}${reissJetzt(c)}, 3 Block.` },
   // Gefährten
   gef_astrid: { block: 5, up: { block: 7 } }, gef_bror: { dmg: 5, stone: 5, up: { dmg: 7, stone: 7 } }, gef_runa: { block: 4, up: { block: 6 } }, gef_freja: { dmg: 4, up: { dmg: 6 } },
   // Grundlagen

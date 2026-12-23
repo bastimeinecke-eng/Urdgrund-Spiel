@@ -19,7 +19,10 @@ function shuffleArr(a) {
   return arr;
 }
 function isStory() { return G.mode === 'story'; }
-function maxHpEff() { return Math.max(klein(20), G.maxHp - (G.auszehrung || 0)); }
+// Max-LP gelten für immer oder gar nicht (Entwickler, 23.12.2026: „bis zur Rast ist zu kompliziert“). In der Geschichte kostet Zehren darum einfach LP, der Winterlauf behält die alte Auszehrung.
+function maxHpEff() { return Math.max(klein(20), G.maxHp - (einfach() ? 0 : G.auszehrung || 0)); }
+function zehrt(lp, alt) { if (einfach()) G.hp = Math.max(1, Math.min(maxHpEff(), G.hp - lp)); else { G.auszehrung = Math.max(0, Math.min(30, (G.auszehrung || 0) + alt)); G.hp = Math.min(G.hp, maxHpEff()); } }
+const zehrText = (lp, alt) => einfach() ? `Kari −${lp} LP` : `Kari −${alt} Max-LP bis zur Rast`;
 function clog(msg) { if (C) { C.log.unshift(msg); if (C.log.length > 30) C.log.pop(); } KAMPF_HOOKS.log(msg); }
 function hasRelic(id) { return G.relics && G.relics.includes(id); }
 function power(id) { return (C && C.powers[id]) || 0; }

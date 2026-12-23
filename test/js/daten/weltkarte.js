@@ -11,7 +11,7 @@ const MAP_NODES = [
   {
     id: 'hrafnvik', name: 'Hrafnvik', x: 296, y: 126, actOrder: 1,
     day: 'Tag 5', dist: '75 km', region: 'Hrafnfjord · Küstenposten',
-    dossierVisited: 'Windgepeitschter Handelsposten am äußeren Fjord. Heimat verbannter Küsten-Sippen – und des auffällig nervösen Händlers Soren, in dessen Lager Niflheim-Kohlemarken auftauchten.',
+    dossierVisited: 'Windgepeitschter Handelsposten am äußeren Fjord. Heimat verbannter Küsten-Sippen – und des auffällig nervösen Händlers Soren, in dessen Lager Kohle aus Niflheim lag.',
     dossierUnknown: 'Alter Handelsposten am Hrafnfjord. Seit der Vanen-Spaltung vor 14 Jahren gemieden.'
   },
   {

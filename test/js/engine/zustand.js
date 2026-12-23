@@ -123,7 +123,7 @@ const LEGS = [
 
 // Nachtlager: Wärmeblase weit (Kari zehrt sich aus) oder eng (hintere Schlitten erkranken)
 function applyNight(weit) {
-  if (weit) { G.auszehrung = Math.min(30, G.auszehrung + klein(half(3))); G.hp = Math.min(G.hp, maxHpEff()); }
+  if (weit) { zehrt(2, half(3)); }
   else G.sick += half(5);
 }
 

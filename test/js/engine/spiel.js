@@ -143,6 +143,7 @@ function fitTown() {
 window.addEventListener('resize', () => setTimeout(fitTown, 50));
 function renderScene() {
   C = null; setTimeout(neueKarteZeigen, 700);   // neue Karten aus Szenen einmal groß
+  if (!SCENES[G.scene]) console.error('Szene fehlt: ' + G.scene);
   const sc = (SCENES[G.scene] || SCENES.skjoldvik_hub)();
   const s = stage();
   // Antwort auf eine Nachfrage steht oben, nicht versteckt am Textende
@@ -190,7 +191,8 @@ function renderScene() {
   // Ausgang immer oben rechts, benannt nach dem Ort (Entwickler, 21.12.2026)
   const ausgang = (sc.choices || []).find(c => c.kind === 'back');
   // Geht es hier nicht mehr weiter (nur noch der Rückweg, Fragen erledigt), steht der Ausgang unten als Hauptknopf (Entwickler, 21.12.2026).
-  const ausgangUnten = !!ausgang && !ans && (sc.choices || []).every(c => c.kind === 'back' || (istFrage(c) && c.done));
+  // Auch nach einer Antwort, wenn danach nur noch der Rückweg bleibt (Entwickler, 23.12.2026, Sorens Lager: „hab nicht gemerkt, dass das Gespräch zu Ende ist“)
+  const ausgangUnten = !!ausgang && (ans ? (sc.choices || []).every(c => c.kind === 'back') : (sc.choices || []).every(c => c.kind === 'back' || (istFrage(c) && c.done)));
   // Alles gefragt (A-15): Schon die letzte Antwort endet mit dem Abschied, nicht mit „Ich habe noch andere Fragen“
   const alleGefragt = !!ans && (sc.choices || []).some(istFrage) && (sc.choices || []).filter(istFrage).every(c => c.done), abschiedJetzt = alleGefragt && !!ausgang && (sc.choices || []).every(c => c.kind === 'back' || istFrage(c));
   const abschied = abschiedText(sc, rohHtml);
@@ -224,7 +226,7 @@ function renderScene() {
     if (ch.kind !== 'ask' && ch.kind !== 'back' && ch.echo) b.classList.add('entscheid'); // Entscheidungen sehen aus wie die anderen Karten, nur kräftiger umrandet (Entwickler, 22.12.2026)
     if (ch.cls) b.classList.add(...ch.cls.split(' ').filter(Boolean));
     if (ch.disabled) b.disabled = true;
-    b.onclick = () => { if (ch.disabled) return; G.lastQ = ch.text; ch.action(); };
+    b.onclick = () => { if (ch.disabled) return; G.lastQ = ch.text; G.vorWege = sc.choices.map(c => c.text); ch.action(); };
     // UX-13: „↻ wirkt nach“ erklärt sich beim ersten Auftauchen einmal selbst
     if (ch.echo && !G.tutOff && !(G.tut || {}).echo) { G.tut = G.tut || {}; G.tut.echo = true; saveGame(); setTimeout(() => toast('⚖ wird nicht vergessen: Diese Entscheidung hat später Folgen – manchmal erst Tage später.'), 600); }
     return b;
@@ -240,6 +242,15 @@ function renderScene() {
       f.insertAdjacentHTML('beforeend', '<span class="z-luecke"></span>');
       const b = document.createElement('button'); b.className = 'btn choice red weiter ausgang-unten'; b.textContent = abschied;
       b.onclick = () => window._ausgang(); f.appendChild(b); box.appendChild(f);
+      return;
+    }
+    // Hat die Antwort eine Entscheidung ausgelöst, steht sie sofort darunter (Entwickler, 23.12.2026: „muss sofort zu einer Entscheidung führen, jetzt nochmal zurück ist komisch“)
+    const neueWege = ans && asks.length && G.vorWege ? sc.choices.filter(c => c.kind !== 'ask' && c.kind !== 'back' && !istWissen(c) && !G.vorWege.includes(c.text)) : [];
+    if (neueWege.length) {
+      const g = document.createElement('div'); g.className = 'zone z-entscheid';
+      neueWege.forEach(c => { const b = mkBtn(c); b.classList.add('wahl'); g.appendChild(b); }); box.appendChild(g);
+      const f = document.createElement('div'), z = document.createElement('button'); f.className = 'zone z-fuss'; z.className = 'btn choice zurueck'; z.textContent = alleGefragt ? 'Später' : 'Erst noch fragen';
+      z.onclick = () => { G.answer = null; G.fragenListe = G.scene; renderScene(); }; f.appendChild(z); box.appendChild(f); s.classList.add('entscheidung');
       return;
     }
     // Nach einer Antwort: nur „Ich habe noch andere Fragen“ zurück zur Fragenliste
@@ -538,7 +549,7 @@ function markiereSprecher() {
   const seq = [];
   bl.slice(0, last + 1).forEach(b => {
     let who = null;
-    if (b.matches('.quote')) { const w = b.querySelector('.who'); who = w ? w.textContent.trim().split(/[ ,·]/)[0] : null; }
+    if (b.matches('.quote')) { const w = b.querySelector('.who'); who = w ? w.textContent.trim() : null; if (who && !cast.includes(who)) who = who.split(/[ ,·]/)[0]; }
     else { const anf = b.textContent.slice(0, 40); let best = 99;   // wer zuerst genannt wird, handelt
       cast.forEach(n => { const m = new RegExp('(^|[^\\wäöüß])' + n + '($|[^\\wäöüß])').exec(anf); if (m && m.index < best) { best = m.index; who = n; } }); }
     seq.push(who && cast.includes(who) ? who : null);
@@ -577,8 +588,7 @@ function abschiedText(sc, html) {
 // Ausgang nach dem Ort: im Lager „Zurück ins Lager“, sonst „Zurück nach <Ort>“
 function ausgangText(sc) {
   const k = String(sc.kicker || ''), ort = (k.split('·').map(x => x.trim()).find(x => x && !/^(AKT|TAG|ZWISCHENSPIEL)\b/i.test(x)) || '');
-  if (/\bLAGER|LAGERNACHT|NACHTLAGER|LAGERFEUER|MORGEN\b/i.test(k)) return   // nicht „Feuerstelle“ (A-15)
-     '‹ Zurück ins Lager';
+  if (/\bLAGER|LAGERNACHT|NACHTLAGER|LAGERFEUER|MORGEN\b/i.test(k)) return '‹ Zurück ins Lager';   // nicht „Feuerstelle“ (A-15)
   if (!ort) return '‹ Zurück';
   const schoen = ort === ort.toUpperCase() ? ort.charAt(0) + ort.slice(1).toLowerCase() : ort;
   return '‹ Zurück nach ' + schoen.replace(/-(\w)/g, (m, c) => '-' + c.toUpperCase());

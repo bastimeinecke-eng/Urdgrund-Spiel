@@ -1465,3 +1465,12 @@ body.nofx .person { transition: none; animation: none !important; }
 .loot-item { border: 0 !important; background: none !important; } .overlay p.t, .overlay summary.t { color: #e2b56a !important; }
 #stage.town-view .pin > i { display: none !important; }
 @media (max-width: 780px) { #stage.town-view .pin:not(.node):not(.station):not(.wegname) span { font-size: .88em !important; padding: 0 !important; letter-spacing: -.01em; } }
+
+/* Lohn für den langen Weg: zwei große Felder */
+.lw { margin: 1.4em 0 !important; gap: 1em !important; } .lw-feld { max-width: none !important; flex: 1 1 17em; padding: 1em 1.2em !important; font-size: 1.05em !important; white-space: normal; text-transform: none; } .lw-feld b { font-size: 1.15em; } .lw-feld .medaillon { width: 64px; height: 64px; }
+
+/* Orte zum Antippen: eine dunkle Fläche mit Goldleiste (Entwickler, 23.12.2026: „nicht wirklich gut erkennbar“). Reine Schrift bleibt nur auf der Wegkarte. */
+#stage.town-view .pin:not(.node):not(.station):not(.wegname) span { background: rgba(14,11,9,.86) !important; color: #f6e8ca !important; text-shadow: none !important; border-left: 3px solid #d7a65a !important; border-radius: 2px !important; padding: .3em .6em !important; font-weight: 600 !important; line-height: 1.15 !important; }
+#stage.town-view .pin.done:not(.new):not(.node) span { background: rgba(14,11,9,.6) !important; color: #b9ad97 !important; border-left-color: #6f6350 !important; }
+#stage.town-view .pin:active span { background: #7a5a22 !important; }
+@media (max-width: 780px) { #stage.town-view .pin:not(.node):not(.station):not(.wegname) span { font-size: .84em !important; padding: .22em .45em !important; } }

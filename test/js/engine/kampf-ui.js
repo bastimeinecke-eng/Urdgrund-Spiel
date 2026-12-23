@@ -605,6 +605,6 @@ function playGhost(inst) {
 // Der Funke erwacht: kurzer Moment über dem Kampf. [Story] Arbeitstext, der endgültige kommt mit E-35
 function funkeBild() {
   const s = stage(); if (!s) return; const d = document.createElement('div'); d.className = 'funke-moment';
-  d.innerHTML = `<div class="fm-licht"></div><div class="fm-text"><p>Unter deinem Hemd wird es heiß. Zum ersten Mal hältst du es nicht zurück.</p><h2>Der Urd-Funke erwacht</h2><small>Tippen, um weiterzukämpfen</small></div>`;
+  d.innerHTML = `<div class="fm-licht"></div><div class="fm-text"><p>Neunzehn Winter lang hat es nur gewärmt. Jetzt schmilzt der Schnee um deine Stiefel, und es will hinaus.</p><h2>Der Urd-Funke erwacht</h2><small>Tippen, um weiterzukämpfen</small></div>`;
   d.onclick = () => d.remove(); s.appendChild(d); if (typeof sfx === 'function') sfx('reward');
 }

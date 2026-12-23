@@ -56,7 +56,7 @@ SCENES.lagernacht = () => {
   if (!L.schlaf && L.talks.length < max && gespraeche.some(g => !L.talks.includes(g.k))) {
     // Gesichter als Reihe im Textfeld, das Lagerbild bleibt frei (Entwickler, 23.12.2026: „Köpfe passen nicht zum Bild“)
     return Object.assign(head, { title: 'Am Feuer',
-      html: `<p>Am Feuer sitzen mehr Menschen, als Kari in einer Nacht sprechen kann. ${max - L.talks.length === 2 ? 'Zu wem setzt du dich? Zwei Gespräche.' : 'Noch ein Gespräch.'}</p>`,
+      html: `<p>Am Feuer sitzen mehr Menschen, als Kari in einer Nacht sprechen kann. ${max - L.talks.length === 2 ? 'Zu wem setzt du dich? Zwei Gespräche.' : max === 1 ? 'Zu wem setzt du dich?' : 'Noch ein Gespräch.'}</p>`,
       choices: gespraeche.map(g => { const schon = L.talks.includes(g.k), fig = head.bg === 'zs_a2_rohr' && g.k === 'ivar' ? null : LAGER_FIGUR[g.k];
         return { text: `${fig ? `<img src="assets/portraits/${fig}.jpg" alt="">` : ''}<span>${lagerName(g)}</span>`, cls: 'gesicht', done: schon, disabled: schon,
           action: () => { L.talks.push(g.k); L.wer = g.k; L.werName = g.name; L.antwort = g.text(); if (g.act) g.act(); saveGame(); renderScene(); } }; })
@@ -87,20 +87,19 @@ LAGER.l1 = { ort: 'ZWISCHEN HRAFNVIK UND DER KLUFT', title: 'Gunnars Schlüssel'
       { text: 'Astrid', meta: 'Moral −1 · Astrid fehlt am Feuer', act: () => { G.flags.l1_wache = 'astrid'; changeMorale(-1); G.lager.antwort = SZA('Gunnar redet, solange sie fort ist, und die Alten hören zu.'); } },
       { text: 'Kari selbst', meta: 'Nur ein Gespräch · nächster Kampf mit −2 LP', act: () => { G.flags.l1_wache = 'kari'; G.hp = Math.max(1, G.hp - klein(6)); } }] },
     { title: 'Die Kranken', wahl: [
-      { text: 'Den Krankenschlitten in die Mitte der Wärmeblase', meta: `Kari −${klein(half(2))} Max-LP bis zur Rast · Kranke −2`, act: () => { G.auszehrung = Math.min(30, (G.auszehrung || 0) + klein(half(2))); G.hp = Math.min(G.hp, maxHpEff()); G.sick = Math.max(0, G.sick - 2); } },
+      { text: 'Den Krankenschlitten in die Mitte der Wärmeblase', meta: `${zehrText(2, half(2))} · Kranke −2`, act: () => { zehrt(2, half(2)); G.sick = Math.max(0, G.sick - 2); } },
       { text: 'Am Rand lassen', meta: 'Kranke +2', act: () => { G.sick += 2; G.lager.antwort = SZA('Jon sagt nichts. Nils schreibt einen Namen mit Fragezeichen.'); } }] },
     { title: 'Der Schlüssel', html: () => `${SZA('Auf dem hintersten Schlitten sitzt eine Alte neben ihrem Webrahmen. Sie spuckt in den Schnee.')}${Q('Eine Alte', 'Ein Schlüssel für einen Jungen. Mein Mann hat dreißig Winter auf seinen gewartet und ist erfroren, bevor er dran war.')}`, wahl: [
       { text: 'Gunnar geben', meta: 'Er rechnet ab jetzt laut · wirkt bis Akt III', echo: true, act: () => { G.flags.a1_schluessel = 'gunnar'; G.lager.antwort = SZA('Er bedankt sich vor allen. Ab jetzt rechnet er laut, und die Leute glauben seinen Zahlen.'); } },
       { text: 'Astrid geben', echo: true, act: () => { G.flags.a1_schluessel = 'astrid'; G.lager.antwort = SZA('Sie nimmt ihn, ohne ihn anzusehen. Gunnar lächelt zu lange.'); } },
       { text: 'Selbst behalten', meta: 'Moral −2 · am Nebel-Kamm eine Wahl mehr', echo: true, act: () => { G.flags.a1_schluessel = 'kari'; changeMorale(-2); G.lager.antwort = SZA('Die Alten murren. Die Weberin spuckt noch einmal in den Schnee.'); } }] }
   ],
-  maxTalks: () => G.flags.l1_wache === 'kari' ? 1 : 2,
+  maxTalks: () => 1,
   gespraeche: () => [
-    { k: 'dagny', name: 'Dagny und Grauhuf', text: () => `${SZA('Sie bürstet dem Pferd das Eis aus der Mähne.')}${Q('Dagny', 'Er hat nie was gesagt, als ich ihn geheiratet hab. Ein guter Mann. Ein besserer als der erste.')}
-      ${G.flags.kufen ? Q('Dagny', 'Und du trägst seit Hrafnvik Holz am Gürtel. Entweder du bist verliebt, oder du frierst an seltsamen Stellen.') : ''}` },
+    { k: 'dagny', name: 'Die Fahrerin und ihr Pferd', text: () => `${SZA('Sie bürstet dem Pferd das Eis aus der Mähne.')}${Q('Fahrerin', 'Er hat nie was gesagt, als ich ihn geheiratet hab. Ein guter Mann. Ein besserer als der erste.')}
+      ${G.flags.kufen ? Q('Fahrerin', 'Und du trägst seit Hrafnvik Holz am Gürtel. Entweder du bist verliebt, oder du frierst an seltsamen Stellen.') : ''}` },
     { k: 'nils', name: 'Nils und die Schreibweisen', text: () => `${Q('Nils', 'Wie schreibt man dich? Alle sagen: wie man mich spricht. Dann schreibt es jeder anders, und am Ende weiß keiner, wer gemeint war. Mach du es.')}${SZA('Kari schreibt. Es ist der erste lebende Name auf der Rinde.')}` },
     { k: 'jon', name: 'Jon und der Hustensaft', text: () => `${SZA('Er kocht Birkenrinde aus. Kräuter gibt es keine mehr.')}${Q('Jon', 'Rinde hilft gegen gar nichts. Aber sie riecht nach etwas, und dann husten sie leiser. Deine Mutter mochte den Geruch. Mehr sag ich nicht.')}` },
-    { k: 'leif', name: 'Leif', when: () => !G.flags.a1_bjarni_wache, text: () => `${Q('Leif', 'Torvald hat mich jeden Tag geprügelt, mit dem Schaft. Dich nie.')}${Q('Kari', 'Mich hat er geschont.')}${Q('Leif', 'Eben.')}` }
   ],
   ding: () => 'Dagny summt beim Bürsten zwei Takte vom Saat-Lied. Wie es weitergeht, weiß sie nicht mehr.',
   morgen: () => `„Tag ${lagerTag()} · Schnee. Der Schlüssel liegt bei ${({ gunnar: 'Gunnar', astrid: 'Astrid', kari: 'Kari' })[G.flags.a1_schluessel] || 'niemandem'}.“`
@@ -110,7 +109,7 @@ LAGER.l1 = { ort: 'ZWISCHEN HRAFNVIK UND DER KLUFT', title: 'Gunnars Schlüssel'
 LAGER.l2 = { ort: 'NEBEL-KAMM', title: 'Die Waage', portrait: 'halfdan', bg: 'lager',
   intro: () => `${SZA('Jon war bei den hinteren Schlitten. Sie fallen immer weiter zurück.')}${Q('Jon', 'Ein paar kommen nicht bis zum See, ganz gleich, was wir tun. Die anderen vielleicht. Ich weiß, wer welche sind. Sie auch.')}
     ${Q('Gunnar', 'Und wir? Kommen wir bis zum See, wenn wir sie alle tragen? Ich sage nur, was alle denken.')}
-    ${Q('Astrid', 'Du sagst es gern.')}${Q('Gunnar', 'Ich sage es ungern. Das ist der Unterschied zwischen mir und dem Winter.')}`,
+    ${SZA('Astrid sagt, das sage er gern.')}${Q('Gunnar', 'Ungern. Das ist der Unterschied zwischen mir und dem Winter.')}`,
   fragen: () => [
     { title: 'Rationen', wahl: [
       { text: 'Die letzte Reserve öffnen', meta: 'Vorräte +3 heute · Moral +2 · am Krater fehlt der Puffer', act: () => { G.supplies += 3; changeMorale(2); G.flags.l2_reserve = true; } },
@@ -127,6 +126,7 @@ LAGER.l2 = { ort: 'NEBEL-KAMM', title: 'Die Waage', portrait: 'halfdan', bg: 'la
         { text: 'Erst Nils die Namen aufschreiben lassen, dann zurücklassen', meta: 'Wie oben, aber die Namen bleiben · wirkt im Ödland', echo: true, act: () => hintereZurueck(true) },
         { text: 'Sie mittragen', meta: 'Vorräte −3 · Moral +5', act: () => { G.supplies = Math.max(0, G.supplies - 3); changeMorale(5); G.flags.zurueckgelassen = 0; } }] }
   ],
+  maxTalks: () => 1,
   gespraeche: () => [
     { k: 'gunnar', name: 'Gunnar, nachher', when: () => G.flags.zurueckgelassen, text: () => `${Q('Gunnar', 'Ich hätte es nicht übers Herz gebracht. Du bist stärker als ich, Kari.')}${Q('Kari', 'Du hast es vorgeschlagen.')}${SZA('Er wärmt sich die Hände.')}${Q('Gunnar', 'Vorgeschlagen. Nicht getan. Das ist der Unterschied, Junge.')}` },
     { k: 'odd', name: 'Odd und die Waage', when: () => G.companions.includes('odr') && G.flags.l2_wache !== 'odd', text: () => `${Q('Odd', 'Bei uns heißt das nicht Waage. Bei uns heißt das Zugang und Abgang. Ich habe die Federn für das Buch gebaut. Sie kratzen nicht. Darauf war ich stolz.')}` },
@@ -146,7 +146,7 @@ function hintereZurueck(namen) {
 // ---------- L3 · Am warmen Rohr (Tag 35, Aquädukt) ----------
 LAGER.l3 = { ort: 'AM AQUÄDUKT', title: 'Am warmen Rohr', portrait: 'astrid', bg: 'zs_a2_rohr',
   intro: () => `${G.flags.a1_schluessel === 'gunnar' ? SZA('Die Rationskiste ist aufgebrochen und zu leicht. Den Schlüssel hat Gunnar mitgenommen.') : ''}
-    ${SZA('Das Rohr ist warm, eine Handbreit weit. Darunter liegen Inga und Ivar.')}${Q('Inga', 'Mach dich nicht so breit. Du bist nicht der Einzige, der friert.')}${Q('Ivar', 'Ich bin der Einzige, der so lange friert wie du. Das gibt Rechte.')}
+    ${SZA('Am warmen Rohr liegen Inga und Ivar, die Alten mit dem Salz.')}${Q('Inga', 'Mach dich nicht so breit. Du bist nicht der Einzige, der friert.')}${Q('Ivar', 'Ich bin der Einzige, der so lange friert wie du. Das gibt Rechte.')}
     ${Q('Astrid', 'Es reicht für zwanzig, Kari. Sag du, für wen. Sonst entscheidet Inga.')}`,
   fragen: () => [
     { title: 'Rationen', wahl: [
@@ -261,7 +261,7 @@ SCENES.skjoldvik_tuer = () => { G.visited.tuer = true; G.flags.tuer_saat = true;
 // Hrafnvik: Sorens Depot (Berger 1) und die Kufen (Freya, Tag 7, Nacht)
 const _hrafHubAlt = SCENES.hrafnvik_hub;
 SCENES.hrafnvik_hub = () => { const sc = _hrafHubAlt();
-  if (G.flags.soren && G.flags.soren !== 'angeklagt') sc.pins.push({ x: 60, y: 34, label: 'Sorens Depot', done: G.visited.depot, action: () => go('hrafnvik_depot') });
+  if (G.flags.soren && G.flags.soren !== 'angeklagt') sc.pins.push({ x: 32, y: 45, label: 'Sorens Lager', done: G.visited.depot, action: () => go('hrafnvik_depot') });
   return sc; };
 SCENES.hrafnvik_depot = () => { G.visited.depot = true;
   const ch = G.flags.a1_kerbholz ? [] : [
@@ -272,6 +272,13 @@ SCENES.hrafnvik_depot = () => { G.visited.depot = true;
   return { bg: 'hrafnvik', portrait: 'soren', kicker: 'HRAFNVIK · HINTER DEM SCHUPPEN', title: 'Sorens Lager',
     html: `<p>Ein altes Lagerhaus, halb im Eis. An der Tür hängt ein dicker Knoten aus Tau, Sorens Zeichen. Drinnen liegt, was er aus Wracks holt: Nägel, Glas und Fässer voll Tran. Das ist Öl aus Robbenfett, man kann es essen und damit heizen, nur nicht beides.</p>${Q('Soren', 'Zwei Fässer kann ich entbehren. Bezahlen müsst ihr heute nichts. Ich melde mich, wenn ich etwas brauche, und dann sagt ihr nicht Nein.')}`,
     choices: ch.length ? ch : [back(null, 'hrafnvik_hub')] }; };
+SCENES.hrafnvik_kufen = () => ({ bg: 'hrafnvik', portrait: 'freja', kicker: 'HRAFNVIK · EISRAND · NACHT', title: 'Die Kufen',
+  html: `${SZA('Nachts am Eisrand hackt eine Frau die festgefrorenen Kufen ihres Seglers frei.')}${Q('Die Frau am Eisrand', 'Bleib stehen, Vane. Wenn du Gerste suchst: Es gibt keine. Vierzehn Winter lang lag jedes Jahr ein Sack vor Sorens Tür, und keiner weiß, von wem. Dieses Jahr nicht.')}
+    ${SZA('Kari kniet und legt die Hände ans Eis. Es zischt.')}${Q('Die Frau am Eisrand', 'Was kostet dich das?')}
+    ${Q('Kari', 'Weiß ich noch nicht. Ich bin –')}
+    ${Q('Die Frau am Eisrand', 'Dann ist es zu teuer. Und behalt deinen Namen. Sonst weiß ich, zu wem du gehörst, und muss dich hassen. Ich habe einen halben Monat Eis vor mir.')}
+    ${SZA('Sie schneidet einen Span aus ihrem Ruder und stößt ab.')}${Q('Die Frau am Eisrand', 'Wer mit uns fährt, kriegt ein Ruder. Du hast mich nur losgemacht, also gibt es einen Span. Und siehst du an der Küste ein Feuer, das einmal in der Stunde aufflammt: Da lebt noch wer.')}`,
+  choices: [{ text: 'Den Span einstecken', red: true, action: () => { G.flags.kufen = true; G.flags.span = true; addChronik(`Tag ${G.day} · Hrafnvik: Eine Frau ohne Namen gibt Kari einen Span aus ihrem Ruder.`); startRoute(1); } }] });
 
 // P1 · Grauhufs Spur (Tag 17, nach der Kluft) und die Kufen vor dem Aufbruch
 const _startRouteAusbau = startRoute;
@@ -280,19 +287,33 @@ startRoute = function (i) {
   if (i === 2 && !G.flags.p1) return go('p1_grauhuf');
   _startRouteAusbau(i);
 };
-SCENES.p1_grauhuf = () => ({ bg: 'marsch', portrait: 'astrid', kicker: `PFLICHTKAMPF · TAG ${G.day}`, title: 'Grauhufs Spur',
-  html: `${SZA('Grauhuf zieht den ersten Schlitten, ohne Führerin. Am Waldrand bellen Hunde.')}${Q('Astrid', 'Hrimnirs Späher. Die wollen nicht kämpfen. Die wollen die Letzten. Drei Schlitten.')}
+SCENES.p1_grauhuf = () => ({ bg: 'marsch', portrait: 'astrid', kicker: `PFLICHTKAMPF · TAG ${G.day}`, title: 'Der führerlose Schlitten',
+  html: `${SZA('Das Pferd zieht den ersten Schlitten allein. Am Waldrand bellen Hunde.')}${Q('Astrid', 'Hrimnirs Späher. Die wollen nicht kämpfen. Die wollen die Letzten. Drei Schlitten.')}
     <p class="note boss-note">Sonderregel: Nach ${isStory() ? 4 : 5} Runden erreicht der führerlose Schlitten den Wald, dann ist der Kampf vorbei. Jeder Schlag, den Kari nicht blockt, trifft einen der drei Nachzüglerschlitten.</p>`,
-  choices: [{ text: 'Die Nachzügler decken', meta: 'Pflichtkampf', red: true, action: () => startFight({ title: 'Grauhufs Spur', rewards: 'normal',
+  choices: [{ text: 'Die Nachzügler decken', meta: 'Pflichtkampf', red: true, action: () => startFight({ title: 'Der führerlose Schlitten', rewards: 'normal',
     enemies: isStory() ? ['spaeherhund', 'spaeherhund'] : ['spaeherhund', 'spaeherhund', 'hundemeister'], survive: isStory() ? 4 : 5, surviveText: 'Der führerlose Schlitten erreicht den Wald.',
     sleds: { hp: [8, 8, 8], names: ['der vorderste Nachzüglerschlitten', 'der mittlere Nachzüglerschlitten', 'der hinterste Nachzüglerschlitten'] },
     onWin: () => { const v = (G.kampf && G.kampf.verlust) || 0; G.flags.p1 = true;
       if (v) { loseSurvivors(2 * v, 'Hrimnirs Späherhunde holen Nachzügler'); G.supplies = Math.max(0, G.supplies - v); }
       changeMorale(3 - v); addChronik(v ? `Tag ${G.day} · ${v} Nachzüglerschlitten blieben bei den Hunden.` : `Tag ${G.day} · Die Hunde bekamen niemanden.`);
       go('p1_danach'); } }) }] });
-SCENES.p1_danach = () => ({ bg: 'marsch', portrait: 'eyvind', kicker: 'NACH DEM KAMPF', title: 'Grauhuf wartet',
-  html: `${G.flags.grauhuf ? SZA('Der Mantel ist Grauhuf verrutscht. Nils braucht drei Versuche, ihn hochzuziehen.') : SZA('Reif auf Grauhufs Rücken. Nils legt seine Rinde darüber, zum Wärmen.')}${Q('Nils', 'Wie schreibt man Grauhuf?')}${Q('Kari', 'Wie man ihn spricht.')}${Q('Nils', 'Pferde zählen nicht.')}${SZA('Er schreibt ihn trotzdem auf, ganz unten.')}`,
+SCENES.p1_danach = () => ({ bg: 'marsch', portrait: 'eyvind', kicker: 'NACH DEM KAMPF', title: 'Das Pferd wartet',
+  html: `${G.flags.grauhuf ? SZA('Der Mantel ist dem Pferd verrutscht. Nils zieht ihn dreimal wieder hoch.') : SZA('Reif auf dem Rücken des Pferdes. Nils legt seine Rinde darüber.')}${Q('Nils', 'Wie es heißt, wusste auch nur sie. Na ja. Pferde zählen sowieso nicht.')}${SZA('Er schreibt es trotzdem auf, ganz unten: „Pferd. Läuft noch.“')}`,
   choices: [{ text: 'Weiter nach Vindheimr', red: true, action: () => startRoute(2) }] });
+
+// E-34 · Hitze: Jon misst das Fieber. Danach das Fenster „Neuer Build“ (startRoute → lernen).
+SCENES.feuer_loeffel = () => ({ bg: 'lager', portrait: 'halfdan', kicker: `LAGER VOR DEM AUFSTIEG · TAG ${G.day}`, title: 'Der Löffel',
+  html: `${SZA('Jon hält dir einen Löffel Rindensud hin.')}${Q('Jon', 'Trink. Es hilft gegen gar nichts, aber es riecht nach Medizin. Seit dem Südtor hast du Fieber, Junge, und es wird schlimmer, sobald einer seinen Namen sagt.')}
+    ${SZA('Er sagt „Torvald“. Der Löffel in deiner Hand wird rot, dann gelb.')}${Q('Jon', 'Lass los! Drei Stück hat mir deine Mutter so verdorben. Bei Rot hat sie das Eis vom Brunnen getaut. Bei Gelb hat sie sich die Finger verbrannt und gesagt, es sei nichts.')}
+    ${SZA('Er drückt deine Hand in den Schnee, bis es aufhört zu zischen.')}${Q('Jon', 'Wütend sein darfst du, das wärmt uns alle. Nur kühl dich ab, bevor es gelb wird. Den Löffel kannst du behalten, ich habe ja noch einen. Genau einen.')}`,
+  choices: [{ text: 'Den Löffel einstecken', red: true, action: () => { G.flags.lernszene3 = true; startRoute(3); } }] });
+// E-34 · Sagas: Alle erzählen zusammen über Torvald, Kari beendet es.
+SCENES.feuer_torvald = () => ({ bg: 'lager', portrait: 'astrid', kicker: `LAGER · TAG ${G.day} · NACHT`, title: 'Das Schneehuhn',
+  html: `${SZA('Keiner kann schlafen. Astrid fängt einfach an.')}${Q('Astrid', 'Torvald war der beste Speer an allen Fjorden. Als ich ein Mädchen war, hat er mich auf Schneehühner mitgenommen und kein einziges getroffen.')}
+    <div class="banter"><p><b>Jon:</b> Er hat nur die nicht getroffen, die Junge hatten. Das waren komischerweise alle.</p><p><b>Nils:</b> Am Tor hat er den Speer auch runtergenommen. Vielleicht war das auch so einer.</p></div>
+    <div class="banter">${G.flags.saved_bror ? '<p><b>Bror:</b> Ich kannte ihn nicht. Aber der Griff ist ganz dünn, da hat jemand sehr lange festgehalten.</p>' : ''}${G.companions.includes('odr') ? '<p><b>Odd:</b> Die Eule fragt, ob das alles stimmt. Ich habe ihr gesagt, darum geht es gerade nicht.</p>' : '<p>Gunnar sagt nichts. Aber er rückt näher.</p>'}</div>
+    ${SZA('Das Feuer ist aus, und keiner friert. Alle sehen dich an.')}${Q('Kari', 'Jeden Morgen hat er mir den Griff gerade gerückt. Ich konnte es seit Jahren. Ich habe ihn jeden Morgen wieder ein bisschen falsch gehalten, damit er kommt.')}`,
+  choices: [{ text: 'Am kalten Feuer sitzen bleiben', red: true, action: () => { G.flags.lernszene4 = true; addChronik(`Tag ${G.day} · Am Feuer: eine Geschichte über Torvald, von allen erzählt. Das Ende wusste nur Kari.`); startRoute(4); } }] });
 
 // C1 · Die Quote gegen sie wenden (Spiegel-See)
 const _verdAlt = SCENES.spiegelsee_verdandi;
@@ -312,7 +333,7 @@ SCENES.c1_plan = () => ({ bg: 'spiegelsee', portrait: 'runa', kicker: 'COUP · I
     { text: 'Die Ältesten zuerst', meta: 'Kranke +3 nach dem Ausbruch', echo: true, action: () => { G.flags.a1_liste = 'alte'; go('c1_wall'); } },
     { text: 'Jon entscheidet', meta: 'Moral +2', echo: true, action: () => { G.flags.a1_liste = 'halfdan'; changeMorale(2); go('c1_wall'); } }] });
 SCENES.c1_wall = () => ({ bg: 'spiegelsee', portrait: 'astrid', kicker: 'COUP · AM MORGEN', title: 'Der Schildwall',
-  html: `${SZA('Inga und Ivar lassen sich nicht eintragen.')}${Q('Inga', 'Ich bin kein Zugang. Ich bin seine Frau.')}
+  html: `${SZA('Zwei lassen sich nicht eintragen, die Alten mit dem Salz.')}${Q('Alte', 'Ich bin kein Zugang. Ich bin seine Frau.')}
     ${SZA('Vierzig gehen hinein. Dann drehen die Automaten sich um.')}${G.companions.includes('odr') ? Q('Odd', 'Sie lässt sie rein, weil sie draufstehen. Sie hätte sie auch ertränkt, wenn sie draufgestanden hätten. Ordnung ist Ordnung.') : ''}
     ${Q('Astrid', 'Ich halte das Tor. Ich bin gut darin, Dinge zu halten, die nicht zu halten sind.')}
     <p class="note boss-note">Sonderregel: In den ersten drei Runden muss Kari am Zugende mindestens ${G.flags.a1_liste === 'kranke' ? 4 : 3} Block haben. Jede Runde mit weniger streicht einen Namen aus dem Buch.</p>`,
@@ -343,7 +364,7 @@ SCENES.a2_bergerin = () => { G.visited.bergerin = true;
   return { bg: 'a2_asenwacht', portrait: 'soren', kicker: 'ASEN-WACHT · TRIBUTKAMMER', title: 'Die Bergerin',
     html: `<p>In der Tributkammer sitzt eine Frau zwischen offenen Truhen und sortiert Asen-Ringe nach Gewicht. Am Türpfosten hängt ein Netzknoten aus Tau, wie in Hrafnvik.</p>
       ${Q('Kari', 'Gehört das dir?')}<p><b>Bergerin:</b> „Es gehört dem, der es aufhebt. Ich tausche nur. Gold gegen Brot, Brot gegen Tran. Gold ist nichts mehr wert, aber Brot.“</p>
-      ${G.flags.a1_kerbholz ? '<p>Sie sieht das halbe Kerbholz an Karis Gürtel und lacht kurz. „Salzhand. Der vergisst nichts. Zahl ihm, wenn er kommt. Er kommt immer.“</p>' : ''}`,
+      ${G.flags.a1_kerbholz ? '<p>Sie sieht den halben Stock an Karis Gürtel und lacht kurz. „Sorens Kerben. Der vergisst nichts. Zahl ihm, wenn er kommt. Er kommt immer.“</p>' : ''}`,
     choices: [back(null, 'a2_asenwacht')] }; };
 
 // E3 und P2 · vor der Basalthöhle
@@ -424,12 +445,12 @@ SCENES.a2_leichenhai = () => { const done = G.visited.leichenhai;
     choices: done ? [back(null, 'a2_kliff')] : [
       { text: 'Der Tran für die Kinder der Karawane', meta: 'Kranke −2', action: () => { G.visited.leichenhai = true; G.sick = Math.max(0, G.sick - 2); go('a2_kliff'); } },
       { text: 'Der Tran für die Kinder am Kliff, die bleiben', meta: 'Bund mit der Küste', action: () => { G.visited.leichenhai = true; G.flags.leichenhai_kueste = true; changeMorale(2); go('a2_kliff'); } }] }; };
-SCENES.a2_kerbholz = () => ({ bg: 'a2_kliff', portrait: 'soren', kicker: 'KLIFF · DIE EINLÖSUNG', title: 'Salzhand löst ein',
-  html: `${SZA('Ein Ruderknecht aus Hrafnvik legt ein halbes Kerbholz auf den Tisch. Karis Hälfte passt.')}
-    <p><b>Ruderknecht:</b> „Salzhand löst ein. Das Bergerecht an den zwölf Schlitten im Eis. Oder das Brising eurer Toten: Schnallen, Nadeln, das Gürtelschloss von dem am Tor.“</p>
+SCENES.a2_kerbholz = () => ({ bg: 'a2_kliff', portrait: 'soren', kicker: 'KLIFF · DIE EINLÖSUNG', title: 'Soren will seinen Gefallen',
+  html: `${SZA('Ein Ruderknecht aus Hrafnvik legt einen halben Stock auf den Tisch. Karis Hälfte passt.')}
+    <p><b>Ruderknecht:</b> „Soren will seinen Gefallen. Entweder gehört ihm, was von den zwölf Schlitten im Eis zu holen ist. Oder das Brising eurer Toten: Schnallen, Nadeln, das Gürtelschloss von dem am Tor.“</p>
     ${Q('Freya', 'Berger. Sie nennen die tote Welt ihren Strand. Was das Meer nimmt, gehört dem Meer.')}`,
   choices: [
-    { text: 'Das Bergerecht an den Schlitten', meta: 'Die Küste sieht darin einen Raub am Meer', echo: true, action: () => { G.flags.kerbholz_eingeloest = 'schlitten'; changeMorale(-3); kerbEnde(); } },
+    { text: 'Ihm die Schlitten im Eis lassen', meta: 'Die Küste sieht darin einen Raub am Meer', echo: true, action: () => { G.flags.kerbholz_eingeloest = 'schlitten'; changeMorale(-3); kerbEnde(); } },
     { text: 'Das Brising der Toten', meta: 'Dinge, an denen Namen hingen · Jon sieht weg', echo: true, action: () => { G.flags.kerbholz_eingeloest = 'tote'; changeMorale(-2); kerbEnde(); } }] });
 function kerbEnde() { addChronik(`Tag ${G.day} · Kliff: Der Ruderknecht legt beide Hälften des Kerbholzes zusammen und wirft sie ins Feuer.`); go('a2_kliff'); }
 

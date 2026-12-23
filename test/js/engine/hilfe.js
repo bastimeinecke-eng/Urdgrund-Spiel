@@ -5,7 +5,7 @@
 // w = Schreibweisen im Text, kurz = ein Satz, lang = optional mehr Hintergrund
 const LEXIKON = {
   keim: { name: 'Urd-Keim', w: ['Urd-Keim', 'Urd-Funke', 'Urd-Funken', 'Keim'], kurz: 'Die letzte lebende Knospe des Weltenbaums. Sie schlägt in Karis Brust. Wo sie ist, wächst noch etwas. Sonst nirgends.',
-    lang: 'Als der Weltenbaum brannte, blieb eine einzige Knospe übrig. Ein Fremder brachte sie nach Skjoldvik. Sie springt beim Tod ihres Trägers in das nächste schlagende Herz – erst in Karis Mutter, dann in Kari. Wer sie zum Wurzelstumpf im Osten trägt, kann einen neuen Baum pflanzen, und der Winter endet. Krankheiten heilt sie nicht. Im Kampf ist sie der „Funke“: Feuerkarten, die Hitze erzeugen.' },
+    lang: 'Als der Weltenbaum brannte, blieb eine einzige Knospe übrig. Ein Fremder brachte sie nach Skjoldvik. Sie springt beim Tod ihres Trägers in das nächste schlagende Herz – erst in Karis Mutter, dann in Kari. Wer sie zum Wurzelstumpf im Osten trägt, kann einen neuen Baum pflanzen, und der Winter endet. Krankheiten heilt sie nicht. Was sie außer Wärme noch kann, hat in Skjoldvik nie jemand gefragt.' },
   webnebel: { name: 'Weißer Webnebel', w: ['Weiße Webnebel', 'Weißen Webnebel', 'Weißer Webnebel', 'Webnebel'], kurz: 'Eine stille weiße Wand, die die Welt an ihren Rändern auslöscht.',
     lang: 'Seit der Weltenbaum fiel, ist das Muster des Schicksals zerrissen. An den Rändern hört die Welt einfach auf. Wer zu lange in der Nähe bleibt, bekommt die Kälte-Sucht. Im Spiel ist der Nebel als leeres Papier gezeichnet: Dort ist nichts mehr.' },
   kaelte: { name: 'Kälte-Sucht', w: ['Kälte-Sucht'], kurz: 'Eine Krankheit der Kälte: erst taube Finger, dann vergessene Namen.',
@@ -33,7 +33,7 @@ const LEXIKON = {
   spiegelsee: { name: 'Spiegel-See', w: ['Spiegel-Sees', 'Spiegel-See'], kurz: 'Der zugefrorene Kratersee der Nornen. Hier endet Akt I.',
     lang: 'Der See liegt vierzig Meter unter seiner alten Uferlinie. Die weiße Linie an den Wänden zeigt, wie hoch einst das heilige Wasser stand. Die warme Quelle im Norden nennen die Nornen Urds Brunnen. Darunter liegen die ertrunkenen Hallen der Zwerge.' },
   zwerge: { name: 'Zwerge', w: ['Nidavellir', 'Zwerge', 'Zwergen'], kurz: 'Die Schmiede der alten Welt. Ihre Städte liegen ertrunken unter dem Hochland.',
-    lang: 'Einst lebten über hunderttausend Zwerge unter dem Hochland. Die Nornen fluteten ihre Schmieden im „Großen Dämpfer“. Die übrigen zerstreuten sich in die Minen von Niflheim oder verhungerten in den ersten Wintern. Andvari ist der letzte Meister von Nidavellir.' },
+    lang: 'Einst lebten über hunderttausend Zwerge unter dem Hochland. Die Nornen fluteten ihre Schmieden im „Großen Dämpfer“. Die übrigen zerstreuten sich in die Minen von Niflheim oder verhungerten in den ersten Wintern. Dass dort unten noch einer lebt, ist nur ein Gerücht.' },
   brising: { name: 'Brising', w: ['Brising'], kurz: 'Das Metall der Zwerge. Es hält Wärme länger als jedes andere. Seit vierzig Jahren gießt es keiner mehr.',
     lang: 'Rohre, Uhrwerke, Automaten: Was von der alten Welt noch läuft, ist meist daraus. Bronze kann fast dasselbe, aber Bronze friert fest. Wie man Brising macht, wussten nur die Zwerge. Jedes Stück ist älter als der Winter, und jedes Jahr werden es weniger. In Karis Nähe wird es warm. Warum, musst du selbst herausfinden.' },
   daempfer: { name: 'Großer Dämpfer', w: ['Großen Dämpfer', 'Großer Dämpfer'], kurz: 'Die Nacht, in der die Nornen die Zwergenstädte fluteten.',
@@ -46,7 +46,7 @@ const LEXIKON = {
     lang: 'Surtr hütet die Vulkaninseln von Muspelheim. Die alten Lieder sagen, er werde kommen und die Welt verbrennen. Also rüsteten die Asen gegen ihn. Gefragt hat ihn keiner.' },
   vigridr: { name: 'Vigrid', w: ['Vigrid'], kurz: 'Das Niemandsland im Osten. Hier sollte die letzte Schlacht stattfinden: die Asen gegen Surtr und die Riesen. Sie fiel aus.' },
   waermeblase: { name: 'Wärmeblase', w: ['Wärmeblase'], kurz: 'Die warme Zone um Kari. Nachts entscheidest du, wie weit sie reicht.',
-    lang: 'Weit: Alle schlafen warm, aber Kari verliert Max-LP (Auszehrung) bis zur nächsten Rast. Eng: Kari schont sich, aber am Rand erkranken Menschen.' },
+    lang: 'Weit: Alle schlafen warm, aber es kostet Kari LP. Eng: Kari schont sich, aber am Rand erkranken Menschen.' },
   auszehrung: { name: 'Auszehrung', w: ['Auszehrung'], kurz: 'Vorübergehend weniger Max-LP, weil Kari sich verausgabt hat. Endet bei einer Rast.' },
   verdandi: { name: 'Verdandi', w: ['Verdandi'], kurz: 'Die blinde Hohepriesterin der Nornen. Sie rechnet, wer leben darf.' },
   loki: { name: 'Loki', w: ['Loki'], kurz: 'Ein gebrochener Riese, einst Gefährte der Asen. Er bietet Abkürzungen an – gegen einen Preis.' }
@@ -124,11 +124,11 @@ const HANDBUCH = [
     <li><b>Menschen:</b> die Überlebenden. Am Ende zählt, wie viele du durchbringst.</li></ul>
     <p><b>So heilst du Kari:</b></p>
     <ul><li><b>Rast</b> an Rast-Orten (Schild „Rasten“ in Orten, ♨ auf der Karte): heilt LP. Statt zu heilen kannst du auch eine Karte abgeben oder verbessern.</li>
-    <li><b>Schleifen:</b> Wer nach einem Kampf keine neue Karte nimmt, verbessert dafür sofort eine aus seinem Deck.</li>
+    <li><b>Schleifen:</b> Macht eine Karte für immer stärker. Das gibt es für den langen Weg und wenn du bei einem neuen Build bei deinem alten bleibst.</li>
     <li><b>Salbe</b> beim Händler: +4 LP für 2 Vorräte.</li>
     <li><b>Warme Quellen</b> und manche Ereignisse unterwegs.</li>
     <li>Nach dem Übungskampf mit Torvald bist du wieder ganz gesund.</li></ul>
-    <p><b>Die Nacht:</b> Jede Etappe endet mit der Wärmeblase. Weit = alle warm, aber Kari verliert Max-LP bis zur nächsten Rast. Eng = Kari schont sich, aber am Rand werden Menschen krank.</p>` },
+    <p><b>Die Nacht:</b> Jede Etappe endet mit der Wärmeblase. Weit = alle warm, aber es kostet Kari LP. Eng = Kari schont sich, aber am Rand werden Menschen krank.</p>` },
   { id: 'karte', t: 'Karte & Wege', html: `
     <p>Zwischen zwei Orten wählst du auf der Weltkarte einen von zwei Wegen. Der schnelle Weg hat wenige Stationen, der lange mehr Beute und mehr Gefahr.</p>
     <ul><li><b>⚔ Kampf:</b> normale Gegner, Belohnung: Karte und Beute.</li>
@@ -272,7 +272,7 @@ const TUTORIAL = {
     { sel: '#choices', t: 'Weg wählen', x: 'Hier siehst du, wie viele <b>Vorräte</b> jeder Weg kostet. Oben steht, was ihr habt.' }
   ],
   nacht: [
-    { sel: '#choices', t: 'Die Nacht', x: 'Jede Etappe endet mit dieser Wahl. <b>Weit</b>: Alle schlafen warm, aber Kari verliert Max-LP bis zur nächsten Rast. <b>Eng</b>: Kari schont sich, aber am Rand werden Menschen krank, und manche sterben.' }
+    { sel: '#choices', t: 'Die Nacht', x: 'Jede Etappe endet mit dieser Wahl. <b>Weit</b>: Alle schlafen warm, aber es kostet Kari LP. <b>Eng</b>: Kari schont sich, aber am Rand werden Menschen krank, und manche sterben.' }
   ],
   tageslicht: [
     { sel: '.daylight', t: 'Tageslicht', x: 'Pro Tag schaffst du <b>zwei Orte</b>. Willst du mehr sehen, bleibst du einen Tag länger – das kostet 1 Tag Vorräte. Gespräche an einem Ort sind frei.' }
@@ -296,7 +296,7 @@ function paginateScene(sc, renderChoices) {
   const blocks = [...t.children].filter(b => !b.matches('.daylight'));   // Tageslicht steht als Marke oben rechts, nie als eigene Seite
   const s = stage(), town = !!sc.pins;
   const wahl = !town && (sc.choices || []).filter(c => c.kind !== 'ask' && c.kind !== 'back').length > 1;   // unter dem Text stehen noch Entscheidungen: früher umbrechen
-  const maxH = s.clientHeight * (town ? 0.22 : wahl ? 0.3 : 0.4);
+  const maxH = s.clientHeight * (town ? 0.22 : wahl ? 0.3 : s.clientHeight < 380 ? 0.37 : 0.4);
   const pages = []; let cur = [], h = 0;
   blocks.forEach(b => {
     const bh = b.getBoundingClientRect().height + 8;

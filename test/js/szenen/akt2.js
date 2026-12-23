@@ -141,14 +141,17 @@ Object.assign(SCENES, {
       ${Q('Jon', 'Fühlt sich an wie Sommer. Fühlt sich an wie gestohlen.')}`, choices: [] }),
   a2_nacht2: () => legScene(7, { title: 'Jons Leder', portrait: 'halfdan',
     html: `<p class="regie">Jon schreibt Namen auf das Leder, in dem er sonst Kräuter wickelt.</p>
-      ${Q('Jon', 'Die Chronik schreibt, was passiert ist. Ich schreibe, wer dabei war. Die Lebenden auch. Dann weiß ich, wen ich noch belügen muss.')}`,
+      ${Q('Jon', 'Die Chronik schreibt, was passiert ist. Ich schreibe, wer dabei war. Die Lebenden auch. Dann weiß ich, wen ich noch belügen muss.')}
+      ${G.flags.ragna_tot ? Q('Jon', 'Die Fahrerin von der Kluft steht auch drauf. <strong>Dagny</strong> hieß sie, und das Pferd Grauhuf. Ich hab es gewusst, als der Junge gefragt hat, und den Mund nicht aufgekriegt.') : ''}`,
     choices: [
       { text: 'Ihm die Namen ansagen, die er nicht kennt', meta: 'Moral +2 · wirkt im Moor', echo: true, action: () => { G.flags.a2_leder = true; changeMorale(2); legDone(); } },
       { text: 'Schlafen gehen', action: () => legDone() }
     ] }),
   a2_nacht3: () => legScene(6, { title: 'Ketten im Wind', portrait: 'astrid',
     html: `<p class="regie">Vor der Asen-Wacht klirren Ketten an Pfählen. Es geht kein Wind.</p>
-      ${Q('Astrid', 'Die haben Menschen gehalten. Vierzig Winter Mauer, und jetzt traue ich mich nicht, einem Zaun den Rücken zuzudrehen.')}`, choices: [] }),
+      ${Q('Astrid', 'Die haben Menschen gehalten. Vierzig Winter Mauer, und jetzt traue ich mich nicht, einem Zaun den Rücken zuzudrehen.')}
+      <p class="regie">Ein Speerträger aus Skjoldvik bleibt an deinem Feuer stehen.</p>
+      ${Q('Leif', 'Leif. Zwölf Jahre lang hat Torvald mich jeden Tag verprügelt, mit dem Schaft da. Dich hat er geschont. Rat mal, wer von uns beiden gut geworden ist.')}`, choices: [] }),
   a2_nacht4: () => legScene(8, { title: 'Stimmen im Nebel', portrait: 'keim',
     html: `<p>In der Nacht hören die Wachen Namen aus dem Nebel. Nicht geschrien. Gesagt. Wie man jemanden ruft, der im Nebenzimmer sitzt.</p>`, choices: [] }),
   a2_nacht5: () => legScene(10, { title: 'Fackelpfähle', portrait: 'astrid',
@@ -513,7 +516,7 @@ Object.assign(SCENES, {
     if (s === 2) { const so = G.flags.soren;
       const txt = so === 'gestaendnis' ? `${Q('Freya', 'Soren hat dir die Wahrheit gesagt, und du hast ihn gehen lassen? Dann bist du nicht ganz wie Skjoldvik.')}${EFF('Freya vertraut leichter · Moral +6')}`
         : so === 'angeklagt' ? `${Q('Freya', 'Du hast Soren vor allen angeklagt, ohne ihn anzuhören. Du machst es wie euer Rat.')}${EFF('Die Sippen fordern einen Preis')}`
-          : so === 'gelassen' ? `<p>Freya fragt nach Soren. Kari denkt an die Kohlemarke. „Er verkauft Fisch“, sagt er. Sie nickt, als hätte sie das erwartet.</p>`
+          : so === 'gelassen' ? `<p>Freya fragt nach Soren. Kari denkt an die Kohle. „Er verkauft Fisch“, sagt er. Sie nickt, als hätte sie das erwartet.</p>`
           : `<p>Freya fragt nach Soren. Kari weiß nichts. Sie nickt, als hätte sie das erwartet.</p>`;
       return Object.assign(head, { title: 'Sorens Schatten', html: txt,
         choices: [{ text: 'Was gibst du den Küsten-Sippen?', red: true, action: () => { if (so === 'gestaendnis' && !G.flags.a2_soren_moral) { G.flags.a2_soren_moral = true; changeMorale(6); } a2Next('fr', 3); } }] }); }
@@ -671,7 +674,7 @@ Object.assign(SCENES, {
 
   // ==================== ZWISCHENSPIELE ====================
   zs_a2_drill: () => ({ bg: 'zs_a2_drill', portrait: 'ylva', kicker: 'ZWISCHENSPIEL · YLVA', title: 'Strohpuppen',
-    html: `${ZS_INTRO('Währenddessen, in Hrimnirs Vorhut. Ylva lässt die Jäger auf Strohpuppen schießen. Egil zählt Treffer. Ylva zählt Gesichter.')}
+    html: `${ZS_INTRO('Währenddessen, in Hrimnirs Vorhut. Ylva lässt die Jäger auf Strohpuppen schießen. Egil, ihr alter Hauptmann, zählt Treffer. Ylva zählt Gesichter.')}
       ${YLVA('Wer auf einen Träger schießt, bevor ich es sage, trägt selbst. Den ganzen Weg zurück nach Niflheim.')}${EGIL('Und wenn Hrimnir es sagt?')}${YLVA('Hrimnir ist nicht hier.')}`,
     choices: [{ text: 'Weiter', red: true, action: () => zsWeiter(6) }] }),
   zs_a2_geisel: () => ({ bg: 'zs_a2_geisel', portrait: 'ylva', kicker: 'ZWISCHENSPIEL · YLVA · NACHT', title: 'Die Geisel-Liste',

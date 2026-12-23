@@ -13,7 +13,7 @@ startRoute = function (i) {
 function zsWeiter(i) { G.flags['zs' + i] = true; _startRouteOhneZS(i); }
 
 const ZS_INTRO = t => `<p class="zs-intro">${t}</p>`;
-const EGIL = t => Q('Egil', t);
+const EGIL = t => Q(G.flags.akt2 ? 'Egil' : 'Hauptmann', t);
 const YLVA = t => Q('Ylva', t);
 
 Object.assign(SCENES, {
@@ -23,29 +23,29 @@ Object.assign(SCENES, {
     const verschont = G.flags.ylva === 'verschont';
     return { bg: 'skj_suedhang', img: 'zs_egil', portrait: 'ylva', kicker: 'ZWISCHENSPIEL · YLVA · NACHT 1', title: 'Der Bolzen',
       html: ZS_INTRO('Währenddessen, am Südhang über dem brennenden Skjoldvik. ' + (verschont
-          ? 'Ylva wischt Ruß von der Armbrust, länger als nötig. Hinter ihr hockt Egil, Hrimnirs ältester Hauptmann. An seinem Gürtel hängt ein Webschiffchen. Er webt nicht, und sie hat nie gefragt.'
-          : 'Unten liegt der Schlitten, den Ylvas Bolzen getroffen hat. Hinter ihr steht Egil, Hrimnirs ältester Hauptmann. An seinem Gürtel hängt ein Webschiffchen. Er webt nicht, und sie hat nie gefragt.')) +
+          ? 'Ylva wischt Ruß von der Armbrust, länger als nötig. Hinter ihr hockt Hrimnirs ältester Hauptmann. An seinem Gürtel hängt ein Webschiffchen. Er webt nicht, und sie hat nie gefragt.'
+          : 'Unten liegt der Schlitten, den Ylvas Bolzen getroffen hat. Hinter ihr steht Hrimnirs ältester Hauptmann. An seinem Gürtel hängt ein Webschiffchen. Er webt nicht, und sie hat nie gefragt.')) +
         (verschont
           ? EGIL('Du triffst einen Hasen auf zweihundert Schritt. Heute Nacht hast du einen Schlitten auf vierzig verfehlt.')
           : `${EGIL('Sauberer Schuss. Hrimnir wird zufrieden sein.')}
              <p>Zwischen den Kufen bewegt sich ein Mensch, der nicht mehr aufstehen kann.</p>`),
       choices: verschont ? [
         { text: '„Der Wind.“', meta: 'Lügen · wirkt in Akt II', echo: true, action: () => { G.flags.ylva_ketill = 'belogen'; zsWeiter(0); } },
-        { text: 'Schweigen', meta: 'Egil wird sie beobachten · wirkt in Akt II', echo: true, action: () => { G.flags.ylva_ketill = 'misstrauisch'; zsWeiter(0); } }
+        { text: 'Schweigen', meta: 'Der Hauptmann wird sie beobachten · wirkt in Akt II', echo: true, action: () => { G.flags.ylva_ketill = 'misstrauisch'; zsWeiter(0); } }
       ] : [
-        { text: 'Eine Decke den Hang hinunterwerfen', meta: 'Egil wird sie beobachten · wirkt in Akt II', echo: true, action: () => { G.flags.ylva_ketill = 'misstrauisch'; G.flags.ylva_decke = true; zsWeiter(0); } },
-        { text: 'Weiterreiten', meta: 'Egil vertraut ihr · wirkt in Akt II', echo: true, action: () => { G.flags.ylva_ketill = 'treu'; zsWeiter(0); } }
+        { text: 'Eine Decke den Hang hinunterwerfen', meta: 'Der Hauptmann wird sie beobachten · wirkt in Akt II', echo: true, action: () => { G.flags.ylva_ketill = 'misstrauisch'; G.flags.ylva_decke = true; zsWeiter(0); } },
+        { text: 'Weiterreiten', meta: 'Der Hauptmann vertraut ihr · wirkt in Akt II', echo: true, action: () => { G.flags.ylva_ketill = 'treu'; zsWeiter(0); } }
       ] };
   },
 
   // ---------- 2 · Nach Hrafnvik: Marens Brief ----------
   zs_ylva1: () => ({ bg: 'hr_nebelsteg', img: 'zs_rabe', portrait: 'ylva', kicker: `ZWISCHENSPIEL · YLVA · TAG ${G.day}`, title: 'Ein Brief aus Kessel drei',
     html: ZS_INTRO('Währenddessen, in den Klippen über Hrafnvik. Ein Runen-Rabe bringt Ylva einen Brief von daheim.') +
-      `<div class="quote"><span class="who">Brief aus Kessel drei</span>„Dein Bruder isst wieder. Heute hat Pelle ein Wort gesucht und nicht gefunden. Ich glaube, es war <em>Sommer</em>. Schreib ihm. Er fragt jeden Tag. – M.“</div>
+      `<div class="quote"><span class="who">Brief aus Kessel drei</span>„Dein Bruder isst wieder. Heute hat er ein Wort gesucht und nicht gefunden. Ich glaube, es war <em>Sommer</em>. Schreib ihm. Er fragt jeden Tag. – M.“</div>
        <p>Ylva liest es dreimal. Dann sucht sie ein Stück Kohle.</p>`,
     choices: [
-      { text: '„Ich weiß nicht, ob ich etwas mitbringe. Aber ich komme.“', meta: 'Ehrlich · Pelle liest es Kari in Akt II vor', echo: true, action: () => { G.flags.ylva_brief = 'ehrlich'; zsWeiter(1); } },
-      { text: '„Ich bringe Wärme mit. Bald.“', meta: 'Ein Versprechen · Pelle liest es Kari in Akt II vor', echo: true, action: () => { G.flags.ylva_brief = 'versprochen'; zsWeiter(1); } }
+      { text: '„Ich weiß nicht, ob ich etwas mitbringe. Aber ich komme.“', meta: 'Ehrlich · Ihr Bruder liest es Kari in Akt II vor', echo: true, action: () => { G.flags.ylva_brief = 'ehrlich'; zsWeiter(1); } },
+      { text: '„Ich bringe Wärme mit. Bald.“', meta: 'Ein Versprechen · Ihr Bruder liest es Kari in Akt II vor', echo: true, action: () => { G.flags.ylva_brief = 'versprochen'; zsWeiter(1); } }
     ] }),
 
   // ---------- 3 · Nach der Kluft: die toten Späher ----------
@@ -55,7 +55,7 @@ Object.assign(SCENES, {
     return { bg: 'kluft', img: 'zs_spaeher', portrait: 'ylva', kicker: `ZWISCHENSPIEL · YLVA · TAG ${G.day}`, title: 'Die Späher an der Kluft',
       html: ZS_INTRO(`Einen Tag später, an der Kluft-Brücke. Ylva zählt ihre toten Späher. Sie kennt jeden Namen.${falle ? ' Jemand hat ihre Route verraten.' : ''}`) +
         `${G.flags.saved_bror ? EGIL('Fußspuren, so lang wie ein Schlitten. Sie haben einen Riesen bei sich. Das wird Hrimnir nicht gefallen.') : ''}
-         <div class="quote"><span class="who">Hrimnir an Egil</span>„Wer zurückbleibt, bleibt zurück. Wir haben keine Wärme für Gefangene. Holt den Keim.“</div>`,
+         <div class="quote"><span class="who">Hrimnir an seinen Hauptmann</span>„Wer zurückbleibt, bleibt zurück. Wir haben keine Wärme für Gefangene. Holt den Keim.“</div>`,
       choices: [
         { text: 'Die Namen der Toten in den Pfeiler ritzen', meta: 'Eine Nacht Vorsprung verloren · wirkt in Akt IV', echo: true, action: () => { G.flags.ylva_namen = true; zsWeiter(2); } },
         { text: 'Weiter, bevor die Spur kalt wird', meta: 'Hrimnirs Befehl folgen', action: () => { G.flags.ylva_namen = false; zsWeiter(2); } }
@@ -66,7 +66,7 @@ Object.assign(SCENES, {
   zs_ylva3: () => ({ bg: 'vi_friedhof', img: 'zs_friedhof', portrait: 'ylva', kicker: `ZWISCHENSPIEL · YLVA · TAG ${G.day}`, title: 'Nummern',
     html: ZS_INTRO('Zwei Tage später, auf dem Friedhof von Vindheimr. Ylva geht die Schilder mit den Nummern ab, Reihe für Reihe, als suche sie jemanden.') +
       `${YLVA('Bei uns kriegen sie nicht mal eine Nummer.')}
-       <p class="regie">Egils Hand liegt auf dem Webschiffchen.</p>${EGIL('Deine Mutter hatte einen Namen.')}
+       <p class="regie">Die Hand des Hauptmanns liegt auf dem Webschiffchen.</p>${EGIL('Deine Mutter hatte einen Namen.')}
        ${YLVA('Auf der Waage nicht.')}`,
     choices: [{ text: 'Weiter', red: true, action: () => zsWeiter(3) }] }),
 
@@ -79,7 +79,7 @@ Object.assign(SCENES, {
          <p>Das Mädchen sieht Ylva an, ohne Angst. Es hat keine Kraft mehr dafür.</p>`,
       choices: [
         { text: 'Das Kind mitnehmen', meta: 'Gegen Hrimnirs Befehl · wirkt in Akt III', echo: true, red: true, action: () => { G.flags.ylva_kind = true; zsWeiter(4); } },
-        { text: 'Liegen lassen, wie befohlen', meta: 'Egil nickt', action: () => { G.flags.ylva_kind = false; zsWeiter(4); } }
+        { text: 'Liegen lassen, wie befohlen', meta: 'Der Hauptmann nickt', action: () => { G.flags.ylva_kind = false; zsWeiter(4); } }
       ] };
     return { bg: 'ne_rand', img: 'zs_loki', portrait: 'loki', kicker: `ZWISCHENSPIEL · YLVA · TAG ${G.day}`, title: 'Ein zweites Angebot',
       html: ZS_INTRO('Am Nebel-Kamm, eine Nacht hinter der Karawane. Die Vanen haben ihre Kranken getragen, alle. Ylva steht lange vor den Spuren. Als sie sich umdreht, sitzt jemand an ihrem Feuer.') +

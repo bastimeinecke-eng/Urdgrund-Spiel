@@ -8,6 +8,8 @@ const karteRahmen = c => KARTE_RAHMEN[c.rarity] || 'holz';
 const ohneMarken = t => String(t || '').replace(/<[^>]*>/g, '');
 
 // size: 'lg' = Mittel, alles andere = Klein. opts: off (nicht spielbar), prev (Vorschau-Zahl), kampf (echte Kosten, Kurzname)
+// „Passt zu“ verrät keine Idee, die Kari noch nicht gelernt hat (Entwickler, 23.12.2026)
+const zuFrueh = x => (/Speer|Wurf|Herausrei/.test(x) && !kann('speer')) || (/Hitze|Glut|Funke|glüh/i.test(x) && !kann('hitze')) || (/fest|Stein|Fels|Basalt/i.test(x) && !kann('stein')) || (/Saga/.test(x) && !kann('saga'));
 function cardHTML(inst, size, opts) {
   const o = opts || {}, mittel = size === 'lg', c = zeigKarte(cardDef(inst));
   const k = c.cost === null ? null : o.kampf ? cardCost(c) : c.cost;
@@ -50,7 +52,7 @@ function karteGross(inst, opts) {
   const kosten = c.cost === null ? 'nicht spielbar' : `kostet ${c.cost} Energie`;
   const zeilen = g && !einfach() ? g.z.map(b => [w(b[0]), w(b[1])]) : cardKeywords(c).slice(0, 3).map(k => { const t = begriff(k), i = t.indexOf(':'); return i > 0 ? [t.slice(0, i), t.slice(i + 1).trim()] : [k, t]; });
   const eg = einfach() && typeof EG_GROSS !== 'undefined' && EG_GROSS[inst.id];
-  if (eg) { if (eg.passt) zeilen.unshift(['Passt zu', w(eg.passt)]); zeilen.unshift(['Wann', w(eg.wann)]); }
+  if (eg) { if (eg.passt && !zuFrueh(eg.passt)) zeilen.unshift(['Passt zu', w(eg.passt)]); zeilen.unshift(['Wann', w(eg.wann)]); }
   if (einfach() && o.kampf) { const j = geradeJetzt(c); if (j) zeilen.unshift(['Gerade jetzt', j]); }
   if (eg) zeilen.splice(o.kampf ? 4 : 5);
   const story = g ? w(g.st) : c.herkunft || (c.zitat ? `„${c.zitat.text}“ – ${c.zitat.wer}` : c.fl || '');

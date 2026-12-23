@@ -108,7 +108,7 @@ const CARDS = {
   saatfeuer: { name: 'Saatfeuer', cost: 1, type: 'Kraft', faction: 'funke', rarity: 'uncommon', power: 'saatfeuer', amount: 1,
     up: { cost: 0 }, text: () => `Immer wenn deine Hitze sinkt: 6 Block.`, fl: 'Jon sagt, Glut, die man zähmt, wärmt am längsten.' },
   glutkern: { name: 'Glutkern', cost: 1, type: 'Kraft', faction: 'funke', rarity: 'rare', key: true, power: 'glutkern', amount: 1, heat: 1,
-    up: { kernDraw: 1 }, text: c => `Hitze +1. Zu Beginn jedes Zuges: Hitze +1. Glühend: Stärke +1${c.kernDraw ? `, ziehe ${c.kernDraw}` : ''}.`, fl: 'Gyda trug ihn einundzwanzig Jahre. Er wurde nie kalt.' },
+    up: { kernDraw: 1 }, text: c => `Hitze +1. Zu Beginn jedes Zuges: Hitze +1. Glühend: Stärke +1${c.kernDraw ? `, ziehe ${c.kernDraw}` : ''}.`, fl: 'Seine Mutter trug ihn einundzwanzig Jahre. Er wurde nie kalt.' },
   brennendes_herz: { name: 'Brennendes Herz', cost: 1, type: 'Kraft', faction: 'funke', rarity: 'rare', key: true, power: 'brennendes_herz', amount: 1, heat: 2,
     up: { cost: 0 }, text: c => `Hitze +${c.heat}. Überhitzung kostet dich nichts: 15 Schaden an alle, Hitze fällt auf 2.`, fl: 'Was dich verbrennt, kann auch andere verbrennen.' },
   weltenbrand: { name: 'Weltenbrand', cost: 2, type: 'Angriff', faction: 'funke', rarity: 'rare', key: true, aoe: true,
@@ -232,8 +232,8 @@ const CARDS = {
     up: { cost: 0 }, text: () => `Immer wenn du eine Einmalig-Karte spielst: ziehe 1.`, fl: 'Vierzig Jahre lang hat die Eule nicht gelogen.' },
 
   // ================= Story- und Vermächtniskarten (nie als Belohnung) =================
-  grauhuf: { name: 'Grauhuf', cost: 0, type: 'Fertigkeit', faction: 'reise', rarity: 'story', retain: true,
-    draw: 2, block: 4, up: { draw: 3 }, text: c => `Ziehe ${c.draw}. ${c.block} Block. Behalten.`, fl: 'Dagny fiel an der Kluft. Die Stute zieht weiter.' },
+  grauhuf: { name: 'Das Pferd', cost: 0, type: 'Fertigkeit', faction: 'reise', rarity: 'story', retain: true,
+    draw: 2, block: 4, up: { draw: 3 }, text: c => `Ziehe ${c.draw}. ${c.block} Block. Behalten.`, fl: 'Seine Fahrerin fiel an der Kluft. Es hat keiner gesagt, dass es anhalten soll.' },
   saatlied: { name: 'Das Saat-Lied', cost: 1, type: 'Kraft', faction: 'reise', rarity: 'story', power: 'saatlied', amount: 1,
     up: { cost: 0 }, text: () => `Zu Beginn jedes Zuges: heile 1 LP.`, fl: 'Gesungen bei der Totenwache für Torvald.' },
   verm_astrid: { name: 'Astrids Schild', cost: 0, type: 'Block', faction: 'reise', rarity: 'story', retain: true,

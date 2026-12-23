@@ -95,7 +95,10 @@ function unterwegsStand() {
   const a = Math.min(1, (r.n + 1) / (w.nodes.length + 1));
   return { tag: G.day + Math.round((w.days + (r.extra || 0)) * a), km: G.km + Math.round(L.km * a) };
 }
-function startRoute(i) { lernen(i); G.route = { i, p: null, n: 0, res: {}, extra: 0 }; G.note = {}; G.answer = null; go('weg'); }
+// Vor Hitze (3) und Sagas (4) zeigt eine Szene am Feuer die Idee, danach kommt das Fenster „Neuer Build“ (E-34)
+const LERN_SZENE = { 3: 'feuer_loeffel', 4: 'feuer_torvald' };
+function startRoute(i) { if (einfach() && LERN_SZENE[i] && G.kann && !G.kann[LERNWEG[i].k] && !G.flags['lernszene' + i]) { G.note = {}; G.answer = null; return go(LERN_SZENE[i]); }
+  lernen(i); G.route = { i, p: null, n: 0, res: {}, extra: 0 }; G.note = {}; G.answer = null; go('weg'); }
 function nodeDone() {
   G.route.n++; G.note = {}; G.answer = null; go('weg');
 }
@@ -105,10 +108,12 @@ function lohnOffen() { const x = G.route, w = x && x.p != null && wegeDerEtappe(
 function grindLohn() {
   if ($('ov-grind')) return;
   const zu = () => { G.route.lohn = true; closeOverlay('ov-grind'); };
-  overlay('ov-grind', 'Der lange Weg', `<p>Mehr Feuer, mehr Zeit zum Nachdenken. Was macht Kari mit seinem Deck?</p><p class="note">Deck ${G.deck.length} Karten</p>`, [
-    { text: 'Eine Karte abgeben', disabled: G.deck.length <= 5, action: () => pickCard('Welche Karte gibst du ab?', darfWeg, i => { const c = G.deck.splice(i, 1)[0]; if (c.mensch) addChronik(`Tag ${G.day}: Die Karawane lässt ${c.mensch} los.`); else kartenEreignis(c.id, 'weg'); zu(); saveGame(); renderScene(); }) },
-    { text: 'Eine Karte schleifen', red: true, action: () => { zu(); schleifstein(() => renderScene()); } }
-  ], true);
+  window._lw = k => (k ? schleifen : abgeben)();
+  const abgeben = () => pickCard('Welche Karte gibst du ab?', darfWeg, i => { const c = G.deck.splice(i, 1)[0]; if (c.mensch) addChronik(`Tag ${G.day}: Die Karawane lässt ${c.mensch} los.`); else kartenEreignis(c.id, 'weg'); zu(); saveGame(); renderScene(); });
+  const schleifen = () => { zu(); schleifstein(() => renderScene()); };
+  // Zwei große Felder statt Knöpfen am Rand (Entwickler, 23.12.2026: „sieht komisch aus, aber Idee finde ich gut“)
+  const feld = (k, pfad, t, x, aus) => `<button class="btn relic-pick lw-feld" ${aus ? 'disabled' : ''} onclick="window._lw(${k})"><i class="medaillon"><svg viewBox="0 0 24 24"><path d="${pfad}"/></svg></i><b>${t}</b><span>${x}</span></button>`;
+  overlay('ov-grind', 'Lohn für den langen Weg', `<div class="relic-row lw">${feld(1, 'M4 17h16l-2 4H6zM7 14L18 3l3 3-9 8zM4 11l2-1M3 7l3 1', 'Eine Karte schleifen', 'Sie wird für immer stärker.')}${feld(0, 'M8 3h11v15H8zM5 21L5 7M2 18l3 3 3-3', 'Eine Karte abgeben', `Du hast ${G.deck.length}. Mit weniger ziehst du deine besten öfter.`, G.deck.length <= 5)}</div>`, [], true);
 }
 // Etappen-Mechanik (Entwickler, 21.12.2026): Pro Etappe ein schneller Weg und ein Grind-Weg.
 // Der Grind-Weg hat mehr Stationen (Kämpfe, ?, Händler, Elite), kostet mehr Tage, gibt mehr Beute und macht das Spiel leichter.
@@ -144,7 +149,7 @@ const WEG_ART = { schnell: { ico: '➶', txt: 'Schnell' }, grind: { ico: '⚔', 
 // aus seiner eigenen Vergangenheit. Pro Weg eine Liste in Reihenfolge: der erste, der dabei ist, spricht.
 // [Story-Entwurf] von Claude, die Autoren prüfen Ton und Kanon.
 const RAT = {   // Autorenrunde 21.12.2026 (Tolkien, Martin): höchstens zwei Sätze, Sprecher wechseln, erster Mitreisender spricht
-  0: [[{ wer: 'Jon', text: 'Mein Vater ist das Ufer jeden Winter gelaufen, Fisch auf dem Rücken. Wer schnell ist, kommt an, wer langsam ist, wird gefunden.' },
+  0: [[{ wer: 'Jon', text: 'Das Ufer ist kurz, und am Ende sitzt Soren, der mit allem handelt. Den haben wir vor vierzehn Jahren vor die Tür gesetzt. Er wird sich freuen.' },
        { wer: 'Dagny', text: 'Am Ufer laufen meine Kufen wie geschmiert. Kurz und hart, und keiner darf zurückfallen.' }],
       [{ wer: 'Leif', text: 'Im Birkenwald hat Torvald uns auf Stümpfe werfen lassen, bis die Hände bluteten. Lang ist der Wald und nicht leer, aber keiner kam da je mit leeren Händen raus.' },
        { wer: 'Astrid', text: 'Torvald hat mich als Mädchen dort auf Schneehühner mitgenommen und nie getroffen. Zwischen den Stümpfen steht heute mehr als Wind, aber auch mehr zu holen.' }]],
@@ -249,7 +254,7 @@ const EVENTS = {
     html: `<p>Eine Köhlerhütte zwischen den Stümpfen. Holz wächst keins mehr, also verkohlt man Häuser. Der Meiler ist noch warm, das Brot liegt auf dem Tisch. Spuren von Kinderstiefeln führen nach Norden. Niflheim hat sie geholt, oder sie sind hingelaufen. Manchmal ist das dasselbe.</p>`,
     choices: [
       { text: 'Die Vorräte mitnehmen', meta: '+4 Tage Vorräte', action: () => { G.supplies += 4; nodeDone(); } },
-      { text: 'Eine Nacht am warmen Meiler schlafen', meta: 'Kranke −3 · Max-LP +1 bis zur Rast', action: () => { G.sick = Math.max(0, G.sick - 3); G.auszehrung = Math.max(0, G.auszehrung - klein(3)); nodeDone(); } }
+      { text: 'Eine Nacht am warmen Meiler schlafen', meta: '+3 LP · Kranke −3', action: () => { G.sick = Math.max(0, G.sick - 3); zehrt(-3, -3); nodeDone(); } }
     ] }) },
   eisfischen: { run: () => ({ title: 'Eisfischen am Fjordarm', portrait: G.flags.saved_bror ? 'bror' : 'astrid',
     html: `<p>Ein Fjordarm liegt unter dünnem Eis. Darunter ziehen Schwärme, silbern und träge vor Kälte.</p>${G.flags.saved_bror ? Q('Bror', 'Ich halte das Loch offen. Ich bin schwer. Das ist das erste Mal, dass schwer sein gut ist.') : ''}`,
@@ -262,7 +267,7 @@ const EVENTS = {
     choices: [
       { text: 'Zelte schlagen und warten', meta: '−2 Tage Vorräte', action: () => { G.supplies = Math.max(0, G.supplies - 2); nodeDone(); } },
       { text: 'Durchlaufen', meta: `+${half(6)} Kranke`, action: () => { G.sick += half(6); nodeDone(); } },
-      { text: 'Die Wärmeblase weit öffnen', meta: `Kari −${klein(half(4))} Max-LP bis zur Rast · niemand erkrankt`, action: () => { G.auszehrung = Math.min(30, G.auszehrung + klein(half(4))); G.hp = Math.min(G.hp, maxHpEff()); nodeDone(); } }
+      { text: 'Die Wärmeblase weit öffnen', meta: `${zehrText(2, half(4))} · niemand erkrankt`, action: () => { zehrt(2, half(4)); nodeDone(); } }
     ] }) },
   kraterspalt: { run: () => { G.flags.seen_kraterspalt = true; return { title: 'Der Spalt im Kraterrand', portrait: 'keim', bg: 'nida',
     html: `<p>Warme Luft zieht aus einem Riss im Fels, mitten im Eis. Sie riecht nach Eisen und altem Rauch. Dahinter führen Stufen hinab.</p>
@@ -338,7 +343,7 @@ const EVENTS = {
     choices: [{ text: 'Eine Stunde rasten', meta: '+3 LP · Kranke −3', red: true, action: () => { G.hp = Math.min(maxHpEff(), G.hp + klein(10)); G.sick = Math.max(0, G.sick - 3); nodeDone(); } }] }) },
   u_keimecho: { run: () => ({ title: 'Das Echo des Keims', portrait: 'keim',
     html: `<p>In der Nacht brennt der Keim in deiner Brust so heiß, dass der Schnee um dich schmilzt. Du siehst einen Baum, nicht gewachsen, sondern geschmiedet, mit Wurzeln aus Brising. Dann eine Hand, die eine Schleuse öffnet. Dann Wasser.</p>`,
-    choices: [{ text: 'Die Vision festhalten', meta: 'Eine Karte wählen (Elite-Auswahl) · Hitze-Narbe: −1 Max-LP bis zur Rast', action: () => { G.auszehrung = Math.min(30, G.auszehrung + klein(2)); G.hp = Math.min(G.hp, maxHpEff()); openReward(true, () => nodeDone()); } },
+    choices: [{ text: 'Die Vision festhalten', meta: 'Eine starke Karte wählen · −3 LP', action: () => { zehrt(3, 2); openReward(true, () => nodeDone()); } },
       { text: 'Sie loslassen', action: () => nodeDone() }] }) },
   u_arbeiterin: { when: () => G.route.i >= 2, run: () => ({ title: 'Eine Nornen-Arbeiterin', portrait: 'runa',
     html: `<p>Eine Frau in grauer Nornen-Wolle, die Hände vom Pilzanbau verfärbt. Sie war eine von vier in ihrer Kuppel – und die anderen drei wurden ausgewählt. „Eins von vier darf in die Herz-Kuppel“, sagt sie. „Wir haben gelost. Ich habe nicht verloren. Ich bin gegangen, bevor sie es tun konnten.“</p>`,
@@ -374,6 +379,9 @@ const JON_FRAGT = {
   8: 'Zwei Söhne hat Ulf gehabt. Heute hab ich den zweiten aufgeschrieben. Wohin?',
   10: 'Am Meer war ich zuletzt, da war es noch Wasser. Wie kommen wir hin?'
 };
+// Kari spricht die nächste Person direkt an (Entwickler, 23.12.2026), je Etappe anders. [Story] Arbeitstexte, die endgültigen kommen mit E-40
+const RAT_FRAGE = { 0: '„NAME, kennst du einen besseren Weg?“', 1: '„NAME, würdest du auch da langgehen?“', 2: '„Und wenn wir das nicht schaffen, NAME?“', 3: '„NAME, du sagst nichts. Warum?“', 4: '„NAME, was meinst du?“', 5: '„NAME, geht es auch anders?“', 6: '„NAME, welchen Weg nimmst du?“', 7: '„Siehst du das auch so, NAME?“', 8: '„NAME, hast du etwas Besseres?“', 10: '„NAME, wie kämst du dorthin?“' };
+const ratFrage = (i, wer) => wer ? (RAT_FRAGE[i] || RAT_FRAGE[0]).replace('NAME', wer) : 'Und die anderen?';
 function wegLager(r, A, B, legs, rat) {
   // Wer fragt: ein Mitreisender, der nicht Astrid ist (sie holt die Karte)
   const frage = ['Jon', 'Leif', 'Nils'].concat(rat.filter(Boolean).map(x => x.wer)).find(w => w !== 'Astrid' && ratDabei(w, r.i)) || 'Jon';
@@ -473,7 +481,7 @@ Object.assign(SCENES, {
         // Wegrat: ein Gefährte erzählt, der besprochene Weg leuchtet, die Karte ist klein wie im Gespräch.
         html = `<p class="weg-wer">${rat[zeig].wer} · ${legs[zeig].name}</p><p>„${rat[zeig].text}“</p>`;
         const rest = legs.some((_, k) => k > zeig && rat[k]);
-        ch.push({ text: rest ? 'Und du?' : 'Kari entscheidet', red: true, action: () => { r.ratStep = zeig + 1; if (!rest) r.schritt = 'wahl'; go('weg'); } });
+        ch.push({ text: rest ? ratFrage(r.i, (rat.slice(zeig + 1).find(Boolean) || {}).wer) : 'Kari entscheidet', red: true, action: () => { r.ratStep = zeig + 1; if (!rest) r.schritt = 'wahl'; go('weg'); } });
       } else {
         // Wahl (Entwickler, 22.12.2026): Tippen auf einen Weg ist die Entscheidung. Kein extra „Aufbrechen“-Schritt;
         // danach leuchtet der gewählte Weg einmal auf und zieht sich durch, der andere verblasst.

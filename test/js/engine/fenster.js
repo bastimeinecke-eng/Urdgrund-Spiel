@@ -104,7 +104,7 @@ function openReward(kind, done, title) {
   const picks = rollRewards(kind);
   const RL = { common: 'GEWÖHNLICH', uncommon: 'UNGEWÖHNLICH', rare: 'SELTEN' };
   const sN = (G.schleif || 0) % 3;   // Schleifstein als vierter Platz in der Reihe (Art-Director 22.12.2026): spart eine Zeile, ist eine echte Wahl
-  const schleifKnopf = einfach() ? `<button class="btn skip schleif-slot" aria-label="Keine Karte, dafür eine schleifen"><b>Schleifen</b><small>Keine neue Karte. Dafür machst du eine aus deinem Deck besser.</small></button>` : `<button class="btn skip schleif-slot" aria-label="Keine Karte, Schleifstein nehmen"><b>Schleifstein</b><span class="steine">${[0, 1, 2].map(i => `<i class="${i < sN ? 'an' : i === sN ? 'neu' : ''}"></i>`).join('')}</span><small>Keine Karte nehmen. Drei Steine verbessern eine Karte.</small></button>`;
+  const schleifKnopf = einfach() ? `<button class="btn skip schleif-slot" aria-label="Keine Karte nehmen"><b>Keine Karte</b><small>Dein Deck bleibt klein, und du ziehst deine besten Karten öfter.</small></button>` : `<button class="btn skip schleif-slot" aria-label="Keine Karte, Schleifstein nehmen"><b>Schleifstein</b><span class="steine">${[0, 1, 2].map(i => `<i class="${i < sN ? 'an' : i === sN ? 'neu' : ''}"></i>`).join('')}</span><small>Keine Karte nehmen. Drei Steine verbessern eine Karte.</small></button>`;
   const el = document.createElement('div'); el.className = 'reward-screen'; el.id = 'ov-reward';
   el.innerHTML = `<h2>${title || (kind === 'elite' ? 'ELITE BEZWUNGEN' : kind === 'boss' ? 'BOSS BEZWUNGEN' : 'SIEG')}</h2>
     ${loot.length ? `<div class="loot">${loot.map(l => `<span class="loot-item ${l.cls}${l.bild ? ' mit-bild' : ''}" title="${l.text}">${l.bild ? reliktMedaillon(l.bild) : ''}<b>${l.t}:</b> ${l.name}<i>${l.text}</i></span>`).join('')}</div>` : ''}
@@ -118,7 +118,7 @@ function openReward(kind, done, title) {
     const pk = picks.find(p => p.id === id);
     if (id) gainCard(id, !!(pk && pk.up), { rune: pk && pk.rune });
     saveGame();
-    if (!id) { el.remove(); return schleifstein(done); }
+    if (!id) { el.remove(); return einfach() ? done() : schleifstein(done); }   // Geschichte: Schleifen ist der Lohn für den langen Weg und neue Builds, nicht für jeden Kampf (Entwickler, 23.12.2026)
     el.classList.add('chosen');
     const pc = el.querySelector(`[data-id="${id}"]`); pc.classList.add('pick-it');
     const sr = el.getBoundingClientRect(), r = pc.getBoundingClientRect();

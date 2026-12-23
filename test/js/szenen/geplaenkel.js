@@ -1,14 +1,14 @@
 // Geplänkel am Lagerfeuer: kurze Wortwechsel zwischen den Gefährten, mit Humor.
 // Jeder Wortwechsel kommt einmal pro Spiel. Bedingung "need" = wer dabei sein muss.
-const has = id => id === 'kaelen' || (id === 'andvari' ? G.flags.andvari : id === 'bror' ? G.flags.saved_bror : G.companions.includes(id));
+const has = id => id === 'kaelen' || (id === 'andvari' ? G.flags.andvari && G.station >= 5 : id === 'bror' ? G.flags.saved_bror : G.companions.includes(id));
 const BANTER = [
-  { need: [], when: () => !G.flags.ragna_tot, lines: [['Dagny', 'Wenn ich falle, kriegt Grauhuf meinen Mantel. Der friert schneller als ich.'], ['Astrid', 'Du fällst nicht.'], ['Dagny', 'Sag das dem Pferd. Es glaubt mir nie.']] },
-  { need: [], when: () => G.flags.lager_l1 && !(G.a2tote || []).some(t => t.name === 'Ivar'), lines: [['Ivar', 'Fünfzig Jahre, und sie hat nie einmal recht gehabt.'], ['Inga', 'Ich habe dich geheiratet. Da hatte ich recht. Das hat für fünfzig Jahre gereicht.']] },
+  { need: [], when: () => !G.flags.ragna_tot, lines: [['Fahrerin', 'Wenn ich falle, kriegt das Pferd meinen Mantel. Der friert schneller als ich.'], ['Astrid', 'Du fällst nicht.'], ['Fahrerin', 'Sag das dem Pferd. Es glaubt mir nie.']] },
+  { need: [], when: () => G.station >= 5 && !(G.a2tote || []).some(t => t.name === 'Ivar'), lines: [['Ivar', 'Fünfzig Jahre, und sie hat nie einmal recht gehabt.'], ['Inga', 'Ich habe dich geheiratet. Da hatte ich recht. Das hat für fünfzig Jahre gereicht.']] },
   // Designrunde Schlangengift 22.12.2026 (Brown, Tolkien): nur wenn Loki mitreist und das Gift im Deck liegt
   { need: [], when: () => G.flags.took_loki && (G.deck || []).some(k => k.id === 'schlangengift'), lines: [['Loki', 'Mein Sohn. Vierzig Jahre erstarrt und immer noch nützlicher als Thor.'], ['Kari', 'Du hast nie von ihm erzählt.'], ['Loki', 'Du hast nie nach ihm gefragt. Wie alle.'], ['Kari', 'Die Schuppe brennt nicht, wenn ich glühe.'], ['Loki', 'Wenigstens einer in der Familie hält etwas aus.']] },
   { need: [], lines: [['Nils', 'Kari, wie schreibt man deinen Namen?'], ['Kari', 'Warum?'], ['Nils', 'Nur so. Für später.']] },
-  { need: [], when: () => !G.flags.ragna_tot, lines: [['Gunnar', 'Dagny, könntest du etwas leiser fluchen? Es sind Kinder hier.'], ['Dagny', 'Die Kinder haben gesehen, wie ihr Dorf verbrennt, Gunnar. Die halten meine Wörter aus. Deine Ausreden sind schlimmer.']] },
-  { need: [], when: () => G.flags.ragna_tot, lines: [['Jon', 'Grauhuf läuft immer noch vorne.'], ['Astrid', 'Er weiß nicht, wo er sonst hin soll.'], ['Jon', 'Dann sind wir schon zwei.']] },
+  { need: [], when: () => !G.flags.ragna_tot, lines: [['Gunnar', 'Könntest du etwas leiser fluchen? Es sind Kinder hier.'], ['Fahrerin', 'Die Kinder haben gesehen, wie ihr Dorf verbrennt, Gunnar. Die halten meine Wörter aus. Deine Ausreden sind schlimmer.']] },
+  { need: [], when: () => G.flags.ragna_tot, lines: [['Jon', 'Das Pferd läuft immer noch vorne.'], ['Astrid', 'Es weiß nicht, wo es sonst hin soll.'], ['Jon', 'Dann sind wir schon zwei.']] },
   { need: ['bror'], lines: [['Astrid', 'Wir sitzen alle im selben Boot, Bror.'], ['Bror', 'Nein. Ich sitze im Schnee.'], ['Astrid', 'Das ist eine Redensart.'], ['Bror', 'Dann ist sie falsch. Ich habe nachgesehen. Kein Boot.']] },
   { need: ['odr'], when: () => G.station < 5, lines: [['Odd', 'Die Eule hat ausgerechnet, wie wahrscheinlich es ist, dass wir den Spiegel-See erreichen.'], ['Kari', 'Und?'], ['Odd', 'Sie hat danach eine Stunde nichts gesagt. Ich deute das als Takt.']] },
   { need: ['andvari'], lines: [['Andvari', '„Heute hat der Junge wieder entschieden. Die Hälfte der Leute ist dafür, die andere Hälfte ist zu müde, um dagegen zu sein.“'], ['Kari', 'Das schreibst du auf?'], ['Andvari', 'Ich schreibe auf, was stimmt. Ihr sollt es später nicht schöner erzählen können.']] },
