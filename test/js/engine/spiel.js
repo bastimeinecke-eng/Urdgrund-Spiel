@@ -120,7 +120,7 @@ function fitTown() {
   let w = W, h = W / TOWN_RATIO;
   if (h < bottom) { h = bottom; w = h * TOWN_RATIO; }
   // Pins (mit Schild darüber ~ 2.4em) sollen zwischen Topbar und Textfeld liegen
-  const fs = parseFloat(getComputedStyle(s).fontSize) || 14, pad = (box.querySelector('.am-feuer') ? 10.5 : box.querySelector('.pinfig') ? 6.2 : 2.6) * fs;   // Figuren über den Pins brauchen mehr Kopfraum
+  const fs = parseFloat(getComputedStyle(s).fontSize) || 14, pad = (box.querySelector('.am-feuer') ? 10.5 : box.querySelector('.pin-gesicht') ? 3.4 : 2.6) * fs;   // Figuren über den Pins brauchen mehr Kopfraum
   let t = (tb + pad + bottom - 8) / 2 - ((lo + hi) / 2) * h / 100;   // Mitte der Pins in die Mitte der freien Fläche
   t = Math.min(0, Math.max(bottom - h, t));
   // Oberster Pin samt Figur nie unter der Kopfleiste: lieber das Bild etwas nach unten rücken (oben bleibt dunkler Grund)
@@ -153,8 +153,10 @@ function renderScene() {
   // Schon gelesener Text fällt weg (Entwickler, 21.12.2026): Kommt in einer Szene neuer Text dazu, zeigen wir nur den neuen.
   const rohHtml = String(sc.html || '');   // ungekürzt: für „Wer ist hier?“
   if (!ans && sc.html && !sc.mapScene && !sc.prolog) sc.html = nurNeuerText(G.scene, sc.html);
-  const pinFigur = l => { const m = /·\s*([A-ZÄÖÜ][\wäöüß]+)\s*$/.exec(String(l || '')); const id = m && typeof SPRECHER !== 'undefined' ? SPRECHER[m[1]] : null; return id ? `<img class="pinfig" src="assets/portraits/frei/${id}.webp" alt="" onerror="this.remove()">` : ''; };
-  const pins = (sc.pins || []).map((p, i) => `<button class="pin ${p.done && !p.new ? 'done' : ''} ${p.new ? 'new' : ''} ${p.cls || ''}" style="left:${p.x}%;top:${p.y}%" onclick="window._pin(${i})">${p.figur ? `<img class="pinfig" src="assets/portraits/frei/${p.figur}.webp" alt="">` : pinFigur(p.label)}${p.icon ? `<b>${p.icon}</b>` : ''}<span>${p.done && !p.new && !p.icon && !String(p.label).includes('✓') ? '✓ ' : ''}${p.label}${p.new && p.done ? '<em class="pin-neu">Neues</em>' : ''}</span><i></i></button>`).join('');
+  // Wer an einem Ort wartet, steht mit Gesicht im Schild (Entwickler, 23.12.2026: frei stehende Figuren „erkennt man nicht mehr und liegen teilweise schlecht“)
+  const pinWer = p => { const m = /^(.*?)\s*·\s*([A-ZÄÖÜ][\wäöüß]+)\s*$/.exec(String(p.label || '')); const id = p.figur || (m && typeof SPRECHER !== 'undefined' ? SPRECHER[m[2]] : null); return id && PORTRAITS[id] ? { id, ort: m ? m[1] : '', name: m ? m[2] : p.label } : null; };
+  const pins = (sc.pins || []).map((p, i) => { const feuer = /am-feuer/.test(p.cls || ''), w = !feuer && pinWer(p), haken = p.done && !p.new && !p.icon && !String(p.label).includes('✓') ? '✓ ' : '', neu = p.new && p.done ? '<em class="pin-neu">Neues</em>' : '';
+    return `<button class="pin ${p.done && !p.new ? 'done' : ''} ${p.new ? 'new' : ''} ${w ? 'mit-wer' : ''} ${p.cls || ''}" style="left:${p.x}%;top:${p.y}%" onclick="window._pin(${i})">${feuer && p.figur ? `<img class="pinfig" src="assets/portraits/frei/${p.figur}.webp" alt="">` : ''}${p.icon ? `<b>${p.icon}</b>` : ''}<span>${w ? `<em class="pin-gesicht"><img src="assets/portraits/${w.id}.jpg" alt=""></em><q>${haken}${w.name}${w.ort ? `<small>${w.ort}</small>` : ''}</q>` : haken + p.label}${neu}</span><i></i></button>`; }).join('');
   // Ortsbilder: beim ersten Betreten erst das Bild zeigen, dann den Text. Jederzeit „Bild ansehen“.
   const town = sc.pins && !sc.mapScene;
   G.seenPlace = G.seenPlace || {};
@@ -311,7 +313,7 @@ function renderScene() {
   if (town) { const tx = $('scenetext'); if (tx) tx.onclick = e => { if (e.target.closest('a,button,abbr,.term')) return; tx.classList.toggle('open'); fitTown(); };
     fitTown(); requestAnimationFrame(fitTown); }
   sceneTutorial(sc, town, reveal);
-  if (G.lernOffen) lernZeigen();
+  if (G.lernOffen) lernZeigen(); else if (!sc.prolog) setTimeout(deckZuVoll, 0);
 }
 // Tutorial-Hinweise passend zur Szene (jeder nur einmal)
 function sceneTutorial(sc, town, reveal) {
@@ -396,7 +398,7 @@ function showTitle() {
         </div>
         <p class="note">Winterlauf: jedes Mal ein neuer Weg durch denselben Winter, ohne deine Geschichte zu berühren.</p>
       </details>
-      <div class="title-ver">Version 1.1 · Akt I und II, Auftakt von Akt III</div>
+      <div class="title-ver">Version 1.12 · Akt I und II, Auftakt von Akt III</div>
     </div>`;
   startFx();
 }
@@ -461,6 +463,8 @@ function afterCombat() {
     saveGame();
     const rew = cfg.rewards || 'normal';
     if (rew === 'none') return cfg.onWin();
+    // Weniger Auswahl (S-38): Karten nur nach jedem zweiten normalen Kampf, sonst eine kurze Pause. Elites, Bosse und Kämpfe mit Relikt geben immer eine.
+    if (einfach() && !['elite', 'boss'].includes(rew) && !cfg.relikt && (G.siege = (G.siege || 0) + 1) % 2 === 0) return beuteOhneKarte(() => cfg.onWin());
     return openReward(['elite', 'boss'].includes(rew) ? rew : false, () => cfg.onWin());
   }
   // Niederlage
@@ -591,7 +595,8 @@ function ausgangText(sc) {
   if (/\bLAGER|LAGERNACHT|NACHTLAGER|LAGERFEUER|MORGEN\b/i.test(k)) return '‹ Zurück ins Lager';   // nicht „Feuerstelle“ (A-15)
   if (!ort) return '‹ Zurück';
   const schoen = ort === ort.toUpperCase() ? ort.charAt(0) + ort.slice(1).toLowerCase() : ort;
-  return '‹ Zurück nach ' + schoen.replace(/-(\w)/g, (m, c) => '-' + c.toUpperCase());
+  const o = schoen.replace(/-(\w)/g, (m, c) => '-' + c.toUpperCase());
+  return '‹ Zurück ' + (/See$|Kamm$|Schrein$|Kliff$|Moor$/.test(o) ? 'zum ' : /Brücke$|Wacht$/.test(o) ? 'zur ' : 'nach ') + o;
 }
 
 // Belohnungen und Preise als Marken: Moral, Vorräte, Überlebende … Relikte und Karten lassen sich antippen.

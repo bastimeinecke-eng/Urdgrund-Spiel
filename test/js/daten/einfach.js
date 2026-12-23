@@ -59,13 +59,51 @@ function lernFertig(nehmen) {
   const i = G.lernOffen, L = LERNWEG[i]; delete G.lernOffen; G.kann[L.k] = true;
   if (nehmen) { ersetze(L.karten); if (L.k !== 'saga') { G.fokus = L.k; G.uebung = L.k; } }
 }
+// ---------- Vorführung: Auf Wunsch zeigt ein Gefährte die neue Idee auf der Kampfbühne, man klickt sich durch. Kein echter Kampf, nichts zu gewinnen oder zu verlieren (Entwickler, 23.12.2026) ----------
+// Je Schritt: sagt = Text vorher · hand = was auf der Hand liegt · tu = was beim Weiterklicken passiert. [Story] Arbeitstexte, die endgültigen kommen mit E-43
+const VORFUEHRUNG = {
+  speer: [
+    { hand: ['torvalds_wurf'], sagt: () => 'Schau zu. Erst wird geworfen.', tu: () => playCard(0, 0) },
+    { hand: ['speerhieb'], sagt: () => 'Er steckt. Sieh auf deinen Speerhieb: Aus 3 Schaden sind <b>5</b> geworden.', tu: () => playCard(0, 0) },
+    { hand: [], sagt: () => 'Solange der Speer steckt, tut jeder Schlag 2 mehr weh. Und wenn du ihn stecken lässt, wird es noch besser.', knopf: 'Zwei Züge warten', tu: () => { C.speer.zuege += 2; C.turn += 2; } },
+    { hand: ['herausreissen'], sagt: () => 'Zwei Züge steckt er jetzt. Nun reiß ihn heraus.', tu: () => { const v = C.enemies[0].hp; playCard(0, 0); C.demoZahl = v - C.enemies[0].hp; } },
+    { hand: [], sagt: () => `<b>${C.demoZahl} Schaden</b> auf einmal, und dazu ${C.block} Block. Je länger du wartest, desto mehr.`, knopf: 'Verstanden' }],
+  stein: [
+    { hand: ['schildwall', 'basaltwache'], sagt: () => 'Zwei Arten, dich zu schützen. Erst dein Schildwall.', tu: () => playCard(0, 0) },
+    { hand: ['basaltwache'], sagt: () => `${C.block} Block. Jetzt mein Stein.`, tu: () => playCard(0, 0) },
+    { hand: [], sagt: () => `Dazu ${C.stoneBlock} fester Block. Und jetzt warten wir einen Zug.`, knopf: 'Nächster Zug', tu: () => { C.block = 0; C.turn++; } },
+    { hand: [], sagt: () => `Dein Schildwall ist weg. Mein Stein liegt noch da: <b>${C.stoneBlock}</b>. Er bleibt, bis ihn jemand wegschlägt.`, knopf: 'Verstanden' }],
+  hitze: [
+    { hand: ['glutstoss'], sagt: () => 'Ein Glutstoß. Noch bist du kalt.', tu: () => { const v = C.enemies[0].hp; playCard(0, 0); C.demoZahl = v - C.enemies[0].hp; C.heat = Math.max(C.heat, 3); } },
+    { hand: ['glutstoss'], sagt: () => `${C.demoZahl} Schaden. Jetzt brennen drei Flammen, du <b>glühst</b>. Derselbe Stoß noch einmal.`, tu: () => { const v = C.enemies[0].hp; playCard(0, 0); C.demoZahl = v - C.enemies[0].hp; C.heat = Math.max(C.heat, 5); } },
+    { hand: ['waermeblase'], sagt: () => `<b>${C.demoZahl} Schaden.</b> Aber jetzt sind es fünf Flammen. Endet dein Zug so, verbrennst du dich. Kühl dich ab.`, tu: () => { playCard(0, 0); } },
+    { hand: [], sagt: () => `Wieder ${C.heat}. Heiß genug, um stark zu sein, und kühl genug, um zu leben.`, knopf: 'Verstanden' }]
+};
+const LEHRER = { astrid: 'Astrid', bror: 'Bror', halfdan: 'Jon' };
+function vorfuehren(k, wer, fertig) {
+  const alles = JSON.stringify(G), S = VORFUEHRUNG[k], name = LEHRER[wer] || ''; let n = 0, laeuft = false;
+  G.relics = []; FIGHT = {}; delete G.uebung;
+  combatStart({ title: 'Vorführung', enemies: ['frostwolf'], isTraining: true, hpBonus: 6 }); C.draw = []; C.discard = []; C.block = 0; C.stoneBlock = 0; C.res = {};
+  const ende = () => { stopAuto(); C = null; FIGHT = null; G = JSON.parse(alles); stage().classList.remove('vorfuehrung'); const d = document.getElementById('demo'); if (d) d.remove(); fertig(); };
+  const zeig = () => {
+    const x = S[n]; C.hand = x.hand.map(id => ({ id, up: false })); C.energy = 9; SEL = null; renderCombat(); stage().classList.add('vorfuehrung');
+    const d = document.createElement('div'); d.id = 'demo';
+    d.innerHTML = `<div class="demo-text"><em class="pin-gesicht"><img src="assets/portraits/${wer}.jpg" alt=""></em><p><b>${name}</b>„${x.sagt()}“</p></div><div class="demo-fuss"><button class="btn demo-aus">Überspringen</button><button class="btn red demo-weiter">${x.knopf || 'Weiter'} ›</button></div>`;
+    d.querySelector('.demo-aus').onclick = e => { e.stopPropagation(); if (!laeuft) ende(); };
+    d.onclick = () => { if (laeuft) return; if (n >= S.length - 1) return ende(); laeuft = true; x.tu(); C.over = false; renderCombat(); stage().classList.add('vorfuehrung'); n++; setTimeout(() => { laeuft = false; if (C) zeig(); }, fxAn() ? 1100 : 60); };
+    stage().appendChild(d);
+  };
+  zeig();
+}
 function lernZeigen() {
-  const i = G.lernOffen, L = LERNWEG[i]; if (!L || document.getElementById('ov-lern')) return;
-  const danach = () => { saveGame(); if (i === 1) speerProbe(); };
+  const i = G.lernOffen, L = LERNWEG[i]; if (!L || document.getElementById('ov-lern') || document.getElementById('demo')) return;
+  const danach = () => saveGame();
   const alt = G.fokus && L.k !== 'saga' ? Object.values(LERNWEG).find(x => x.k === G.fokus) : null, wer = L.wer === 'odr' && !G.companions.includes('odr') ? 'astrid' : L.wer;
   const nimm = () => { closeOverlay('ov-lern'); lernFertig(true); danach(); };
-  const knoepfe = alt ? [{ text: `Bei ${alt.kurz} bleiben, eine Karte schleifen`, action: () => { closeOverlay('ov-lern'); lernFertig(false); schleifstein(danach); } }, { text: `${L.kurz}: beide Karten nehmen`, red: true, action: nimm }]
+  const knoepfe = alt ? [{ text: `${alt.kurz} stärken: eine Karte schleifen`, cls: 'weg', action: () => { closeOverlay('ov-lern'); lernFertig(false); schleifstein(danach); } }, { text: `${L.kurz} beginnen: zwei neue Karten`, cls: 'weg', action: nimm }]
     : [{ text: 'Verstanden', red: true, action: nimm }];
+  // Üben ist ein Angebot, kein Zwang (Entwickler, 23.12.2026). Danach steht dasselbe Fenster wieder da.
+  if (VORFUEHRUNG[L.k]) knoepfe.unshift({ text: `${G.flags['demo_' + L.k] ? 'Noch einmal mit' : 'Mit'} ${LEHRER[L.wer]} üben`, cls: 'ueben', action: () => { closeOverlay('ov-lern'); vorfuehren(L.k, L.wer, () => { G.flags['demo_' + L.k] = true; saveGame(); renderScene(); }); } });
   overlay('ov-lern', L.titel, `<div class="lern"><img class="lern-wer" src="assets/portraits/${wer}.jpg" alt="">${L.karten.length ? `<div class="lern-karten">${L.karten.map(id => cardHTML({ id, up: false }, 'lg')).join('')}</div>` : ''}<div class="lern-text">${L.text.map(x => `<p>${x}</p>`).join('')}
     ${alt ? `<p class="lern-frei">${L.frei || '<b>Du musst nicht alles können.</b>'}</p>` : `<p class="lern-frei"><b>Freigeschaltet:</b> ${L.name} gibt es ab jetzt nach Kämpfen und beim Händler.</p>`}</div></div>`, knoepfe, true);
 }

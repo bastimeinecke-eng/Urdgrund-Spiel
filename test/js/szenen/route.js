@@ -108,12 +108,13 @@ function lohnOffen() { const x = G.route, w = x && x.p != null && wegeDerEtappe(
 function grindLohn() {
   if ($('ov-grind')) return;
   const zu = () => { G.route.lohn = true; closeOverlay('ov-grind'); };
-  window._lw = k => (k ? schleifen : abgeben)();
+  window._lw = k => (k ? schleifen : einfach() ? umpacken : abgeben)();
   const abgeben = () => pickCard('Welche Karte gibst du ab?', darfWeg, i => { const c = G.deck.splice(i, 1)[0]; if (c.mensch) addChronik(`Tag ${G.day}: Die Karawane lässt ${c.mensch} los.`); else kartenEreignis(c.id, 'weg'); zu(); saveGame(); renderScene(); });
+  const umpacken = () => { closeOverlay('ov-grind'); packen({ zurueck: grindLohn, done: () => { G.route.lohn = true; saveGame(); renderScene(); } }); };
   const schleifen = () => { zu(); schleifstein(() => renderScene()); };
   // Zwei große Felder statt Knöpfen am Rand (Entwickler, 23.12.2026: „sieht komisch aus, aber Idee finde ich gut“)
   const feld = (k, pfad, t, x, aus) => `<button class="btn relic-pick lw-feld" ${aus ? 'disabled' : ''} onclick="window._lw(${k})"><i class="medaillon"><svg viewBox="0 0 24 24"><path d="${pfad}"/></svg></i><b>${t}</b><span>${x}</span></button>`;
-  overlay('ov-grind', 'Lohn für den langen Weg', `<div class="relic-row lw">${feld(1, 'M4 17h16l-2 4H6zM7 14L18 3l3 3-9 8zM4 11l2-1M3 7l3 1', 'Eine Karte schleifen', 'Sie wird für immer stärker.')}${feld(0, 'M8 3h11v15H8zM5 21L5 7M2 18l3 3 3-3', 'Eine Karte abgeben', `Du hast ${G.deck.length}. Mit weniger ziehst du deine besten öfter.`, G.deck.length <= 5)}</div>`, [], true);
+  overlay('ov-grind', 'Lohn für den langen Weg', `<div class="relic-row lw">${feld(1, 'M4 17h16l-2 4H6zM7 14L18 3l3 3-9 8zM4 11l2-1M3 7l3 1', 'Eine Karte schleifen', 'Sie wird für immer stärker.')}${einfach() ? feld(0, 'M8 3h11v15H8zM5 21L5 7M2 18l3 3 3-3', 'Deck neu packen', `${(G.schlitten || []).length} Karten liegen auf dem Schlitten.`, !(G.schlitten || []).length) : feld(0, 'M8 3h11v15H8zM5 21L5 7M2 18l3 3 3-3', 'Eine Karte abgeben', `Du hast ${G.deck.length}. Mit weniger ziehst du deine besten öfter.`, G.deck.length <= 5)}</div>`, [], true);
 }
 // Etappen-Mechanik (Entwickler, 21.12.2026): Pro Etappe ein schneller Weg und ein Grind-Weg.
 // Der Grind-Weg hat mehr Stationen (Kämpfe, ?, Händler, Elite), kostet mehr Tage, gibt mehr Beute und macht das Spiel leichter.
@@ -274,7 +275,7 @@ const EVENTS = {
       ${G.companions.includes('odr') ? Q('Odd', 'Ein Lüftungsschacht von Nidavellir. Wenn hier noch Luft zieht, dann ist da unten nicht alles ertrunken. Ich warte hier. Nein. Ich komme mit.') : ''}
       ${G.flags.saved_bror ? Q('Bror', 'Die Kleinen haben in Ymirs Knochen gegraben, sagen die Alten. Ich will sehen, ob es ihm wehgetan hat.') : ''}`,
     choices: [
-      { text: 'Hinabsteigen nach Nidavellir', meta: '+2 Tage · Zwergenstadt erkunden', red: true, echo: true, action: () => { G.route.extra += 2; addChronik('Kraterrand: Kari steigt durch einen Lüftungsschacht hinab nach Nidavellir.'); go('nida_hub'); } },
+      { text: 'Hinabsteigen nach Nidavellir', meta: '+2 Tage · Zwergenstadt erkunden', red: true, echo: true, action: () => { G.flags.war_nida = true; G.route.extra += 2; addChronik('Kraterrand: Kari steigt durch einen Lüftungsschacht hinab nach Nidavellir.'); go('nida_hub'); } },
       { text: 'Weiterziehen', meta: 'Die Karawane hat keine Zeit für Ruinen', action: () => nodeDone() }
     ] }; } },
 
@@ -595,10 +596,12 @@ function openShop(key, who, intro, onClose) {
   const can = n => G.supplies >= n;
   const rmCost = (G.removeCost || 3) + (OP.entfernen || 0);
   window._ansehen = i => { const p = sh.picks[i]; if (!can(priceOf(p.id)) || sh.bought[i]) return; karteGross({ id: p.id, up: p.up, rune: p.rune }, { okText: `Tauschen (${priceOf(p.id)} Vorräte)`, ok: () => window._buy(i) }); };
-  window._buy = i => { const p = sh.picks[i]; const cost = priceOf(p.id); if (!can(cost) || sh.bought[i]) return; G.supplies -= cost; sh.bought[i] = true; gainCard(p.id, !!p.up, { rune: p.rune, chronik: `${who}: ${CARDS[p.id].name} gegen Vorräte getauscht.` }); saveGame(); openShop(key, who, intro, onClose); };
+  window._buy = i => { const p = sh.picks[i]; const cost = priceOf(p.id); if (!can(cost) || sh.bought[i]) return; G.supplies -= cost; sh.bought[i] = true; gainCard(p.id, !!p.up, { rune: p.rune, wahl: true, chronik: `${who}: ${CARDS[p.id].name} gegen Vorräte getauscht.` }); saveGame(); const neu = G.deck[G.deck.length - 1]; tauschWahl(neu, () => openShop(key, who, intro, onClose)); };
   window._buyRelic = () => { if (!sh.relic || sh.relicBought || !can(reliktK)) return; G.supplies -= reliktK; sh.relicBought = true; gainRelic(sh.relic); saveGame(); openShop(key, who, intro, onClose); };
   window._buyPotion = () => { if (!sh.potion || sh.potionBought || !can(trankK) || G.potions.length >= POTION_SLOTS) return; G.supplies -= trankK; sh.potionBought = true; gainPotion(sh.potion); saveGame(); openShop(key, who, intro, onClose); };
+  const packK = 4;   // [Wert] Spieldesigner
   const btns = [
+    einfach() ? { text: `Deck neu packen (${packK} Vorräte)`, disabled: !can(packK) || !(G.schlitten || []).length, action: () => { closeOverlay('ov-shop'); packen({ preis: packK, zurueck: () => openShop(key, who, intro, onClose), done: () => openShop(key, who, intro, onClose) }); } } :
     { text: `Karte abgeben (${rmCost} Vorräte)`, disabled: !can(rmCost) || sh.removed, action: () => pickCard('Welche Karte gibst du ab?', darfWeg, i => { G.supplies -= rmCost; G.removeCost = (G.removeCost || 3) + (W ? 2 : 1); sh.removed = true; const c = G.deck.splice(i, 1)[0]; kartenEreignis(c.id, 'weg', null, `${who}: ${CARDS[c.id].name} abgegeben.`); saveGame(); openShop(key, who, intro, onClose); }) },
     { text: `Salbe: +4 LP (${salbeK} Vorräte)`, disabled: !can(salbeK) || sh.salve, action: () => { G.supplies -= salbeK; sh.salve = true; G.hp = Math.min(maxHpEff(), G.hp + klein(12)); saveGame(); openShop(key, who, intro, onClose); } },
     { text: `Satt essen: +2 Max-LP (${essenK} Vorräte)`, disabled: !can(essenK) || sh.essen, action: () => { G.supplies -= essenK; sh.essen = true; G.maxHp += klein(5); G.hp += klein(5); saveGame(); openShop(key, who, intro, onClose); } },

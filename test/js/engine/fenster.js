@@ -6,7 +6,7 @@ function overlay(id, title, body, buttons, noClose) {
   ov.innerHTML = `<div class="panel"><div class="ov-head"><span class="h">${title}</span>${noClose ? '' : `<button class="btn small" onclick="closeOverlay('${id}')">Schließen</button>`}</div>
     <div class="ov-body">${body}</div><div class="choices" style="justify-content:flex-end"></div></div>`;
   const box = ov.querySelector('.choices');
-  (buttons || []).forEach(b => { const el = document.createElement('button'); el.className = 'btn' + (b.red ? ' red' : ''); if (typeof G !== 'undefined' && G && /\d (Vorr|Max-LP|LP)/.test(b.text)) el.innerHTML = mitZeichen(b.text); else el.textContent = b.text; el.onclick = b.action; if (b.disabled) el.disabled = true; box.appendChild(el); });
+  (buttons || []).forEach(b => { const el = document.createElement('button'); el.className = 'btn' + (b.red ? ' red' : '') + (b.cls ? ' ' + b.cls : ''); if (typeof G !== 'undefined' && G && /\d (Vorr|Max-LP|LP)/.test(b.text)) el.innerHTML = mitZeichen(b.text); else el.textContent = b.text; el.onclick = b.action; if (b.disabled) el.disabled = true; box.appendChild(el); });
   stage().appendChild(ov);
   return ov;
 }
@@ -109,14 +109,14 @@ function openReward(kind, done, title) {
   el.innerHTML = `<h2>${title || (kind === 'elite' ? 'ELITE BEZWUNGEN' : kind === 'boss' ? 'BOSS BEZWUNGEN' : 'SIEG')}</h2>
     ${loot.length ? `<div class="loot">${loot.map(l => `<span class="loot-item ${l.cls}${l.bild ? ' mit-bild' : ''}" title="${l.text}">${l.bild ? reliktMedaillon(l.bild) : ''}<b>${l.t}:</b> ${l.name}<i>${l.text}</i></span>`).join('')}</div>` : ''}
     <div class="sub">Wähle eine Karte für dein Deck</div>
-    <div class="reward-row">${picks.map(p => { const c = CARDS[p.id], r = c.rarity; return `<button class="pick reward-card r-${r} ${c.key ? 'is-key' : ''} ${p.rune ? 'is-rune' : ''}" data-id="${p.id}" data-rune="${p.rune ? 1 : ''}"><span class="halo"></span>${cardHTML({ id: p.id, up: p.up, rune: p.rune }, 'lg')}<span class="rlabel">${p.rune ? 'RUNENFASSUNG · ' : ''}${c.key ? 'SCHLÜSSELKARTE' : RL[r] || ''}</span></button>`; }).join('')}${schleifKnopf}</div>`;
+    <div class="reward-row">${picks.map(p => { const c = CARDS[p.id], r = c.rarity; return `<button class="pick reward-card r-${r} ${c.key ? 'is-key' : ''} ${p.rune ? 'is-rune' : ''}" data-id="${p.id}" data-rune="${p.rune ? 1 : ''}"><span class="halo"></span>${cardHTML({ id: p.id, up: p.up, rune: p.rune }, 'lg')}<span class="rlabel">${p.rune ? 'RUNENFASSUNG · ' : ''}${einfach() ? BUILD_NAME[buildVon(p.id)] || 'FÜR ALLE' : c.key ? 'SCHLÜSSELKARTE' : RL[r] || ''}</span>${einfach() ? ratChip(kartenRat(p.id)) : ''}</button>`; }).join('')}${schleifKnopf}</div>`;
   stage().appendChild(el);
   if (picks.some(p => CARDS[p.id].rarity === 'rare')) { el.classList.add('has-rare'); setTimeout(() => sfx('chime'), 300); }
   let busy = false;
   const finish = id => { if (busy) return; busy = true;
     if (typeof logbuch === 'function') logbuch('belohnung', { art: kind, angeboten: picks.map(p => p.id), gewaehlt: id || null });
     const pk = picks.find(p => p.id === id);
-    if (id) gainCard(id, !!(pk && pk.up), { rune: pk && pk.rune });
+    const inst = id ? gainCard(id, !!(pk && pk.up), { rune: pk && pk.rune, wahl: true }) : null;
     saveGame();
     if (!id) { el.remove(); return einfach() ? done() : schleifstein(done); }   // Geschichte: Schleifen ist der Lohn für den langen Weg und neue Builds, nicht für jeden Kampf (Entwickler, 23.12.2026)
     el.classList.add('chosen');
@@ -124,9 +124,9 @@ function openReward(kind, done, title) {
     const sr = el.getBoundingClientRect(), r = pc.getBoundingClientRect();
     const dx = sr.left + sr.width / 2 - (r.left + r.width / 2), dy = sr.top + sr.height * 0.45 - (r.top + r.height / 2);
     pc.style.transform = `translate(${dx}px, ${dy}px) scale(1.25)`;
-    el.insertAdjacentHTML('beforeend', `<div class="burst r-${CARDS[id].rarity}"></div><div class="added">${CARDS[id].name.toUpperCase()} · INS DECK GELEGT</div>`);
+    el.insertAdjacentHTML('beforeend', `<div class="burst r-${CARDS[id].rarity}"></div><div class="added">${CARDS[id].name.toUpperCase()}${einfach() ? '' : ' · INS DECK GELEGT'}</div>`);
     setTimeout(() => { el.classList.add('leaving'); }, 1300);
-    setTimeout(() => { el.remove(); done(); }, 1700); };
+    setTimeout(() => { el.remove(); tauschWahl(inst, done); }, 1700); };
   window._rw = finish;
   G.tut = G.tut || {}; G.tut.belohnung = true;   // UX-23: Erklärung steht im Panel, kein Fenster über den Karten
   sfx('reward');
@@ -155,10 +155,11 @@ function openRest(opt) {
     { text: `Heilen (+${healV} LP)`, red: true, action: () => { G.hp = Math.min(maxHpEff(), G.hp + healV); closeOverlay('ov-rest'); saveGame(); opt.onDone(); } },
     { text: G.companions.includes('odr') ? 'Karte verbessern (Odd hilft)' : 'Eine Karte verbessern', disabled: G.relics.includes('gleipnir') || !G.deck.some(c => !c.up && CARDS[c.id].up), action: () => pickCard('Welche Karte verbesserst du?', c => !c.up && CARDS[c.id].up, i => { G.deck[i].up = true; kartenEreignis(G.deck[i].id, 'up'); closeOverlay('ov-rest'); saveGame(); opt.onDone(); }) }
   ];
-  btns.push({ text: 'Eine Karte abgeben', disabled: G.deck.length <= 5, action: () => pickCard('Welche Karte gibst du ab?', darfWeg, i => { const c = G.deck.splice(i, 1)[0]; if (c.mensch) addChronik(`Tag ${G.day}: Die Karawane lässt ${c.mensch} los.`); else kartenEreignis(c.id, 'weg'); closeOverlay('ov-rest'); saveGame(); opt.onDone(); }) });
+  if (einfach()) btns.push({ text: 'Deck neu packen', disabled: !(G.schlitten || []).length, action: () => { closeOverlay('ov-rest'); packen({ zurueck: () => openRest(opt), done: opt.onDone }); } });
+  else btns.push({ text: 'Eine Karte abgeben', disabled: G.deck.length <= 5, action: () => pickCard('Welche Karte gibst du ab?', darfWeg, i => { const c = G.deck.splice(i, 1)[0]; if (c.mensch) addChronik(`Tag ${G.day}: Die Karawane lässt ${c.mensch} los.`); else kartenEreignis(c.id, 'weg'); closeOverlay('ov-rest'); saveGame(); opt.onDone(); }) });
   const restHelp = !(G.tut && G.tut.rast) && !G.tutOff; G.tut = G.tut || {}; G.tut.rast = true;
   overlay('ov-rest', 'Rast am Lagerfeuer', `<p>Eine Nacht an einem warmen Ort. ${EFF('Auszehrung endet')} ${EFF('Kranke −4')}</p>${nextBanter() || campfireLines().slice(0, 2).map(l => `<p class="campfire">${l}</p>`).join('')}<p>Wofür nutzt du die Rast?</p>
-    <p class="note">LP ${G.hp}/${maxHpEff()} · Deck ${G.deck.length} Karten${hasBallast ? ' · mit Ballast' : ''}</p>${restHelp ? '<p class="panel-help">Wähle <b>eins</b>: heilen, eine Karte verbessern oder eine abgeben (ein schlankes Deck ist stärker).</p>' : ''}`, btns, true);
+    <p class="note">LP ${G.hp}/${maxHpEff()} · Deck ${G.deck.length} Karten${hasBallast ? ' · mit Ballast' : ''}</p>${restHelp ? '<p class="panel-help">Wähle <b>eins</b>: heilen, eine Karte verbessern oder ' + (einfach() ? 'dein Deck neu packen' : 'eine abgeben (ein schlankes Deck ist stärker)') + '.</p>' : ''}`, btns, true);
 }
 const darfWeg = c => !CARDS[c.id].gefaehrte;   // einen Gefährten gibt man nicht ab
 // Was ändert das Verbessern? Kurz in Worten: „Schaden 3 → 5“ (Entwickler, 23.12.2026)
@@ -199,7 +200,8 @@ function openDeck(tab) {
     .sort((a, b) => (order[CARDS[a.c.id].type] ?? 5) - (order[CARDS[b.c.id].type] ?? 5) || CARDS[a.c.id].cost - CARDS[b.c.id].cost || (CARDS[a.c.id].name > CARDS[b.c.id].name ? 1 : -1));
   const have = new Set(G.deck.map(c => CARDS[c.id].type));
   const tabs = TYPES.filter(t => t === 'Alle' || have.has(t)).map(t => `<button class="btn small ${t === DECK_TAB ? 'red' : ''}" onclick="openDeck('${t}')">${typName(t)}</button>`).join('');
-  overlay('ov-deck', `Deck (${G.deck.length})`, `<div class="deck-tabs">${tabs}</div><div class="cardgrid deckgrid">${list.map(g => { const c = g.c, bal = CARDS[c.id].type === 'Ballast'; return `<button class="pick ${bal ? 'is-ballast' : ''}" onclick="zoomCard('${c.id}',${c.up ? 1 : 0},${c.rune ? 1 : 0},'${c.mensch || ''}')">${cardHTML(c, 'md')}${g.n > 1 ? `<span class="stackn">×${g.n}</span>` : ''}${bal ? '<span class="balnote">Bei Rast verbrennen</span>' : ''}</button>`; }).join('')}</div>
+  overlay('ov-deck', einfach() ? `Deck · ${deckAnzahl()} von ${deckPlatz()}` : `Deck (${G.deck.length})`, `<div class="deck-tabs">${tabs}</div><div class="cardgrid deckgrid">${list.map(g => { const c = g.c, bal = CARDS[c.id].type === 'Ballast'; return `<button class="pick ${bal ? 'is-ballast' : ''}" onclick="zoomCard('${c.id}',${c.up ? 1 : 0},${c.rune ? 1 : 0},'${c.mensch || ''}')">${cardHTML(c, 'md')}${g.n > 1 ? `<span class="stackn">×${g.n}</span>` : ''}${bal ? '<span class="balnote">Bei Rast verbrennen</span>' : ''}</button>`; }).join('')}</div>
+    ${einfach() && (G.schlitten || []).length ? `<p class="t" style="margin:.6em 0 .2em">Auf dem Schlitten · ${G.schlitten.length}</p><div class="cardgrid deckgrid blass">${stapel(G.schlitten).map(g => `<button class="pick" onclick="zoomCard('${g.c.id}',${g.c.up ? 1 : 0},0,'')">${cardHTML(g.c, 'md')}${g.n > 1 ? `<span class="stackn">×${g.n}</span>` : ''}</button>`).join('')}</div>` : ''}
     ${G.relics.length ? `<p class="t" style="color:var(--gold);margin:.6em 0 .2em">Relikte</p><div class="relic-list">${G.relics.map(r => `<span class="relic-chip mit-bild">${reliktMedaillon(r)}<span><b>${RELICS[r].name}</b> ${reliktText(r)}</span></span>`).join('')}</div>` : ''}
     ${G.potions.length && !einfach() ? `<p class="t" style="color:var(--gold);margin:.6em 0 .2em">Tränke (${G.potions.length}/${POTION_SLOTS})</p><div class="relic-list">${G.potions.map(p => `<span class="relic-chip"><b>${POTIONS[p].icon} ${POTIONS[p].name}</b> ${POTIONS[p].text}</span>`).join('')}</div>` : ''}
     <details style="margin:.4em 0"><summary class="t" style="cursor:pointer;color:var(--gold)">Regeln & Begriffe</summary>${Object.values(KEYWORDS).map(t => `<p style="margin:.3em 0;font-size:.88em">${t}</p>`).join('')}

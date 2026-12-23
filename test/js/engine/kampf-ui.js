@@ -202,10 +202,17 @@ function spawnPop(xPct, yPct, txt, cls) {
 
 // Kompakte Karte (wie Slay the Spire): In der Hand stehen nur Name, Bild, Farbe und die wichtigsten Zahlen.
 // Den vollen Text zeigt ein Tipp auf die Karte.
-function kurzwert(c) {
+// In der Hand steht der Schaden, der gerade wirklich ankäme: steckender Speer, Glühen und Stärke eingerechnet (Entwickler-Test 23.12.2026: „Reißen“ zeigte 9 und machte 11)
+function handSchaden(c) {
+  if (!C || C.over || c.type !== 'Angriff' || !c.dmg || c.treffer) return null;
+  const e = c.reiss && C.speer ? C.enemies[C.speer.i] : getTarget(); if (!e || e.hp <= 0) return null;
+  return Math.round(previewDamage(c, e) / (c.hits || 1));
+}
+function kurzwert(c, hand) {
   const w = [];
   if (!c.dmg && c.je && c.type === 'Angriff') w.push(`<b class="k-atk">⚔ je ${c.je}</b>`);
-  if (c.dmg) w.push(`<b class="k-atk">⚔ ${c.dmg + (C && c.reiss ? reissBonus(c) : 0)}${c.hits > 1 ? '×' + c.hits : ''}</b>`);
+  const jetzt = hand ? handSchaden(c) : null;
+  if (c.dmg) w.push(`<b class="k-atk${jetzt !== null && jetzt > c.dmg ? ' mehr' : jetzt !== null && jetzt < c.dmg ? ' weniger' : ''}">⚔ ${jetzt !== null ? jetzt : c.dmg + (C && c.reiss ? reissBonus(c) : 0)}${c.hits > 1 ? '×' + c.hits : ''}</b>`);
   if (c.block) w.push(`<b class="k-blk${c.gebremst ? ' gebremst' : ''}">⛨ ${c.block}</b>`);
   if (c.frost) w.push(`<b class="k-frost">❄ ${c.frost}</b>`);
   if (c.stone) w.push(`<b class="k-stn">◆ ${c.stone}</b>`);
@@ -377,7 +384,7 @@ function renderCombat() {
         <div class="hpbox" data-enemy="${i}" style="left:${x}%;top:${FUSS + 1}%" onclick="enemyInfo(${i})">
           <div class="hpname"><span>${e.name}</span>${pd ? `<span style="color:var(--gold)">${pd >= e.hp ? 'tödlich' : '−' + pd}</span>` : ''}</div>
           <div class="bar"><div class="fillr" style="width:${e.hp / e.maxHp * 100}%"></div>${(e.phase2 && e.phase === 1) || (e.trait === 'wut' && !e.enraged) ? `<div class="phasenmarke" style="left:${(e.phase2 ? e.phase2.at : .5) * 100}%"></div>` : ''}${pd ? `<div class="prev" style="left:${(e.hp - pd) / e.maxHp * 100}%;width:${pd / e.maxHp * 100}%"></div>` : ''}<div class="lbl">${e.trait === 'unbesiegbar' ? 'zu viele' : e.hp + '/' + e.maxHp}</div></div>
-          <div class="tags">${C.speer && C.speer.i === i ? chip('speer', 'speer', C.speer.zuege ? '+' + C.speer.zuege * SPEER_JE_ZUG : '', "explain('speer')", 'Speer steckt seit ' + C.speer.zuege + ' Zügen') : ''}${brisingGlueht(e) ? chip('glut', 'heat', '', "explain('brising')", 'Glüht mit') : ''}${e.block ? chip('blk', 'blk', e.block, "explain('block')", 'Block ' + e.block) : ''}${e.trait === 'siegel' ? chip('blk', 'trait', Math.max(0, SIEGEL - (e.runde || 0)), "toast('Siegel: So viel LP kann er in dieser Runde noch verlieren.')", 'Siegel') : ''}${e.vuln ? chip('vul', 'vul', e.vuln, "explain('verwundbar')", 'Verwundbar ' + e.vuln) : ''}${e.weak ? chip('weak', 'weak', e.weak, "explain('schwaeche')", 'Schwäche ' + e.weak) : ''}${e.frost ? chip('frost', 'frost', e.frost, "explain('frost')", 'Frost ' + e.frost) : ''}${e.mut ? chip('mut', 'mut', e.mut, "explain('mut')", 'Stärke ' + e.mut) : ''}${e.trait ? chip('trait', 'trait', '', `toast('${(e.traitText || '').replace(/'/g, '’')}')`, { raub: 'Raub', wut: 'Wut', auge: 'Adlerauge' }[e.trait] || 'Eigenart') : ''}${e.phase2 ? chip('trait', 'trait', e.phase + '/2', "toast('Phase 2 beginnt bei halber Lebenskraft.')", 'Phase ' + e.phase + '/2') : ''}</div>
+          <div class="tags">${C.speer && C.speer.i === i ? chip('speer', 'speer', C.speer.zuege ? '+' + C.speer.zuege * klein(SPEER_JE_ZUG) : '', "explain('speer')", 'Speer steckt seit ' + C.speer.zuege + ' Zügen') : ''}${brisingGlueht(e) ? chip('glut', 'heat', '', "explain('brising')", 'Glüht mit') : ''}${e.block ? chip('blk', 'blk', e.block, "explain('block')", 'Block ' + e.block) : ''}${e.trait === 'siegel' ? chip('blk', 'trait', Math.max(0, SIEGEL - (e.runde || 0)), "toast('Siegel: So viel LP kann er in dieser Runde noch verlieren.')", 'Siegel') : ''}${e.vuln ? chip('vul', 'vul', e.vuln, "explain('verwundbar')", 'Verwundbar ' + e.vuln) : ''}${e.weak ? chip('weak', 'weak', e.weak, "explain('schwaeche')", 'Schwäche ' + e.weak) : ''}${e.frost ? chip('frost', 'frost', e.frost, "explain('frost')", 'Frost ' + e.frost) : ''}${e.mut ? chip('mut', 'mut', e.mut, "explain('mut')", 'Stärke ' + e.mut) : ''}${e.trait ? chip('trait', 'trait', '', `toast('${(e.traitText || '').replace(/'/g, '’')}')`, { raub: 'Raub', wut: 'Wut', auge: 'Adlerauge' }[e.trait] || 'Eigenart') : ''}${e.phase2 ? chip('trait', 'trait', e.phase + '/2', "toast('Phase 2 beginnt bei halber Lebenskraft.')", 'Phase ' + e.phase + '/2') : ''}</div>
         </div>` : ''}`;
     }).join('')}
 

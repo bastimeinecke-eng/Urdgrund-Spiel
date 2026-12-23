@@ -71,6 +71,7 @@ function gainCard(id, up, why) {
   if (CARDS[id].rarity === 'rare') G.stats.rares++;
   if (typeof karteNeu === 'function' && !why.still && karteNeu(id)) KARTEN_WARTEN.push(inst);   // wird einmal groß gezeigt
   if (typeof metaSee === 'function') metaSee(id, why.where);
+  if (typeof einsortieren === 'function') einsortieren(inst, why);   // volles Deck, Geschenke auf den Schlitten (packen.js)
   if (!why.still) kartenEreignis(id, 'erhalt', why.where, why.chronik || (why.rune ? `Neue Karte: ${CARDS[id].name} (Runenfassung).` : null));
   return inst;
 }

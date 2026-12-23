@@ -6,7 +6,7 @@ Object.assign(SCENES, {
   kluft_hub: () => ({
     bg: 'kluft', portrait: G.flags.saved_bror ? 'bror' : 'astrid', kicker: `KLUFT-BRÜCKE · TAG ${G.day}`, title: 'Die Kluft-Brücke — Nach dem Gefecht',
     pins: daylightPins('kluft', [
-      G.flags.saved_bror ? { x: 8, y: 72, label: 'Brors Lager', action: () => go('kluft_bror') } : { x: 13, y: 74, label: 'Die Geröllhalde', action: () => go('kluft_geroell') },
+      G.flags.saved_bror ? { x: 10, y: 72, label: 'Brors Lager', figur: 'bror', action: () => go('kluft_bror') } : { x: 13, y: 74, label: 'Die Geröllhalde', action: () => go('kluft_geroell') },
       { x: 31, y: 86, label: G.flags.rest_k ? 'Seilerhütte ✓' : 'Seilerhütte · Rasten', done: G.flags.rest_k, action: () => { if (G.flags.rest_k) return toast('Ihr habt hier schon gerastet.'); openRest({ heal: 18, upgrade: false, onDone: () => { G.flags.rest_k = true; renderScene(); } }); } },
       { x: 52, y: 80, label: 'Die toten Späher', done: G.knowledge.hrimnir_befehl, action: () => go('kluft_spaeher') },
       { x: 32, y: 62, label: 'Rune am Pfeiler', done: G.knowledge.zwergen_rune, action: () => go('kluft_rune') },
@@ -247,7 +247,7 @@ Object.assign(SCENES, {
   spiegelsee_eisloch: () => { G.visited.eisloch = true;
     return { bg: 'spiegelsee', portrait: G.flags.andvari ? 'andvari' : 'kaelen', kicker: 'SPIEGEL-SEE · EISLÖCHER', title: 'Was unter dem Eis liegt',
       html: `<p>Tief unter dem Eisloch siehst du Lichter. Keine Fische. Fenster. Eine Stadt, die einmal unter dem See lag und jetzt in ihm.</p>
-        ${G.flags.andvari ? Q('Schleusenmeister', 'Das ist das Gildenhaus der Glasbläser. Da habe ich geheiratet.') : G.flags.seen_kraterspalt ? '<p>Du weißt jetzt, was das ist. Du warst dort.</p>' : '<p>Eine Fischerin bemerkt deinen Blick. „Nicht hinsehen“, sagt sie. „Da unten ist nichts mehr.“</p>'}`,
+        ${G.flags.andvari ? Q('Schleusenmeister', 'Das ist das Gildenhaus der Glasbläser. Da habe ich geheiratet.') : G.flags.war_nida || G.visited.nida_halle ? '<p>Du weißt jetzt, was das ist. Du warst dort.</p>' : '<p>Eine Fischerin bemerkt deinen Blick. „Nicht hinsehen“, sagt sie. „Da unten ist nichts mehr.“</p>'}`,
       choices: [back(null, 'spiegelsee_hub')] }; },
 
   spiegelsee_runa: () => {
@@ -308,7 +308,7 @@ Object.assign(SCENES, {
         <div class="summary"><div><b>${G.survivors}</b>Überlebende</div><div><b>${G.flags.defection || 0}</b>Überläufer</div><div><b>${G.deck.length}</b>Karten im Deck</div><div><b>${G.relics.length}</b>Relikte</div></div>
         <p>${hooks.join('<br>')}</p>
         <p class="zs-intro">Am Kraterrand steckt ein Bolzen mit rotem Tuch. Darum gewickelt: eine Karte eures Weges, ein Kreis um den Wurzelschrein. An ihm führt kein Weg zum Stumpf vorbei. Jemand hat Hrimnir verraten, wohin ihr wollt.</p>`,
-      choices: [{ text: 'Weiter: Akt II', meta: 'Der Bruch des Fadens', red: true, action: () => go('a2_titel') }, { text: 'Die Toten nennen', action: () => openTotenliste() }, { text: 'Weltkarte ansehen', action: () => openMap() }, { text: 'Neues Spiel', action: () => showTitle() }] };
+      choices: [{ text: 'Weiter: Akt II', meta: einfach() ? 'Vorher packst du dein Deck neu' : 'Der Bruch des Fadens', red: true, action: () => einfach() ? packen({ titel: 'Akt II · Was nimmst du mit?', gabe: true, platz: DECK_PLATZ[2], zurueck: renderScene, done: () => go('a2_titel') }) : go('a2_titel') }, { text: 'Die Toten nennen', action: () => openTotenliste() }, { text: 'Weltkarte ansehen', action: () => openMap() }, { text: 'Neues Spiel', action: () => showTitle() }] };
   },
 
   // Ein verlorener Lauf bekommt ein richtiges Ende (S-25): wie weit, woran, neuer Versuch. [Story] Texte prüft der Erzähler (E-28)
@@ -356,7 +356,7 @@ Object.assign(SCENES, {
 
 // Zwergenkarten nach der Esse: eine von drei wählen
 function pickZwerge(done) {
-  window._zw = id => { closeOverlay('ov-zw'); gainCard(id, false, { where: 'Nidavellir', chronik: `Nidavellir: Kari nimmt ${CARDS[id].name} aus Brokkrs Esse.` }); saveGame(); done(); }; // [Story] Autoren prüfen: Fundort in der Chronik
+  window._zw = id => { closeOverlay('ov-zw'); const k = gainCard(id, false, { wahl: true, where: 'Nidavellir', chronik: `Nidavellir: Kari nimmt ${CARDS[id].name} aus Brokkrs Esse.` }); saveGame(); tauschWahl(k, done); }; // [Story] Autoren prüfen: Fundort in der Chronik
   overlay('ov-zw', 'Aus Brokkrs Esse', `<p>In der Esse liegen drei Werkstücke, halb fertig, vierzig Jahre alt. Der Keim macht sie warm.</p>
     <div class="cardgrid">${['ambossschlag', 'schleusenbruch', 'esseglut'].map(id => `<button class="pick" onclick="karteGross({ id: '${id}', up: false }, { okText: 'Nehmen', ok: () => window._zw('${id}') })">${cardHTML({ id, up: false }, 'md')}</button>`).join('')}</div>`, [], true);
 }

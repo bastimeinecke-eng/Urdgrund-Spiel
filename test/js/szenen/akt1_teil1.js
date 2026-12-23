@@ -16,8 +16,6 @@ const setNote = (key, html) => { G.note[key] = html; G.answer = { scene: G.scene
 const back = (text, scene) => ({ kind: 'back', text: text || 'Noch etwas anderes …', action: () => { G.note = {}; G.answer = null; go(scene); } });
 const ask = (text, key, done, fn) => ({ kind: 'ask', text, done: !!G.visited[key], action: () => { G.visited[key] = true; fn(); } });
 
-// Kleiner Kampf nach Torvalds Speer: Der neue Wurf liegt auf der Hand, ein Wolf hält lange genug durch, um ihn auszuprobieren
-const speerProbe = () => startFight({ title: 'Ein Wolf am Rand des Lagers', enemies: ['frostwolf'], hpBonus: 1.5, rewards: 'normal', onWin: () => renderScene() });
 function brorDabei() {
   G.flags.saved_bror = true; if (!G.companions.includes('bror')) { G.companions.push('bror'); G.factions.push('jotunn'); gainCard('gef_bror', false, { where: 'Kluft-Brücke' }); }
   go('kluft_ambush'); lernen(2);
@@ -31,7 +29,7 @@ const SCENES = {
       { x: 12, y: 36, label: 'Einschlag-Mulde', done: G.visited.mulde, action: () => go('skjoldvik_mulde') },
       { x: 33, y: 66, label: 'Heilstube · Jon', done: G.visited.heilstube_hub, action: () => go('skjoldvik_heilstube') },
       { x: 64, y: 58, label: G.visited.torvald_train ? 'Tempelplatz · Torvald ✓' : 'Hier anfangen · Torvald', cls: G.visited.torvald_train ? '' : 'start', done: G.visited.torvald_hub, action: () => go('skjoldvik_torvald') },
-      { x: 48, y: 74, label: 'Kornspeicher · Gunnar', done: G.visited.speicher_hub, action: () => go('skjoldvik_speicher') },
+      { x: 51, y: 75, label: 'Kornspeicher · Gunnar', done: G.visited.speicher_hub, action: () => go('skjoldvik_speicher') },
       { x: 82, y: 60, label: 'Nordmauer · Astrid', done: G.visited.nordmauer_hub, new: G.knowledge.kaeltesucht_heilstube && !G.visited.astrid_brache, action: () => go('skjoldvik_nordmauer') }
     ],
     html: `<p>Auf den warmen Terrassen hüpfen Kinder barfuß zum Saat-Lied. Nach Norden sind die Läden zu, wegen des Winds. Tippe die Orte im Bild an.</p>`,
