@@ -4,12 +4,15 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="assets/symbol-192.png">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<title>Urdgrund – Version 1.1</title>
+<title>Urdgrund – Version 1.2</title>
 <meta name="claude:search" content="Nordisches Story-Deckbuilding-Spiel, eine Mischung aus The Banner Saga und Slay the Spire: Akt I von Urdgrund. Man führt eine Flüchtlingskarawane durch Schnee und Eis, verwaltet Vorräte, Kranke und Moral, trifft Entscheidungen mit Folgen und kämpft mit Karten. Querformat-Bühne in Holz und Bronze, mit Pergament-Weltkarte.">
 <link rel="stylesheet" href="css/stil.css">
 <link rel="stylesheet" href="css/thema-stich.css">
+<link rel="stylesheet" href="css/karte.css">
 </head>
 <body>
 <div id="stage"></div>
@@ -18,6 +21,7 @@
 <script src="js/daten/figurmasse.js"></script>
 <script src="js/daten/karten.js"></script>
 <script src="js/daten/kartentexte.js"></script>
+<script src="js/daten/kartentexte_gross.js"></script>
 <script src="js/daten/figur_rollen.js"></script>
 <script src="js/daten/relikte.js"></script>
 <script src="js/daten/gegner.js"></script>
@@ -38,15 +42,23 @@
 <script src="js/szenen/zwischenspiele.js"></script>
 <script src="js/daten/akt2_daten.js"></script>
 <script src="js/daten/klassen.js"></script>
+<script src="js/daten/einfach.js"></script>
+<script src="js/daten/einfach_gross.js"></script>
+<script src="js/daten/karten_kari.js"></script>
 <script src="js/engine/klassenbot.js"></script>
+<script src="js/engine/kari-regeln.js"></script>
+<script src="js/engine/voelker.js"></script>
 <script src="js/daten/winterlauf.js"></script>
 <script src="js/szenen/akt2.js"></script>
 <script src="js/szenen/ausbau.js"></script>
 <script src="js/szenen/akt3.js"></script>
 <script src="js/engine/spiel.js"></script>
+<script src="js/engine/karte.js"></script>
 <script src="js/engine/kampf-ui.js"></script>
 <script src="js/engine/fenster.js"></script>
+<script src="js/engine/packen.js"></script>
 <script src="js/engine/klassen-ui.js"></script>
+<script src="js/engine/voelker-ui.js"></script>
 <script src="js/engine/hilfe.js"></script>
 <script src="js/engine/meta.js"></script>
 <script src="js/engine/ton.js"></script>

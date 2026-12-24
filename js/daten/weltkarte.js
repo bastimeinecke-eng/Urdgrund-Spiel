@@ -3,15 +3,15 @@ const MAP_IMAGE_SRC = 'assets/urdgrund_karte.jpg';
 // ==================== WORLD MAP LOCATIONS (PIXEL-EXACT ON 1376x768) ====================
 const MAP_NODES = [
   {
-    id: 'skjoldvik', name: 'Skjoldvik', x: 280, y: 548, actOrder: 0,
+    id: 'skjoldvik', name: 'Grünfjord', x: 280, y: 548, actOrder: 0,
     day: 'Tag 1', dist: '0 km', region: 'Westfjorde · Vanen',
-    dossierVisited: 'Heimat der letzten Vanen. Vierzig Jahre stationäre Wärme-Akkumulation durch den Urd-Keim formten hier ein eisfreies Fjord-Mikroklima mit Terrassen-Gerste und Fischfang. Am Abend von Tag 1 von Hrimnirs schnellem 40-Mann-Schlitten-Stoßtrupp aus Vigrid überfallen.',
+    dossierVisited: 'Heimat der letzten Vanen. Vierzig Jahre stationäre Wärme-Akkumulation durch den Urd-Keim formten hier ein eisfreies Fjord-Mikroklima mit Terrassen-Gerste und Fischfang. Am Abend von Tag 1 von Hrimnirs schnellem 40-Mann-Schlitten-Stoßtrupp aus dem Schwerterfeld überfallen.',
     dossierUnknown: 'Ausgangspunkt deiner Reise.'
   },
   {
-    id: 'hrafnvik', name: 'Hrafnvik', x: 296, y: 126, actOrder: 1,
+    id: 'hrafnvik', name: 'Rabenbucht', x: 296, y: 126, actOrder: 1,
     day: 'Tag 5', dist: '75 km', region: 'Hrafnfjord · Küstenposten',
-    dossierVisited: 'Windgepeitschter Handelsposten am äußeren Fjord. Heimat verbannter Küsten-Sippen – und des auffällig nervösen Händlers Soren, in dessen Lager Niflheim-Kohlemarken auftauchten.',
+    dossierVisited: 'Windgepeitschter Handelsposten am äußeren Fjord. Heimat verbannter Küsten-Sippen – und des auffällig nervösen Händlers Soren, in dessen Lager Kohle aus Niflheim lag.',
     dossierUnknown: 'Alter Handelsposten am Hrafnfjord. Seit der Vanen-Spaltung vor 14 Jahren gemieden.'
   },
   {
@@ -21,7 +21,7 @@ const MAP_NODES = [
     dossierUnknown: 'Schmaler Übergang ins zerklüftete Vorland des Hochlands.'
   },
   {
-    id: 'vindheimr', name: 'Vindheimr', x: 505, y: 245, actOrder: 3,
+    id: 'vindheimr', name: 'Windheim', x: 505, y: 245, actOrder: 3,
     day: 'Tag 19', dist: '245 km', region: 'Vorland des Urdar-Hochlands',
     dossierVisited: 'Verlassene Windmühlen-Siedlung am Fuß des Nebel-Kamms. Zuflucht des verbannten Nornen-Mechanikers Odd und seiner Uhrwerk-Eule.',
     dossierUnknown: 'Verlassene Mühlen am Fuß des steilen Hochlands.'
@@ -40,13 +40,13 @@ const MAP_NODES = [
   },
   // Spoilerfreie Ferne Orte (erst in späteren Akten relevant, nur Legenden-Wissen!)
   {
-    id: 'nidavellir', name: 'Eingang zu Nidavellir', x: 580, y: 515, actOrder: 99,
+    id: 'nidavellir', name: 'Eingang zu Zwergenhall', x: 580, y: 515, actOrder: 99,
     day: 'Unbereist', dist: 'Südflanke', region: 'Geflutetes Zwergenreich',
     dossierVisited: '',
     dossierUnknown: 'Verschüttete Tore zu den alten Tiefenschmieden der Zwerge. Seit dem Großen Dämpfer vor Ragnarök unter Eiswasser begraben.'
   },
   {
-    id: 'vigridr', name: 'Ödes Land (Vigrid)', x: 790, y: 420, actOrder: 99,
+    id: 'vigridr', name: 'Schwerterfeld', x: 790, y: 420, actOrder: 99,
     day: 'Unbereist', dist: 'Osten', region: 'Niemandsland',
     dossierVisited: '',
     dossierUnknown: 'Weites, zerrissenes Niemandsland zwischen dem Hochland und dem Ringgebirge. Nur Splittergruppen, Späher und verlorene Asen-Wachten wagen sich hinein.'
@@ -55,7 +55,7 @@ const MAP_NODES = [
     id: 'niflheim', name: 'Niflheim · Hvergelmir', x: 765, y: 160, actOrder: 99,
     day: 'Unbereist', dist: 'Nordosten', region: 'Asche-Hallen',
     dossierVisited: '',
-    dossierUnknown: 'Rußgeschwärzte Stollen und Bergfesten im hohen Nordosten. Von dort stammen die Plünderer, die Skjoldvik überfielen.'
+    dossierUnknown: 'Rußgeschwärzte Stollen und Bergfesten im hohen Nordosten. Von dort stammen die Plünderer, die Grünfjord überfielen.'
   },
   {
     id: 'yggdrasil', name: 'Yggdrasil-Stumpf', x: 1192, y: 378, actOrder: 99,

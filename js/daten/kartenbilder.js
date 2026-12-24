@@ -1,5 +1,6 @@
 // Kartenbilder: gezeichnete Motive nach Fraktion und Kartentyp.
-// Liegt ein Bild unter assets/karten/<id>.jpg (z. B. aus Gemini), wird es stattdessen gezeigt.
+// Liegt ein Bild unter assets/karten/<id>.webp (z. B. aus Gemini), wird es stattdessen gezeigt.
+// Seit 1.2: assets/karten/<id>.webp (800 px) und assets/karten/klein/<id>.webp (360 px), dazu die id in KARTEN_MIT_BILD.
 const FACTION_COLORS = { niflheim: ['#141a22', '#7c93a6'],
   vanen: ['#5a2a1c', '#c4703a'], funke: ['#4a1a0c', '#f0a040'], jotunn: ['#2c343a', '#8fa3b0'],
   nornen: ['#173040', '#c89b4b'], loki: ['#22182e', '#9f6bc9'], reise: ['#1c1c22', '#6c6c7a'], zwerge: ['#2a2016', '#e0b060']
@@ -29,8 +30,14 @@ function cardGlyph(c) {
   if (c.type === 'Block') return GLYPHS.block;
   return GLYPHS.skill;
 }
-function cardArt(c) {
-  const [a, b] = FACTION_COLORS[c.faction] || FACTION_COLORS.reise;
-  return `<svg viewBox="0 0 100 56" preserveAspectRatio="xMidYMid slice"><defs><radialGradient id="g${c.id}" cx="50%" cy="40%" r="70%"><stop offset="0" stop-color="${b}" stop-opacity=".55"/><stop offset="1" stop-color="${a}"/></radialGradient></defs>
-    <rect width="100" height="56" fill="url(#g${c.id})"/>${cardGlyph(c)}</svg><img src="assets/karten/${c.id}.jpg" alt="" onerror="this.remove()">`;
+const KARTEN_MIT_BILD = new Set('eiserne_ruhe kein_zurueck letzter_stoss offene_wunde brennendes_herz torvalds_schule saatfeuer tranlampe brandung weltenbrand ymirs_knochen abkuehlen ambossschlag aschewind astrid_schildstoss bannerruf basaltbeben basaltwache bergruhe blosse_haende bohren bror_brotkanten bror_schulter daempfen doppelstoss durchbohren eidesfaden entfesseln eschenwall eulenblick fadenschnitt felswurf fjordklinge frostbasalt funkenflug funkenmesser funkenregen funkenschild geduld gluehender_speer glutatem glutbasalt glutkern glutschwur glutstoss grabstein herausreissen herzofen hunger kieselhagel kohlenatem lavafaust nachsetzen odr_zahnwerk riesenschritt scherenschnitt schildmutter schildwall schleusenbruch schmiedeglut sippentreue speerbruder speerhieb speerwurf steinbruch steinfaust steinhaut steinruf steinspitze torvalds_griff torvalds_wurf uhrwerk urdfunke wachstein waermeblase zahnrad'.split(' '));
+// Bild der Karte: gemalt, sonst ein Zeichen in der Farbe des Volks
+function cardArt(c, gross) {
+  if (c.gefaehrte) return `<img class="gef" src="assets/portraits/${COMPANIONS[c.gefaehrte].portrait}.jpg" alt="" draggable="false">`;
+  const b0 = einfach() && c.bild || c.id;
+  if (KARTEN_MIT_BILD.has(b0)) return `<img src="assets/karten/${gross ? '' : 'klein/'}${b0}.webp" alt="" draggable="false">`;
+  if (c.geschichte) return '<span class="ohne-bild"></span>';   // ruhige Fläche, bis das Bild gemalt ist (Entwickler: keine Platzhalter-Grafiken)
+  const [a, b] = FACTION_COLORS[c.faction] || FACTION_COLORS.reise, k = 'g' + c.id + (gross ? 'x' : '');
+  return `<svg viewBox="0 0 100 75" preserveAspectRatio="xMidYMid slice"><defs><radialGradient id="${k}" cx="50%" cy="40%" r="70%"><stop offset="0" stop-color="${b}" stop-opacity=".55"/><stop offset="1" stop-color="${a}"/></radialGradient></defs>
+    <rect width="100" height="75" fill="url(#${k})"/><g transform="translate(0 9.5)">${cardGlyph(c)}</g></svg>`;
 }

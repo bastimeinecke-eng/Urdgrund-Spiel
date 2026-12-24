@@ -121,12 +121,14 @@ const SCENE_IMG = {
 const IMG_OK = {};
 function preloadScenes() {
   // Erst das, was man sofort sieht; der Rest lädt einzeln im Hintergrund (schneller Start am Handy)
-  const first = ['skjoldvik', 'prolog1', 'prolog2', 'prolog3', 'prolog4', 'prolog5', 'skj_mulde', 'skj_heilstube', 'skj_tempel', 'nordmauer'];
+  const first = ['skjoldvik', 'prolog1', 'prolog2', 'prolog_eismeer', 'prolog_nacht', 'prolog_herd', 'prolog_mulde', 'prolog_krater', 'prolog4', 'prolog5', 'skj_mulde', 'skj_heilstube', 'skj_tempel', 'nordmauer'];
   const rest = ['zs_lager', 'kampf_schneefeld', 'raid', 'hrafnvik', 'kluft', 'vindheimr', 'nebelkamm', 'spiegelsee', 'nida', 'zs_lager'].concat(Object.values(SCENE_IMG),
     ['ev_koehler', 'ev_eisfischen', 'ev_baer', 'ev_sturm', 'ev_kraterspalt', 'ev_quelle'],
     ['skjoldvik', 'fjord', 'kluft', 'hochland', 'grat', 'nida', 'spiegelsee', 'schneefeld', 'boss', 'aquaedukt', 'vigridr', 'asenwacht', 'moor', 'hoehle', 'kliff', 'schrein'].map(r => 'kampf_' + r),
-    ['skjoldvik', 'fjord', 'kluft', 'hochland', 'grat', 'boss', 'nida', 'spiegelsee', 'schneefeld'].map(r => `kampf_${r}_fern`),
-    ['reise_terrassen', 'reise_eismeer', 'reise_hochpfad', 'reise_muehlenstrasse', 'reise_garten', 'key_a2_rohr', 'zs_a2_rohr', 'zs_a2_morgen']).filter(k => !first.includes(k));
+    ['skjoldvik', 'fjord', 'kluft', 'hochland', 'grat', 'boss', 'nida', 'spiegelsee', 'schneefeld', 'aquaedukt', 'asenwacht', 'gruft', 'vigridr', 'moor', 'sturm', 'hoehle', 'kliff', 'kliffmauer', 'schrein'].map(r => `kampf_${r}_fern`),
+    [0, 1, 2, 3, 4, 5, 6, 7, 8, 10].map(i => 'etappe_' + i),
+    ['a2_aquaedukt', 'a2_asenwacht', 'a2_geiselhalle', 'a2_saftkammer', 'a2_wachturm', 'a2_vigridr', 'a2_marsch', 'a2_moor', 'a2_hoehle', 'a2_kliff', 'a2_kliff_kamm', 'a2_kliff_mauer', 'a2_kliff_halle', 'a2_lager_voelker', 'key_wurzelschrein', 'key_uebergabe_1', 'key_uebergabe_2', 'key_uebergabe_3', 'key_uebergabe_4'],
+    ['reise_terrassen', 'reise_eismeer', 'reise_hochpfad', 'reise_muehlenstrasse', 'reise_garten', 'reise_asenstrasse', 'reise_schwertreihen', 'reise_torfstich', 'reise_walstrand', 'key_a2_rohr', 'zs_a2_rohr']).filter(k => !first.includes(k));
   // Kampffiguren früh laden, damit im ersten Kampf keine Silhouette aufblitzt
   ['kaelen', 'torvald', 'pluenderer', 'fackel', 'schuetze', 'hundemeister', 'frostwolf', 'baer', 'laeuterer', 'sonde', 'schildwaechter', 'klingenautomat', 'schleusenwaechter', 'schmiedeautomat', 'ketill', 'hrimnirs_garde', 'hrimnirs_jaeger', 'laeuterin', 'pluenderer_hauptmann', 'aschenwanderer', 'einherjar', 'messingwaechter', 'messing_brille', 'nebelgaenger', 'leitwolf', 'kampfhund', 'kesselhund']
     .forEach(k => { const im = new Image(); im.onload = () => { if (typeof FIG !== 'undefined' && !FIG[k]) FIG[k] = 'png'; }; im.src = `assets/gegner/${k}.png`; });
@@ -142,6 +144,7 @@ function bgDetail(base, detail) {
 // Orte ohne eigenes Bild leihen sich einen passenden Stich (Marsch = die Karawane im Weiß)
 const BG_ALIAS = { marsch: 'kampf_schneefeld', lager: 'zs_lager' };
 function bgFor(key) {
+  if (key === 'marsch' && typeof G !== 'undefined' && G && G.station >= 5) key = 'a2_marsch';   // Akt II: eigenes Marschbild
   // Akt II: eigenes Bild, solange es fehlt, liegt der Ersatz darunter
   if (typeof A2_BG !== 'undefined' && A2_BG[key]) return bgFor(A2_BG[key]) + `<img class="bg-img" src="assets/szenen/${key}.jpg" alt="" onload="IMG_OK['${key}']=true" onerror="this.remove()">`;
   if (BG_ALIAS[key]) key = BG_ALIAS[key];
@@ -164,7 +167,7 @@ function portraitStage(id) {
   if (typeof G === 'undefined' || !G) return 1;
   const f = G.flags || {}, k = G.knowledge || {}, far = (G.station || 0) >= 4;
   if (id === 'kaelen') return far ? 3 : (G.caravanActive ? 2 : 1);
-  if (id === 'astrid') return f.astrid_rede ? 3 : (G.relics.includes('schildbuckel') ? 2 : 1);
+  if (id === 'astrid') return f.astrid_rede ? 3 : (G.flags.buckel || G.relics.includes('schildbuckel') ? 2 : 1);
   if (id === 'bror') return far ? 3 : (f.saved_bror ? 2 : 1);
   if (id === 'odr') return G.companions.includes('odr') && far ? 2 : 1;
   if (id === 'ylva') return f.ylva === 'verschont' && (k.hrimnir_spur || far) ? 2 : 1;

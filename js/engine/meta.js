@@ -34,14 +34,14 @@ function unlockName(id) { return id.startsWith('r:') ? 'Relikt: ' + RELICS[id.sl
 // ---------- Kartenchronik ----------
 function openCardChronik() {
   const m = metaLoad();
-  const ids = Object.keys(CARDS).filter(id => !['ballast', 'token'].includes(CARDS[id].rarity));
+  const ids = Object.keys(CARDS).filter(id => !CARDS[id].geschichte && !['ballast', 'token'].includes(CARDS[id].rarity));
   const seen = ids.filter(id => m.seen[id]).length;
   const groups = ['vanen', 'funke', 'jotunn', 'nornen', 'niflheim', 'loki', 'kueste', 'zwerge', 'reise'];
   window._cz = id => { if (m.seen[id]) zoomCard(id, 0, 0); else toast(`Noch nicht gefunden · ${RARITY_LABEL[CARDS[id].rarity] || ''}`); };
   overlay('ov-chronik', `Kartenchronik · ${seen} von ${ids.length} gefunden`, groups.map(f => {
     const list = ids.filter(id => CARDS[id].faction === f); if (!list.length) return '';
     return `<div class="chronik-head"><span class="t" style="color:var(--gold)">${FACTION_LABEL[f]}</span><span class="note">${list.filter(id => m.seen[id]).length}/${list.length}</span></div>
-      <div class="chronik-grid">${list.map(id => `<button class="pick" onclick="window._cz('${id}')" title="${m.seen[id] ? 'Gefunden: ' + m.seen[id] : 'Noch nicht gefunden'}">${m.seen[id] ? cardHTML({ id, up: false }, 'sm') : cardHTML({ id, up: false }, 'sm').replace('class="card ', 'class="card unseen ')}</button>`).join('')}</div>`;
+      <div class="chronik-grid">${list.map(id => `<button class="pick" onclick="window._cz('${id}')" title="${m.seen[id] ? 'Gefunden: ' + m.seen[id] : 'Noch nicht gefunden'}">${m.seen[id] ? cardHTML({ id, up: false }, 'sm') : cardHTML({ id, up: false }, 'sm').replace('class="uk ', 'class="uk unseen ')}</button>`).join('')}</div>`;
   }).join('') + `<p class="note">Fundorte stehen im Hinweis jeder Karte. Freigeschaltet für Winterläufe: ${m.unlocked.length} von ${UNLOCK_ORDER.length}.</p>`, []);
 }
 
@@ -74,6 +74,7 @@ function startWinter(stufe) {
   G = newGame('taktik');
   G.winter = { stufe, floor: 0, floors: winterGenerate(), picked: [], startDay: Date.now() };
   G.scene = 'winter_start'; G.tutOff = true; G.supplies = 0; G.removeCost = 5; G.caravanActive = false; G.factions = ['vanen', 'funke']; G.companions = [];
+  G.hp = G.maxHp = START_LP; G.deck = START_DECK.map(id => ({ id, up: false })); delete G.kann; delete G.klein;   // der Winterlauf behält die alten Zahlen
   go('winter_start');
 }
 function winterNext() {

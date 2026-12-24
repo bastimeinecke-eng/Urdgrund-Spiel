@@ -9,7 +9,7 @@
   --bg: #12100c;
 }
 /* Papierstruktur: feine Fasern + leichte Schraffur + vergilbte Ränder */
-.panel, .scene-panel, .overlay > .panel, .pin span, .btn, .card, .summary div, .effect {
+.panel, .scene-panel, .overlay > .panel, .pin span, .btn, .summary div, .effect {
   background-color: var(--paper);
   background-image:
     radial-gradient(ellipse at 50% 40%, rgba(255,250,235,.55), transparent 70%),
@@ -17,7 +17,7 @@
     radial-gradient(ellipse at 50% 50%, transparent 60%, rgba(120,90,40,.22) 100%);
 }
 /* In Papierflächen wird die Schrift zu Tusche */
-.panel, .scene-panel, .card, .pin span, .btn {
+.panel, .scene-panel, .pin span, .btn {
   --ink: #221d16; --ink2: #5a4e3e; --dim: #7c6f5b; --gold: #221a12; --gold2: #a3261b; --green: #2f5f44; --frost: #2c4f86;
   color: var(--ink);
 }
@@ -61,35 +61,33 @@
 .pin.node b { border-color: var(--paper); }
 
 /* ---------- Karten: kostbare Drucke ---------- */
-.card { border: 1.5px solid var(--ink-d) !important; border-radius: 2px; color: var(--ink-d); padding: .26em; box-shadow: 0 5px 12px rgba(0,0,0,.8) !important; }
-.card.t-atk, .card.t-blk, .card.t-skl, .card.t-bal { background-color: var(--paper); }
-.card::before { content: ''; position: absolute; left: .26em; right: .26em; top: .26em; height: .2em; z-index: 2; }
-.card.t-atk::before { background: var(--stamp); } .card.t-blk::before { background: var(--cobalt); }
-.card.t-skl::before { background: #3c6b4a; } .card.t-bal::before { background: #6d675c; }
-.card .name { background: none !important; border: 0; border-bottom: 1px solid var(--ink-d); border-radius: 0; color: var(--ink-d);
-  font-family: var(--title); font-weight: 400; letter-spacing: .02em; margin-top: .25em; }
-.card.r-rare .name::after { display: none; }
-.card .art { border: 1px solid var(--ink-d); border-radius: 0; filter: sepia(.35) contrast(1.05); }
-.card .type { color: var(--ink-m); font-family: var(--title); letter-spacing: .08em; }
-.card .desc { background: rgba(255,250,235,.55); border: 0; border-top: 1px dotted var(--ink-l); border-radius: 0; color: #231d16; }
-.card .desc b, .card .desc strong { color: var(--stamp); }
-.card .cost { background: var(--ink-d) !important; color: #f3ead6 !important; border: 1.5px solid var(--paper) !important; box-shadow: 0 0 0 1px var(--ink-d); font-family: var(--title); }
-.card .cost.free { background: var(--ember) !important; color: #1c1813 !important; }
-.card .gem { display: none; }
+
+
+
+ 
+ 
+
+
+
+
+
+
+
+
+
 /* Runensiegel: Rune = Fraktion, Material = Seltenheit */
-.card .seal { position: absolute; right: .25em; bottom: .25em; width: 1.15em; height: 1.15em; display: grid; place-items: center; z-index: 3;
-  font: 700 .72em/1 Georgia, serif; color: #f6ecd8; transform: rotate(-4deg); border-radius: 1px; box-shadow: inset 0 0 0 1px rgba(246,236,216,.35); }
-.card.r-basis .seal { background: #5f584d; }
-.card.r-common .seal { background: var(--ink-d); }
-.card.r-uncommon .seal { background: var(--stamp); }
-.card.r-rare .seal { background: linear-gradient(135deg, #f7dd8c, #c79a2e 45%, #8a6416); color: #2a1d08; box-shadow: 0 0 6px rgba(240,190,80,.8); }
-.card.r-ballast .seal { background: #8a8478; }
-.card.md .seal { font-size: .9em; }
+
+
+
+
+
+
+
 /* Seltenheit am Rand: blau = ungewöhnlich, Blattgold = selten */
-.card.r-uncommon { box-shadow: 0 0 0 2px var(--cobalt), 0 5px 12px rgba(0,0,0,.8) !important; }
-.card.r-rare { box-shadow: 0 0 0 2px var(--leaf), 0 0 14px rgba(240,190,80,.55), 0 5px 12px rgba(0,0,0,.8) !important; }
+
+
 /* Glut: Funke-Karten glühen durchs Papier */
-.card.f-funke .art::after { content: ''; position: absolute; inset: 0; background: radial-gradient(circle at 50% 70%, rgba(255,130,50,.55), transparent 60%); mix-blend-mode: screen; animation: emberpulse 2.4s ease-in-out infinite; }
+
 @keyframes emberpulse { 50% { opacity: .45; } }
 
 /* Belohnung: Druckbögen auf dunklem Tisch */
@@ -110,10 +108,7 @@
 .hpbox, .intent, .orb { font-family: var(--title); }
 
 /* Nachträge: Kartenflächen ganz auf Papier, fette Wörter in Tusche */
-.card.t-atk, .card.t-blk, .card.t-skl, .card.t-bal {
-  background-image: radial-gradient(ellipse at 50% 40%, rgba(255,250,235,.55), transparent 70%),
-    repeating-linear-gradient(115deg, rgba(60,45,25,.035) 0 1px, transparent 1px 4px),
-    radial-gradient(ellipse at 50% 50%, transparent 60%, rgba(120,90,40,.22) 100%) !important; }
+
 .panel strong, .panel b, .scene-panel .text strong, .scene-panel strong, .scene-panel b { color: var(--ink-d); }
 .scene-panel .text em { color: #4a3b2a; }
 .panel em, .scene-panel em { color: #4a3b2a; }
@@ -121,7 +116,7 @@
 /* Ortsbilder: Textfeld kompakter, damit mehr vom Bild zu sehen ist */
 .scene-panel.town { max-height: 38%; padding: .6em .8em; }
 .scene-panel.town .portrait { width: 4.2em; height: 4.2em; }
-.scene-panel.town .text { font-size: .88em; }
+.scene-panel.town .text { font-size: max(11px, .88em); }
 
 /* Prolog mit Bildern: Bild hell lassen, unten abdunkeln, damit der Filmtext lesbar bleibt */
 .cine-bg .kb { filter: none; }
@@ -134,10 +129,10 @@
   padding-bottom: 9%; cursor: pointer; background: linear-gradient(0deg, rgba(10,8,6,.75), rgba(10,8,6,.15) 40%, transparent 60%);
   transition: opacity .6s; animation: fadein 1.2s ease-out both; }
 .place-reveal.out { opacity: 0; }
-.place-reveal .k { font-family: var(--title); color: #ffb27a; text-shadow: 0 1px 8px #000, 0 0 2px #000; letter-spacing: .35em; font-size: .8em; animation: linein 1.4s .3s both; }
+.place-reveal .k { font-family: var(--title); color: #ffb27a; text-shadow: 0 1px 8px #000, 0 0 2px #000; letter-spacing: .35em; font-size: max(11px, .8em); animation: linein 1.4s .3s both; }
 .place-reveal .t { font-family: var(--title); color: #f3ead6; font-size: 2.6em; letter-spacing: .12em; text-shadow: 0 2px 16px #000; animation: linein 1.6s .6s both; }
 .place-reveal .s { font-family: var(--title); color: #d8ccb2; font-size: 1em; font-style: italic; letter-spacing: .06em; text-shadow: 0 2px 10px #000; animation: linein 1.6s 1s both; }
-.place-reveal .tap { margin-top: 1.2em; color: rgba(243,234,214,.55); font-size: .62em; letter-spacing: .25em; text-transform: uppercase; animation: linein 1.6s 1.8s both; }
+.place-reveal .tap { margin-top: 1.2em; color: rgba(243,234,214,.55); font-size: max(11px, .62em); letter-spacing: .25em; text-transform: uppercase; animation: linein 1.6s 1.8s both; }
 #stage.revealing .scene-panel, #stage.revealing .pin, #stage.revealing .peekbtn { opacity: 0; pointer-events: none; }
 #stage .scene-panel, #stage .pin { transition: opacity .6s, transform .5s; }
 /* Bild ansehen: Textfeld gleitet weg, Orte bleiben antippbar */
@@ -180,13 +175,13 @@
 .coach-btns { display: flex; justify-content: space-between; gap: .5em; }
 
 /* ---------- Seltenheit wie in Slay the Spire: Banner grau, blau, gold ---------- */
-.card.r-basis .name, .card.r-common .name { background: linear-gradient(180deg, #d8d2c6, #a8a194) !important; color: #1c1813 !important; border: 1px solid #1c1813 !important; border-radius: 2px !important; }
-.card.r-uncommon .name { background: linear-gradient(180deg, #7aa3dd, #2c4f86) !important; color: #f4efe2 !important; border: 1px solid #13284a !important; border-radius: 2px !important; text-shadow: 0 1px 2px rgba(0,0,0,.6); }
-.card.r-rare .name { background: linear-gradient(180deg, #fff0b8, #e0ad3a 55%, #a87814) !important; color: #2a1d08 !important; border: 1px solid #6b4a0a !important; border-radius: 2px !important; position: relative; overflow: hidden; }
-.card.r-rare .name::after { display: block !important; content: ''; position: absolute; inset: 0; background: linear-gradient(105deg, transparent 35%, rgba(255,255,255,.8) 50%, transparent 65%); transform: translateX(-120%); animation: shine 3s ease-in-out infinite; }
-.card.r-ballast .name { background: #6d675c !important; color: #eee7d8 !important; border-radius: 2px !important; }
-.card.r-uncommon { border-width: 2px !important; border-color: #2c4f86 !important; }
-.card.r-rare { border-width: 2px !important; border-color: #b8860b !important; }
+
+
+
+
+
+
+
 
 /* ---------- Belohnung: gewählte Karte zoomt in die Mitte ---------- */
 .reward-card { transition: transform .55s cubic-bezier(.2,.9,.3,1.15), opacity .35s; }
@@ -213,7 +208,7 @@
 
 .answer details.more summary { cursor: pointer; color: var(--stamp); font-family: var(--title); margin-top: .35em; }
 .answer details.more[open] summary { margin-bottom: .3em; }
-.scene-panel details.again summary { cursor: pointer; color: var(--ink-m); font-size: .85em; font-family: var(--title); }
+.scene-panel details.again summary { cursor: pointer; color: var(--ink-m); font-size: max(11px, .85em); font-family: var(--title); }
 
 /* ---------- Kampfbühne im Stich-Stil ---------- */
 .combat-layer .bg-img { filter: saturate(.8) contrast(1.05); }
@@ -253,48 +248,46 @@
 /* Gespräch und Handlungen getrennt */
 .choices:has(.cgroup) { flex-direction: column; flex-wrap: nowrap; gap: .55em; }
 .cgroup { display: flex; flex-wrap: wrap; gap: .4em; align-items: stretch; }
-.cg-label { flex-basis: 100%; font-family: var(--title); font-size: .68em; letter-spacing: .16em; text-transform: uppercase; color: #6d5a43; display: flex; gap: .6em; align-items: baseline; }
+.cg-label { flex-basis: 100%; font-family: var(--title); font-size: max(11px, .68em); letter-spacing: .16em; text-transform: uppercase; color: #6d5a43; display: flex; gap: .6em; align-items: baseline; }
 .cg-label span { letter-spacing: .04em; text-transform: none; color: #c8642a; }
 .cg-act { border-top: 1px solid rgba(40, 30, 20, .35); padding-top: .5em; }
-.choice.ask { min-height: 0; padding: .35em .85em .35em .7em; border-radius: 1.1em 1.1em 1.1em .2em; font-size: .86em; background: rgba(255, 250, 238, .55); }
+.choice.ask { min-height: 0; padding: .35em .85em .35em .7em; border-radius: 1.1em 1.1em 1.1em .2em; font-size: max(11px, .86em); background: rgba(255, 250, 238, .55); }
 .choice.ask::before { content: '›  '; color: #c8642a; }
 .choice.ask.done { opacity: .55; }
 .choice.ask.done::before { content: '✓  '; }
 .choice.act { flex: 1 1 14em; min-height: 3.2em; }
-.choice.back { flex: 0 0 auto; min-height: 0; padding: .35em .9em; font-size: .8em; opacity: .85; }
+.choice.back { flex: 0 0 auto; min-height: 0; padding: .35em .9em; font-size: max(11px, .8em); opacity: .85; }
 .choices:has(.cgroup) > .btn.small { align-self: flex-start; flex: none; }
 .choice.back:hover:not(:disabled), .choice.ask:hover:not(:disabled) { color: var(--ink-d, #1d1713); border-color: #c8642a; }
 
 /* ===== Kartensystem 2.0 ===== */
 .tag.weak { border-color: #8a7bd8; color: #cfc6ff; } .tag.frost { border-color: #7ec8f0; color: #c9ecff; }
 .tag.mut { border-color: #e0a838; color: #ffe0a0; } .tag.power { border-color: #c9a0ff; color: #ecdcff; background: rgba(40,20,60,.9); cursor: pointer; }
-.card .desc b.kw { color: inherit; font-weight: 800; text-decoration: underline dotted rgba(255,255,255,.35); text-underline-offset: 2px; }
-.card.t-pow { box-shadow: 0 0 0 1px rgba(201,160,255,.35), 0 4px 10px rgba(0,0,0,.8); }
-.card.t-pow .type { color: #d9c2ff; }
-.card.key::before { content: 'ᛟ'; position: absolute; top: -.55em; left: 50%; transform: translateX(-50%); z-index: 3; font-size: .8em; color: #ffd36a;
-  background: #2a1a08; border: 1px solid #ffd36a; border-radius: 50%; width: 1.4em; height: 1.4em; display: grid; place-items: center; box-shadow: 0 0 10px rgba(255,200,80,.8); }
-.card.key { animation: keyglow 2.4s ease-in-out infinite; }
+
+
+
+
+
 @keyframes keyglow { 0%,100% { box-shadow: 0 0 0 1px rgba(255,211,106,.5), 0 0 12px rgba(255,190,80,.35); } 50% { box-shadow: 0 0 0 2px rgba(255,211,106,.9), 0 0 26px rgba(255,190,80,.7); } }
-.card.rune { border-color: #ffe9a8 !important; background-image: linear-gradient(135deg, rgba(255,226,140,.28), transparent 40%, rgba(255,226,140,.22) 70%, transparent) !important; }
-.card.rune .name { background: linear-gradient(180deg, #fff6d6, #e8b84a) !important; }
-.card.rune::after { content: ''; position: absolute; inset: 0; pointer-events: none; border-radius: inherit;
-  background: linear-gradient(110deg, transparent 30%, rgba(255,255,255,.55) 48%, transparent 62%); background-size: 250% 100%; animation: runeshine 2.6s linear infinite; }
+
+
+
 @keyframes runeshine { from { background-position: 150% 0; } to { background-position: -100% 0; } }
 .reward-card.is-key .rlabel { color: #ffd36a; text-shadow: 0 0 8px rgba(255,200,80,.8); }
 .reward-screen.has-rare h2 { animation: rarepulse 1.2s ease-in-out 2; }
 @keyframes rarepulse { 50% { color: #ffd36a; text-shadow: 0 0 24px rgba(255,200,80,.9); } }
 .loot { display: flex; gap: .6em; justify-content: center; flex-wrap: wrap; margin: .2em 0 .4em; }
 .loot-item { font: 600 .78em var(--body, serif); padding: .3em .7em; border: 1px solid #8a6a3a; background: rgba(20,14,8,.9); color: #f3e3c4; border-radius: 4px; animation: dealin .5s both; }
-.loot-item i { display: block; font-style: normal; font-weight: 400; font-size: .9em; color: #cdb892; }
+.loot-item i { display: block; font-style: normal; font-weight: 400; font-size: max(11px, .9em); color: #cdb892; }
 .loot-item.l-relic { border-color: #ffd36a; } .loot-item.l-potion { border-color: #7ec8f0; }
 .relic-row, .relic-list { display: flex; gap: .6em; flex-wrap: wrap; justify-content: center; margin: .5em 0; }
 .relic-pick { display: flex; flex-direction: column; gap: .2em; max-width: 15em; text-align: left; padding: .6em .8em; background: rgba(25,18,10,.95); border: 1px solid #b08a4a; color: #f3e3c4; border-radius: 5px; cursor: pointer; font: inherit; }
-.relic-pick b { color: #ffd36a; } .relic-pick span { font-size: .85em; } .relic-pick em { font-style: normal; font-size: .8em; color: #cdb892; }
+.relic-pick b { color: #ffd36a; } .relic-pick span { font-size: max(11px, .85em); } .relic-pick em { font-style: normal; font-size: max(11px, .8em); color: #cdb892; }
 .relic-pick:disabled { opacity: .45; cursor: default; }
-.relic-chip { font-size: .82em; padding: .25em .6em; border: 1px solid #6b5535; border-radius: 4px; background: rgba(20,14,8,.85); }
+.relic-chip { font-size: max(11px, .82em); padding: .25em .6em; border: 1px solid #6b5535; border-radius: 4px; background: rgba(20,14,8,.85); }
 .relic-chip b { color: #ffd36a; margin-right: .3em; }
 .potions { display: inline-flex; gap: .25em; margin-right: .5em; }
-.potion { width: 1.9em; height: 1.9em; border-radius: 50%; border: 1px solid #7ec8f0; background: radial-gradient(circle at 35% 30%, #23465a, #0d1a22); color: #dff3ff; font-size: .9em; cursor: pointer; display: inline-grid; place-items: center; padding: 0; }
+.potion { width: 1.9em; height: 1.9em; border-radius: 50%; border: 1px solid #7ec8f0; background: radial-gradient(circle at 35% 30%, #23465a, #0d1a22); color: #dff3ff; font-size: max(11px, .9em); cursor: pointer; display: inline-grid; place-items: center; padding: 0; }
 .potion.empty { border-style: dashed; border-color: #4a5a63; background: rgba(0,0,0,.3); cursor: default; }
 .pop.status { font-size: .95em; color: #e8dcff; text-shadow: 0 2px 6px rgba(0,0,0,.95); }
 .pop.s-weak { color: #cfc6ff; } .pop.s-frost { color: #bfe7ff; } .pop.s-mut { color: #ffd36a; } .pop.s-vuln { color: #ffb0a6; } .pop.s-power { color: #e6d2ff; font-size: 1.05em; }
@@ -307,16 +300,16 @@
   font: 700 1em var(--title); color: #ffe0a0; background: rgba(15,8,4,.92); border: 1px solid #ffd36a; border-radius: 4px; animation: bannerin 2.6s ease both; pointer-events: none; }
 @keyframes bannerin { 0% { opacity: 0; transform: translate(-50%,-40%) scale(.9); } 12%,80% { opacity: 1; transform: translate(-50%,-50%) scale(1); } 100% { opacity: 0; } }
 .zoomwrap { display: flex; gap: 1.2em; align-items: flex-start; flex-wrap: wrap; justify-content: center; }
-.zoomtext { max-width: 22em; } .zoomtext .flavor { font-style: italic; color: #d9c7a3; } .zoomtext .kwline { font-size: .88em; margin: .3em 0; }
+.zoomtext { max-width: 22em; } .zoomtext .flavor { font-style: italic; color: #d9c7a3; } .zoomtext .kwline { font-size: max(11px, .88em); margin: .3em 0; }
 .statgrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(7em, 1fr)); gap: .5em; margin: .4em 0; }
 .statgrid div { text-align: center; padding: .5em; border: 1px solid #5c4a33; background: rgba(15,11,8,.8); border-radius: 4px; }
-.statgrid b { display: block; font: 900 1.4em var(--title); color: #ffd36a; } .statgrid span { font-size: .78em; color: var(--ink2); }
+.statgrid b { display: block; font: 900 1.4em var(--title); color: #ffd36a; } .statgrid span { font-size: max(11px, .78em); color: var(--ink2); }
 .boss-note { border-left: 3px solid #a82626; padding-left: .6em; }
 .chronik-grid { display: flex; flex-wrap: wrap; gap: .35em; }
-.card.unseen { filter: brightness(.12) grayscale(1); }
+
 .chronik-head { display: flex; justify-content: space-between; align-items: baseline; margin: .6em 0 .3em; }
 .winter-strip { display: flex; gap: .3em; flex-wrap: wrap; margin: .4em 0; }
-.winter-strip span { min-width: 2em; text-align: center; padding: .2em .3em; border: 1px solid #5c4a33; border-radius: 3px; font-size: .85em; background: rgba(15,11,8,.8); }
+.winter-strip span { min-width: 2em; text-align: center; padding: .2em .3em; border: 1px solid #5c4a33; border-radius: 3px; font-size: max(11px, .85em); background: rgba(15,11,8,.8); }
 .winter-strip span.done { opacity: .45; } .winter-strip span.now { border-color: #ffd36a; color: #ffd36a; } .winter-strip span.boss { border-color: #a82626; color: #ffb0a6; }
 
 /* Gegnerbilder (Gemini-Stiche, assets/gegner/<key>.jpg): als gerahmte Stich-Tafel statt Silhouette */
@@ -327,10 +320,10 @@
 .actor.dead .gegner-bild { filter: grayscale(1) brightness(.5); }
 
 /* ===== UX 2.0: Status-Symbole statt Wörter ===== */
-.tag.st { display: inline-flex; align-items: center; gap: .2em; padding: .1em .35em .1em .25em; border-radius: 1em; font-size: .72em; line-height: 1.2; cursor: pointer; min-height: 1.6em; }
+.tag.st { display: inline-flex; align-items: center; gap: .2em; padding: .1em .35em .1em .25em; border-radius: 1em; font-size: max(11px, .72em); line-height: 1.2; cursor: pointer; min-height: 1.6em; }
 .tag.st .ico { width: 1.15em; height: 1.15em; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linejoin: round; stroke-linecap: round; flex: none; }
 .tag.st b { font-weight: 800; font-variant-numeric: tabular-nums; }
-.tag.st em { font-style: normal; font-weight: 600; font-size: .9em; max-width: 7em; overflow: hidden; text-overflow: ellipsis; }
+.tag.st em { font-style: normal; font-weight: 600; font-size: max(11px, .9em); max-width: 7em; overflow: hidden; text-overflow: ellipsis; }
 .tag.st .pips { margin-left: .1em; }
 .tag.st.pet.soon { animation: petpulse 1.2s ease-in-out infinite; }
 @keyframes petpulse { 50% { box-shadow: 0 0 0 3px rgba(159,176,187,.45); } }
@@ -338,8 +331,8 @@
 /* Hand: auf kurzen Bildschirmen etwas größer und weiter oben, damit Name und Kosten lesbar sind */
 @media (max-height: 520px) {
   .hand { bottom: -.4em; }
-  .hand .cardslot:not(.sel) { transform: translateY(var(--yd)) rotate(var(--rot)) scale(1.12); }
-  .cardslot.sel { transform: translateY(-4.4em) scale(1.65) !important; }
+  
+  
 }
 /* Namen lesbar auf hellem Stich: kleines Papierschild statt Schatten */
 .hpbox .hpname span:first-child { background: rgba(22,16,11,.82); color: #f3ead6; padding: .05em .45em; border-radius: 2px; text-shadow: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
@@ -350,9 +343,9 @@
 @media (max-height: 520px) {
   .scene-panel.town { max-height: 34%; padding: .45em .7em; gap: .7em; }
   .scene-panel.town .portrait { width: 3.2em; height: 3.2em; }
-  .scene-panel.town .kicker { font-size: .62em; }
+  .scene-panel.town .kicker { font-size: max(11px, .62em); }
   .scene-panel.town .h { font-size: 1.05em; }
-  .scene-panel.town .text { font-size: .8em; line-height: 1.35; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; cursor: pointer; }
+  .scene-panel.town .text { font-size: max(11px, .8em); line-height: 1.35; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; cursor: pointer; }
   .scene-panel.town .text.open { -webkit-line-clamp: unset; display: block; max-height: 9em; overflow-y: auto; }
   .scene-panel.town .choices .btn .meta { display: none; }
 }
@@ -368,11 +361,11 @@ body.nofx .scene-panel { transition: none; }
 .totenliste .bg-img { filter: grayscale(1) brightness(.35) contrast(1.1); }
 .totenliste .tl-shade { position: absolute; inset: 0; background: radial-gradient(ellipse at 50% 50%, rgba(12,10,8,.35), rgba(12,10,8,.9)); }
 .totenliste .tl-body { position: relative; text-align: center; color: #efe4cc; font-family: var(--title); max-width: 34em; padding: 1em; }
-.tl-k { font-size: .75em; letter-spacing: .4em; text-transform: uppercase; color: #c9a66b; margin-bottom: 1.6em; }
+.tl-k { font-size: max(11px, .75em); letter-spacing: .4em; text-transform: uppercase; color: #c9a66b; margin-bottom: 1.6em; }
 .tl-name { font-size: 1.9em; letter-spacing: .08em; margin: .3em 0 .7em; opacity: 0; animation: tlname 1.4s both; }
-.tl-name span { display: block; font-family: var(--body, serif); font-size: .42em; letter-spacing: 0; color: #bfae8e; font-style: italic; margin-top: .2em; }
+.tl-name span { display: block; font-family: var(--body, serif); font-size: max(11px, .42em); letter-spacing: 0; color: #bfae8e; font-style: italic; margin-top: .2em; }
 .tl-rest { font-size: 1em; color: #d8c9a8; font-style: italic; opacity: 0; animation: tlname 1.4s both; margin-top: .8em; }
-.tl-tap { margin-top: 2.2em; font-size: .7em; letter-spacing: .3em; text-transform: uppercase; color: #8d7b5c; opacity: 0; animation: tlname 1s both; }
+.tl-tap { margin-top: 2.2em; font-size: max(11px, .7em); letter-spacing: .3em; text-transform: uppercase; color: #8d7b5c; opacity: 0; animation: tlname 1s both; }
 .totenliste.out { animation: tlout .7s both; }
 @keyframes tlin { from { opacity: 0; } } @keyframes tlout { to { opacity: 0; } }
 @keyframes tlname { from { opacity: 0; transform: translateY(.4em); } to { opacity: 1; transform: none; } }
@@ -383,7 +376,7 @@ body.nofx .tl-name, body.nofx .tl-rest, body.nofx .tl-tap { animation-duration: 
   .shopgrid .relic-list { flex-direction: column; display: flex; gap: .5em; }
   .shopgrid .relic-pick { width: 100%; }
 }
-@media (max-height: 520px) { #ov-shop .cardgrid .card, #ov-reward .cardgrid .card { font-size: .86em; } }
+
 /* Freigestellte Kampffiguren: stehen direkt im Bild, Füße auf der Bodenlinie, leichtes Atmen */
 .actor .spr .gegner-fig { position: absolute; left: 50%; bottom: -2%; height: 125%; width: auto; max-width: none; transform: translateX(-50%); transform-origin: 50% 100%;
   filter: drop-shadow(0 4px 3px rgba(0,0,0,.35)); animation: atmen 3.2s ease-in-out infinite; pointer-events: none; }
@@ -405,10 +398,10 @@ body.nofx .gegner-fig { animation: none !important; }
 .scene-panel .uebergabe { font-size: 1.25em; line-height: 1.5; font-style: italic; text-align: center; margin: .8em 0; }
 .scene-panel .echo { font-size: 1.15em; font-style: italic; color: #8a5a1a; text-align: center; }
 .scene-panel .titelkarte { text-align: center; font-family: var(--title); letter-spacing: .12em; font-size: 1.1em; margin-top: 1em; }
-.scene-panel .titelkarte span { display: block; font-size: .7em; letter-spacing: .05em; color: #7a6a52; font-style: italic; }
+.scene-panel .titelkarte span { display: block; font-size: max(11px, .7em); letter-spacing: .05em; color: #7a6a52; font-style: italic; }
 .vergessen { text-decoration: line-through; text-decoration-thickness: 2px; color: #9a8f80; filter: blur(.6px); }
 .zurueck { color: #5a4a2a; border-bottom: 1px dotted #a88a52; }
-.chronik.mini p { font-size: .82em; margin: .15em 0; }
+.chronik.mini p { font-size: max(11px, .82em); margin: .15em 0; }
 .totenliste .tl-name.tl-held { color: #f0c27a; font-size: 2.3em; }
 .totenliste.akt2 .tl-k { color: #d9a64a; }
 /* Sprecher-Porträt am Zitat */
@@ -416,16 +409,16 @@ body.nofx .gegner-fig { animation: none !important; }
 .quote .qbild { position: absolute; left: .4em; top: .4em; width: 2.3em; height: 2.3em; border-radius: 50%; overflow: hidden; border: 1px solid var(--ink-d, #3a2f22); background: #2a221a; }
 .quote .qbild svg, .quote .qbild .bg-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 /* Funkengabe: die eine Karte */
-.card[data-id="funkengabe"], .cardslot .card.key { }
+
 
 /* UX-1: Handkarten lesbar (Text ≥ 10 px am Handy quer, nichts abgeschnitten) */
 .hand { bottom: 1.5em; }
-.hand .card { width: 7.2em; height: 9.2em; }
-.hand .card .art { height: 24%; }
-.hand .card .type { display: none; }
-.hand .card .name { font-size: .6em; }
-.hand .card .desc { font-size: .84em; line-height: 1.12; padding: .1em .15em; }
-.hand .card .cost { width: 1.75em; height: 1.75em; font-size: .9em; }
+
+
+
+
+
+
 .hint { top: 58.5%; left: 27%; }
 /* Vorräte reichen nicht: Warnung in Glut */
 .warn-supply { color: var(--ember); font-weight: 800; font-variant-emoji: text; }
@@ -435,7 +428,7 @@ body.nofx .gegner-fig { animation: none !important; }
 #topbar .btn { min-height: 34px; min-width: 44px; padding: 0 .7em; font-size: max(12px, .85em); }
 #topbar .menubtn { font-size: max(18px, 1.2em); line-height: 1; }
 #topbar .stat { font-size: max(12px, .9em); }
-#topbar .turnlbl { color: var(--ember2); font-weight: 800; font-size: max(12px, .9em); }
+#topbar .turnlbl { align-self: center; line-height: 1; color: var(--ember2); font-weight: 800; font-size: max(12px, .9em); }
 #topbar .potion { min-width: 34px; min-height: 34px; font-size: max(15px, 1em); }
 .endturn { min-width: 120px; min-height: 46px; font-size: max(14px, 1em) !important; }
 .pile { min-width: 44px; min-height: 44px; font-size: max(11px, .75em); }
@@ -448,16 +441,16 @@ body.nofx .gegner-fig { animation: none !important; }
 .combat-shade.far { background: radial-gradient(ellipse 60% 45% at 50% 50%, rgba(240,232,214,.55), rgba(240,232,214,.25) 70%, transparent), linear-gradient(180deg, transparent 60%, rgba(14,11,8,.45)); }
 
 /* UX-8: Gewählte Karte hebt sich mittig an und verdeckt Káris Lebensleiste nicht */
-.cardslot.sel { transform: translate(var(--dx, 0px), -4.2em) scale(1.5) !important; margin: 0 !important; }
-@media (max-height: 520px) { .cardslot.sel { transform: translate(var(--dx, 0px), -3.6em) scale(1.45) !important; } }
-@media (hover: hover) { .cardslot:hover:not(.sel) { transform: translateY(-1.2em) rotate(var(--rot)) scale(1.12); margin: 0 !important; } }
+
+
+
 
 /* UX-7: Gegnerzug und Kartenziehen sichtbar */
 .turn-band { position: absolute; left: 0; right: 0; top: 30%; z-index: 60; text-align: center; font-family: var(--title); font-size: max(16px, 1.3em); letter-spacing: .3em; color: #f3ead6; background: linear-gradient(90deg, transparent, rgba(22,16,11,.85) 25%, rgba(22,16,11,.85) 75%, transparent); padding: .25em 0; pointer-events: none; animation: bandIn .7s ease-out both; }
 @keyframes bandIn { 0% { opacity: 0; transform: scaleY(.3); } 25%, 70% { opacity: 1; transform: none; } 100% { opacity: 0; } }
 .actor.enemy.lunge .spr { animation: lunge .34s ease-out; }
 @keyframes lunge { 0% { transform: none; } 40% { transform: translateX(-28%) scale(1.06); } 100% { transform: none; } }
-.cardslot.deal .card { animation: dealIn .38s cubic-bezier(.2,.8,.25,1) both; animation-delay: calc(var(--i, 0) * 70ms + 650ms); }
+
 @keyframes dealIn { 0% { opacity: 0; transform: translate(-60vw, 20px) rotate(-25deg) scale(.5); } 100% { opacity: 1; transform: none; } }
 .endturn.glow { animation: endglow 1.1s ease-in-out infinite; }
 @keyframes endglow { 50% { box-shadow: 0 0 0 3px var(--ember), 0 0 18px rgba(224,99,44,.8); } }
@@ -466,7 +459,7 @@ body.nofx .gegner-fig { animation: none !important; }
 .teach-line { position: absolute; left: max(58px, 4em); top: max(44px, 3em); z-index: 45; width: min(26em, 44%); text-align: left; pointer-events: none;
   background: rgba(243,234,214,.96); color: #231d16; border: 1.5px solid var(--ink-d); padding: .35em .7em; font-size: max(12.5px, .9em); line-height: 1.35; box-shadow: 0 4px 12px rgba(0,0,0,.5); animation: teachIn .35s ease-out both; }
 .teach-line b { font-family: var(--title); color: var(--stamp); margin-right: .3em; }
-.teach-line span { display: block; font-size: .85em; color: #5a4c3a; margin-top: .15em; }
+.teach-line span { display: block; font-size: max(11px, .85em); color: #5a4c3a; margin-top: .15em; }
 @keyframes teachIn { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
 .cardslot.teach::after { content: ''; position: absolute; inset: -4px; border: 3px solid var(--ember); border-radius: 4px; box-shadow: 0 0 16px rgba(224,99,44,.9); pointer-events: none; z-index: 6; animation: teachGlow 1.1s ease-in-out infinite; }
 @keyframes teachGlow { 50% { opacity: .35; } }
@@ -492,7 +485,7 @@ body.nofx .gegner-fig { animation: none !important; }
 .deck-tabs .btn { min-height: 36px; }
 .deckgrid .pick { position: relative; }
 .stackn { position: absolute; right: -.2em; top: -.3em; z-index: 5; background: var(--ink-d); color: #f3ead6; border: 1.5px solid var(--paper); font-family: var(--title); font-weight: 800; font-size: max(12px, .85em); padding: .05em .4em; }
-.pick.is-ballast .card { outline: 2.5px solid var(--ember); outline-offset: 2px; }
+
 .balnote { display: block; text-align: center; font-size: max(11px, .72em); color: var(--ember); font-weight: 700; margin-top: .25em; }
 
 /* UX-10: Webnebel über der Weltkarte */
@@ -523,7 +516,7 @@ body.nofx .gegner-fig { animation: none !important; }
 .teach-line { width: min(36em, 56%); font-size: max(12px, .8em); line-height: 1.25; padding: .25em .6em; }
 .teach-line span { display: inline; margin: 0 0 0 .35em; font-size: .92em; }
 
-.sub-help { display: block; font-size: .78em; opacity: .85; margin-top: .2em; }
+.sub-help { display: block; font-size: max(11px, .78em); opacity: .85; margin-top: .2em; }
 .panel-help { background: rgba(243,234,214,.12); border-left: 3px solid var(--ember); padding: .3em .5em; margin: .4em 0 0; }
 
 /* UX-17: Tippflächen ≥ 40–44 px überall */
@@ -537,15 +530,15 @@ body.nofx .gegner-fig { animation: none !important; }
 #stage.town-view .peekbtn { top: max(46px, 3.4em); min-height: 36px; }
 .fsbtn { min-height: 36px; min-width: 64px; }
 /* UX-18: Kampfschrift lesbar */
-.hand .card .name { font-size: .74em; }
+
 .hpname { font-size: max(11px, .82em); }
 .intent { font-size: max(13px, .95em) !important; min-height: 30px; min-width: 44px; display: inline-flex; align-items: center; justify-content: center; gap: .25em; padding: .1em .6em !important; }
 .intent.atk { border-color: var(--ember) !important; }
 .intent .ico { font-size: 1.15em; }
 .tag.st { font-size: max(11px, .8em); min-height: 22px; }
 /* UX-22: Gehobene Karte kleiner, verdeckt keine Ziel-Leisten */
-.cardslot.sel { transform: translate(var(--dx, 0px), -3.2em) scale(1.32) !important; }
-@media (max-height: 520px) { .cardslot.sel { transform: translate(var(--dx, 0px), -2.8em) scale(1.3) !important; } }
+
+
 
 /* UX-9/10 · Belohnung: Kampfhand ganz ausblenden, Überspringen als echter Knopf */
 .reward-screen { background: radial-gradient(ellipse at 50% 45%, rgba(48,34,20,.88), rgba(8,6,4,.985) 72%); }
@@ -578,7 +571,7 @@ body.nofx .gegner-fig { animation: none !important; }
   /* Fragen und Weiter kompakt: Etikett in derselben Zeile, eine Zeile für alles, wenn es passt */
   .choices:has(.cgroup) { flex-direction: row; flex-wrap: wrap; gap: .4em .9em; align-items: center; }
   .cgroup { flex-wrap: wrap; align-items: center; gap: .35em; }
-  .cg-label { flex-basis: auto; font-size: .62em; }
+  .cg-label { flex-basis: auto; font-size: max(11px, .62em); }
   .cg-act { border-top: 0; padding-top: 0; border-left: 1px solid rgba(40,30,20,.3); padding-left: .8em; }
   .choice.ask { min-height: 36px; padding: .25em .75em .25em .6em; }
   .choice.act { flex: 0 1 auto; min-height: 40px; }
@@ -598,10 +591,10 @@ body.nofx .gegner-fig { animation: none !important; }
 /* UX-5 Hinweis links unter den Gefährten, verdeckt weder Porträt noch Absicht */
 .hint { top: 46%; left: auto; right: 1.5%; transform: none; max-width: 16%; white-space: normal; text-align: left; line-height: 1.25; font-size: max(12px, .78em); }
 /* Kartennamen frei vom Kostenkreis, notfalls zweizeilig */
-.card .name { align-self: stretch; max-width: 100%; white-space: normal !important; overflow: visible !important; text-overflow: clip !important; line-height: 1.05; letter-spacing: 0; }
-.cardslot .card .name { font-size: .66em; padding-left: 1.5em; padding-right: .3em; }
+
+
 /* UX-4 Hand ab 6 Karten kleiner; Karis Status rechts neben der Lebensleiste */
-.hand.klein .cardslot { font-size: .88em; }
+.hand.klein .cardslot { font-size: max(11px, .88em); }
 .hpbox.hero-hp .tags { position: absolute; left: 100%; top: 0; margin: 0 0 0 .45em; width: max-content; max-width: 15em; justify-content: flex-start; }
 .bar { height: 1.4em; }
 .bar .lbl { font-size: max(11px, .82em); }
@@ -618,25 +611,25 @@ body.nofx .gegner-fig { animation: none !important; }
 @media (max-height: 520px) {
   .scene-panel .text { -webkit-mask-image: none; mask-image: none; }
   .scene-panel .text:not(.at-end)::after { content: '▼ mehr'; position: sticky; bottom: 0; display: block; text-align: right;
-    font-size: .8em; color: #6b5d4a; padding-top: .6em; background: linear-gradient(180deg, transparent, #ece2cc 55%); }
+    font-size: max(11px, .8em); color: #6b5d4a; padding-top: .6em; background: linear-gradient(180deg, transparent, #ece2cc 55%); }
 }
 /* Blickrichtung: Kari schaut im Kampf nach rechts zu den Gegnern, Porträts zur Aktion */
 .actor.hero { transform: translate(-50%, -100%) scaleX(-1); }
 .bg-img.gespiegelt { transform: scaleX(-1); }
 /* Kompakte Karten in der Hand (UX 21.12.): Name, Bild, Zahlen. Voller Text nur bei der angetippten Karte. */
-.card .kurz { display: none; }
-.hand .card { width: 6.4em; height: 7.6em; }
-.hand .cardslot:not(.sel) .card .desc { display: none; }
-.hand .cardslot:not(.sel) .card .type { display: none; }
-.hand .cardslot:not(.sel) .card .art { height: auto; flex: 1 1 auto; }
-.hand .cardslot:not(.sel) .card .kurz { display: flex; justify-content: center; gap: .35em; flex: none; font-family: var(--title); font-size: .78em; font-weight: 800; color: #231d16; background: rgba(255,250,235,.7); border-top: 1px dotted var(--ink-l, #8a7a62); padding: .1em 0; white-space: nowrap; }
-.card .kurz .k-atk { color: #8e1d14; } .card .kurz .k-blk { color: #2f4a5a; } .card .kurz .k-blk.gebremst { color: #8e1d14; } .card .kurz .k-stn { color: #4b4f55; } .card .kurz .k-heat { color: #b3561a; }
-.card .kurz i { font-weight: 400; font-style: italic; color: #4a3f33; }
-.cardslot.sel { transform: translateY(-6.2em) scale(1.9) !important; }
+
+
+
+
+
+
+    
+
+
 /* Drei Zonen für die Auswahl in Szenen (21.12.2026): Fragen · Entscheidungen · Fußzeile */
 .scene-panel .choices { display: flex; flex-direction: column; align-items: stretch; gap: .55em; }
 .zone { display: flex; flex-wrap: wrap; gap: .45em; }
-.z-fragen .chip { min-height: 40px; padding: .3em .8em; border-radius: 999px; font-size: .88em; background: rgba(255,250,235,.6); border: 1px solid var(--ink-l, #8a7a62); color: #2a2118; flex: 0 1 auto; }
+.z-fragen .chip { min-height: 40px; padding: .3em .8em; border-radius: 999px; font-size: max(11px, .88em); background: rgba(255,250,235,.6); border: 1px solid var(--ink-l, #8a7a62); color: #2a2118; flex: 0 1 auto; }
 .z-fragen .chip::before { content: '? '; color: #8e1d14; font-weight: 700; }
 .z-fragen .chip.done { opacity: 1; color: #6b5d4a; border-style: dashed; }
 .z-fragen .chip.done::before { content: '✓ '; color: #2f5f44; }
@@ -648,7 +641,7 @@ body.nofx .gegner-fig { animation: none !important; }
 .z-entscheid .wahl .echo { margin-left: 0; }
 .z-fuss { align-items: center; border-top: 1px dotted var(--ink-l, #8a7a62); padding-top: .45em; flex-wrap: nowrap; }
 .z-fuss .z-luecke { flex: 1 1 auto; }
-.z-fuss .zurueck { background: none; border: 0; box-shadow: none; color: #4a3f33; font-size: .88em; min-height: 44px; padding: 0 .4em; }
+.z-fuss .zurueck { background: none; border: 0; box-shadow: none; color: #4a3f33; font-size: max(11px, .88em); min-height: 44px; padding: 0 .4em; }
 .z-fuss .zurueck::before { content: '‹ '; }
 .z-fuss .weiter { min-width: 9em; min-height: 46px; }
 /* ===== Gespräche wie in Banner Saga (21.12.2026): Sprecher groß im Bild, Text und Antworten unten ===== */
@@ -673,7 +666,7 @@ body.nofx .gegner-fig { animation: none !important; }
 #stage.gespraech .scene-panel .text { color: #e9dfca; text-align: center; }
 #stage.gespraech .quote { background: none; border: 0; padding: 0; min-height: 0; color: #f6eedd; font-size: 1.05em; }
 #stage.gespraech .quote .qbild { display: none; }
-#stage.gespraech .quote .who { display: block; font-size: .78em; letter-spacing: .08em; text-transform: uppercase; color: #d7a65a; margin-bottom: .1em; }
+#stage.gespraech .quote .who { display: block; font-size: max(11px, .78em); letter-spacing: .08em; text-transform: uppercase; color: #d7a65a; margin-bottom: .1em; }
 #stage.gespraech .scene-panel .regie, #stage.gespraech .scene-panel p { color: #cbbfa8; }
 #stage.gespraech .scene-panel .text:not(.at-end)::after { background: linear-gradient(180deg, transparent, rgba(10,8,6,.95) 55%); color: #cbbfa8; }
 /* Antworten als nummerierte Zeilen wie in Banner Saga */
@@ -702,6 +695,9 @@ body.nofx .gegner-fig { animation: none !important; }
 .person.rechts .bust { transform: none; }
 .person .bust .frei { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; object-position: 50% 100%; filter: drop-shadow(0 0 18px rgba(0,0,0,.6)); }
 .person .bust .frei.gespiegelt { transform: scaleX(-1); }
+/* Torvald ist als ganze Figur mit Speer gemalt, alle anderen als Brustbild: näher heran, Körper in die Mitte (Entwickler, 24.12.2026) */
+.person .bust .frei[src*="/torvald."] { inset: auto; left: -6%; top: 16%; width: 150%; height: auto; max-width: none; }
+.person .bust .frei.gespiegelt[src*="/torvald."] { left: auto; right: -6%; }
 /* ===== Einheitlich dunkel (Entwickler, 21.12.2026): alle Szenen-Panels wie die Gespräche ===== */
 #stage .scene-panel:not(.prolog) { background: linear-gradient(180deg, rgba(10,8,6,.8), rgba(10,8,6,.94)); border: 0; box-shadow: 0 -10px 30px rgba(0,0,0,.35); color: #efe6d2; }
 #stage .scene-panel:not(.prolog)::before, #stage .scene-panel:not(.prolog)::after { display: none; }
@@ -762,7 +758,7 @@ body.nofx .gegner-fig { animation: none !important; }
 #stage.gespraech .choices { flex-direction: row !important; flex-wrap: wrap; align-items: center; gap: .45em; }
 #stage.gespraech .choices .zone { display: contents; }
 #stage.gespraech .choices .z-luecke { display: none; }
-#stage.gespraech .z-fragen .chip { font-size: .86em; padding: .25em .75em; }
+#stage.gespraech .z-fragen .chip { font-size: max(11px, .86em); padding: .25em .75em; }
 #stage.gespraech .z-fuss .weiter { min-width: 0; margin-left: auto; }
 #stage.gespraech .z-entscheid .wahl { flex: 1 1 100%; }
 /* Köpfe groß und ganz im Bild, Schultern dürfen aus dem Bild laufen */
@@ -791,9 +787,9 @@ body.nofx .gegner-fig { animation: none !important; }
 #stage .scene-panel .choices .z-fragen .chip { flex: 0 1 auto; }
 #stage .scene-panel .choices .wahl { flex: 1 1 13em; }
 #stage .scene-panel .choices .choice.red { margin-left: auto; }
-#stage .scene-panel .choices .choice .meta { font-size: .78em; }
+#stage .scene-panel .choices .choice .meta { font-size: max(11px, .78em); }
 #stage .scene-panel.town .choices .btn .meta { display: inline; margin-left: .5em; }
-.scene-panel.town .text { font-size: .9em; line-height: 1.4; cursor: default; }
+.scene-panel.town .text { font-size: max(11px, .9em); line-height: 1.4; cursor: default; }
 .pin .pinfig { height: 3.8em; }
 /* Fenster (Menü, Deck, Rast, Händler, Chronik, Handbuch) im selben dunklen Stil wie die Szenen */
 .overlay > .panel { background: linear-gradient(180deg, rgba(16,13,10,.97), rgba(10,8,6,.98)) !important; color: #efe6d2; border: 1px solid rgba(215,166,90,.35) !important; box-shadow: 0 20px 60px rgba(0,0,0,.7) !important; }
@@ -817,8 +813,8 @@ body.nofx .gegner-fig { animation: none !important; }
 #stage .scene-panel .choices .wahl { flex: 1 1 0 !important; min-width: 11em; align-self: stretch; display: flex; flex-direction: column; justify-content: flex-start; gap: .2em;
   background: rgba(20,16,12,.94) !important; border: 1px solid rgba(215,166,90,.55) !important; padding: .55em .8em .55em 2em !important; }
 #stage .scene-panel .choices .wahl:hover, #stage .scene-panel .choices .wahl:focus { background: rgba(60,40,22,.96) !important; border-color: #e0a050 !important; }
-#stage .scene-panel .choices .wahl .meta { font-size: .8em; color: #cfc3aa; }
-#stage .scene-panel .choice .echo { display: inline-block; margin: .1em 0 0; font-style: normal; font-size: .72em; letter-spacing: .06em; text-transform: uppercase; color: #d7a65a; }
+#stage .scene-panel .choices .wahl .meta { font-size: max(11px, .8em); color: #cfc3aa; }
+#stage .scene-panel .choice .echo { display: inline-block; margin: .1em 0 0; font-style: normal; font-size: max(11px, .72em); letter-spacing: .06em; text-transform: uppercase; color: #d7a65a; }
 #stage .scene-panel .choices { align-items: stretch; }
 /* Kreuz-Wissen: eigene Farbe, sonst wie eine Frage */
 #stage .scene-panel .choices .choice.wissen { border-color: #9fc3cf !important; color: #e6f2f6 !important; background: rgba(159,195,207,.1) !important; }
@@ -830,7 +826,7 @@ body.nofx .gegner-fig { animation: none !important; }
 #stage .scene-panel .choices .chip .ct, #stage .scene-panel .choices .weiter .ct, #stage .scene-panel .choices .zurueck .ct { display: inline; }
 /* Belohnungen als Marken, Relikte und Karten antippbar */
 #stage .scene-panel .choice .meta { display: flex; flex-wrap: wrap; gap: .3em; margin-top: .25em; }
-.lohn { display: inline-flex; align-items: center; padding: .1em .5em; border-radius: 3px; font-size: .9em; background: rgba(255,255,255,.06); border: 1px solid rgba(215,166,90,.35); color: #efe6d2; white-space: nowrap; }
+.lohn { display: inline-flex; align-items: center; padding: .1em .5em; border-radius: 3px; font-size: max(11px, .9em); background: rgba(255,255,255,.06); border: 1px solid rgba(215,166,90,.35); color: #efe6d2; white-space: nowrap; }
 .lohn.l-plus { border-color: rgba(120,190,130,.6); color: #cfe8d2; }
 .lohn.l-minus { border-color: rgba(220,90,80,.6); color: #f3c9c2; }
 .lohn.l-relikt, .lohn.l-karte { cursor: pointer; border-color: #e0a050; color: #ffe2b0; background: rgba(224,160,80,.14); min-height: 30px; }
@@ -848,7 +844,7 @@ body.nofx .gegner-fig { animation: none !important; }
 .pin.faded { opacity: .35; }
 .pin.node b { width: 2.2em; height: 2.2em; font-size: 1.05em; }
 .pin.node.next b { box-shadow: 0 0 0 .25em rgba(224,99,44,.6); }
-.lohn-text { flex-basis: 100%; font-size: .9em; color: #cfc3aa; white-space: normal; }
+.lohn-text { flex-basis: 100%; font-size: max(11px, .9em); color: #cfc3aa; white-space: normal; }
 #stage .scene-panel.mapscene { top: auto !important; bottom: 2% !important; height: auto !important; max-height: 48% !important; }
 #stage .scene-panel.mapscene .text:empty { display: none !important; }
 /* Ort: Text links, Hauptknopf rechts daneben – keine eigene Knopfzeile mit leerem Platz */
@@ -861,7 +857,7 @@ body.nofx .gegner-fig { animation: none !important; }
 /* Etappenkarte organisch: Karte hell genug, Hinweise der Gefährten als Sprechzeile, Umwege gestrichelt */
 .maplayer img { filter: brightness(.82) contrast(.95); }
 .pin.hinweis { transform: translate(-50%, -50%); max-width: 34%; }
-.pin.hinweis span { white-space: normal; background: rgba(10,8,6,.88); border-color: rgba(159,195,207,.6); color: #e6f2f6; font-style: italic; font-size: .82em; line-height: 1.25; text-align: left; }
+.pin.hinweis span { white-space: normal; background: rgba(10,8,6,.88); border-color: rgba(159,195,207,.6); color: #e6f2f6; font-style: italic; font-size: max(11px, .82em); line-height: 1.25; text-align: left; }
 .pin.hinweis i { display: none; }
 .pin.umwegname span { border-style: dashed; }
 .pin.node.umweg b { border-style: dashed; }
@@ -869,9 +865,9 @@ body.nofx .gegner-fig { animation: none !important; }
 #stage .ausgang { background: rgba(22,18,14,.88) !important; color: #f3ead6 !important; border: 3px solid #d7a65a !important; font-weight: 800; box-shadow: 0 2px 10px rgba(0,0,0,.5); }   /* dunkel wie „Bild ansehen“, dicker Goldrand (Entwickler, 22.12.2026) */
 #stage .ausgang:hover, #stage .ausgang:focus { background: rgba(70,52,28,.95) !important; }
 .maplayer img { filter: brightness(.55) contrast(.9) sepia(.15); }
-.weghinweis { display: block; margin-top: .3em; font-style: italic; font-size: .82em; color: #cfe3ea; line-height: 1.3; }
+.weghinweis { display: block; margin-top: .3em; font-style: italic; font-size: max(11px, .82em); color: #cfe3ea; line-height: 1.3; }
 .weghinweis b { color: #9fc3cf; font-style: normal; }
-.wegumweg { display: block; margin-top: .2em; font-size: .8em; color: #9fc3cf; }
+.wegumweg { display: block; margin-top: .2em; font-size: max(11px, .8em); color: #9fc3cf; }
 #stage .scene-panel.mapscene { min-height: 0 !important; }
 #stage .scene-panel.mapscene .body { min-height: 0 !important; gap: .4em; }
 /* Wegrat auf der Karte: Kommentar eines Gefährten unten im Feld, kompakt */
@@ -981,7 +977,7 @@ body.nofx .aktfx { display: none; }
 .etappe-karte.klein { border: 1px solid rgba(215,166,90,.45); box-shadow: 0 8px 30px rgba(0,0,0,.7); border-radius: 3px; }
 .etappe-karte .maplayer { position: absolute; inset: 0; }
 #stage.etappe-rat .layer { background: #0e0b08; }
-.pin.klein { font-size: .78em; }
+.pin.klein { font-size: max(11px, .78em); }
 .pin.wegname.hell span { border-color: #e0632c; color: #fff1dc; }
 .weg-sprecher { position: absolute; bottom: 0; height: 78%; z-index: 18; pointer-events: none; animation: sprecherRein .4s ease-out; }
 .weg-sprecher.links { left: 1%; } .weg-sprecher.rechts { right: 1%; }
@@ -990,7 +986,7 @@ body.nofx .aktfx { display: none; }
 .weg-sprecher.rechts img.gespiegelt { transform: none; }
 @keyframes sprecherRein { from { opacity: 0; transform: translateY(6%); } to { opacity: 1; transform: none; } }
 #stage.etappe-rat .scene-panel.mapscene { left: 24% !important; right: 24% !important; }
-.weg-wer { font-family: var(--title); color: #d7a65a; letter-spacing: .08em; text-transform: uppercase; font-size: .8em; margin: 0 0 .2em; }
+.weg-wer { font-family: var(--title); color: #d7a65a; letter-spacing: .08em; text-transform: uppercase; font-size: max(11px, .8em); margin: 0 0 .2em; }
 .choice.gewaehlt { border-color: #e0632c !important; box-shadow: 0 0 0 2px rgba(224,99,44,.6), 0 0 16px rgba(224,99,44,.35); background: rgba(60,28,14,.9) !important; }
 /* Die Karawane: Glutpunkt mit Schweif, wandert von Station zu Station */
 .reise-marker { position: absolute; z-index: 30; width: 16px; height: 16px; margin: -8px 0 0 -8px; border-radius: 50%; pointer-events: none;
@@ -1001,7 +997,7 @@ body.nofx .aktfx { display: none; }
 .pin.klein span, .pin.klein i { display: none !important; }
 .pin.klein b { transform: scale(.75); }
 .pin.klein.wegname { display: none; }
-.pin.klein.station span { display: block !important; font-size: .7em; }
+.pin.klein.station span { display: block !important; font-size: max(11px, .7em); }
 #choices .btn.gewaehlt, #stage .btn.choice.gewaehlt { border-color: #e0632c !important; box-shadow: 0 0 0 2px rgba(224,99,44,.7), 0 0 18px rgba(224,99,44,.45) !important; background: rgba(70,30,14,.92) !important; }
 .pin.wegname span { white-space: nowrap; max-width: none !important; overflow: visible !important; }
 /* Wegrat v2 (Entwickler 21.12.): Sprecher links groß, Text darunter links, Karte rechts */
@@ -1010,18 +1006,17 @@ body.nofx .aktfx { display: none; }
 #stage.etappe-rat .weg-sprecher img { filter: drop-shadow(0 6px 12px rgba(0,0,0,.7)); }
 
 /* Gemalte Seltenheitsrahmen (Gemini-Streifen, gebaut mit werkzeuge/skripte/rahmen_aus_streifen.py, Entwickler 21.12.2026) */
-.card.r-basis { --rahmen: url(../assets/karten/rahmen/starter.webp); }
-.card.r-common { --rahmen: url(../assets/karten/rahmen/gewoehnlich.webp); }
-.card.r-uncommon { --rahmen: url(../assets/karten/rahmen/ungewoehnlich.webp); }
-.card.r-rare { --rahmen: url(../assets/karten/rahmen/selten.webp); }
-.card.r-story { --rahmen: url(../assets/karten/rahmen/besondere.webp); }
-.card.r-basis, .card.r-common, .card.r-uncommon, .card.r-rare, .card.r-story { border: 0 !important; padding: .42em .4em !important; }
-.card.r-basis::after, .card.r-common::after, .card.r-uncommon::after, .card.r-rare::after, .card.r-story::after {
-  content: ''; position: absolute; inset: 0; background: var(--rahmen) center / 100% 100% no-repeat; pointer-events: none; z-index: 4; }
-.card.r-basis::before, .card.r-common::before, .card.r-uncommon::before, .card.r-rare::before, .card.r-story::before { left: .4em; right: .4em; top: .4em; }
-.card .cost, .card .seal { z-index: 5; }
-.card.r-uncommon { box-shadow: 0 5px 12px rgba(0,0,0,.8) !important; }
-.card.r-rare { box-shadow: 0 0 12px rgba(240,190,80,.45), 0 5px 12px rgba(0,0,0,.8) !important; }
+
+
+
+
+
+
+
+
+
+
+
 
 /* Uhr im Schreinkampf: Menschen an den Schlitten */
 .schrein-uhr { position: absolute; z-index: 30; left: 8%; top: 12%; display: flex; align-items: baseline; gap: .6em; max-width: 42%;
@@ -1055,7 +1050,7 @@ body.nofx .aktfx { display: none; }
 .tag.speer { border-color: var(--ember2); }
 /* Testrunde 21.12.2026: Lesbarkeit (Art-Director, Neuling-Tester) */
 .coach-box b, .coach-box strong { color: #f0b45a !important; }
-.overlay .card .desc b, .overlay .card .desc strong { color: var(--stamp) !important; }
+
 .mapside.panel { background: rgba(14,11,8,.94) !important; color: #efe6d2 !important; border: 1px solid rgba(215,166,90,.5) !important; }
 .mapside .h { color: #f3ead6 !important; }
 .overlay .mapctl .btn.small:not(.red) { background: rgba(14,11,8,.9) !important; color: #f3ead6 !important; border: 1px solid rgba(215,166,90,.6) !important; }
@@ -1094,13 +1089,13 @@ body.nofx .aktfx { display: none; }
 /* Medaillon und „Bereit“ größer */
 .companions { top: 3.2em; }
 .medal { width: 4.4em; height: 4.4em; }
-.medal-lbl { font-size: .78em; padding: .05em .5em; }
+.medal-lbl { font-size: max(11px, .78em); padding: .05em .5em; }
 .medal.ready { box-shadow: 0 0 0 3px #d7a65a, 0 0 16px 4px rgba(217,83,30,.55); }
 .held-tat { left: calc(5.6em + 1%); }
 /* Neues an einem besuchten Ort: kein ✓, sondern glühender Rahmen, Puls und Marke „Neues“ (Entwickler, 22.12.2026) */
 #stage .pin.new span { background: #2a1510; color: #fff3e2; border: 2px solid var(--ember, #D9531E); box-shadow: 0 0 0 2px rgba(217,83,30,.35), 0 0 14px 3px rgba(217,83,30,.55); animation: pinNeu 1.6s ease-in-out infinite; opacity: 1; }
 #stage .pin.new .pinfig { filter: drop-shadow(0 0 8px rgba(217,83,30,.8)) !important; }
-.pin-neu { display: inline-block; margin-left: .5em; padding: 0 .4em; border-radius: 3px; background: var(--ember, #D9531E); color: #fff; font-style: normal; font-size: .78em; letter-spacing: .05em; }
+.pin-neu { display: inline-block; margin-left: .5em; padding: 0 .4em; border-radius: 3px; background: var(--ember, #D9531E); color: #fff; font-style: normal; font-size: max(11px, .78em); letter-spacing: .05em; }
 @keyframes pinNeu { 0%, 100% { box-shadow: 0 0 0 2px rgba(217,83,30,.35), 0 0 10px 2px rgba(217,83,30,.4); } 50% { box-shadow: 0 0 0 3px rgba(217,83,30,.6), 0 0 20px 6px rgba(217,83,30,.7); } }
 body.nofx #stage .pin.new span { animation: none; }
 /* Einzelperson weiter herausgezoomt; die Bildkanten (z. B. Torvalds Speer) laufen weich aus statt hart abzubrechen */
@@ -1152,7 +1147,7 @@ body.nofx #stage.zwischenspiel::after { animation: none !important; opacity: .92
 .z-entscheid .wahl:not(.entscheid) { padding-left: .9em; }
 #stage.zwischenspiel::after { box-shadow: inset 0 0 0 2px rgba(223,231,238,.9), inset 0 0 0 7px rgba(12,14,18,.5), inset 0 0 0 9px rgba(159,182,201,.7), inset 0 0 110px 34px rgba(230,238,244,.5) !important; }
 #stage.zwischenspiel::before { content: 'Währenddessen · Kari ist nicht dabei'; position: absolute; top: 3.6em; left: 50%; transform: translateX(-50%); z-index: 31; pointer-events: none;
-  padding: .25em 1em; border-radius: 3px; background: rgba(223,231,238,.92); color: #1c2430; font-size: .8em; letter-spacing: .12em; text-transform: uppercase; font-style: italic; white-space: nowrap; }
+  padding: .25em 1em; border-radius: 3px; background: rgba(223,231,238,.92); color: #1c2430; font-size: max(11px, .8em); letter-spacing: .12em; text-transform: uppercase; font-style: italic; white-space: nowrap; }
 #stage .pin:not(.done):not(.new):not(.node):not(.station):not(.wegname):not(.hier) span::after { content: ''; display: inline-block; width: .5em; height: .5em; margin-left: .45em; border-radius: 50%;
   background: var(--messing, #e2b65e); box-shadow: 0 0 6px rgba(226,182,94,.8); vertical-align: middle; }
 
@@ -1187,7 +1182,7 @@ body.nofx #stage.zwischenspiel::after { animation: none !important; opacity: .92
 .gbar i { display: block; height: 100%; background: #9fb0ba; }
 .geduld.voll { border-color: var(--ember2); } .geduld.voll .gbar i { background: var(--ember2); }
 .tag.ziel, .tag.gegen { border-color: #c9a35a; }
-.card.f-niflheim { --f1: #141a22; }
+
 .k-frost { color: #a9c7d8; }
 .klassenwahl .held-karte { max-width: 13em; }
 .klassenwahl .held-karte span:last-child { font-size: 13px; line-height: 1.25; }
@@ -1214,26 +1209,13 @@ body.nofx .person { transition: none; animation: none !important; }
 #stage.gespraech.entscheidung .person { filter: brightness(.35) !important; }
 /* Seltenheit deutlich (Art-Director 22.12.2026): hell → Eisen+Messing-Ecken → breites Messing. Kein Blau. Übergang bis zu den gemalten Rahmen (welle3/rahmen.txt). */
 :root { --ms-hell:#cdb377; --ms:#9a8150; --ms-dunkel:#5a4826; }
-.card.r-uncommon .name { background:linear-gradient(180deg,#4a443d,#1f1c19) !important; color:#f1e8d4 !important; border:1px solid var(--ms-hell) !important; text-shadow:0 1px 1px #000; }
-.card.r-story .name { background:#efe7d6 !important; color:#2a2118 !important; font-style:italic; border:0 !important; border-top:1px solid #2a2118 !important; border-bottom:3px double #2a2118 !important; border-radius:0 !important; }
-.card.r-uncommon .seal { background:#24211d; color:var(--ms-hell); box-shadow:inset 0 0 0 1.5px var(--ms-hell); }
-.card.r-uncommon::after, .card.r-rare::after { --m:linear-gradient(135deg,var(--ms-hell),var(--ms) 55%,var(--ms-dunkel)); }
-.card.r-uncommon::after { background:
-  var(--m) 0 0/20% 3.6% no-repeat, var(--m) 0 0/5.4% 13% no-repeat,
-  var(--m) 100% 0/20% 3.6% no-repeat, var(--m) 100% 0/5.4% 13% no-repeat,
-  var(--m) 0 100%/20% 3.6% no-repeat, var(--m) 0 100%/5.4% 13% no-repeat,
-  var(--m) 100% 100%/20% 3.6% no-repeat, var(--m) 100% 100%/5.4% 13% no-repeat,
-  var(--rahmen) center/100% 100% no-repeat; }
-.card.r-rare::after { --b:radial-gradient(circle,#1a1816 0 36%,var(--ms-hell) 42%,var(--ms-dunkel) 50%,transparent 56%); background:
-  var(--b) 0 0/9% 6% no-repeat, var(--b) 100% 0/9% 6% no-repeat, var(--b) 0 100%/9% 6% no-repeat, var(--b) 100% 100%/9% 6% no-repeat,
-  var(--m) 0 0/30% 5% no-repeat, var(--m) 0 0/7.5% 20% no-repeat,
-  var(--m) 100% 0/30% 5% no-repeat, var(--m) 100% 0/7.5% 20% no-repeat,
-  var(--m) 0 100%/30% 5% no-repeat, var(--m) 0 100%/7.5% 20% no-repeat,
-  var(--m) 100% 100%/30% 5% no-repeat, var(--m) 100% 100%/7.5% 20% no-repeat,
-  var(--rahmen) center/100% 100% no-repeat; }
-.card.r-story::after { --k:radial-gradient(circle,#241d16 0 42%,#5c4a35 48%,transparent 56%); background:
-  var(--k) 0 0/10% 6.7% no-repeat, var(--k) 100% 0/10% 6.7% no-repeat, var(--k) 0 100%/10% 6.7% no-repeat, var(--k) 100% 100%/10% 6.7% no-repeat,
-  var(--rahmen) center/100% 100% no-repeat; }
+
+
+
+
+
+
+
 .reward-card.r-uncommon .rlabel { color:#d9cdb0 !important; }
 .reward-card.r-uncommon .halo { background:radial-gradient(circle,rgba(205,179,119,.45),transparent 65%) !important; }
 .reward-screen .burst.r-uncommon::before { background:radial-gradient(circle,rgba(250,244,228,.95),rgba(205,179,119,.4) 30%,transparent 62%) !important; }
@@ -1320,8 +1302,8 @@ body.nofx .person { transition: none; animation: none !important; }
 .rinde:has(> :nth-child(9)) { grid-template-columns: repeat(3, minmax(0, 1fr)); }   /* ab 9 Einträgen drei Spalten, damit nichts scrollt */
 .rinde-t { min-width: 0; display: flex; flex-direction: column; line-height: 1.25; }
 .rinde-t b { font: 400 1em var(--title); letter-spacing: .04em; color: #e8c987; }
-.rinde-t i { font-style: normal; font-size: .7em; letter-spacing: .12em; text-transform: uppercase; color: #a99a7e; }
-.rinde-t q { quotes: none; font-style: italic; font-size: .86em; color: #e9e2d3; }
+.rinde-t i { font-style: normal; font-size: max(11px, .7em); letter-spacing: .12em; text-transform: uppercase; color: #a99a7e; }
+.rinde-t q { quotes: none; font-style: italic; font-size: max(11px, .86em); color: #e9e2d3; }
 .rinde-e.tot b { color: #b9ab90; text-decoration: line-through; text-decoration-color: #b4472c; text-decoration-thickness: 2px; }
 .rinde-e.tot .rinde-bild { filter: grayscale(1) brightness(.5); }
 .rinde-e.tot q { color: #a99a7e; }
@@ -1346,5 +1328,216 @@ body.nofx .person { transition: none; animation: none !important; }
 .companions:has(> :nth-child(5)) .medal-wrap { --ring: calc(3.3em + 6px); }
 .companions:has(> :nth-child(5)) .medal-wrap::before, .companions:has(> :nth-child(5)) .medal-wrap::after { top: -3px; }
 .companions:has(> :nth-child(5)) .medal { width: 3.3em; height: 3.3em; }
-.companions:has(> :nth-child(5)) .medal-lbl { font-size: .62em; margin-top: -.9em; }
+.companions:has(> :nth-child(5)) .medal-lbl { font-size: max(11px, .62em); margin-top: -.9em; }
 .medal-lbl { pointer-events: none; }
+/* Prolog „Torvald erzählt“: Kari links kursiv, Torvald rechts, Erzähler mittig (Art-Director, 22.12.2026) */
+.cine-text { left: 7%; right: 7%; bottom: 15%; }
+.cine-text.wer-k { text-align: left; } .cine-text.wer-t { text-align: right; } .cine-text.wer-e { text-align: center; }
+.cine-text.wer-k p { font-style: italic; font-size: 1.35em; }
+.cine-wer { color: #d7a65a; font-size: max(11px, .85em); letter-spacing: .08em; }
+/* Gemalte Etappenkarten: genau so groß wie die Fläche, damit die Wegpunkte auf dem Gelände liegen */
+.etappe-bild { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: fill; }
+/* Prolog: der Verlauf unten ist flacher, damit Keim und Glut sichtbar bleiben */
+.cine-bg::after { background: linear-gradient(0deg, rgba(8,6,4,.88) 8%, rgba(8,6,4,.45) 26%, transparent 42%), radial-gradient(ellipse at 50% 45%, transparent 55%, rgba(8,6,4,.45) 100%); }
+/* Etappe mit gemalter Karte: Textfeld flach halten, damit der untere Weg frei bleibt */
+#stage.etappe-bild-an .layer { background: #0e0b08; }
+#stage.etappe-bild-an .scene-panel.mapscene .kicker { display: none; }
+#stage.etappe-bild-an .scene-panel.mapscene { padding-top: .35em !important; }
+#stage.etappe-bild-an .scene-panel.mapscene h2 { font-size: 1em; margin: 0 0 .15em; }
+
+/* A-2 (23.12.2026): Die gewählte Karte bleibt in der Handzone. Leben, Hitze und Drohung darüber bleiben frei. */
+
+
+
+
+/* Brising glüht mit (S-23): warmer Schein am Gegner, Marke mit Flamme */
+.actor.enemy.glueht .spr { filter: drop-shadow(0 0 10px rgba(224,99,44,.85)) sepia(.35) saturate(1.5) brightness(1.08); }
+.tag.glut { border-color: #e0632c !important; }
+
+/* ===== Spieltest 23.12.2026 ===== */
+/* A-15: Gestellte Fragen sind klar abgehakt */
+#stage .scene-panel .choices .z-fragen .chip.done { opacity: .62; border-style: dashed !important; }
+#stage .scene-panel .choices .z-fragen .chip.done::before, #stage.gespraech .z-fragen .chip.done::before { content: '✓ ' !important; color: #9fd0a8 !important; font-weight: 700; }
+#stage .scene-panel .choices .z-fragen .chip.done .echo { display: none; }
+/* A-16: Am Feuer sitzen Menschen */
+/* A-17: Das ganze Gesicht ist immer zu sehen. Figuren, deren Bild nur den Kopf zeigt, stehen höher; Bror ist ein Riese. */
+#stage.gespraech .person { bottom: -20%; }
+#stage.gespraech .person:is([data-id="loki"], [data-id="toke"], [data-id="soren"]) { height: 96% !important; bottom: -5% !important; }
+#stage.gespraech.p1 .person:is([data-id="loki"], [data-id="toke"], [data-id="soren"]) { height: 80% !important; bottom: -2% !important; }
+#stage.gespraech .person[data-id="bror"] { height: 116% !important; bottom: -9% !important; }
+#stage.gespraech .person.links[data-id="bror"] { left: -13% !important; } #stage.gespraech .person.rechts[data-id="bror"] { right: -13% !important; }
+#stage.gespraech.p1 .person.links[data-id="bror"] { left: -7% !important; height: 112% !important; }
+/* A-18: Wovon der Text erzählt, bleibt frei: Textfeld nur links oder rechts */
+#stage:not(.gespraech) .scene-panel.feld-links { right: 47% !important; } #stage:not(.gespraech) .scene-panel.feld-rechts { left: 47% !important; }
+/* A-1: Die Tat des Gefährten ist ein schmaler Knopf, die Erklärung kommt beim ersten Tippen. Karis Kopf bleibt frei. */
+.held-tat { min-height: 40px; padding: .15em .8em .15em .4em; top: 11.5%; } .held-tat small { display: none; } .held-tat b { white-space: nowrap; }
+
+/* Relikte in der Kopfleiste */
+.relikte { display: flex; gap: 5px; align-items: center; margin: 0 .6em; flex: 0 1 auto; min-width: 0; }
+.relikt { flex: 0 1 34px; min-width: 20px; width: 34px; height: 34px; padding: 4px; border-radius: 50%; border: 1.5px solid #8b754a; background: radial-gradient(circle at 35% 30%, #3b342d, #171310); color: #ead9ae; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+.relikt svg { width: 100%; height: 100%; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; } .relikt b { font: 700 15px var(--title); }
+.relikte.eng .relikt { margin-right: -7px; }
+.relikt.wirkt { animation: reliktWirkt .9s ease-out; }
+@keyframes reliktWirkt { 0% { transform: scale(1); } 30% { transform: scale(1.35); background: #7a5a22; box-shadow: 0 0 16px 4px rgba(240,190,90,.8); } 100% { transform: scale(1); } }
+.uk-b img.gef { object-position: 50% 18%; }
+.lohn-text { font-style: italic; }
+
+/* Erzählseite vor dem ersten Sprecher: Das Bild ist scharf, der Text liegt flach unten und lässt die Gesichter frei (Entwickler, 23.12.2026) */
+
+
+/* Entscheidung: Die Sprecher treten ab, statt halb hinter dem Feld zu stehen. Das Szenenbild kommt zurück. */
+#stage.gespraech.entscheidung .person { opacity: 0 !important; } #stage.gespraech.entscheidung .layer { filter: brightness(.7); transition: filter .5s; }
+/* Lager: Gesichter als Reihe */
+#stage .scene-panel .choices .z-entscheid:has(.gesicht) { display: flex !important; flex-wrap: nowrap; gap: .7em; align-items: flex-end !important; width: 100% !important; flex: 1 1 100% !important; }
+#stage .scene-panel .choices .z-entscheid .choice.gesicht { flex: none !important; width: 7em !important; min-width: 0 !important; padding: .3em !important; align-items: center !important; }
+#stage .scene-panel .choices .z-entscheid .choice.gesicht .ct { display: flex; flex-direction: column; align-items: center; gap: .2em; padding: 0; margin: 0; width: 100%; text-align: center; }
+#stage .scene-panel .gesicht img { width: 100%; aspect-ratio: 1; object-fit: cover; object-position: 50% 30%; border-radius: 3px; }
+#stage .gesicht.done { opacity: .4; }
+#stage .scene-panel .choices .z-entscheid .choice.schlafen { flex: none !important; width: auto !important; min-height: 0 !important; height: auto !important; align-self: flex-end !important; margin-left: auto !important; padding: .8em 1.2em !important; background: #a5281f !important; border: 1px solid #d0604f !important; }
+#stage .z-entscheid .gesicht::before, #stage .z-entscheid .schlafen::before { content: none !important; }
+
+.teach-line { width: min(34em, 49%) !important; }   /* lässt die Absicht des ersten Gegners frei */
+
+/* Zeichen für Vorräte, Menschen, LP */
+.zeichen { height: 1.2em; width: 1.2em; vertical-align: -.24em; margin: 0 .12em; fill: currentColor; flex: none; }
+.z-vorrat { color: #dcb25e; } .z-vorrat .loch { fill: none; stroke: #2a1d10; stroke-width: 1.5; stroke-linecap: round; } .z-mensch { color: #d9d2c2; } .z-mensch .rand { stroke: #14110f; stroke-width: 1.3; } .z-lp { color: #d4523f; }
+.wert { white-space: nowrap; font-weight: 700; font-style: normal; }
+#topbar .stat .zeichen { height: 1.55em; width: 1.55em; vertical-align: -.42em; margin-right: .3em; } #topbar .stat b { font-size: 1.12em; } #topbar .stat { margin-right: .55em; white-space: nowrap; }
+/* Wegwahl: Fürsprecher, Name, Preis */
+#stage .scene-panel .choices .choice.wegwahl { padding: .4em .7em !important; } .wegwahl .ct { width: 100%; }
+.wegkopf { display: flex; align-items: center; gap: .6em; width: 100%; } .wegkopf img { width: 2.9em; height: 2.9em; object-fit: cover; object-position: 50% 20%; border-radius: 3px; border: 1px solid #8b754a; flex: none; background: #f2efe9; }
+.wegname-t { flex: 1; font-size: 1.12em; line-height: 1.1; } .wegname-t small { display: block; font-size: max(11px, .7em); color: #cdb98e; font-weight: 400; margin-top: .15em; } .wegpreis { font-size: 1.35em; }
+.wegwahl .meta { margin-top: .25em; } .wegwahl .lohn-text { font-size: max(11px, .86em); }
+
+.lohn .wert { font-size: 1.2em; } .lohn .zeichen { height: 1.35em; width: 1.35em; }
+.pin.wegname span span, .pin.wegname span .wert { background: none !important; border: 0 !important; padding: 0 !important; box-shadow: none !important; font-size: 1.15em; min-width: 0 !important; min-height: 0 !important; display: inline !important; }
+
+/* ========== Eine Ebene (Entwickler, 23.12.2026): nie Kasten im Kasten ==========
+   Das Textfeld hat keinen Rand, es läuft weich ins Bild. Auswahlen sind getönte Flächen mit Goldleiste links. Angaben darin sind Text mit Zeichen. */
+#stage .scene-panel:not(.prolog) { background: linear-gradient(180deg, transparent, rgba(8,6,5,.84) 2.6em, rgba(8,6,5,.94)) !important; border: 0 !important; outline: 0 !important; box-shadow: none !important; border-radius: 0 !important; padding-top: 2em !important; bottom: 0 !important; }
+#stage .scene-panel:not(.prolog)::before, #stage .scene-panel:not(.prolog)::after { display: none !important; }
+#stage .scene-panel:not(.prolog):not(.feld-links):not(.feld-rechts), #stage.gespraech.entscheidung .scene-panel:not(.town):not(.mapscene):not(.prolog), #stage.gespraech.buehne-leer .scene-panel:not(.town):not(.mapscene):not(.prolog) { left: 0 !important; right: 0 !important; padding-left: 3% !important; padding-right: 3% !important; }
+#stage.gespraech.p1:not(.entscheidung):not(.buehne-leer) .scene-panel:not(.prolog) { left: 34% !important; right: 0 !important; padding-left: 5% !important; padding-right: 2% !important; -webkit-mask-image: linear-gradient(90deg, transparent, #000 6%); mask-image: linear-gradient(90deg, transparent, #000 6%); }
+#stage.gespraech.p2:not(.entscheidung):not(.buehne-leer) .scene-panel:not(.prolog) { left: 24% !important; right: 24% !important; padding-left: 3% !important; padding-right: 3% !important; -webkit-mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent); mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent); }
+#stage.etappe-rat .scene-panel.mapscene { left: 0 !important; right: 60% !important; }
+#stage .scene-panel .choices .choice:not(.weiter):not(.schlafen):not(.gesicht):not(.pagebtn) { background: rgba(236,220,186,.11) !important; border: 0 !important; border-left: 3px solid #c98f45 !important; border-radius: 2px !important; box-shadow: none !important; outline: 0 !important; }
+#stage .scene-panel .choices .choice.entscheid:not(.gesicht) { border-left-color: #c4513f !important; }
+#stage .scene-panel .choices .choice:not(.weiter):not(.schlafen):not(.pagebtn):hover, #stage .scene-panel .choices .choice:not(.weiter):not(.schlafen):not(.pagebtn):active { background: rgba(236,220,186,.22) !important; }
+#stage .scene-panel .choices .choice.done:not(.gesicht) { border-left-color: #7a6a50 !important; }
+#stage .lohn { background: none !important; border: 0 !important; padding: 0 !important; min-height: 0 !important; margin-right: .9em; font-size: .92em; } #stage .lohn.l-minus { color: #f0a493; } #stage .lohn.l-plus { color: #a9d8b0; } #stage .lohn.l-relikt, #stage .lohn.l-karte { color: #ffd896; text-decoration: underline dotted; text-underline-offset: .2em; padding: .35em 0 !important; }
+#stage .choice .meta { display: flex; flex-wrap: wrap; align-items: center; }
+#stage .scene-panel .effect { background: none !important; border: 0 !important; box-shadow: none !important; padding: 0 !important; color: #ffd896 !important; }
+#stage .scene-panel .banter, #stage .scene-panel .answer, #stage .scene-panel .quote, #stage .scene-panel blockquote { border: 0 !important; background: none !important; box-shadow: none !important; }
+#stage .scene-panel .choices .choice.gesicht { border: 0 !important; background: none !important; }
+#stage .scene-panel .portrait { border: 0 !important; box-shadow: none !important; }
+#stage .scene-panel:not(.prolog) { padding-bottom: .7em !important; }
+#stage:not(.etappe-rat) .scene-panel.mapscene { background: linear-gradient(180deg, rgba(8,6,5,.0), rgba(8,6,5,.9) 1.3em, rgba(8,6,5,.95)) !important; padding-top: 1.5em !important; }
+#stage:not(.gespraech) .scene-panel.feld-links { left: 0 !important; padding-left: 3% !important; padding-right: 5% !important; -webkit-mask-image: linear-gradient(270deg, transparent, #000 9%); mask-image: linear-gradient(270deg, transparent, #000 9%); }
+#stage:not(.gespraech) .scene-panel.feld-rechts { right: 0 !important; padding-right: 3% !important; padding-left: 5% !important; -webkit-mask-image: linear-gradient(90deg, transparent, #000 9%); mask-image: linear-gradient(90deg, transparent, #000 9%); }
+
+/* Kopfleiste: Zeichen mit Wort, kein Rahmen. Wird es eng (Relikte, Kampf), fällt das Wort weg. */
+#topbar .btns .btn { border: 0 !important; background: none !important; box-shadow: none !important; color: #f0e2c4 !important; padding: .2em .55em !important; display: inline-flex; align-items: center; gap: .35em; } #topbar .btns .btn:active { background: rgba(236,220,186,.18) !important; }
+#topbar .btns .btn.red { color: #ff9c86 !important; } .lz { height: 1.55em; width: 1.55em; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; } #topbar .menubtn { font-size: 1.35em; }
+#topbar.knapp .btns .btn .lz + span { display: none; }
+#stage .btn.ausgang, #stage #peekbtn { border: 0 !important; background: rgba(12,9,7,.6) !important; box-shadow: none !important; outline: 0 !important; } #stage .btn.ausgang { border-left: 3px solid #d7a65a !important; }
+
+/* Fenster, Karte, Kampf ohne Kästen (Entwickler, 23.12.2026) */
+/* Fenster */
+.overlay{background:rgba(8,6,5,.97)!important}.overlay .panel{border:0!important;background:none!important;box-shadow:none!important;outline:0!important}.overlay .ov-head{border-bottom:1px solid rgba(215,166,90,.4)!important}
+.overlay .relic-pick,.overlay .choices .btn:not(.red),.overlay .ov-head .btn,.helptabs .btn:not(.red),.deck-tabs .btn:not(.red){border:0!important;border-left:3px solid #c98f45!important;background:rgba(236,220,186,.11)!important;box-shadow:none!important;border-radius:2px!important}
+.helptabs .btn.red,.deck-tabs .btn.red{border:0!important;background:rgba(215,166,90,.35)!important}
+.reward-screen .schleif-slot{border:0!important;background:rgba(236,220,186,.1)!important}
+/* Karte: nur Zeichen, Orte als Schrift */
+.pin.node span{display:none!important}.pin.station span,.pin.wegname span{background:none!important;border:0!important;box-shadow:none!important;color:#1d1612!important;font-weight:700!important;text-shadow:0 0 5px #fff,0 0 5px #fff,0 0 9px #fff!important;font-size:1.15em!important}
+.pin.node b{transform:scale(1.18)}
+.pin.wegname.hell span{color:#8c2318!important}
+#stage.town-view .pin:not(.node):not(.station):not(.wegname) span{background:none!important;border:0!important;box-shadow:none!important;color:#1d1612!important;font-weight:700!important;text-shadow:0 0 5px #fff,0 0 5px #fff,0 0 10px #fff,0 0 14px #fff!important;font-size:1em!important;padding:.1em .15em!important;line-height:1.1!important}
+/* Kampf */
+.pilebar .pile{border:0!important;background:none!important;box-shadow:none!important}.intent{border:0!important;background:rgba(12,9,7,.72)!important;color:#ffe9c2!important;border-radius:2px!important;border-bottom:3px solid #c4513f!important}.intent *{color:#ffe9c2!important}
+.actor .name,.ename{background:none!important;border:0!important}.tag.st{border:0!important;background:rgba(12,9,7,.6)!important}
+.teach-line{background:rgba(12,9,7,.72)!important;border:0!important;border-left:3px solid #c98f45!important;color:#f3e6cb!important;box-shadow:none!important}.teach-line span{color:#d9ccb0!important}.teach-line b{color:#ffcf7a!important}
+.clog,.logline,#logline{border:0!important}
+
+/* Relikte: Medaillon überall */
+.medaillon { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 54px; height: 54px; padding: 9px; box-sizing: border-box; border-radius: 50%; border: 2px solid #c98f45; background: radial-gradient(circle at 35% 30%, #4a4037, #171310); color: #ffe0a6; font-style: normal; }
+.medaillon svg { width: 100%; height: 100%; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; } .medaillon b { font: 700 22px var(--title); color: inherit !important; }
+.relic-pick:has(.medaillon) { display: grid; grid-template-columns: auto 1fr; column-gap: .7em; align-items: center; } .relic-pick .medaillon { grid-row: 1 / span 3; } .relic-pick:has(.medaillon) > :not(.medaillon) { grid-column: 2; }
+.relic-chip.mit-bild { display: flex; align-items: center; gap: .6em; border: 0; background: none; width: min(100%, 20em); text-align: left; } .relic-chip .medaillon { width: 42px; height: 42px; padding: 7px; }
+.loot-item.mit-bild { display: inline-grid; grid-template-columns: auto auto 1fr; column-gap: .5em; align-items: center; text-align: left; } .loot-item .medaillon { grid-row: 1 / span 2; width: 46px; height: 46px; padding: 8px; } .loot-item.mit-bild > i:last-child { grid-column: 2 / span 2; }
+.overlay .panel .btn:not(.red) { border: 0 !important; border-left: 3px solid #c98f45 !important; background: rgba(236,220,186,.11) !important; box-shadow: none !important; border-radius: 2px !important; }
+.loot-item { border: 0 !important; background: none !important; } .overlay p.t, .overlay summary.t { color: #e2b56a !important; }
+#stage.town-view .pin > i { display: none !important; }
+@media (max-width: 780px) { #stage.town-view .pin:not(.node):not(.station):not(.wegname) span { font-size: max(11px, .88em) !important; padding: 0 !important; letter-spacing: -.01em; } }
+
+/* Lohn für den langen Weg: zwei große Felder */
+.lw { margin: 1.4em 0 !important; gap: 1em !important; } .lw-feld { max-width: none !important; flex: 1 1 17em; padding: 1em 1.2em !important; font-size: 1.05em !important; white-space: normal; text-transform: none; } .lw-feld b { font-size: 1.15em; } .lw-feld .medaillon { width: 64px; height: 64px; }
+
+/* Orte zum Antippen: eine dunkle Fläche mit Goldleiste (Entwickler, 23.12.2026: „nicht wirklich gut erkennbar“). Reine Schrift bleibt nur auf der Wegkarte. */
+#stage.town-view .pin:not(.node):not(.station):not(.wegname) span { background: rgba(14,11,9,.86) !important; color: #f6e8ca !important; text-shadow: none !important; border-left: 3px solid #d7a65a !important; border-radius: 2px !important; padding: .3em .6em !important; font-weight: 600 !important; line-height: 1.15 !important; }
+#stage.town-view .pin.done:not(.new):not(.node) span { background: rgba(14,11,9,.82) !important; color: #b9ad97 !important; border-left-color: #6f6350 !important; }
+#stage.town-view .pin:active span { background: #7a5a22 !important; }
+@media (max-width: 780px) { #stage.town-view .pin:not(.node):not(.station):not(.wegname) span { font-size: max(11px, .84em) !important; padding: .22em .45em !important; } }
+
+/* Ortsschild mit Gesicht: Bild links bündig in derselben Fläche, Name groß, Ort klein (23.12.2026) */
+#stage.town-view .pin.mit-wer:not(.node):not(.station):not(.wegname) span { padding: 0 .6em 0 0 !important; gap: .55em; min-height: 44px; }
+.pin-gesicht { width: 44px; height: 44px; overflow: hidden; display: block; flex: none; background: #f2efe9; } .pin-gesicht img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 0; transform: scale(1.75); transform-origin: 50% 18%; display: block; } .pin q { quotes: none; text-align: left; line-height: 1.1; font-size: 1.05em; } .pin q::before, .pin q::after { content: none; } .pin q small { display: block; font-size: max(11px, .78em); color: #d9b877; font-weight: 400; margin-top: .1em; }
+#stage.town-view .pin.done:not(.new) { opacity: .85 !important; } #stage.town-view .pin.done:not(.new) span { opacity: 1 !important; background: rgba(14,11,9,.78) !important; } .pin.done:not(.new) .pin-gesicht { filter: brightness(.75); }
+#stage.town-view .scene-panel.town .choices .btn:not(.red) { border: 0 !important; border-left: 3px solid #c98f45 !important; background: rgba(236,220,186,.13) !important; box-shadow: none !important; }
+@media (max-width: 780px) { .pin-gesicht { width: 38px; height: 38px; } #stage.town-view .pin.mit-wer:not(.node) span { min-height: 38px; } }
+
+/* Vorführung: zum Durchklicken, alles Bedienbare des Kampfes ist ausgeblendet */
+.vorfuehrung .intent, .vorfuehrung .pilebar, .vorfuehrung .endturn, .vorfuehrung .turnlbl, .vorfuehrung .teach-line, .vorfuehrung .toast, .vorfuehrung .companions, .vorfuehrung .pile, .vorfuehrung .energy, .vorfuehrung .btns { visibility: hidden !important; }
+#demo { position: absolute; inset: 0; z-index: 70; cursor: pointer; } .demo-text { position: absolute; left: 50%; top: 42px; transform: translateX(-50%); display: flex; align-items: center; gap: .8em; width: min(40em, 82%); background: rgba(12,9,7,.88); border-left: 3px solid #d7a65a; color: #f6e8ca; text-align: left; } .demo-text .pin-gesicht { width: 54px; height: 54px; } .demo-text p { margin: .4em .8em .4em 0; font-size: 1.12em; line-height: 1.3; } .demo-text p > b:first-child { display: block; font: 700 .72em var(--title); letter-spacing: .08em; color: #e2b56a; } .demo-text p b { color: #ffcf7a; }
+.demo-fuss { position: absolute; right: 1.6em; bottom: 1.2em; display: flex; gap: .6em; align-items: center; } .demo-aus { border: 0 !important; background: rgba(12,9,7,.6) !important; box-shadow: none !important; color: #cdbb98 !important; }
+
+/* Handkarte: mehr Schaden als aufgedruckt leuchtet golden, weniger ist blass */
+.k-atk.mehr { color: #ffd98a; text-shadow: 0 0 6px rgba(255,190,90,.7); } .k-atk.weniger { opacity: .75; }
+
+/* Zwei gleichwertige Wege: gleich groß, gleiche Farbe, keiner rot (Entwickler, 23.12.2026: „das Rote lädt dazu ein, Hitze zu nehmen“). Üben steht abgesetzt links. */
+#ov-lern .btn.weg { flex: 1 1 0; min-height: 48px; font-size: 1.02em; background: rgba(236,220,186,.16) !important; } #ov-lern .btn.ueben { background: none !important; border-left: 0 !important; color: #e2b56a !important; text-decoration: underline; text-underline-offset: .25em; }
+/* Totenliste: viele Namen passen ganz ins Bild (war oben und unten abgeschnitten, 23.12.2026) */
+.tl-body:has(.tl-name:nth-of-type(6)) .tl-name { font-size: 1.45em; margin: .15em 0 .35em; } .tl-body:has(.tl-name:nth-of-type(6)) .tl-name span { font-size: max(11px, .52em); margin-top: 0; } .tl-body:has(.tl-name:nth-of-type(6)) .tl-k { margin-bottom: .6em; } .tl-body:has(.tl-name:nth-of-type(6)) .tl-tap { margin-top: .9em; } .tl-body:has(.tl-name:nth-of-type(6)) { padding: .4em 1em; }
+
+/* Kartenaufbau (S-38): Rat des Helden, voller Platz, neu packen */
+.rat-zeile { display: flex; align-items: center; gap: .8em; background: rgba(236,220,186,.12); border-left: 3px solid #d7a65a; width: fit-content; max-width: min(40em, 92%); margin: .2em auto .7em; text-align: left; color: #f6e8ca; } .rat-zeile p { margin: .2em 1em .2em 0; font-size: 1.02em; line-height: 1.25; } .rat-zeile p > b:first-child { display: block; font: 700 .74em var(--title); letter-spacing: .06em; color: #e2b56a; } .rat-zeile p b { color: #ffcf7a; } .overlay .rat-zeile { margin-left: 0; }
+.pick.rat .uk { box-shadow: 0 0 0 2px #ffcf7a, 0 0 18px 3px rgba(255,190,90,.45) !important; } .reward-card.rat .rlabel { color: #ffcf7a; }
+.pack-helden { display: flex; flex-wrap: wrap; gap: .5em; align-items: center; margin-bottom: .3em; } .pack-helden p { margin: 0 0 0 .5em; font-size: max(11px, .9em); color: #cdbb98; } .overlay .panel .btn.ph { display: inline-flex; align-items: center; gap: .6em; padding: 0 .9em 0 0 !important; text-align: left; min-height: 44px; } .btn.ph small { display: block; color: #d9b877; font-size: max(11px, .8em); } .overlay .panel .btn.ph.an { background: rgba(215,166,90,.4) !important; }
+.pack-t { font: 700 .78em var(--title); letter-spacing: .08em; color: #e2b56a; margin: .5em 0 .2em; } .pack-deck, .pack-rest { justify-content: flex-start !important; gap: 8px 7px !important; } .pack-deck .uk { --w: 66px !important; } .pack-rest .uk { --w: 54px !important; } .pack-rest { opacity: .8; } #ov-pack .panel { max-height: 100% !important; } .blass { opacity: .7; }
+.medaillon.voll { padding: 12px; } .medaillon.voll svg { fill: currentColor; stroke: none; width: 100%; height: 100%; }
+.pack-deck .pick, .pack-rest .pick, #ov-tausch .pick { position: relative; } .pack-deck .uk { --w: 58px !important; } .pack-rest .uk { --w: 46px !important; } .pack-deck, .pack-rest { display: flex !important; flex-wrap: wrap; } .pack-deck .stackn, .pack-rest .stackn { top: -4px; right: -5px; bottom: auto; font-size: max(11px, .7em); padding: 0 .3em; } #ov-pack .ov-body { padding-bottom: .3em; } #ov-pack .choices { margin-top: .2em; } #ov-tausch .uk { --w: 70px !important; }
+.schleif-slot.rat { box-shadow: 0 0 0 2px #ffcf7a, 0 0 18px 3px rgba(255,190,90,.35) !important; }
+
+/* Rat direkt an der Karte: Gesicht und ein kurzer Satz */
+.rat-chip { display: flex; align-items: center; gap: .5em; background: rgba(236,220,186,.14); border-left: 3px solid #d7a65a; margin-top: 4px; text-align: left; } .rat-chip .pin-gesicht { width: 36px; height: 36px; } .rat-chip q { quotes: none; font: 400 12.5px/1.15 var(--body, serif); color: #f3e6cb; } .rat-chip q::before, .rat-chip q::after { content: none; } .rat-chip b { display: block; font: 700 10px var(--title); letter-spacing: .06em; color: #e2b56a; } .reward-screen .reward-card .um { --w: clamp(100px, 33vh, 200px) !important; }
+
+/* S-39: Karte, die gerade durch Stoß und Schild +2 bekommt · Karte, deren Bild noch nicht gemalt ist */
+.cardslot.wechsel::after { content: ''; position: absolute; inset: -3px; border: 2px solid var(--ember); border-radius: 4px; box-shadow: 0 0 14px rgba(224,99,44,.75); pointer-events: none; }
+.k-preis { color: #ff8f7d; } .k-preis.glut { color: #ffb066; } .tag.brennt { background: #a3261b; color: #fff; animation: none; }
+.k-blk.mehr { color: #ffd98a; text-shadow: 0 0 6px rgba(255,190,90,.7); } .k-atk small { font-size: max(11px, .72em); opacity: .85; }
+.ohne-bild { display: block; width: 100%; height: 100%; background: linear-gradient(160deg, #3a3f45, #23272c); }
+
+/* Völkerprobe (S-39): Auswahl, Belohnung, Automaten, Opfern */
+.probe-t { margin: .2em 0 .8em; } .probe-reihe { display: grid; grid-template-columns: repeat(3, 1fr); gap: .9em; }
+.probe-volk { font: inherit; color: inherit; background: rgba(236,226,205,.06); border: 0; border-left: 3px solid var(--gold); padding: .7em; text-align: left; cursor: pointer; display: grid; grid-template-columns: 72px 1fr; column-gap: .8em; align-content: start; }
+.probe-volk img { width: 72px; height: 72px; object-fit: cover; grid-row: 1 / 3; } .probe-volk b { font-size: 1.25em; } .probe-volk i { color: #d9b56a; align-self: start; font-style: normal; font-size: max(11px, .85em); } .probe-volk span { grid-column: 1 / 3; margin-top: .5em; }
+.probe-builds { display: grid; grid-template-columns: 1fr 1fr; gap: 1.2em; } .probe-b { text-align: center; } .probe-b .lern-karten { justify-content: center; padding: .3em 0 0 .6em; } .probe-b .lern-karten .uk { --w: clamp(72px, 22vh, 108px) !important; } .probe-b p { margin: .35em 0; }
+.btn.probe-art { opacity: .7; } .btn.probe-art.an { opacity: 1; box-shadow: inset 0 -3px 0 var(--ember); }
+.probe-lohn .pick { background: none; border: 0; box-shadow: none; padding: 0; color: #ece2cd; } .probe-lohn { display: flex; gap: 1.4em; justify-content: center; } .probe-lohn .uk { --w: clamp(96px, 33vh, 165px) !important; } .probe-lohn small { display: block; text-align: center; letter-spacing: .12em; font-size: 11px; margin-top: .3em; opacity: .75; } .probe-lohn small.mein { color: #d9b56a; opacity: 1; }
+.automaten { position: absolute; z-index: 24; left: 28.5%; top: 34%; display: flex; gap: .3em; } .automat { position: relative; font: inherit; width: 54px; height: 72px; padding: 0; background: none; border: 0; color: #f3ead6; cursor: pointer; }
+.automat img { width: 100%; height: 56px; object-fit: contain; transform: scaleX(-1); } .automat b { display: block; font-size: 12px; background: rgba(20,17,14,.88); border-radius: .6em; line-height: 16px; } .automat em { position: absolute; right: 0; top: 0; font-size: 10px; font-style: normal; background: rgba(20,17,14,.8); padding: 0 3px; border-radius: 4px; }
+.automat.leer { border: 1px dashed rgba(236,226,205,.35); border-radius: 6px; height: 56px; }
+#stage .opfer-knopf { background: rgba(28,24,20,.94); color: #f0e6d0; border: 1px solid var(--ember); position: absolute; z-index: 24; left: 1.5%; bottom: 27%; padding: .4em .8em; line-height: 1.15; min-height: 44px; } .opfer-knopf small { display: block; font-size: 10px; opacity: .8; } .opfer-knopf.off { opacity: .45; }
+
+/* Rast: drei Kacheln mit Zeichen (Entwickler, 24.12.2026) */
+.rast-wahl { display: flex; gap: 1em; margin-top: 1.2em; }
+.rast-k { flex: 1; display: flex; flex-direction: column; align-items: center; gap: .3em; padding: 1em .6em; background: rgba(255,255,255,.05); border: 0; border-bottom: 2px solid rgba(215,166,90,.45); color: #f3ead6; font-family: inherit; cursor: pointer; }
+.rast-k svg { width: 3.4em; height: 3.4em; fill: none; stroke: #d7a65a; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.rast-k b { font-size: 1.15em; } .rast-k small { font-size: max(11px, .9em); color: #cbbfa8; }
+.rast-k.an { background: rgba(224,99,44,.16); border-bottom-color: #e0632c; } .rast-k.an svg { stroke: #e0632c; }
+.rast-k:disabled { opacity: .4; }
+/* Sehr kleine Handys: Ortsschilder dürfen eine Spur kleiner sein, sonst überdecken sie sich */
+@media (max-width: 700px) { #stage.town-view .pin:not(.node):not(.station):not(.wegname) span { font-size: 10px !important; letter-spacing: -.02em; } }
+/* Kleine Handys: Gesprächszeilen enger, sonst rutscht die letzte unter die Knöpfe (Zeit-Lüge mit Andvari und Runa) */
+@media (max-width: 700px) { #stage .scene-panel .banter p { margin: 0 !important; line-height: 1.25; } }
+/* Endgegner-Hinweis an der Rast (S-45) */
+.boss-hinweis { border-left: 3px solid #e0632c; padding: .5em .8em; background: rgba(224,99,44,.08); margin: 0; }

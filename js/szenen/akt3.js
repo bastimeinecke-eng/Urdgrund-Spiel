@@ -52,8 +52,9 @@ Object.assign(SCENES, {
         ${Q('Ylva', 'Dann wird er auch auf die Liste kommen.')}${Q('Tove', 'Nicht, wenn du schwer genug für zwei wirst.')}`,
       choices: [a3Weiter('pr')] });
     if (s === 2) return Object.assign(head, { portrait: 'hrimnir', title: 'Hrimnir',
-      html: `<p>Die Waage ist ein Beschluss der Kesselräte, ihre Zeichen stehen unter der Liste. Hrimnir zeichnet als ihr Waagmeister, vor allen, die drei Gewichte am Gürtel. Seine Hand zittert nicht.</p>
+      html: `<p>Die Waage ist ein Beschluss der Kesselräte. Auch der dritte Ring hat dafür gestimmt. Hrimnir zeichnet als ihr Waagmeister, vor allen, die drei Gewichte am Gürtel. Seine Hand zittert nicht.</p>
         ${Q('Hrimnir', MEHR('Es gibt nicht genug Wärme für alle. Wer das bestreitet, rechnet nicht.', 'Wer es ausspricht, wird gehasst. Ich werde gehasst. Damit ihr weiterrechnen könnt.'))}
+        ${Q('Hrimnir', 'Kessel elf hat gerecht geteilt. Jeder gleich viel, bis zum Schluss. Es war ein sehr gerechter Schluss.')}
         ${SZ('Aus dem dritten Ring ruft einer: „Herrensohn!“ Hrimnir sieht nicht hin. Erst als er sich umdreht, sieht Ylva, dass er weint.')}`,
       // b3: spielbar, aber ohne Ausweg. Jede Wahl endet gleich, Hrimnir erinnert sich am Runenkessel daran (Stufe 3).
       choices: [
@@ -81,12 +82,14 @@ Object.assign(SCENES, {
         ${SZ('Pelle hustet. Er fragt, wo Kari ist. Dann fragt er, wer Kari war.')}`,
       choices: [a3Weiter('br', 'Die Nacht')] });
     if (s === 1) return Object.assign(head, { title: 'Die Nacht',
-      html: `${SZ('Ylva packt.')}${ECHO('Der Stumpf liegt im Osten. Der Zug liegt im Norden.')}${Q('Ylva', 'Ich weiß, wo Norden ist.')}
-        ${ECHO('Ich habe ihn dir gegeben, damit er wächst. Nicht, damit er brennt.')}${Q('Ylva', 'Du hast ihn mir gegeben, weil du gestorben bist. Das ist kein Vertrag. Das ist ein Unfall.')}`,
+      html: `<div>${Q('Pelle', 'Und Ari?')}${SZ('Ari ist zehn, sein Freund, und schläft an Kessel drei. Ylva antwortet nicht. Sie packt.')}</div>
+        <div>${ECHO('Der Stumpf liegt im Osten. Der Zug liegt im Norden.')}${Q('Ylva', 'Ich weiß, wo Norden ist.')}</div>
+        <div>${ECHO('Ich habe ihn dir gegeben, damit er wächst. Nicht, damit er brennt.')}${Q('Ylva', 'Dein Baum braucht hundert Jahre. Ari hat einen Winter.')}</div>
+        <div>${ECHO('Ich weiß. Ich habe ihn dir trotzdem gegeben.')}${Q('Ylva', 'Du hast ihn mir gegeben, weil du gestorben bist. Das ist kein Vertrag. Das ist ein Unfall.')}</div>`,
       choices: [a3Weiter('br', 'Zum Ausgang des Lagers')] });
     if (s === 2) return Object.assign(head, { portrait: 'runa', title: 'Runa',
       html: `${SZ('Runa steht am Ausgang des Lagers, als hätte sie gewusst, wann Ylva kommt. Sie hat seit dem Schrein nicht geschlafen. Ihre Augen sind rot, und sie versucht nicht, es zu verbergen.')}
-        ${Q('Runa', 'Du gehst zum Zug.')}${Q('Ylva', MEHR('Pelle hat noch einen Winter, wenn er Glück hat.', 'Kessel drei hat noch einen Winter, wenn er Kohle hat. Ich habe etwas Besseres als Kohle.'))}
+        ${Q('Runa', 'Du gehst zum Zug.')}${Q('Ylva', 'Kessel drei hat noch einen Winter, wenn er Kohle hat. Ich habe etwas Besseres als Kohle.')}
         ${Q('Runa', 'Er hat dich gewählt. Nicht mich. Nicht Freya. Dich. <i>(Pause.)</i> Ich habe gerechnet, warum. Ich bin auf nichts gekommen.')}
         ${Q('Ylva', 'Dann rechne weiter. Ich bin in drei Nächten zurück.')}${Q('Runa', 'Das sagen alle. <i>(Sie tritt zur Seite.)</i> Und dann kommen sie doch nicht.')}
         <p><b>Wem sagt Ylva es?</b></p>`,
@@ -98,9 +101,27 @@ Object.assign(SCENES, {
     return Object.assign(head, { portrait: 'maren', title: 'Nach Norden',
       html: `${G.flags.a3_bruch === 'astrid' ? SZ('Astrid sagt kein Wort. Sie gibt Ylva die Pässekarte.') : ''}
         ${SZ('Maren geht mit. Sie fragt nicht warum. Sie weiß, wem der Zug gehört.')}`,
-      choices: [{ text: 'Währenddessen am Schrein', meta: 'Du spielst kurz Nils, Jons Enkel', red: true, action: () => {
-        addChronik(`Tag ${G.day} · Wurzelschrein: Ylva trägt den Keim nach Norden, zum Kesselzug. Maren geht mit.`); G.a3.n63 = 0; go('a3_nils63'); } }] });
+      choices: [{ text: 'Dem Zug nach', red: true, action: () => {
+        addChronik(`Tag ${G.day} · Wurzelschrein: Ylva trägt den Keim nach Norden, zum Kesselzug. Maren geht mit.`); G.day = Math.max(G.day, 64); go('a3_nachhut'); } }] });
   },
+
+  // ---------- Pflichtkampf P3 · Die Nachhut (Tag 64), direkt nach dem Bruch (T-36, Entwickler, 24.12.2026) ----------
+  // Ylva kämpft hier noch mit Karis Deck, ihr eigenes kommt mit Stufe 2 (S-39). Maren zählt wie ein Schlitten: Was Ylva nicht blockt, trifft sie.
+  a3_nachhut: () => ({ bg: 'a3_kesselzug', portrait: 'ylva', kicker: `PFLICHTKAMPF · TAG ${G.day}`, title: 'Die Nachhut',
+    html: `<p>Ein Kohleschlitten ist liegen geblieben. Der Zug ist nur noch ein graues Band am Horizont. Vier Jäger bewachen, was niemand mehr ziehen kann. Ylva kennt alle vier. Sie hat mit ihnen gejagt. Einen hat sie selbst ausgebildet.</p>
+      ${Q('Sven', 'Ylva. Du sollst festgesetzt werden. <i>(Pause.)</i> Nicht verletzt. Festgesetzt.')}${Q('Ylva', 'Ich habe das Leder gelesen.')}
+      ${Q('Sven', 'Dann weißt du, dass wir nicht schießen sollen. <i>(Er spannt trotzdem.)</i> Der Befehl ist alt. Widerrufen hat ihn keiner.')}
+      <p class="note boss-note">Sonderregel: Die Jäger schießen auf Maren. Fällt sie, ist der Kampf verloren. Hast du am Zugende so viel Block übrig, wie dein Ziel noch Leben hat, gibt es auf, statt zu sterben.</p>`,
+    choices: [{ text: 'Vor Maren stellen', meta: 'Pflichtkampf', red: true, action: () => { const alle = ['Sven', 'Asa', 'Kolbein', 'Unn'].slice(0, isStory() ? 3 : 4);
+      startFight({ title: 'Die Nachhut', rewards: 'normal', enemies: alle.map(() => 'nachhut_jaeger'), namen: alle, akt2: true, niederhalten: true,
+        sleds: { hp: [isStory() ? 72 : 36], names: ['Maren'], titel: 'Maren', pflicht: true },
+        onWin: () => { const n = (G.kampf && G.kampf.nieder) || 0; G.flags.a3_nachhut = n >= 3 ? 'verschont' : 'getoetet';
+          addChronik(n >= 3 ? `Tag ${G.day} · Nachhut: ${n === alle.length ? 'Alle' : `${n} von ${alle.length}`} legen die Armbrust in den Schnee und gehen nach vorn, in den dritten Ring.` : `Tag ${G.day} · Nachhut: ${alle.slice(0, -1).join(', ')} und ${alle[alle.length - 1]}. Ylva zieht die Toten in den Schnee.`);
+          go('a3_nachhut_danach'); } }); } }] }),
+  a3_nachhut_danach: () => ({ bg: 'a3_kesselzug', portrait: 'maren', kicker: `NACH DEM KAMPF · TAG ${G.day}`, title: 'Die Nachhut',
+    html: `${G.flags.a3_nachhut === 'verschont' ? SZ('Sie gehen nach vorn in den dritten Ring, ohne Armbrust.') : SZ('Ylva zieht die Toten in den Schnee. Maren hilft ihr wortlos.')}
+      ${Q('Maren', 'Du hast sie gekannt.')}${Q('Ylva', 'Ich kenne alle hier. Darum bin ich gekommen.')}`,
+    choices: [{ text: 'Währenddessen am Schrein', meta: 'Du spielst kurz Nils, Jons Enkel', red: true, action: () => { G.a3.n63 = 0; go('a3_nils63'); } }] }),
 
   // ---------- Nils' elf Tage · Tag 63 · Der Morgen ohne Feuer ----------
   a3_nils63: () => {
@@ -111,7 +132,7 @@ Object.assign(SCENES, {
         ${b === 'heimlich' ? SZ('Leif rennt durch das Lager und schreit.') + Q('Leif', 'Er ist weg! Der Keim ist weg! <i>(Er bleibt vor Astrid stehen.)</i> Du hast es gewusst!') : ''}
         ${b === 'astrid' ? SZ('Astrid steht am Rand der Schlitten, die Hände leer. Die Pässekarte hat sie Ylva gegeben. Sie sagt kein Wort. Als die Vanen aufwachen, sagt sie:') + Q('Astrid', 'Wir gehen zur Grube.') + SZ('Mehr sagt sie den ganzen Tag nicht.') : ''}
         ${b === 'runa' ? SZ('Runa sitzt auf einem Schlitten, das Rechenbrett auf den Knien. Am Mittag steht sie auf und sagt allen, was passiert ist, mit Zahlen. Leif wirft einen Stein nach ihr. Er trifft nicht.') : ''}
-        ${b !== 'astrid' ? SZ('An die Kufe des ersten Schlittens ist ein roter Tuchstreifen geknotet, darauf mit Kohle ein Pfeil nach Süden und ein Zeichen, das Astrid kennt: Stens Grube.') : ''}
+        ${b !== 'astrid' ? SZ('An die Kufe des ersten Schlittens, unter die Strohpuppe vom See, ist ein roter Tuchstreifen geknotet, darauf mit Kohle ein Pfeil nach Süden und ein Zeichen, das Astrid kennt: Stens Grube.') : ''}
         ${SZ('Jon sitzt im Schnee und kocht Rinde, als wäre nichts.')}
         ${Q('Jon', 'Schreib es auf.')}${Q('Nils', 'Was denn?')}${Q('Jon', 'Was war. Nicht, was du willst. Was war.')}
         ${RINDENBLATT(63, '')}`,
@@ -131,7 +152,7 @@ Object.assign(SCENES, {
     const s = a3Step('n64');
     const head = { bg: 'a3_grube', kicker: 'NILS · TAG 64', title: 'Die Grube', portrait: 'eyvind' };
     if (s === 0) return Object.assign(head, {
-      html: `${MEHR(SZ('Die Grube ist ein Berg, umgedreht. Auf jeder Stufe Zelte aus Kohlesäcken. Unten ein Feuer, so klein, dass man es vom Rand aus für eine Laterne hält.'), SZ('Die Deserteure sind Niflheimer. Vor zwei Monaten haben Leute wie sie Skjoldvik angezündet.'))}
+      html: `${MEHR(SZ('Die Grube ist ein Berg, umgedreht. Auf jeder Stufe Zelte aus Kohlesäcken. Unten ein Feuer, so klein, dass man es vom Rand aus für eine Laterne hält.'), SZ('Die Deserteure sind Niflheimer. Vor zwei Monaten haben Leute wie sie Grünfjord angezündet.'))}
         ${SZ('Sten kommt den Schlitten der Karawane entgegen. Er ist breit und hat keine Zähne mehr vorn.')}
         ${Q('Sten', 'Ylvas Rabe war vor euch da. <i>(Er sieht die Vanen an.)</i> Sie hat nicht gesagt, dass ihr so wenige seid.')}
         <p><b>Wen fragt Nils?</b></p>`,
@@ -141,7 +162,7 @@ Object.assign(SCENES, {
       ] });
     const sten = G.a3.grube === 'Sten';
     return Object.assign(head, {
-      html: `${sten ? Q('Sten', 'Wie man mich schreibt? <i>(Er lacht, es klingt wie Husten.)</i> Mit einem Strich. Wie die anderen. Mein Vater fuhr die Toten über die Gjoll. Uns Fährleute hat nie einer aufgeschrieben.') + SZ('Er nimmt die Kohle und malt vier Zeichen, langsam.') + Q('Sten', 'Ylva hat es mir beigebracht. Ich kann es nur nicht mehr gut.')
+      html: `${sten ? Q('Sten', 'Wie man mich schreibt? <i>(Er lacht, es klingt wie Husten.)</i> Mit einem Strich. Wie die anderen. Mein Vater fuhr die Toten über den Totenfluss. Uns Fährleute hat nie einer aufgeschrieben.') + SZ('Er nimmt die Kohle und malt vier Zeichen, langsam.') + Q('Sten', 'Ylva hat es mir beigebracht. Ich kann es nur nicht mehr gut.')
           : SZ('Ein Mädchen mit Rußgesicht.') + Q('Mädchen', 'Glod. <i>(Sie zeigt auf das Feuer unten.)</i> Wie das da. Nur dass ich noch brenne.') + '<p>Es ist das erste Mal, dass ein Niflheim-Name auf einer Vanen-Rinde steht.</p>'}
         ${SZ('Nils schreibt ihn auf dieselbe Rinde wie die Vanen-Toten, ein Stück weiter unten. Jon sieht es und sagt nichts.')}
         ${MEHR('<p>Die Deserteure sind von der Kesselliste gestrichen und stehen auf keiner anderen. Sten nennt sie die Ungezählten.</p>', '<p>Nils fängt an, sie aufzuschreiben.</p>')}
@@ -163,7 +184,7 @@ Object.assign(SCENES, {
 // Typischer Stand am Ende von Akt II: mittlere Entscheidungen, Karis gewachsenes Deck.
 function startAkt3Direkt(mode) {
   startAkt2Direkt(mode);
-  Object.assign(G, { day: 62, km: 700, station: 13, survivors: 96, sick: 6, morale: 45, supplies: 8, hp: 60, maxHp: 69, scene: 'a3_titel' });
+  Object.assign(G, { day: 62, km: 700, station: 13, survivors: 96, sick: 6, morale: 45, supplies: 8, hp: 22, maxHp: 26, scene: 'a3_titel' });
   G.companions = ['astrid', 'bror', 'odr', 'runa', 'freja']; G.factions = ['vanen', 'funke', 'jotunn', 'nornen'];
   ['gluehender_speer', 'nachsetzen', 'schildmutter'].forEach(id => CARDS[id] && G.deck.push({ id, up: false }));
   Object.assign(G.flags, { akt2: true, a2_toke: 'gerettet', a2_freja: 'versprochen', a2_astrid: 'geschuetzt', a2_letzte_nacht: 'halfdan', a2_geisel: 'wagen', hrimnir_5: true, akt2_direkt: true });

@@ -4,7 +4,7 @@
 function aiPickTarget() {
   const alive = livingEnemies(); if (!alive.length) return;
   // Wer mit einem Angriff zu töten ist, sonst der gefährlichste
-  const killable = alive.filter(e => e.hp + e.block <= 14);
+  const killable = alive.filter(e => e.hp + e.block <= klein(14));
   if (!killable.length && C.speer && C.enemies[C.speer.i].hp > 0) { C.target = C.speer.i; return; }   // sonst dem Speer nach
   const pick = (killable.length ? killable : alive).sort((a, b) => intentDamage(b) - intentDamage(a) || a.hp - b.hp)[0];
   C.target = pick.i;
@@ -21,27 +21,27 @@ function aiScore(c, style) {
   if (style === 'zufall') return rnd() * 10;
   if (style === 'gierig') return totalDmg + (c.draw || 0) * 3 + (c.energy || 0) * 8 + (c.oath ? 10 : 0) - (c.type === 'Ballast' ? 5 : 0);
 
-  let s = 0;
-  const danger = G.hp <= unblocked + 8 ? 2.2 : 1.6;
-  s += totalDmg * 0.85;
-  if (t && !c.aoe && dmg >= t.hp + t.block && dmg > 0) s += 25 + intentDamage(t) * 1.5; // Kill
+  let s = 0; const gr = einfach() ? 3 : 1;   // Punkte je Schaden und Block: in der Geschichte sind die Zahlen ein Drittel
+  const danger = G.hp <= unblocked + klein(8) ? 2.2 : 1.6;
+  s += totalDmg * 0.85 * gr;
+  if (t && !c.aoe && dmg >= t.hp + t.block && dmg > 0) s += 25 + intentDamage(t) * 1.5 * gr; // Kill
   const pb = previewBlock(c);
   const purge = purgeComing();
   const blockUseful = purge ? 0 : Math.min(blockable, pb.block);
   const stoneUseful = Math.min(Math.max(0, unblocked - (purge ? 0 : pb.block)), pb.stone);
-  s += blockUseful * danger + (pb.block - blockUseful) * 0.1;
-  s += stoneUseful * danger + (pb.stone - stoneUseful) * 0.45;
-  if (c.wache && C.stone + (c.stoneGain || 1) >= (C.petrifyAt || PETRIFY_AT)) s -= 6;
-  if (c.heal) s += Math.min(c.heal, maxHpEff() - G.hp) * 1.1;
-  if (c.oath) s += C.energy - cost >= 1 ? c.oath * Math.min(2, C.hand.filter(x => CARDS[x.id].type === 'Angriff').length) : -5;
+  s += (blockUseful * danger + (pb.block - blockUseful) * 0.1) * gr;
+  s += (stoneUseful * danger + Math.max(0, Math.min(pb.stone - stoneUseful, einfach() ? STEIN_VOLL - C.stoneBlock : 99)) * 0.45) * gr;
+  if (!einfach() && c.wache && C.stone + (c.stoneGain || 1) >= (C.petrifyAt || PETRIFY_AT)) s -= 6;
+  if (c.heal) s += Math.min(c.heal, maxHpEff() - G.hp) * 1.1 * gr;
+  if (c.oath) s += C.energy - cost >= 1 ? gr * c.oath * Math.min(2, C.hand.filter(x => CARDS[x.id].type === 'Angriff').length) : -5;
   if (c.heat) {
     const h = C.heat + c.heat;
     const canVent = C.hand.some(x => x.id === 'entfesseln' || x.id === 'daempfen');
     if (c.heat > 0 && h >= overheatAt() && !canVent) s += power('brennendes_herz') ? 8 : -9;
-    if (c.heat < 0) s += C.heat >= 4 ? 8 : -2;
+    if (c.heat < 0) s += C.heat >= hotAt() ? 8 : -2;
   }
   if (c.special === 'entfesseln' && C.heat < 3) s -= 12;
-  if (c.special === 'beben' && C.block + C.stoneBlock < 15) s -= 10;
+  if (c.special === 'beben' && C.block + C.stoneBlock < klein(15)) s -= 10;
   if (c.draw) s += c.draw * 4;
   if (c.energy) s += c.energy * 10;
   if (c.vorschau) s += 3 + (power('schicksalsfaden') ? c.vorschau * power('schicksalsfaden') * 0.7 : 0);
@@ -49,19 +49,19 @@ function aiScore(c, style) {
   if (c.special === 'ahnengeduld') s += C.turn <= 2 ? 22 : 6;
   if (c.special === 'wuerfel') s += 8;
   if (c.special === 'eidesfaden' && C.speer) s += 4;
-  if (c.cut && t) s += intentDamage(t) * 1.4;
+  if (c.cut && t) s += intentDamage(t) * 1.4 * gr;
   if (c.seidr) s -= 5;
   if (c.special === 'wechselbalg') s += C.hand.filter(x => CARDS[x.id].type === 'Ballast').length * 5 - 2;
   if (c.special === 'kein_zurueck') s += C.hand.filter(x => CARDS[x.id].speer).length * 6 - 6;
   if (c.vuln && t) s += c.vuln * 3;
   if (c.id === 'zweifel') s += C.energy >= 2 ? 1 : -3;
-  if (c.type === 'Kraft') s += (C.turn <= 2 ? 26 : 12) + (livingEnemies().reduce((a, e) => a + e.hp, 0) > 60 ? 6 : -4);
+  if (c.type === 'Kraft') s += (C.turn <= 2 ? 26 : 12) + (livingEnemies().reduce((a, e) => a + e.hp, 0) > klein(60) ? 6 : -4);
   if (c.mut) s += c.mut * 6;
   if (c.ruhe) s += c.ruhe * 5;
   if (c.weak && incomingDamage() > 0) s += c.weak * (c.weakAll || c.aoe ? livingEnemies().length : 1) * 4;
   if (c.frost) s += c.frost * (c.frostAll ? livingEnemies().length : 1) * 1.4;
   // Speer: werfen, dann nicht sofort herausreißen, wenn noch Wichtigeres da ist und der Gegner ein, zwei Züge übersteht
-  if (c.wurf && t) s += C.speer ? -2 : (t.hp + t.block > 25 ? 7 : -3);
+  if (c.wurf && t) s += C.speer ? -2 : (t.hp + t.block > klein(25) ? 7 : -3);
   if (c.reiss) { const e = C.speer && C.enemies[C.speer.i]; if (!e) s -= 3; else if (dmg < e.hp + e.block && C.speer.zuege < 2) s -= 10; }
   if (C.speer) { if (c.steckDraw) s += c.steckDraw * 4; if (c.steckEnergy) s += c.steckEnergy * 10; if (c.steckMut) s += c.steckMut * 6; if (c.special === 'bohren') s += 9; }
   else if (c.special === 'bohren') s -= 2;

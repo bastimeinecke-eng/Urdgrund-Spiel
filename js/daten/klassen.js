@@ -165,7 +165,7 @@ Object.assign(CARDS, {
   y_egil: k_('Egils Schule', Y, 'uncommon', 1, SA, { power: 'egil', amount: 2, up: { amount: 3 }, text: c => `Bolzen machen +${c.amount} Schaden.` }),
   y_voll: k_('Voller Köcher', Y, 'uncommon', 1, SA, { power: 'koecher', amount: 1, up: { cost: 0 }, text: () => 'Zu Beginn deines Zuges: 1 Bolzen.' }),
   y_sechster: k_('Der sechste Schuss', Y, 'uncommon', 1, AN, { je: 3, hits: 2, up: { je: 4 }, wert: c => c.je * Math.min(5, C.angriffeZug || 0), text: c => `${c.je} Schaden für jeden Angriff in diesem Zug davor (höchstens 5), zweimal.` }),
-  y_naht: k_('Durch die Naht', Y, 'uncommon', 2, AN, { dmg: 20, frost: 5, vor: (c, t) => { if (t) t.block = 0; }, up: { dmg: 26 }, text: c => `${c.dmg} Schaden, ignoriert Block. ${c.frost} Frost.` }),
+  y_naht: k_('Durch die Naht', Y, 'uncommon', 2, AN, { dmg: 20, frost: 5, durchBlock: true, vor: (c, t) => { if (t) t.block = 0; }, up: { dmg: 26 }, text: c => `${c.dmg} Schaden, ignoriert Block. ${c.frost} Frost.` }),
   y_atemweiss: k_('Weißer Atem', Y, 'uncommon', 1, FE, { exhaust: true, up: { cost: 0 }, nach: (c, t) => { if (t && t.frost) applyEnemyStatus(t, 'frost', Math.min(12, t.frost)); }, text: () => 'Verdopple den Frost des Ziels (höchstens +12). Einmalig.' }),
   y_ansteckend: k_('Ansteckende Kälte', Y, 'uncommon', 1, SA, { power: 'ansteckend', amount: 1, up: { cost: 0 }, nach: () => livingEnemies().forEach(e => applyEnemyStatus(e, 'frost', 3)), text: () => 'Alle Gegner 3 Frost. Stirbt ein Gegner mit Frost, geht sein Frost auf die anderen über.' }),
   y_dampf: k_('Dampfstoß', Y, 'uncommon', 1, AN, { m: 4, max: 60, heat: -2, up: { m: 5, max: 80 }, wert: (c, t) => Math.min(c.max, c.m * (t ? t.frost : 0)), nach: (c, t) => { if (t) t.frost = Math.floor(t.frost / 2); }, text: c => `Schaden = ${c.m} × Frost des Ziels, höchstens ${c.max}. Der Frost halbiert sich. Hitze −2.` }),
@@ -227,7 +227,7 @@ Object.assign(CARDS, {
   j_ruecken: k_('Rücken', J, 'basis', 1, BL, { block: 8, up: { block: 10 }, text: c => `${c.block} Block.` }),
   j_sitz: k_('Hinsetzen', J, 'basis', 1, BL, { block: 8, up: { block: 11 }, nach: () => geh('berg'), text: c => `Geh in Berg. ${c.block} Block.` }),
   j_auf: k_('Aufstehen', J, 'basis', 1, FE, { draw: 1, up: { cost: 0 }, nach: () => geh('lawine'), text: () => 'Geh in Lawine. Ziehe 1.' }),
-  j_los: k_('Losbrechen', J, 'common', 1, AN, { dmg: 11, up: { dmg: 15 }, vor: () => geh('lawine'), text: c => `Geh in Lawine, dann ${c.dmg} Schaden.` }),
+  j_los: k_('Losbrechen', J, 'common', 1, AN, { dmg: 11, geht: 'lawine', up: { dmg: 15 }, vor: () => geh('lawine'), text: c => `Geh in Lawine, dann ${c.dmg} Schaden.` }),
   j_grollen: k_('Grollen', J, 'common', 1, FE, { draw: 2, up: { draw: 3 }, nach: () => geh('lawine'), text: c => `Geh in Lawine. Ziehe ${c.draw}.` }),
   j_hinsetzen: k_('Wieder hinsetzen', J, 'common', 1, BL, { block: 9, up: { block: 13 }, nach: () => geh('berg'), text: c => `${c.block} Block. Geh in Berg.` }),
   j_wurf: k_('Kleiner Stein, großer Wurf', J, 'common', 1, AN, { dmg: 11, up: { dmg: 15 }, nach: () => { if (C.haltung === 'berg') gainBlock(5); }, text: c => `${c.dmg} Schaden. In Berg: +5 Block.` }),
@@ -259,7 +259,7 @@ Object.assign(CARDS, {
   k_herzfeuer: k_('Herzfeuer', 'funke', 'common', 1, AN, { dmg: 15, v: 2, up: { dmg: 20 }, vor: c => zahle(c.v), text: c => `Verliere ${c.v} LP. ${c.dmg} Schaden.` }),
   k_geben: k_('Wärme geben', 'funke', 'common', 0, FE, { v: 2, draw: 2, up: { draw: 3 }, vor: c => zahle(c.v), text: c => `Verliere ${c.v} LP. Ziehe ${c.draw}.` }),
   k_aufbaeumen: k_('Aufbäumen', 'vanen', 'common', 1, BL, { bau: 'Wärme', block: 9, up: { block: 12 }, blockF: c => kartenBlock(c) + (G.hp <= maxHpEff() / 2 ? 7 : 0), text: c => `${c.block} Block. Unter halben LP: +7 Block.` }),
-  k_narben: k_('Alte Narben', 'vanen', 'uncommon', 1, SA, { power: 'narben', amount: 1, up: { cost: 0 }, text: () => 'Immer wenn dich eine Karte oder die Hitze LP kostet: Stärke +1.' }),
+  k_narben: k_('Alte Narben', 'vanen', 'uncommon', 1, SA, { power: 'narben', amount: 1, up: { cost: 0 }, text: () => 'Immer wenn dich eine Karte oder die Hitze LP kostet: Zorn +1.' }),
   k_letzteglut: k_('Letzte Glut', 'funke', 'uncommon', 1, AN, { dmg: 8, je: 5, up: { je: 7 }, wert: c => c.dmg + c.je * Math.min(5, C.wunden || 0), text: c => `${c.dmg} Schaden, +${c.je} je Mal, das dich Karten oder Hitze in diesem Kampf LP gekostet haben (höchstens 5).` }),
   k_blutwarm: k_('Blutwarm', 'funke', 'uncommon', 1, BL, { block: 16, v: 3, up: { block: 21 }, vor: c => zahle(c.v), text: c => `Verliere ${c.v} LP. ${c.block} Block.` }),
   k_zurueck: k_('Wärme zurückholen', 'funke', 'rare', 2, AN, { bau: 'Wärme', dmg: 18, max: 10, exhaust: true, key: true, up: { dmg: 24, max: 14 }, vor: (c, t) => { C._w = t ? t.hp : 0; }, nach: (c, t) => { if (t) heal(Math.min(c.max, Math.floor((C._w - t.hp) / 2))); delete C._w; }, text: c => `${c.dmg} Schaden. Heile die Hälfte davon, höchstens ${c.max}. Einmalig.` }),
@@ -313,17 +313,17 @@ Object.assign(RELICS, {
   gydas_kanne: { name: 'Gydas Kanne', tier: 'uncommon', kl: 'kari', text: 'Immer wenn dich eine Karte oder die Hitze LP kostet: 5 Block.' },
   gleipnir: { name: 'Gleipnir', tier: 'boss', text: '+1 Energie in jedem Zug. An der Rast kannst du keine Karten mehr verbessern.', turn: () => { C.energy += 1; } },
   drei_wurzeln: { name: 'Faser der drei Wurzeln', tier: 'boss', text: 'In jedem Zug ziehst du 1 Karte mehr.', turn: () => drawCards(1) },
-  gjallarhorn: { name: 'Splitter vom Gjallarhorn', tier: 'boss', text: 'Kämpfe gegen Elites und Bosse beginnen mit 20 Block und Stärke 2.', start: () => { if (C.isElite || C.isBoss) C.mut += 2; }, turn: first => { if (first && (C.isElite || C.isBoss)) C.block += 20; } },
+  gjallarhorn: { name: 'Splitter vom Gjallarhorn', tier: 'boss', text: 'Kämpfe gegen Elites und Bosse beginnen mit 20 Block und Zorn 2.', start: () => { if (C.isElite || C.isBoss) C.mut += 2; }, turn: first => { if (first && (C.isElite || C.isBoss)) C.block += 20; } },
   egils_koecher: { name: 'Egils Köcher', tier: 'uncommon', kl: 'ylva', text: 'Jeder Kampf beginnt mit 2 Bolzen auf der Hand.', turn: first => { if (first) neu('bolzen', 2); } },
   vierter_pfosten: { name: 'Der vierte Pfosten', tier: 'boss', kl: 'runa', text: 'Dein Webstuhl hat in jedem Kampf einen Platz mehr.', start: () => { C.plaetze += 1; } },
   moospolster: { name: 'Moospolster', tier: 'uncommon', kl: 'bror', text: 'Jeder Kampf beginnt mit Geduld 2.', start: () => { C.geduld += 2; } }
 });
 const mal = (id, n) => Array(n).fill(id);
 const KLASSEN = {
-  kari: { name: 'Kari', vorbild: 'Ironclad', hp: 58, start: START_DECK.slice(), comps: ['astrid', 'bror'], pool: () => Object.keys(CARDS).filter(i => { const c = CARDS[i]; return ['common', 'uncommon', 'rare'].includes(c.rarity) && !i.match(/^[ynj]_/) && ['vanen', 'funke', 'jotunn', 'nornen'].includes(c.faction) && (!c.comp || ['astrid', 'bror'].includes(c.comp)); }) },
-  ylva: { name: 'Ylva', vorbild: 'Silent', hp: 58, start: [...mal('y_schuss', 4), ...mal('y_ducken', 4), 'y_zwei', 'y_glut'], comps: ['astrid', 'odr'], pool: () => Object.keys(CARDS).filter(i => i.startsWith('y_') && CARDS[i].rarity !== 'basis') },
-  runa: { name: 'Runa', vorbild: 'Defect', hp: 62, start: [...mal('n_stab', 3), 'n_schere', ...mal('n_riegel', 3), 'n_kommen', 'n_weben', 'n_schnitt'], comps: ['astrid', 'odr'], pool: () => Object.keys(CARDS).filter(i => i.startsWith('n_') && CARDS[i].rarity !== 'basis').concat(['uhrwerk', 'eulenblick', 'fadenschnitt', 'zahnrad', 'webtakt', 'schicksalsfaden', 'scherenschnitt', 'odr_zahnwerk', 'odr_eulensturz', 'odr_feinmechanik'].filter(i => CARDS[i])) },
-  bror: { name: 'Bror', vorbild: 'Watcher', hp: 68, start: [...mal('j_faust', 4), ...mal('j_ruecken', 4), 'j_sitz', 'j_auf'], comps: ['astrid', 'odr'], pool: () => Object.keys(CARDS).filter(i => i.startsWith('j_') && CARDS[i].rarity !== 'basis').concat(['basaltwache', 'steinhaut', 'basaltbeben', 'geduld', 'felswurf', 'steinfaust', 'kieselhagel', 'riesenschritt', 'grabstein', 'steinruf', 'ahnengeduld', 'ymirs_knochen', 'bror_schulter', 'bror_brotkanten']) }
+  kari: { name: 'Kari', vorbild: 'Ironclad', hp: 58, start: START_DECK.slice(), comps: ['astrid', 'bror'], pool: () => Object.keys(CARDS).filter(i => { const c = CARDS[i]; return !c.geschichte && ['common', 'uncommon', 'rare'].includes(c.rarity) && !i.match(/^[ynj]_/) && ['vanen', 'funke', 'jotunn', 'nornen'].includes(c.faction) && (!c.comp || ['astrid', 'bror'].includes(c.comp)); }) },
+  ylva: { name: 'Ylva', vorbild: 'Silent', hp: 58, start: [...mal('y_schuss', 4), ...mal('y_ducken', 4), 'y_zwei', 'y_glut'], comps: ['astrid', 'odr'], pool: () => Object.keys(CARDS).filter(i => !CARDS[i].geschichte && i.startsWith('y_') && CARDS[i].rarity !== 'basis') },
+  runa: { name: 'Runa', vorbild: 'Defect', hp: 62, start: [...mal('n_stab', 3), 'n_schere', ...mal('n_riegel', 3), 'n_kommen', 'n_weben', 'n_schnitt'], comps: ['astrid', 'odr'], pool: () => Object.keys(CARDS).filter(i => !CARDS[i].geschichte && i.startsWith('n_') && CARDS[i].rarity !== 'basis').concat(['uhrwerk', 'eulenblick', 'fadenschnitt', 'zahnrad', 'webtakt', 'schicksalsfaden', 'scherenschnitt', 'odr_zahnwerk', 'odr_eulensturz', 'odr_feinmechanik'].filter(i => CARDS[i])) },
+  bror: { name: 'Bror', vorbild: 'Watcher', hp: 68, start: [...mal('j_faust', 4), ...mal('j_ruecken', 4), 'j_sitz', 'j_auf'], comps: ['astrid', 'odr'], pool: () => Object.keys(CARDS).filter(i => !CARDS[i].geschichte && i.startsWith('j_') && CARDS[i].rarity !== 'basis').concat(['basaltwache', 'steinhaut', 'basaltbeben', 'geduld', 'felswurf', 'steinfaust', 'kieselhagel', 'riesenschritt', 'grabstein', 'steinruf', 'ahnengeduld', 'ymirs_knochen', 'bror_schulter', 'bror_brotkanten']) }
 };
 
 // Zu welchem Build gehört eine Karte? Aus dem Kartentext gelesen; für Belohnungen, bei denen mindestens eine Karte zum Deck passt
@@ -340,7 +340,7 @@ const NUTZLOS = { ylva: ['frostsplitter', 'basaltring', 'nornenwaage', 'surts_gl
   bror: ['frostsplitter', 'nornenwaage', 'surts_glut', 'flintstein', 'brors_kiesel', 'kesselring'], kari: [] };
 const reliktPasst = (id, k) => { const r = RELICS[id]; return (!r.kl || r.kl === k) && !(NUTZLOS[k] || []).includes(id); };
 // Karten der anderen Klassen (Kari findet in der Geschichte nur seine eigenen und die alten Nornen- und Jotunn-Karten)
-const karteFremd = (id, k) => CARDS[id].rarity === 'token' || (k === 'kari' ? /^[ynj]_/.test(id) : k === 'ylva' ? !/^y_/.test(id) : false);
+const karteFremd = (id, k) => CARDS[id].rarity === 'token' || CARDS[id].geschichte || (k === 'kari' ? /^[ynj]_/.test(id) : k === 'ylva' ? !/^y_/.test(id) : false);
 // nicht, was in der letzten Belohnung lag, und nichts, was schon zweimal im Deck ist
 function wahlErlaubt(c, deck, zuletzt) { const f = c.filter(i => !(zuletzt || []).includes(i) && deck.filter(x => x.id === i).length < 2); return f.length ? f : c; }
 // Die dritte Karte ist nie vom selben Typ wie die ersten beiden

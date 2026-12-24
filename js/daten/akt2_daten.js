@@ -36,7 +36,7 @@ Object.assign(CARDS, {
     draw: 3, heat: -1, up: { cost: 0 }, text: c => `Ziehe ${c.draw}. Hitze −1. Einmalig.`, fl: 'Odd und Runa, zum ersten Mal an einem Tisch.' },
   halfdans_leder: { name: 'Jons Leder', cost: 0, type: 'Fertigkeit', faction: 'reise', rarity: 'story', exhaust: true,
     block: 6, draw: 1, up: { block: 9 }, text: c => `${c.block} Block. Ziehe ${c.draw}. Einmalig.`, fl: 'Das Moor kann die Chronik fressen. Sein Leder nicht.' },
-  hallvards_pfand: { name: 'Hallvards Pfand', cost: 1, type: 'Angriff', faction: 'reise', rarity: 'story', speer: true, wurf: true,
+  hallvards_pfand: { name: 'Viggos Pfand', cost: 1, type: 'Angriff', faction: 'reise', rarity: 'story', speer: true, wurf: true,
     dmg: 13, up: { dmg: 17 }, text: c => `${c.dmg} Schaden. Werfen.`, fl: 'Pfand für den Saat-Eid. Er kam nie zurück.' },
 
   // ---------- Ballast ----------
@@ -48,7 +48,7 @@ Object.assign(CARDS, {
   // ---------- Der Wurzelschrein (nur im Finale) ----------
   dazwischenwerfen: { name: 'Dazwischenwerfen', cost: 0, type: 'Fertigkeit', faction: 'reise', rarity: 'story', special: 'dazwischen',
     text: () => `Wirf dich vor Pelles Schlitten.`, fl: 'Es gibt keinen anderen Knopf.' },
-  // ---------- Vigrid: der letzte Zug im Duell mit Hallvard (nur in diesem Kampf) ----------
+  // ---------- Schwerterfeld: der letzte Zug im Duell mit Viggo (nur in diesem Kampf) ----------
   speer_senken: { name: 'Den Speer senken', cost: 0, type: 'Fertigkeit', faction: 'reise', rarity: 'story', special: 'speer_senken', key: true,
     text: () => `Senke den Speer. Der Kampf endet.`, fl: 'Derselbe Speer. Dieselbe Geste.' },
   funkengabe: { name: 'Funkengabe', cost: 0, type: 'Fertigkeit', faction: 'reise', rarity: 'story', special: 'funkengabe', key: true,
@@ -59,7 +59,7 @@ FACTION_LABEL.kueste = 'Küste';
 // ==================== Relikte ====================
 Object.assign(RELICS, {
   runas_rechenstab: { name: 'Runas Rechenstab', tier: 'start', story: true, text: 'Du überhitzt erst bei Hitze 6 statt bei 5.' },
-  hallvards_ring: { name: 'Hallvards Ring', tier: 'start', story: true, text: 'Jede Speer-Karte gibt dir 2 Block.',
+  hallvards_ring: { name: 'Viggos Ring', tier: 'start', story: true, text: 'Jede Speer-Karte gibt dir 2 Block.',
     play: c => { if (c && c.speer) gainBlock(2); } },
   thryms_hammer: { name: 'Ein Hammer, zu groß', tier: 'start', story: true, text: 'Zu groß für einen Menschen. Jemand wird ihn erkennen.' },
   frejas_ruder: { name: 'Freyas Ruder', tier: 'start', story: true, text: 'Jeder Kampf beginnt mit 6 Block und Abwehr 1.',
@@ -79,8 +79,11 @@ Object.assign(ENEMIES, {
   nebelgaenger: { name: 'Nebelgänger', sprite: 'raider', hp: 34, trait: 'namen',
     traitText: 'Namen: Er heilt sich mit den Namen der Verlorenen.',
     pattern: [{ t: 'atk', v: 9, n: 'Namenlos greifen', fa: 1 }, { t: 'heal', v: 35, n: 'Einen Namen trinken' }, { t: 'atk', v: 12, n: 'Kälte der Toten', fr: 1 }] },
-  kampfhund: { name: 'Kampfhund', sprite: 'wolf', hp: 28, trait: 'blutspur', traitText: 'Blutspur: Kostet dich sein Biss LP, bekommt er Stärke +1.',
+  kampfhund: { name: 'Kampfhund', sprite: 'wolf', hp: 28, trait: 'blutspur', traitText: 'Blutspur: Kostet dich sein Biss LP, bekommt er Zorn +1.',
     pattern: [{ t: 'atk', v: 6, hits: 2, n: 'Schnappen' }, { t: 'atk', v: 9, n: 'Reißen', fr: 1 }] },
+  // Nachhut in Akt III (P3): zu viert, darum weniger LP als die Jäger im Moor
+  nachhut_jaeger: { name: 'Jäger der Nachhut', sprite: 'schuetze', bild: 'hrimnirs_jaeger', hp: 26,
+    pattern: [{ t: 'atk', v: 5, n: 'Bolzen auf Maren' }, { t: 'aim', v: 0, n: 'Anlegen' }, { t: 'blk', v: 5, n: 'Hinter den Schlitten' }] },
   hrimnirs_jaeger: { name: 'Hrimnirs Jäger', sprite: 'schuetze', hp: 38,
     pattern: [{ t: 'aim', v: 0, n: 'Fährte lesen' }, { t: 'atk', v: 11, n: 'Jagdbolzen', w: 1 }, { t: 'atk', v: 7, hits: 2, n: 'Hetzschuss' }] },
   messing_brille: { name: 'Brising-Brille', sprite: 'schuetze', hp: 40,
@@ -93,20 +96,20 @@ Object.assign(ENEMIES, {
   boss_ringwaechter: { name: 'Ringwächter der Gruft', sprite: 'waechter', bild: 'einherjar', hp: 128, trait: 'siegel', traitText: 'Siegel: Er verliert höchstens 45 LP pro Runde. Alles darüber verpufft.',
     pattern: [{ t: 'atk', v: 14, n: 'Ewiger Hieb', w: 1 }, { t: 'atk', v: 8, hits: 2, n: 'Goldener Doppelschlag' }, { t: 'buff', v: 2, blk: 14, n: 'Schildgruß der Asen' }],
     phase2: { at: 0.5, mut: 1, text: 'Die Ringe an seinen Armen beginnen zu glühen. Er zählt nicht mehr mit.', pattern: [{ t: 'atk', v: 7, hits: 3, n: 'Dreifacher Ring' }, { t: 'atk', v: 18, n: 'Gruftschlag', vu: 1 }, { t: 'buff', v: 3, n: 'Goldglut' }] } },
-  boss_leitwolf: { name: 'Leitwolf der großen Meute', sprite: 'wolf', bild: 'leitwolf', hp: 98, trait: 'blutspur', traitText: 'Blutspur: Kostet dich sein Biss LP, bekommt er Stärke +1.',
+  boss_leitwolf: { name: 'Leitwolf der großen Meute', sprite: 'wolf', bild: 'leitwolf', hp: 98, trait: 'blutspur', traitText: 'Blutspur: Kostet dich sein Biss LP, bekommt er Zorn +1.',
     pattern: [{ t: 'atk', v: 10, n: 'Heulen und Reißen', fr: 2 }, { t: 'atk', v: 5, hits: 3, n: 'Hetzjagd' }, { t: 'blk', v: 14, n: 'Umkreisen' }],
     phase2: { at: 0.5, mut: 2, text: 'Er blutet. Die Meute riecht es, und er weiß es.', pattern: [{ t: 'atk', v: 6, hits: 3, n: 'Raserei' }, { t: 'atk', v: 15, n: 'An die Kehle', vu: 1 }] } },
-  // Vigrid (Akt II, Mini-Boss): Hallvard, bis zum Abbruch für Kari nur „der Alte“. Frage an den Spieler: Was tust du, wenn deine
+  // Schwerterfeld (Akt II, Mini-Boss): Viggo, bis zum Abbruch für Kari nur „der Alte“. Frage an den Spieler: Was tust du, wenn deine
   // beste Karte nicht kommt? Galdr legt die teuerste Handkarte unter den Stapel; ab der Hälfte trinkt er Saft (heilt) und liest jeden Zug.
   // Unter einem Viertel hält der Kampf an (haltAt): Er stirbt nicht, der Kampf zählt als gewonnen. Danach der letzte Zug (scripted 'senken').
   // Gemessen 22.12.2026 mit zwei Eisgängern (tests/akt2_balance.js): Speer 72 %, Hitze 93 %, Stein 97 %, schwaches Deck 69 %.
-  hallvard: { name: 'Der Alte', nameNach: 'Hallvard', sprite: 'raider', hp: 100, elite: true, trait: 'galdr',
+  hallvard: { name: 'Der Alte', nameNach: 'Viggo', sprite: 'raider', hp: 100, elite: true, trait: 'galdr',
     traitText: 'Galdr: Liest deine teuerste Handkarte und legt sie unter deinen Stapel.',
     haltAt: 0.25, haltText: 'Der Alte lässt die Klinge sinken. Kari summt, ohne es zu merken.',
     pattern: [{ t: 'atk', v: 10, n: 'Galdr: Hand lesen', rd: 1 }, { t: 'atk', v: 14, n: 'Speer der Geisel', w: 1 }, { t: 'buff', v: 2, blk: 12, n: 'Runen ritzen' }],
     phase2: { at: 0.5, mut: 0, heal: 15, text: 'Er trinkt aus einer Phiole. Der Saft schließt die Wunden. Jetzt liest er jeden Zug.',
       pattern: [{ t: 'atk', v: 7, hits: 2, n: 'Saftrausch', rd: 1 }, { t: 'blk', v: 12, n: 'Galdr-Wall', rd: 1 }, { t: 'atk', v: 15, n: 'Runenstoß', rd: 1 }] } },
-  // Hallvards Männer auf dem Eis. Sie sind nicht das Ziel: Hält der Alte an, endet der Kampf, egal wer noch steht.
+  // Viggos Männer auf dem Eis. Sie sind nicht das Ziel: Hält der Alte an, endet der Kampf, egal wer noch steht.
   eisgaenger: { name: 'Eisgänger', sprite: 'raider', hp: 24, herkunft: 'Sie gehen dort, wo der Alte geht. Keinen Schritt daneben.',
     pattern: [{ t: 'atk', v: 7, n: 'Eispickel' }, { t: 'atk', v: 4, hits: 2, n: 'Hakenstöße', fr: 1 }, { t: 'blk', v: 8, n: 'Hinter den Alten' }] },
   hrimnirs_garde: { name: 'Hrimnirs Garde', sprite: 'raider', hp: 999, trait: 'unbesiegbar',
@@ -138,13 +141,15 @@ const A2_BG = {
   a2_wachturm: 'ne_rand', a2_moor: 'ne_rand', a2_hoehle: 'ni_halle', key_hoehle_nacht2: 'ni_halle', key_hoehle_nacht3: 'ni_halle',
   a2_kliff: 'hrafnvik', a2_kliff_halle: 'hr_steg', a2_lager_voelker: 'zs_lager', key_wurzelschrein: 'skj_tempel',
   key_uebergabe_1: 'skj_tempel', key_uebergabe_2: 'skj_tempel', key_uebergabe_3: 'ne_rand', key_uebergabe_4: 'ne_rand',
-  zs_a2_drill: 'zs_lager', zs_a2_zelt: 'zs_lager', zs_a2_webstuhl: 'ne_kuppel', a2_marsch: 'kampf_schneefeld'
+  zs_a2_drill: 'zs_lager', zs_a2_zelt: 'zs_lager', zs_a2_webstuhl: 'ne_kuppel', a2_marsch: 'kampf_schneefeld',
+  a2_kliff_kamm: 'a2_kliff', a2_kliff_mauer: 'a2_kliff', key_kliff_eisbruch: 'a2_kliff', key_kliff_nacht: 'a2_kliff_halle', key_hallvard_spur: 'zs_lager',
+  key_wurzelschrein_wagen: 'key_wurzelschrein', key_kesselzug_horizont: 'key_uebergabe_4', zs_a2_geisel: 'a2_geiselhalle', zs_a2_morgen_alte: 'zs_lager', zs_a2_morgen_grauhuf: 'zs_lager'
 };
 
 // ==================== Weltkarte: Orte von Akt II ====================
 if (typeof MAP_NODES !== 'undefined') (function () {
   const v = MAP_NODES.find(n => n.id === 'vigridr');
-  if (v) Object.assign(v, { name: 'Vigrid-Brücke', x: 718, y: 398, actOrder: 8, day: 'Tag 42', dist: '550 km', region: 'Niemandsland · Feld des Endes',
+  if (v) Object.assign(v, { name: 'Schwerterfeld-Brücke', x: 718, y: 398, actOrder: 8, day: 'Tag 42', dist: '550 km', region: 'Niemandsland · Feld des Endes',
     dossierVisited: 'Das Feld, auf dem Ragnarök hätte stattfinden sollen. Verrostete Schwerter in Reihen, als hätte jemand die Schlacht aufgestellt und vergessen. Die Asen-Brücke über den gefrorenen Fluss ist in der Mitte eingestürzt.' });
   const add = [
     { id: 'gletschertal', name: 'Gletschertal', x: 612, y: 310, actOrder: 6, day: 'Tag 36', dist: '465 km', region: 'Aquädukt der Nornen',
@@ -160,8 +165,8 @@ if (typeof MAP_NODES !== 'undefined') (function () {
       dossierVisited: 'Eine Höhle aus sechseckigen Säulen. Drei Nächte, zwei Feuer, die sich erst am Ende berühren.',
       dossierUnknown: 'Auf Hrimnirs Jagdkarten und auf Astrids alter Pässekarte: eine Höhle.' },
     { id: 'kliff', name: 'Kliff der Sturmtöchter', x: 700, y: 608, actOrder: 11, day: 'Tag 52', dist: '660 km', region: 'Küste am Eismeer',
-      dossierVisited: 'Eine Siedlung aus kieloben liegenden Booten auf einem Kliff über dem Eismeer. Das alte Kliff im Westen brannte vor vierzehn Jahren. In Skjoldvik sagt man, Torvald habe die Fackel gehalten.',
-      dossierUnknown: 'Die Küsten-Sippen, die man in Skjoldvik nur „die Verbannten“ nennt.' },
+      dossierVisited: 'Eine Siedlung aus kieloben liegenden Booten auf einem Kliff über dem Eismeer. Das alte Kliff im Westen brannte vor vierzehn Jahren. In Grünfjord sagt man, Torvald habe die Fackel gehalten.',
+      dossierUnknown: 'Die Küsten-Sippen, die man in Grünfjord nur „die Verbannten“ nennt.' },
     { id: 'senke', name: 'Lager der vier Völker', x: 872, y: 522, actOrder: 12, day: 'Tag 57', dist: '680 km', region: 'Senke vor dem Schrein',
       dossierVisited: 'Vanen-Schlitten, umgedrehte Küstenboote als Windschutz, ein Jotunn am Rand wie ein dunkler Fels, eine Brisinglampe bei Runa.',
       dossierUnknown: 'Eine geschützte Senke.' },
@@ -183,7 +188,7 @@ if (typeof MAP_NODES !== 'undefined') (function () {
 })();
 
 // ==================== Etappen von Akt II ====================
-// Tag 33 → 62, ca. 320 km (Drehbuch b2). Tage nach Drehbuch (Tolkien-2, 21.12.2026): Gletschertal 36, Asen-Wacht 37, Vigrid 42, Moore 44–47, Höhle 48, Kliff 52, Senke 57, Schrein 61. Index 5–12 schließt an Akt I an (G.station = Index + 1).
+// Tag 33 → 62, ca. 320 km (Drehbuch b2). Tage nach Drehbuch (Tolkien-2, 21.12.2026): Gletschertal 36, Asen-Wacht 37, Schwerterfeld 42, Moore 44–47, Höhle 48, Kliff 52, Senke 57, Schrein 61. Index 5–12 schließt an Akt I an (G.station = Index + 1).
 // Kilometer (Spieldesigner, 22.12.2026): rund 20 km je Marschtag wie in Akt I, mit den Nächten an den Stationen im Schnitt 11–12 km am Tag.
 // rast an Index 5 = Aufenthalt am Spiegel-See (Tag 30–32), verbucht beim Aufbruch in a2_titel.
 if (typeof LEGS !== 'undefined') LEGS.push(
@@ -208,7 +213,7 @@ ROUTES[6] = [
   { name: 'Pfahlwald', days: 1, text: 'Am Rohr entlang zu den Pfählen vor der Asen-Wacht. Es klirrt, wenn der Wind geht.', nodes: [{ t: '?' }, { t: 'kampf', id: 'a2_nebelvorhut' }] }
 ];
 ROUTES[7] = [
-  { name: 'Schwertreihen', days: 3, text: 'Quer über Vigrid, zwischen den verrosteten Reihen hindurch.', nodes: [{ t: 'ereignis', id: 'a2_schwerter' }, { t: '?' }] },
+  { name: 'Schwertreihen', days: 3, text: 'Quer über das Schwerterfeld, zwischen den verrosteten Reihen hindurch.', nodes: [{ t: 'ereignis', id: 'a2_schwerter' }, { t: '?' }] },
   { name: 'Wolfsgrund', days: 4, text: 'Durch einen Talgrund voller Spuren. Ein Rudel zieht hier, größer als alle, die ihr kennt.', nodes: [{ t: '?' }, { t: 'elite', id: 'a2_rudel' }] }
 ];
 ROUTES[8] = [

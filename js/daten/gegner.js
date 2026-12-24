@@ -17,7 +17,7 @@ const ENEMIES = {
   hundemeister: { name: 'Kessel-Hundemeister', sprite: 'wolf', hp: 44,
     pattern: [{ t: 'blk', v: 9, n: 'Ketten-Deckung' }, { t: 'net', v: 10, n: 'Fangnetz' }, { t: 'atk', v: 13, n: 'Ansturm' }] },
   baer: { name: 'Frost-Bär (Elite)', sprite: 'bear', hp: 88, elite: true,
-    trait: 'wut', traitText: 'Wut: Unter halber Lebenskraft erhält er Stärke +3.',
+    trait: 'wut', traitText: 'Wut: Unter halber Lebenskraft erhält er Zorn +3.',
     pattern: [{ t: 'atk', v: 15, n: 'Prankenhieb' }, { t: 'blk', v: 14, n: 'Eispanzer', vu: 1 }, { t: 'atk', v: 20, n: 'Zermalmen' }] },
   laeuterer: { name: 'Brising-Läuterer', sprite: 'automat', hp: 46,
     pattern: [{ t: 'blk', v: 12, n: 'Kupfer-Platten' }, { t: 'purge', v: 8, n: 'Läutern (Block verfällt)' }, { t: 'atk', v: 13, n: 'Dampf-Stoß' }] },
@@ -28,7 +28,7 @@ const ENEMIES = {
   // Späherhund der Hundeführer (Kanon: keine verwilderte Meute, Gegner-Chronik). Werte wie der Frostwolf, damit die Balance bleibt.
   kesselhund: { name: 'Kesselhund', sprite: 'wolf', hp: 22,
     pattern: [{ t: 'atk', v: 6, n: 'Biss', fr: 2 }, { t: 'atk', v: 9, n: 'An die Kehle' }] },
-  schleusenwaechter: { name: 'Schleusenwächter', sprite: 'automat', hp: 44, trait: 'druck', traitText: 'Überdruck: Ab der 6. Karte in einem Zug gibt ihm jede weitere Karte Stärke +1.',
+  schleusenwaechter: { name: 'Schleusenwächter', sprite: 'automat', hp: 44, trait: 'druck', traitText: 'Überdruck: Ab der 6. Karte in einem Zug gibt ihm jede weitere Karte Zorn +1.',
     pattern: [{ t: 'blk', v: 10, n: 'Brisingriegel' }, { t: 'purge', v: 9, n: 'Druckwelle (Block weg)' }, { t: 'atk', v: 12, n: 'Kolbenstoß' }] },
   schmiedeautomat: { name: 'Ertrunkener Schmiedeautomat', sprite: 'automat', hp: 36,
     pattern: [{ t: 'ember', v: 9, n: 'Glutzange (Hitze +1)' }, { t: 'atk', v: 11, n: 'Hammerarm' }] },
@@ -46,10 +46,10 @@ const ENEMIES = {
   boss_laeuterin: { name: 'Eis-Läuterin', sprite: 'automat', bild: 'laeuterin', hp: 84, startBlock: 10, trait: 'frass', traitText: 'Frostfraß: Zu Beginn deines Zuges zerfällt ein Viertel deines festen Blocks.',
     pattern: [{ t: 'atk', v: 10, n: 'Eisnebel', fr: 2 }, { t: 'purge', v: 13, n: 'Läutern (Block weg)' }, { t: 'blk', v: 14, n: 'Brisinghaut' }],
     phase2: { at: 0.5, mut: 1, text: 'Das Glas über ihrem Kessel springt. Jetzt läutert sie alles.', pattern: [{ t: 'atk', v: 8, hits: 2, n: 'Splitterregen' }, { t: 'purge', v: 15, n: 'Große Läuterung (Block weg)' }, { t: 'buff', v: 2, blk: 10, n: 'Kessel nachheizen' }] } },
-  boss_egil: { name: 'Egil, Waffenmeister', sprite: 'schuetze', bild: 'ketill', hp: 62, trait: 'druck', traitText: 'Er zählt mit: Ab der 6. Karte in einem Zug gibt ihm jede weitere Karte Stärke +1.',
+  boss_egil: { name: 'Egil, Waffenmeister', sprite: 'schuetze', bild: 'ketill', hp: 62, trait: 'druck', traitText: 'Er zählt mit: Ab der 6. Karte in einem Zug gibt ihm jede weitere Karte Zorn +1.',
     pattern: [{ t: 'atk', v: 12, n: 'Bolzen ins Knie', w: 1 }, { t: 'blk', v: 12, n: 'Deckung suchen' }, { t: 'atk', v: 8, hits: 2, n: 'Doppelschuss' }],
     phase2: { at: 0.5, mut: 1, text: 'Egil legt die Armbrust weg und zieht das Messer. Er wirkt fast erleichtert.', pattern: [{ t: 'aim', v: 0, n: 'Anlegen' }, { t: 'atk', v: 11, n: 'Der Schuss, der zählt', vu: 1 }, { t: 'atk', v: 6, hits: 3, n: 'Messer' }] } },
-  leitwolf: { name: 'Leitwolf', sprite: 'wolf', hp: 68, elite: true, trait: 'wut', traitText: 'Wut: Unter halber Lebenskraft erhält er Stärke +3.',
+  leitwolf: { name: 'Leitwolf', sprite: 'wolf', hp: 68, elite: true, trait: 'wut', traitText: 'Wut: Unter halber Lebenskraft erhält er Zorn +3.',
     pattern: [{ t: 'atk', v: 8, n: 'Heulen und Reißen', fr: 2 }, { t: 'buff', v: 3, n: 'Rudelruf' }, { t: 'atk', v: 6, hits: 3, n: 'Hetzjagd' }] },
   laeuterin: { name: 'Frost-Läuterin', sprite: 'automat', hp: 82, elite: true, startBlock: 12, trait: 'frass', traitText: 'Frostfraß: Zu Beginn deines Zuges zerfällt ein Viertel deines festen Blocks.',
     pattern: [{ t: 'atk', v: 10, n: 'Eisnebel', fr: 3 }, { t: 'purge', v: 12, n: 'Läutern (Block weg)' }, { t: 'blk', v: 16, n: 'Brisinghaut', fa: 1 }, { t: 'heal', v: 21, n: 'Kühlkreislauf' }] },
@@ -62,7 +62,11 @@ const ENEMIES = {
 // Ausgewogen und Gnadenlos (Entwickler 21.12.2026): Elites und Bosse prüfen, ob du ein Deck gebaut hast. In der Erzählung gelten diese Aufschläge nicht.
 // Gemessen mit tests/schwierigkeit.js. hart = zusätzlicher Faktor bei „Gnadenlos“.
 const AKT2_GEGNER = ['pluenderer_hauptmann', 'einherjar', 'messing_brille', 'hrimnirs_jaeger', 'nebelgaenger', 'kampfhund', 'messingwaechter'];
-const PRUEFUNG = { elite: { hp: 1, dmg: .9 }, boss1: { hp: 1.2, dmg: 1.03 }, boss2: { hp: 1.14, dmg: 1 }, hart: { hp: 1.12, dmg: 1.08 }, hartBoss: { hp: 1.1, dmg: 1.06 } };
+// Brising glüht mit (Entwickler, 23.12.2026, S-23): Ist Kari glühend, schmilzt der Block dieser Gegner und sie sind verwundbar, dafür schlagen sie härter zu.
+const BRISING_GEGNER = ['laeuterer', 'schleusenwaechter', 'schmiedeautomat', 'schildwaechter', 'klingenautomat', 'messingwaechter', 'einherjar'], BRISING_GLUT = 1.2;
+const PRUEFUNG = { elite: { hp: 1, dmg: .9 }, boss1: { hp: 1.15, dmg: 1 }, boss2: { hp: .95, dmg: .95 },
+  winter1: { hp: 1.2, dmg: 1.03 }, winter2: { hp: 1.14, dmg: 1 },   // Winterlauf behält seine eigenen Bosswerte (23.12.2026)
+  hart: { hp: 1.12, dmg: 1.08 }, hartBoss: { hp: 1.1, dmg: 1.06 } };
 const BALANCE = { hp: 1.6, dmg: 1.3 };
 // Story-Modus (nur dort wirksam, Taktik bleibt unberührt): Gegner haben weniger Lebenskraft und treffen schwächer.
 // Ziel: Wer die Geschichte erleben will, verliert selten, knappe Momente bleiben.

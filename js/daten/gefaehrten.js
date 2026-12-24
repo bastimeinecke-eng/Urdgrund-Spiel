@@ -4,7 +4,7 @@ const COMPANIONS = {
   astrid: { name: 'Astrid', title: 'Schildmutter', portrait: 'astrid',
     charges: c => !!c.speer || c.type === 'Block',
     hint: 'Lädt bei Speer- und Block-Karten.',
-    duo: 'Schildwall von Skjoldvik', duoText: '12 Block. 10 Schaden an alle. Steckt der Speer: 15.' },
+    duo: 'Schildwall von Grünfjord', duoText: '12 Block. 10 Schaden an alle. Steckt der Speer: 15.' },
   bror: { name: 'Bror', title: 'Steinbrecher', portrait: 'bror',
     charges: c => !!c.wache,
     hint: 'Lädt bei Karten mit Starre.',

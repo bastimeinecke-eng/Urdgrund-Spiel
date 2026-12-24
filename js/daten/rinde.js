@@ -13,7 +13,7 @@ const RINDE = [
   { name: 'Bror', gruppe: 'karawane', rolle: 'Jotunn, noch jung', satz: 'Ich hab gefragt, wie man ihn schreibt. Er hat gesagt: groß.' },
   { name: 'Odd', gruppe: 'karawane', rolle: 'Mühlenmeister', satz: 'Redet mit einer Eule aus Blech. Die Eule zählt alles. Sie verzählt sich nie.' },
   { name: 'Runa', gruppe: 'karawane', rolle: 'Rechnerin der Nornen', satz: 'Kann ausrechnen, wann wir alle tot sind. Sie sagt es keinem. Nett von ihr.' },
-  { name: 'Soren', gruppe: 'unterwegs', rolle: 'Händler · Hrafnvik', satz: 'Hat gesagt, er hat nichts. Dafür hatte er viele Kisten.' },
+  { name: 'Soren', gruppe: 'unterwegs', rolle: 'Händler · Rabenbucht', satz: 'Hat gesagt, er hat nichts. Dafür hatte er viele Kisten.' },
   { name: 'Loki', gruppe: 'unterwegs', rolle: 'Der Fremde', satz: 'Wollte wissen, ob ich ihn mit K schreibe. Großvater sagt, gar nicht.' },
   { name: 'Dagny', gruppe: 'unterwegs', rolle: 'Schlittenführerin', satz: () => !G.flags.ragna_tot ? 'Kennt Wörter, die ich nicht aufschreiben darf. Ich hab schon elf.' : G.flags.grauhuf ? 'Grauhuf trägt ihren Mantel. Er passt ihm nicht. Er behält ihn trotzdem an.' : 'Grauhuf läuft immer noch vorne. Dem hat es keiner gesagt.', tot: () => !!G.flags.ragna_tot },
   { name: 'Verdandi', gruppe: 'unterwegs', rolle: 'Norne · Spiegel-See', satz: 'Hat uns gezählt, ohne hinzugucken. Es hat gestimmt.' },
@@ -24,6 +24,6 @@ const RINDE = [
   { name: 'Hrimnir', gruppe: 'gegen', rolle: 'Herr der Kessel', satz: 'Er wiegt Menschen. Ich hab gefragt, womit. Da hat Großvater Rinde gekocht.' },
   { name: 'Egil', gruppe: 'gegen', rolle: 'Hrimnirs Waffenmeister', satz: 'Hat gesagt, wir stehen wie Schafe. Ich hab noch nie ein Schaf gesehen.' },
   { name: 'Ylva', gruppe: 'gegen', rolle: 'Hrimnirs Bannerträgerin', satz: 'Kann schießen. Tut es aber nicht immer. Das schreib ich mal dazu.' },
-  { name: 'Hallvard', gruppe: 'gegen', rolle: 'Torvalds Bruder', satz: () => G.a2 && G.a2.vg >= 10 ? 'Karis Vater. Er ist hinausgegangen. Großvater sagt, das ist nicht dasselbe wie weg.' : 'Karis Vater. Kari wusste es nicht. Er schon.' },
+  { name: 'Viggo', gruppe: 'gegen', rolle: 'Torvalds Bruder', satz: () => G.a2 && G.a2.vg >= 10 ? 'Karis Vater. Er ist hinausgegangen. Großvater sagt, das ist nicht dasselbe wie weg.' : 'Karis Vater. Kari wusste es nicht. Er schon.' },
   { name: 'Nils', gruppe: 'karawane', rolle: 'schreibt das hier', satz: 'Ich. Großvater sagt, man schreibt sich nicht selber auf. Einer muss es ja machen.', bekannt: () => !!(G.kennt || {}).Nils || G.station > 0 }
 ];

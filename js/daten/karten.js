@@ -22,6 +22,18 @@ const CARDS = {
   herausreissen: { name: 'Herausreißen', cost: 1, type: 'Angriff', faction: 'vanen', rarity: 'basis', speer: true,
     dmg: 4, reiss: 8, up: { dmg: 6, reiss: 12 }, text: c => `${c.dmg} Schaden. Herausreißen: +${c.reiss}${reissJetzt(c)}, 8 Block.`, fl: 'Der zweite Schmerz ist der ehrlichere.' },
 
+  // ================= Gefährten: je einer genau eine starke Karte (Entwickler, 23.12.2026). Kommt mit ihm ins Deck, geht mit ihm. Wächst mit der Geschichte (up). =================
+  gef_astrid: { name: 'Astrid', cost: 1, type: 'Block', faction: 'vanen', rarity: 'story', gefaehrte: 'astrid', retain: true,
+    block: 14, up: { block: 20 }, text: c => `${c.block} Block. Behalten.` },
+  gef_bror: { name: 'Bror', cost: 2, type: 'Angriff', faction: 'jotunn', rarity: 'story', gefaehrte: 'bror',
+    dmg: 14, stone: 14, stoneGain: 0, up: { dmg: 20, stone: 20 }, text: c => `${c.dmg} Schaden. ${c.stone} festen Block.` },
+  gef_odr: { name: 'Odd', cost: 0, type: 'Fertigkeit', faction: 'nornen', rarity: 'story', gefaehrte: 'odr', exhaust: true,
+    draw: 2, energy: 1, up: { draw: 3 }, text: c => `Ziehe ${c.draw}. +${c.energy} Energie. Einmalig.` },
+  gef_runa: { name: 'Runa', cost: 1, type: 'Block', faction: 'nornen', rarity: 'story', gefaehrte: 'runa',
+    block: 12, heat: -6, up: { block: 17 }, text: c => `${c.block} Block. Deine Hitze fällt auf 0.` },
+  gef_freja: { name: 'Freya', cost: 1, type: 'Angriff', faction: 'kueste', rarity: 'story', gefaehrte: 'freja', aoe: true,
+    dmg: 12, up: { dmg: 17 }, text: c => `${c.dmg} Schaden an alle Gegner.` },
+
   // ================= Vanen · Torvalds Speer (ersetzt Schwur und Schuld, Entwickler 21.12.2026) =================
   // wurf: Speer bleibt im Ziel stecken. reiss: Bonus, wenn er steckt (dazu jeZug, Standard 5, je Zug im Gegner). steck…: Wirkung nur, solange er steckt.
   bohren: { name: 'Tiefer', cost: 0, type: 'Fertigkeit', faction: 'vanen', rarity: 'uncommon', speer: true,
@@ -44,7 +56,7 @@ const CARDS = {
   durchbohren: { name: 'Durch die Reihe', cost: 2, type: 'Angriff', faction: 'vanen', rarity: 'uncommon', speer: true, wurf: true, aoe: true,
     dmg: 16, up: { dmg: 22 }, text: c => `${c.dmg} Schaden an alle Gegner. Werfen.`, fl: 'Einer fing ihn. Die anderen auch.' },
   sippentreue: { name: 'Sippentreue', cost: 1, type: 'Fertigkeit', faction: 'vanen', rarity: 'common',
-    mut: 1, steckMut: 1, draw: 1, exhaust: true, up: { draw: 2 }, text: c => `Stärke +${c.mut}. Ziehe ${c.draw}. Steckt der Speer: Stärke +${c.steckMut} mehr. Einmalig.`, fl: 'Wer allein friert, friert schneller.' },
+    mut: 1, steckMut: 1, draw: 1, exhaust: true, up: { draw: 2 }, text: c => `Zorn +${c.mut}. Ziehe ${c.draw}. Steckt der Speer: Zorn +${c.steckMut} mehr. Einmalig.`, fl: 'Wer allein friert, friert schneller.' },
   blosse_haende: { name: 'Mit bloßen Händen', cost: 1, type: 'Block', faction: 'vanen', rarity: 'uncommon', speer: true,
     block: 7, steckBlock: 13, up: { block: 10, steckBlock: 16 }, text: c => `${c.block} Block. Steckt der Speer: +${c.steckBlock} Block.`, fl: 'Der Speer war weg. Der Junge nicht.' },
   bannerruf: { name: 'Bannerruf', cost: 1, type: 'Fertigkeit', faction: 'vanen', rarity: 'uncommon',
@@ -54,9 +66,9 @@ const CARDS = {
   gluehender_speer: { name: 'Glühender Speer', cost: 1, type: 'Angriff', faction: 'vanen', rarity: 'uncommon', speer: true, wurf: true,
     dmg: 8, heat: 1, hotDmg: 9, up: { dmg: 11, hotDmg: 11 }, text: c => `${c.dmg} Schaden. Glühend: +${c.hotDmg}. Werfen. Hitze +${c.heat}.`, fl: 'Das Eisen merkte sich seine Hand.' },
   speerbruder: { name: 'Speerbruder', cost: 1, type: 'Kraft', faction: 'vanen', rarity: 'uncommon', power: 'speerbruder', amount: 2,
-    up: { brBlock: 6 }, text: c => `Immer wenn du den Speer herausreißt: Stärke +2${c.brBlock ? ` und ${c.brBlock} Block` : ''}.`, fl: 'Leif trägt den Schaft. Kari die Spitze.' },
+    up: { brBlock: 6 }, text: c => `Immer wenn du den Speer herausreißt: Zorn +2${c.brBlock ? ` und ${c.brBlock} Block` : ''}.`, fl: 'Leif trägt den Schaft. Kari die Spitze.' },
   torvalds_schule: { name: 'Zehn Jahre Übung', cost: 2, type: 'Kraft', faction: 'vanen', rarity: 'rare', key: true, power: 'torvalds_schule', amount: 1, mut: 1,
-    up: { cost: 1 }, text: c => `Die erste Speer-Karte in jedem Zug, die Energie kostet, kostet 1 weniger. Stärke +${c.mut}.`, fl: 'Der Griff stimmte längst. Torvald richtete ihn trotzdem.' },
+    up: { cost: 1 }, text: c => `Die erste Speer-Karte in jedem Zug, die Energie kostet, kostet 1 weniger. Zorn +${c.mut}.`, fl: 'Der Griff stimmte längst. Torvald richtete ihn trotzdem.' },
   offene_wunde: { name: 'Offene Wunde', cost: 1, type: 'Kraft', faction: 'vanen', rarity: 'rare', key: true, power: 'offene_wunde', amount: 8,
     up: { amount: 11 }, text: c => `Zu Beginn jedes Zuges, in dem der Speer steckt: ${c.amount} Schaden an den Gegner.`, fl: 'Man muss nichts mehr tun. Nur warten.' },
   letzter_stoss: { name: 'Bis ans Heft', cost: 1, type: 'Angriff', faction: 'vanen', rarity: 'rare', key: true, speer: true,
@@ -96,7 +108,7 @@ const CARDS = {
   saatfeuer: { name: 'Saatfeuer', cost: 1, type: 'Kraft', faction: 'funke', rarity: 'uncommon', power: 'saatfeuer', amount: 1,
     up: { cost: 0 }, text: () => `Immer wenn deine Hitze sinkt: 6 Block.`, fl: 'Jon sagt, Glut, die man zähmt, wärmt am längsten.' },
   glutkern: { name: 'Glutkern', cost: 1, type: 'Kraft', faction: 'funke', rarity: 'rare', key: true, power: 'glutkern', amount: 1, heat: 1,
-    up: { kernDraw: 1 }, text: c => `Hitze +1. Zu Beginn jedes Zuges: Hitze +1. Glühend: Stärke +1${c.kernDraw ? `, ziehe ${c.kernDraw}` : ''}.`, fl: 'Gyda trug ihn einundzwanzig Jahre. Er wurde nie kalt.' },
+    up: { kernDraw: 1 }, text: c => `Hitze +1. Zu Beginn jedes Zuges: Hitze +1. Glühend: Zorn +1${c.kernDraw ? `, ziehe ${c.kernDraw}` : ''}.`, fl: 'Seine Mutter trug ihn einundzwanzig Jahre. Er wurde nie kalt.' },
   brennendes_herz: { name: 'Brennendes Herz', cost: 1, type: 'Kraft', faction: 'funke', rarity: 'rare', key: true, power: 'brennendes_herz', amount: 1, heat: 2,
     up: { cost: 0 }, text: c => `Hitze +${c.heat}. Überhitzung kostet dich nichts: 15 Schaden an alle, Hitze fällt auf 2.`, fl: 'Was dich verbrennt, kann auch andere verbrennen.' },
   weltenbrand: { name: 'Weltenbrand', cost: 2, type: 'Angriff', faction: 'funke', rarity: 'rare', key: true, aoe: true,
@@ -139,7 +151,7 @@ const CARDS = {
   lawine: { name: 'Lawine', cost: 1, type: 'Kraft', faction: 'jotunn', rarity: 'rare', key: true, power: 'lawine', amount: 1, stone: 6, stoneGain: 0,
     up: { lawineZiel: 1 }, text: c => `Jetzt ${c.stone} festen Block. Immer wenn du festen Block erhältst: 5 Schaden an ${c.lawineZiel ? 'den schwächsten' : 'zufälligen'} Gegner.`, fl: 'Astrid rief sie einmal. Einmal reichte.' },
   berg_ohne_zeit: { name: 'Berg ohne Zeit', cost: 1, type: 'Kraft', faction: 'jotunn', rarity: 'rare', key: true, power: 'berg_ohne_zeit', amount: 1, ruhe: 1, stone: 8, stoneGain: 0,
-    up: { cost: 0 }, text: c => `${c.stone} festen Block, Abwehr +${c.ruhe}. Versteinert darfst du angreifen: 15 festen Block, Stärke +2.`, fl: 'Die Knienden warten nicht. Sie sind.' },
+    up: { cost: 0 }, text: c => `${c.stone} festen Block, Abwehr +${c.ruhe}. Versteinert darfst du angreifen: 15 festen Block, Zorn +2.`, fl: 'Die Knienden warten nicht. Sie sind.' },
   ymirs_knochen: { name: 'Ymirs Knochen', cost: 1, type: 'Fertigkeit', faction: 'jotunn', rarity: 'rare', key: true, exhaust: true,
     special: 'ymir', base: 8, up: { base: 12 }, text: c => `${c.base} festen Block, dann verdopple deinen festen Block (höchstens +15). Einmalig.`, fl: 'Aus seinen Knochen machten sie die Berge. Die Berge erinnern sich.' },
 
@@ -191,7 +203,7 @@ const CARDS = {
   wuerfel: { name: 'Lokis Würfel', cost: 0, type: 'Fertigkeit', faction: 'loki', rarity: 'uncommon',
     special: 'wuerfel', seidr: 1, up: { seidr: 0 }, text: c => `Wurf: gerade +2 Energie, ungerade ziehe 3.${c.seidr ? ' Mische 1 Fluch in deinen Stapel.' : ''}` },
 
-  // ================= Zwerge (nach Nidavellir) =================
+  // ================= Zwerge (nach Zwergenhall) =================
   ambossschlag: { name: 'Ambossschlag', cost: 2, type: 'Angriff', faction: 'zwerge', rarity: 'uncommon',
     dmg: 18, block: 8, up: { dmg: 24 }, text: c => `${c.dmg} Schaden, ${c.block} Block.` },
   schleusenbruch: { name: 'Schleusenbruch', cost: 1, type: 'Angriff', faction: 'zwerge', rarity: 'common',
@@ -220,8 +232,8 @@ const CARDS = {
     up: { cost: 0 }, text: () => `Immer wenn du eine Einmalig-Karte spielst: ziehe 1.`, fl: 'Vierzig Jahre lang hat die Eule nicht gelogen.' },
 
   // ================= Story- und Vermächtniskarten (nie als Belohnung) =================
-  grauhuf: { name: 'Grauhuf', cost: 0, type: 'Fertigkeit', faction: 'reise', rarity: 'story', retain: true,
-    draw: 2, block: 4, up: { draw: 3 }, text: c => `Ziehe ${c.draw}. ${c.block} Block. Behalten.`, fl: 'Dagny fiel an der Kluft. Die Stute zieht weiter.' },
+  grauhuf: { name: 'Das Pferd', cost: 0, type: 'Fertigkeit', faction: 'reise', rarity: 'story', retain: true,
+    draw: 2, block: 4, up: { draw: 3 }, text: c => `Ziehe ${c.draw}. ${c.block} Block. Behalten.`, fl: 'Seine Fahrerin fiel an der Kluft. Es hat keiner gesagt, dass es anhalten soll.' },
   saatlied: { name: 'Das Saat-Lied', cost: 1, type: 'Kraft', faction: 'reise', rarity: 'story', power: 'saatlied', amount: 1,
     up: { cost: 0 }, text: () => `Zu Beginn jedes Zuges: heile 1 LP.`, fl: 'Gesungen bei der Totenwache für Torvald.' },
   verm_astrid: { name: 'Astrids Schild', cost: 0, type: 'Block', faction: 'reise', rarity: 'story', retain: true,
@@ -264,6 +276,7 @@ const FACTION_LABEL = { vanen: 'Vanen', funke: 'Urd-Funke', jotunn: 'Jotunn', no
 
 // Schlüsselwörter mit Erklärung (Tooltip auf der Karte)
 const KEYWORDS = {
+  Wunde: 'Wunde: Jedes Mal, wenn du im Kampf LP verlierst, durch Gegner oder eigene Karten.',
   Ballast: 'Ballast: Schlechte Karten wie Hunger oder Zweifel, die dein Deck verstopfen.',
   Einmalig: 'Einmalig: Nach dem Ausspielen ist die Karte für den Rest des Kampfes weg.',
   Verfällt: 'Verfällt: Ist die Karte am Zugende noch auf der Hand, ist sie für den Rest des Kampfes weg.',
@@ -277,7 +290,7 @@ const KEYWORDS = {
   Verwundbar: 'Verwundbar: Nimmt 25 % mehr Schaden aus Angriffen. Sinkt jede Runde um 1.',
   Schwäche: 'Schwäche: Macht 25 % weniger Schaden mit Angriffen. Sinkt jede Runde um 1.',
   Frost: 'Frost: Am Ende des Zuges so viel Schaden, danach sinkt Frost um 1.',
-  Stärke: 'Stärke: Jeder Angriff macht so viel mehr Schaden. Hält den ganzen Kampf.',
+  Zorn: 'Zorn: Jeder Angriff macht so viel mehr Schaden. Hält den ganzen Kampf.',
   Abwehr: 'Abwehr: Jede Karte, die Block gibt, gibt so viel mehr. Hält den ganzen Kampf.',
   Verheddert: 'Verheddert: Du ziehst im nächsten Zug weniger Karten.',
   Vorschau: 'Vorschau: Sieh dir die obersten Karten des Stapels an und lege beliebige davon ab.',
@@ -299,8 +312,9 @@ function cardKeywords(c) {
 
 // Karte mit (optional verbesserten) Werten
 function cardDef(inst) {
-  const base = CARDS[inst.id];
+  const base = typeof einfach === 'function' && typeof kleineKarte === 'function' && einfach() ? kleineKarte(inst.id) : CARDS[inst.id];
   const c = inst.up && base.up ? Object.assign({}, base, base.up) : Object.assign({}, base);
+  if (c.heat > 0 && inst.id === 'urdfunke' && typeof kann === 'function' && !kann('hitze')) HITZE_FELDER.forEach(f => delete c[f]);   // Der Funke wird erst heiß, wenn Jon es zeigt
   c.id = inst.id; c.isUp = !!inst.up; c.rune = !!inst.rune;
   if (inst.frei) c.frei = true;
   if (typeof G !== 'undefined' && G && G.klasse === 'bror' && typeof brorKarte === 'function') brorKarte(c);
