@@ -8,6 +8,7 @@
   --title: 'Cinzel', Georgia, serif; --body: 'Alegreya', Georgia, serif;
 }
 * { box-sizing: border-box; min-width: 0; -webkit-tap-highlight-color: transparent; }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }   /* sonst vergrößert Safari am iPhone im Querformat lange Absätze von selbst (Test Bruder, 24.12.2026) */
 html, body { margin: 0; height: 100%; background: var(--bg); color: var(--ink); font: 16px/1.45 var(--body); overflow: hidden; }
 body { display: flex; align-items: center; justify-content: center; }
 button { font: inherit; color: inherit; }
@@ -16,7 +17,8 @@ button { font: inherit; color: inherit; }
 
 /* 16:9-Bühne */
 /* Bühne füllt den Bildschirm: von 16:9 bis zu breiten Handys (~2.25:1), ohne schwarze Ränder */
-#stage { position: relative; width: min(100vw, calc(100dvh * 2.25)); height: min(100dvh, calc(100vw * 3 / 4)); container-type: size;
+#stage { position: relative; width: min(100vw, calc(100vh * 2.25)); height: min(100vh, calc(100vw * 3 / 4)); width: min(100vw, calc(100dvh * 2.25)); height: min(100dvh, calc(100vw * 3 / 4));   /* erst vh: ältere iPads kennen dvh nicht und zeigten sonst nichts */
+  container-type: size;
   background: #0d1319; overflow: hidden; user-select: none; border: 2px solid var(--edge2);
   box-shadow: 0 24px 64px rgba(0,0,0,.92), inset 0 0 0 1px rgba(236,198,120,.22); font-size: clamp(12px, 1.55vmin + 0.35vw, 16px); }
 .layer { position: absolute; inset: 0; }

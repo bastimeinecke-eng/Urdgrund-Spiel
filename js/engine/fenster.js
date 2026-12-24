@@ -12,6 +12,7 @@ function overlay(id, title, body, buttons, noClose) {
 }
 function closeOverlay(id) { const o = $(id); if (o) o.remove(); }
 function openInfo2(title, html, btn, fn, btn2) {
+  if (!btn2) return openInfo(title, html, btn, fn);   // sonst stand da ein leerer Knopf, der das Ergebnis verschluckte (Würfelspiel, Test Bruder, 24.12.2026)
   overlay('ov-info', title, html, [{ text: btn2, action: () => closeOverlay('ov-info') }, { text: btn, red: true, action: () => { closeOverlay('ov-info'); fn(); } }], true);
 }
 function openInfo(title, html, btn, fn) { overlay('ov-info', title, html, [{ text: btn, red: true, action: () => { closeOverlay('ov-info'); fn(); } }], true); }
@@ -336,4 +337,15 @@ function merkeNamen() {
   G.kennt = G.kennt || {};
   t.querySelectorAll('.quote .who, strong').forEach(w => { if (w.offsetParent === null) return;
     const n = w.textContent.trim().split(/[ ,·]/)[0]; if (!G.kennt[n] && RINDE.some(f => f.name === n)) G.kennt[n] = G.day; });
+}
+
+// Einmal das große Bild, bevor die Reise beginnt: Hier sind wir, dort müssen wir hin (Entwickler, 24.12.2026). [Story] Satz nach Astrid in marsch1, im Story-Chat prüfen
+function zielKarte(fn) {
+  if (!einfach() || G.flags.zielkarte) return fn();
+  G.flags.zielkarte = true;
+  const o = overlay('ov-ziel', '', `<div class="ziel-karte"><img src="${MAP_IMAGE_SRC}" alt="Weltkarte von Urdgrund">
+    <svg viewBox="0 0 1376 768" preserveAspectRatio="none"><path pathLength="100" d="M 280 548 Q 440 560 420 402 Q 440 290 535 290 Q 650 300 720 352 Q 860 390 960 430 Q 1060 380 1195 395"/></svg>
+    <b class="zk-hier">Hier seid ihr<small>Grünfjord</small></b><b class="zk-dort">Dorthin müsst ihr<small>Der Stumpf des Weltenbaums</small></b>
+    <p>Der Keim in dir muss nach Osten, zum Stumpf vom Weltenbaum. Dann wird Frühling.</p></div>`, [{ text: 'Aufbrechen', red: true, action: () => { closeOverlay('ov-ziel'); fn(); } }], true);
+  o.classList.add('ziel');
 }

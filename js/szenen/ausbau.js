@@ -252,7 +252,7 @@ SCENES.a2_wagenthing = () => {
 // Torvalds Tür (Grünfjord)
 const _skjHubAlt = SCENES.skjoldvik_hub;
 SCENES.skjoldvik_hub = () => { const sc = _skjHubAlt();
-  sc.pins.push({ x: 24, y: 55, label: 'Tür mit dem halben Ring', done: G.visited.tuer, action: () => go('skjoldvik_tuer') }); return sc; };
+  sc.pins.push({ x: 36, y: 55, label: 'Tür mit dem halben Ring', done: G.visited.tuer, action: () => go('skjoldvik_tuer') }); return sc; };
 SCENES.skjoldvik_tuer = () => { G.visited.tuer = true; G.flags.tuer_saat = true;
   return { bg: 'skjoldvik', portrait: 'torvald', kicker: 'GRÜNFJORD · TORVALDS HAUS', title: 'Torvalds Tür',
     html: `<p>Über dem Sturz hängt an einem Nagel ein halber Ring, die Bruchkante blank gegriffen. Im Türpfosten sitzen alte Kerben, kurz und schräg, nicht von einem Messer.</p><p>Kari geht daran vorbei, seit er laufen kann. Gefragt hat er nie.</p>`,

@@ -26,10 +26,10 @@ const SCENES = {
   skjoldvik_hub: () => ({
     bg: 'skjoldvik', portrait: 'keim', kicker: 'AKT I · GRÜNFJORD · TAG 1', title: 'Grünfjord — Das letzte warme Tal',
     pins: [
-      { x: 12, y: 36, label: 'Einschlag-Mulde', done: G.visited.mulde, action: () => go('skjoldvik_mulde') },
-      { x: 33, y: 66, label: 'Heilstube · Jon', done: G.visited.heilstube_hub, action: () => go('skjoldvik_heilstube') },
-      { x: 64, y: 58, label: G.visited.torvald_train ? 'Tempelplatz · Torvald ✓' : 'Hier anfangen · Torvald', cls: G.visited.torvald_train ? '' : 'start', done: G.visited.torvald_hub, action: () => go('skjoldvik_torvald') },
-      { x: 51, y: 75, label: 'Kornspeicher · Gunnar', done: G.visited.speicher_hub, action: () => go('skjoldvik_speicher') },
+      { x: 18, y: 40, label: 'Einschlag-Mulde', done: G.visited.mulde, action: () => go('skjoldvik_mulde') },
+      { x: 25, y: 68, label: 'Heilstube · Jon', done: G.visited.heilstube_hub, action: () => go('skjoldvik_heilstube') },
+      { x: 60, y: 62, label: G.visited.torvald_train ? 'Tempelplatz · Torvald ✓' : 'Hier anfangen · Torvald', cls: G.visited.torvald_train ? '' : 'start', done: G.visited.torvald_hub, action: () => go('skjoldvik_torvald') },
+      { x: 43, y: 77, label: 'Kornspeicher · Gunnar', done: G.visited.speicher_hub, action: () => go('skjoldvik_speicher') },
       { x: 82, y: 60, label: 'Nordmauer · Astrid', done: G.visited.nordmauer_hub, new: G.knowledge.kaeltesucht_heilstube && !G.visited.astrid_brache, action: () => go('skjoldvik_nordmauer') }
     ],
     html: `<p>Auf den warmen Terrassen hüpfen Kinder barfuß zum Saat-Lied. Nach Norden sind die Läden zu, wegen des Winds. Tippe die Orte im Bild an.</p>`,
@@ -66,7 +66,7 @@ const SCENES = {
             : 'Torvald geht vor dir in die Knie, das lahme Bein zuletzt, und bindet dir den Stiefel zu. „Ich bin neunzehn“, sagst du. „Dann halt still.“ Er macht einen doppelten Knoten. „Der hält, bis du ihn aufmachst.“ Zum Aufstehen braucht er den Speer. Du tust, als hättest du es nicht gesehen.'); },
         onLose: () => { G.hp = maxHpEff(); go('skjoldvik_torvald'); setNote('torvald', 'Torvald reicht dir die Hand. „Atme durch und versuch es noch einmal.“'); } }) });
     ch.push(geuebt ? Object.assign(back('Zurück ins Dorf ›', 'skjoldvik_hub'), { red: true }) : back(null, 'skjoldvik_hub'));
-    return { bg: 'skjoldvik', portrait: 'torvald', kicker: 'GRÜNFJORD · TEMPELPLATZ', title: 'Torvald am Eschenpfahl',
+    return { bg: 'skjoldvik', img: geuebt && G.answer && /doppelten Knoten/.test(G.answer.html) ? 'skjoldvik_knoten' : undefined, portrait: 'torvald', kicker: 'GRÜNFJORD · TEMPELPLATZ', title: 'Torvald am Eschenpfahl',
       html: geuebt ? `<p class="regie">Torvald fegt den Platz. Der Schnee fällt schneller, als er fegt.</p>
         ${Q('Torvald', 'Du hast frei, Kari. Ich weiß, das kennst du nicht.')}`
         : `<p class="regie">Torvald rückt dir den Griff am Speer zurecht, wie jeden Morgen.</p>
@@ -174,7 +174,7 @@ const SCENES = {
         ? '. Da schlägt sie den Keil in den Fels über dem Weg, und der halbe Südhang begräbt alles, was euch folgt.'
         : ', und der Schlitten steht noch auf dem Weg. Sie sieht hin. Dann schlägt sie den Keil in den Fels, und der halbe Südhang begräbt die Verfolger und den Schlitten. Als es still ist, steht Jon neben dir, außer Atem. Allein.'}</p>
       <p>Am Morgen brennt der Kornspeicher immer noch. „So viel war da gar nicht drin“, sagt ein Junge mit Birkenrinde auf den Knien. Gunnar, der Speicherwart, sieht nicht hin. ${EFF(`${G.survivors} Menschen, ${G.supplies} Vorräte. Ab jetzt zählt beides, oben in der Leiste.`)}</p>`,
-    choices: [{ text: 'Nach Norden, entlang der Fjorde', meta: 'Wegwahl auf der Karte', red: true, action: () => { addChronik('Tag 1: Ein Stoßtrupp aus Niflheim überfällt Grünfjord. Torvald fällt am Tor. Astrid löst eine Lawine aus und deckt die Flucht.'); startRoute(0); } }]
+    choices: [{ text: 'Nach Norden, entlang der Fjorde', meta: 'Wegwahl auf der Karte', red: true, action: () => { addChronik('Tag 1: Ein Stoßtrupp aus Niflheim überfällt Grünfjord. Torvald fällt am Tor. Astrid löst eine Lawine aus und deckt die Flucht.'); zielKarte(() => startRoute(0)); } }]
   }),
 
   // ==================== ETAPPE 1 ====================
@@ -206,7 +206,7 @@ const SCENES = {
       { x: 22, y: 63, label: 'Bootsschuppen · Soren', done: !!G.flags.soren && !(G.knowledge.soren_kohle && (!G.flags.gunnar_saecke || G.flags.gunnar_saecke === 'gefunden')),  action: () => go('hrafnvik_soren') },
       { x: 80, y: 55, label: 'Nebelsteg · Der Fremde', done: G.visited.loki, action: () => go('hrafnvik_loki') },
       { x: 54, y: 68, label: 'Steg · Tauschhändlerin', done: false, action: () => G.flags.soren === 'angeklagt' ? toast('Die Sippen verweigern dir jeden Handel.') : openShop() },
-      { x: 76, y: 70, label: G.flags.trade_h ? 'Trockengestelle ✓' : 'Trockengestelle · Vorräte', done: G.flags.trade_h, action: () => {
+      { x: 74, y: 74, label: G.flags.trade_h ? 'Trockengestelle ✓' : 'Trockengestelle · Vorräte', done: G.flags.trade_h, action: () => {
         if (G.flags.soren === 'angeklagt') return toast('Die Sippen verweigern dir jeden Handel.');
         if (G.flags.trade_h) return toast('Hier gibt es nichts mehr zu tauschen.');
         G.flags.trade_h = true; G.supplies += 8; G.lastQ = 'Gerste und Werkzeug gegen Trockenfisch'; setNote('hrafn', 'Trockenfisch und Robbenfett wechseln den Besitzer, Gerste und Nägel aus Grünfjord gehen in die andere Richtung. ' + EFF('+8 Tage Vorräte')); } }

@@ -109,13 +109,13 @@ function bgNidaSVG() {
 // Szenen-Hintergrund nach Schlüssel. Liegt assets/szenen/<key>.jpg vor, wird das Bild darüber gelegt.
 // Eigene Bilder für einzelne Szenen (Unterorte, Ereignisse). Fehlt ein Bild, bleibt das Bild des Ortes.
 const SCENE_IMG = {
-  skjoldvik_mulde: 'skj_mulde', skjoldvik_heilstube: 'skj_heilstube', skjoldvik_torvald: 'skj_tempel', skjoldvik_ylva: 'skj_suedhang', skjoldvik_flucht: 'skj_flucht', skjoldvik_speicher: 'skj_speicher', skjoldvik_tuer: 'skj_tuer', marsch1: 'zs_totenwache',
-  hrafnvik_soren: 'hr_steg', hrafnvik_loki: 'hr_nebelsteg', hrafnvik_kufen: 'hr_kufen',
+  skjoldvik_mulde: 'skj_mulde', skjoldvik_heilstube: 'skj_heilstube', skjoldvik_torvald: 'skj_tempel', skjoldvik_ylva: 'skj_suedhang', skjoldvik_tor: 'skjoldvik_tor', feuer_loeffel: 'feuer_loeffel', feuer_torvald: 'feuer_torvald', hrafnvik_depot: 'hrafnvik_depot', skjoldvik_flucht: 'skj_flucht', skjoldvik_speicher: 'skj_speicher', skjoldvik_tuer: 'skj_tuer', marsch1: 'zs_totenwache',
+  hrafnvik_soren: 'hr_steg', hrafnvik_kufen: 'hr_kufen',
   kluft_arrival: 'kl_verschuettet', kluft_bror: 'kl_lager', kluft_spaeher: 'kl_spaeher', kluft_rune: 'kl_rune', kluft_schlucht: 'kl_schlucht', kluft_geroell: 'kl_geroell', kluft_ragna: 'kl_grauhuf',
   vindheimr_odr: 'vi_muehle', vindheimr_friedhof: 'vi_friedhof', vindheimr_werkstatt: 'vi_werkstatt',
   nebelkamm_arrival: 'ne_ankunft', nebelkamm_kuppel: 'ne_kuppel', nebelkamm_nadeln: 'ne_nadeln', nebelkamm_feuer: 'ne_feuer', nebelkamm_rand: 'ne_rand',
   nida_halle: 'ni_halle', nida_archiv: 'ni_archiv', nida_esse: 'ni_esse', nida_andvari: 'ni_andvari',
-  spiegelsee_runa: 'sp_runa', spiegelsee_heilstube: 'sp_heilstube', spiegelsee_eisloch: 'sp_eisloch', spiegelsee_verdandi: 'sp_verdandi', akt1_ende: 'sp_ende'
+  spiegelsee_runa: 'sp_runa', spiegelsee_heilstube: 'sp_heilstube', spiegelsee_verdandi: 'sp_verdandi', akt1_ende: 'sp_ende'
 };
 // Szenenbilder vorab laden, damit beim Wechsel nichts nachlädt
 const IMG_OK = {};
@@ -142,7 +142,7 @@ function bgDetail(base, detail) {
   return bgFor(base) + `<img class="bg-img" src="assets/szenen/${detail}.jpg" alt="" onload="IMG_OK['${detail}']=true" onerror="this.remove()">`;
 }
 // Orte ohne eigenes Bild leihen sich einen passenden Stich (Marsch = die Karawane im Weiß)
-const BG_ALIAS = { marsch: 'kampf_schneefeld', lager: 'zs_lager' };
+const BG_ALIAS = { marsch: 'a2_marsch', lager: 'zs_lager' };
 function bgFor(key) {
   if (key === 'marsch' && typeof G !== 'undefined' && G && G.station >= 5) key = 'a2_marsch';   // Akt II: eigenes Marschbild
   // Akt II: eigenes Bild, solange es fehlt, liegt der Ersatz darunter
@@ -181,8 +181,11 @@ const PORTRAIT_OK = {};
 const BLICK_LINKS = new Set(['soren', 'ketill', 'gunnar', 'ragna', 'torvald', 'andvari', 'astrid', 'hrimnir']);
 // Blickregel für Gespräche: links stehende Figuren schauen nach rechts zur Mitte, rechts stehende nach links,
 // die Figur in der Mitte schaut zum Spieler. Gespiegelt wird nur, wer von sich aus in die falsche Richtung schaut.
-const BLICK_RECHTS = new Set(['freja', 'odr', 'ylva', 'runa', 'kaelen', 'halfdan']);
-function blickSpiegeln(id, platz) { return platz === 'links' ? BLICK_LINKS.has(id) : platz === 'rechts' ? BLICK_RECHTS.has(id) : false; }
+// Die freigestellten Gesprächsfiguren (A-19, 24.12.2026) schauen anders als die kleinen Köpfe: fast alle nach links. Nach vorn oder zueinander: nie spiegeln.
+const FREI_RECHTS = new Set(['soren', 'ragna', 'freja']), FREI_VORN = new Set(['toke', 'bjarni', 'thorgest_ulla']);
+function blickSpiegeln(id, platz) { return FREI_VORN.has(id) ? false : platz === 'links' ? !FREI_RECHTS.has(id) : platz === 'rechts' ? FREI_RECHTS.has(id) : false; }
+// Bilder, auf denen die Sprecher schon zu sehen sind: scharf zeigen, keine Figur davorstellen
+const MOMENT_BILD = new Set(['feuer_loeffel', 'feuer_torvald', 'skjoldvik_tor', 'skjoldvik_knoten', 'sp_nacht', 'sp_gunnar', 'sp_zeitluege', 'zs_loki', 'zs_egil', 'zs_rabe', 'zs_friedhof', 'zs_quotenbuch']);
 function figurFrei(id, platz) {
   return `<img class="frei${blickSpiegeln(id, platz) ? ' gespiegelt' : ''}" src="assets/portraits/frei/${id}.webp" alt="" onerror="this.outerHTML=portraitHTML('${id}')">`;
 }

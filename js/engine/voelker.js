@@ -4,7 +4,7 @@ const V39 = { karten: [], start: {}, builds: { bror: ['Steinschlag', 'Gegenschla
 (() => {
 const da = () => !!(G && G.volk), TYP = { A: 'Angriff', B: 'Block', F: 'Fertigkeit', S: 'Kraft' };
 let VOLK = '', GRUPPE = ''; const gruppe = (a, b) => { VOLK = a; GRUPPE = b; };
-const BILD = { vb_grab: 'grabstein', vb_fels: 'felswurf', vb_sfaust: 'steinfaust', vb_beben: 'basaltbeben', vb_kiesel: 'kieselhagel', vb_nein: 'basaltwache', vb_schulter: 'bror_schulter', vb_brot: 'bror_brotkanten', vb_ruhe: 'bergruhe', vb_riese: 'riesenschritt', vb_ymir: 'steinhaut', vb_ruecken: 'wachstein', vb_ahnen: 'geduld', vb_rutsch: 'steinbruch', vr_takt: 'uhrwerk', vr_schraube: 'zahnrad', vr_wart: 'odr_zahnwerk', vy_glut: 'glutatem', vy_ducken: 'schildwall' };
+const BILD = { vb_lawine: 'lawine', vb_brocken: 'steinbruch', vb_grab: 'grabstein', vb_fels: 'felswurf', vb_sfaust: 'steinfaust', vb_beben: 'basaltbeben', vb_kiesel: 'kieselhagel', vb_nein: 'basaltwache', vb_schulter: 'bror_schulter', vb_brot: 'bror_brotkanten', vb_ruhe: 'bergruhe', vb_riese: 'riesenschritt', vb_ymir: 'steinhaut', vb_ruecken: 'wachstein', vb_ahnen: 'geduld', vb_rutsch: 'steinbruch', vr_takt: 'uhrwerk', vr_schraube: 'zahnrad', vr_wart: 'odr_zahnwerk', vy_glut: 'glutatem', vy_ducken: 'schildwall' };
 const ziel = () => getTarget(), P = k => (C && C.powers[k]) || 0, getroffen = () => !!C.wund, halb = () => G.hp <= maxHpEff() / 2;
 const zeig = (f, a) => { if (f.dmg === undefined) { const d = f.dx !== undefined ? f.dx : a ? (f.d !== undefined ? f.d : f.n) : undefined; if (d !== undefined) f.dmg = d; } return f; };
 function K(id, name, cost, typ, text, f, up, spruch, m) {

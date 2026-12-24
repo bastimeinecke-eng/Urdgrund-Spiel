@@ -168,7 +168,7 @@ Object.assign(SCENES, {
     bg: 'nida', portrait: G.flags.andvari ? 'andvari' : 'keim', kicker: 'ZWERGENHALL · DIE TORHALLE', title: 'Zwergenhall — Die ertrunkene Stadt',
     pins: [
       { x: 12, y: 45, label: 'Halle der tausend Säulen', done: G.visited.nida_halle, action: () => go('nida_halle') },
-      { x: 58, y: 42, label: 'Runenarchiv · Dvalinsheim', done: G.knowledge.asen_auftrag, action: () => go('nida_archiv') },
+      { x: 55, y: 34, label: 'Runenarchiv · Dvalinsheim', done: G.knowledge.asen_auftrag, action: () => go('nida_archiv') },
       { x: 92, y: 58, label: G.flags.esse ? 'Brokkrs Esse ✓' : 'Brokkrs Esse', done: G.flags.esse, action: () => go('nida_esse') },
       { x: 72, y: 45, label: 'Das Schleusentor', done: G.flags.andvari, new: !G.visited.andvari, action: () => go('nida_andvari') }
     ],
@@ -275,7 +275,7 @@ Object.assign(SCENES, {
     ] }),
 
   // 2 von 4: Der Spieler rechnet selbst. Ab hier gibt es kein „Noch nicht“ mehr.
-  spiegelsee_wahrheit: () => ({ bg: 'spiegelsee', img: 'sp_verdandi', portrait: 'verdandi', kicker: 'SPIEGEL-SEE · HERZ-KUPPEL', title: 'Die Zeit-Lüge',
+  spiegelsee_wahrheit: () => ({ bg: 'spiegelsee', img: 'sp_zeitluege', portrait: 'verdandi', kicker: 'SPIEGEL-SEE · HERZ-KUPPEL', title: 'Die Zeit-Lüge',
     html: `<p class="regie">Verdandi antwortet nicht dir. Sie geht vor Nils in die Knie.</p>
       ${Q('Verdandi', 'Wie alt bist du? Neun? Bis ein Weltenbaum den Winter bricht, vergehen hundert Jahre, falls er angeht. Achtzig, wenn alles gut geht. Kannst du schon rechnen?')}
       <p>Nils rechnet auf der Rinde. „Neunundachtzig“, sagt er. „Das geht noch.“ Er sieht Jon an, rechnet noch einmal und schreibt die Zahl nicht hin. Viele bewegen die Lippen. Gunnar sieht auf seine Hände.</p>
@@ -302,12 +302,17 @@ Object.assign(SCENES, {
 
   // 4 von 4: Sie gehen einzeln, jeder lässt etwas da. Mit C1 folgt der Morgen in c1_wall.
   spiegelsee_nacht: () => {
-    const coup = G.flags.a1_liste && !G.flags.c1, n = ueberlaeufer();
     const auftakt = { ehrlich: 'Die meisten bleiben am Feuer sitzen.', wuetend: 'Torvalds Knoten ist offen. Das haben alle gesehen.', zweifelnd: 'Viele zählen ihre Jahre an den Fingern ab.' }[G.flags.zeitluege_haltung] || '';
-    return { bg: 'lager', img: 'zs_lager', portrait: 'gunnar', kicker: `SPIEGEL-SEE · NACHT`, title: 'Wer geht',
+    return { bg: 'lager', img: 'sp_nacht', portrait: 'gunnar', kicker: `SPIEGEL-SEE · NACHT`, title: 'Wer geht',
       html: `<p>${auftakt} Der junge Späher geht zuerst in die Kuppel und lässt seine Stiefel da. Drinnen kann er barfuß laufen. Die zwei Alten mit dem Salz gehen auch, streiten sich nach zwanzig Schritten und kehren um.</p>
-        <p>Dann kommt eine Mutter mit dem kleinen Mädchen. Es will nicht. Es bindet seine Strohpuppe am ersten Schlitten fest, mit beiden Händen. „Die ist für meine Enkel“, sagt es zu dir. „Nicht verlieren.“</p>
-        <p class="regie">Gunnar kommt zuletzt, im guten Pelz${G.flags.apfel ? ', den Apfel in der Hand' : ''}.</p>
+        <p>Dann kommt eine Mutter mit dem kleinen Mädchen. Es will nicht. Es bindet seine Strohpuppe am ersten Schlitten fest, mit beiden Händen. „Die ist für meine Enkel“, sagt es zu dir. „Nicht verlieren.“</p>`,
+      choices: [{ text: 'Weiter', red: true, action: () => go('spiegelsee_gunnar') }] };
+  },
+  // Gunnars Seite mit eigenem Bild (A-20)
+  spiegelsee_gunnar: () => {
+    const coup = G.flags.a1_liste && !G.flags.c1, n = ueberlaeufer();
+    return { bg: 'lager', img: 'sp_gunnar', portrait: 'gunnar', kicker: 'SPIEGEL-SEE · NACHT', title: 'Wer geht',
+      html: `<p class="regie">Gunnar kommt zuletzt, im guten Pelz${G.flags.apfel ? ', den Apfel in der Hand' : ''}.</p>
         ${G.flags.gunnar_saecke === 'schuldet' ? Q('Gunnar', 'Zwei Säcke schulde ich dir, also hör zu. Im Morgengrauen stehen ihre Automaten zwischen euch und dem Ufer. Den Keim gibt sie nicht her. Damit sind wir quitt.')
           : Q('Gunnar', 'Im Morgengrauen stehen ihre Automaten zwischen euch und dem Ufer. Den Keim gibt sie nicht her. Sag später nicht, ich hätte nichts gesagt. Ich denke an die Familien.')}`,
       choices: [{ text: G.flags.apfel ? '„Iss den Apfel, Gunnar. Das hier ist der Notfall.“' : '„Dann grüß mir die Familien.“', meta: `${n} Leute gehen mit ihm · am Morgen der Schildwall`, red: true, action: () => {
@@ -345,7 +350,7 @@ seeKampf({ onWin: () => go('zs_ylva5') }); } }] };
       html: `<p>${v.kampf ? `Gefallen bei „${v.kampf}“${v.gegner ? `, gegen ${v.gegner}` : ''}. ` : ''}${ort.name ? `Weiter als ${ort.name} kam die Karawane nicht.` : ''}</p>${v.grund ? `<p class="hinweis">${v.grund}</p>` : ''}
         <div class="statgrid"><div><b>${G.day}</b><span>Tage</span></div><div><b>${G.km}</b><span>Kilometer</span></div><div><b>${G.log ? G.log.fights : 0}</b><span>Kämpfe</span></div><div><b>${G.survivors}</b><span>lebten noch</span></div></div>`,
       choices: [{ text: 'Neuer Lauf', red: true, action: () => showTitle() }] }; },
-  verblassen: () => ({ bg: 'raid', portrait: 'keim', kicker: 'ENDE', title: 'Das Verblassen',
+  verblassen: () => ({ bg: 'raid', img: 'zs_totenwache', portrait: 'keim', kicker: 'ENDE', title: 'Das Verblassen',
     html: `<p>Die letzten Schlitten bleiben im Schnee stehen. Der Funke in deiner Brust brennt weiter – aber es ist niemand mehr da, den er wärmen könnte.</p>`,
     choices: [{ text: 'Neues Spiel', red: true, action: () => showTitle() }] }),
 

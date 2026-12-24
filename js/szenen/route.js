@@ -300,7 +300,7 @@ const EVENTS = {
     ] } : { title: 'Ein Spiel am Wegrand', portrait: 'loki',
     html: `<p>Ein hagerer Fremder mit ungleichen Augen schüttelt einen Becher. „Zwei Tage Essen gegen fünf. Gerade gewinnst du, ungerade gewinne ich.“</p>`,
     choices: [
-      { text: 'Spielen', meta: '2 Vorräte setzen', disabled: G.supplies < 2, action: () => { const win = rnd() < 0.5; G.supplies += win ? 5 : -2; G.answer = null; openInfo2('Der Wurf', `<p>${win ? 'Gerade. Der Fremde lacht und zahlt.' : 'Ungerade. Der Fremde lacht und nimmt.'} ${EFF(win ? '+5 Vorräte' : '−2 Vorräte')}</p>`, 'Weiter', () => nodeDone()); } },
+      { text: 'Spielen', meta: '2 Vorräte setzen', disabled: G.supplies < 2, action: () => { const win = rnd() < 0.5; G.supplies += win ? 5 : -2; G.answer = null; openInfo2(win ? 'Der Wurf: gewonnen' : 'Der Wurf: verloren', `<p>${win ? 'Gerade. Der Fremde lacht und zahlt.' : 'Ungerade. Der Fremde lacht und nimmt.'} ${EFF(win ? '+5 Vorräte' : '−2 Vorräte')}</p>`, 'Weiter', () => nodeDone()); } },
       { text: 'Weitergehen', action: () => nodeDone() }
     ] } },
   u_schleier: { run: () => ({ title: 'Ein Schleier aus Webnebel', portrait: 'keim', bg: 'nebelkamm', img: (G.route && G.route.i < 3) ? 'zs_lager' : undefined,

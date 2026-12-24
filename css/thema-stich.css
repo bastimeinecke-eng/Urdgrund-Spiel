@@ -1546,3 +1546,52 @@ body.nofx .person { transition: none; animation: none !important; }
 #topbar .fs-knopf { display: inline-flex; align-items: center; justify-content: center; }
 html:fullscreen .fs-knopf { display: none !important; }
 html:-webkit-full-screen .fs-knopf { display: none !important; }
+
+/* ===== A-19 Neue Gesprächsfiguren (24.12.2026): Kopf bis Knie, 3:4, stehen unten auf der Bildkante, nichts verblasst. Ersetzt alle Sonderregeln oben. ===== */
+#stage.gespraech .personen { top: 0; }
+#stage.gespraech .person, #stage.gespraech.p1 .person, #stage.gespraech.p1 .person.links, #stage.gespraech .person[data-id], #stage.gespraech.p1 .person.links[data-id] { --gr: 1; height: calc(84% * var(--gr)) !important; bottom: 0 !important; aspect-ratio: 3 / 4; transform-origin: 50% 100%; }
+#stage.gespraech.p1 .person.links, #stage.gespraech.p1 .person.links[data-id], #stage.gespraech.p1 .person.rechts { left: calc(19% - 42vh * .75 * var(--gr)) !important; right: auto !important; }
+#stage.gespraech.p2 .person.links, #stage.gespraech.p3 .person.links, #stage.gespraech.p2 .person.links[data-id], #stage.gespraech.p3 .person.links[data-id] { left: calc(13% - 42vh * .75 * var(--gr)) !important; }
+#stage.gespraech.p2 .person.rechts, #stage.gespraech.p3 .person.rechts, #stage.gespraech.p2 .person.rechts[data-id], #stage.gespraech.p3 .person.rechts[data-id] { right: calc(13% - 42vh * .75 * var(--gr)) !important; }
+#stage.gespraech .person[data-id="eyvind"] { --gr: .76 !important; } #stage.gespraech .person[data-id="toke"] { --gr: .82 !important; } #stage.gespraech .person[data-id="andvari"] { --gr: .8 !important; } #stage.gespraech .person[data-id="bror"] { --gr: 1 !important; }
+#stage .person .bust, #stage.gespraech.p1 .person .bust { -webkit-mask-image: none !important; mask-image: none !important; }
+#stage .person .bust .frei[src] { inset: 0; left: 0; right: 0; top: 0; width: 100%; height: 100%; object-fit: contain; object-position: 50% 100%; filter: drop-shadow(0 0 14px rgba(0,0,0,.55)); }
+/* A-21 Gemalte Relikte im runden Medaillon */
+.medaillon:has(.relikt-bild), .relikt:has(.relikt-bild) { background: #f2efe9; padding: 0; overflow: hidden; } .relikt-bild { width: 80%; height: 80%; object-fit: contain; display: block; mix-blend-mode: multiply; }
+/* Bilder mit den Sprechern darauf: unter der Kopfleiste beginnen und oben ausrichten, sonst sind die Köpfe ab */
+#stage.schluessel > .layer .bg-img { object-position: 50% 40%; }
+#stage.schluessel > .layer:is([data-bg$="feuer_loeffel"], [data-bg$="skjoldvik_knoten"]) { top: max(40px, 2.6em); } #stage.schluessel > .layer:is([data-bg$="feuer_loeffel"], [data-bg$="skjoldvik_knoten"]) .bg-img { object-position: 50% 0; }
+#stage.zwischenspiel::before { left: 12px; transform: none; }   /* nicht über den Köpfen in der Bildmitte */
+#stage.schluessel > .layer:is([data-bg$="zs_egil"], [data-bg$="zs_rabe"], [data-bg$="zs_friedhof"], [data-bg$="zs_loki"]) .bg-img { object-position: 50% 8%; }
+/* iPhone mit Kamera-Aussparung: Die ganze Bühne bleibt im sichtbaren Bereich, sonst ist links der Rand abgeschnitten (Test Bruder, 24.12.2026) */
+:root { --sl: env(safe-area-inset-left, 0px); --sr: env(safe-area-inset-right, 0px); }
+@supports (height: 100dvh) { #stage { width: min(calc(100vw - var(--sl) - var(--sr)), calc(100dvh * 2.25)); height: min(100dvh, calc((100vw - var(--sl) - var(--sr)) * 3 / 4)); } }
+@supports not (height: 100dvh) { #stage { width: min(calc(100vw - var(--sl) - var(--sr)), calc(100vh * 2.25)); } }
+body { box-sizing: border-box; padding-left: var(--sl); padding-right: var(--sr); }
+#topbar { padding-left: .6em; padding-right: .6em; }
+/* Der nächste Schritt leuchtet, in den ersten Kämpfen und Szenen */
+@keyframes naechstRuhig { 0%, 100% { filter: drop-shadow(0 0 3px rgba(255,190,90,.55)); } 50% { filter: drop-shadow(0 0 11px rgba(255,170,60,1)); } }
+#stage .naechst { animation: naechstRuhig 1.6s ease-in-out infinite; } body.nofx #stage .naechst { animation: none; filter: drop-shadow(0 0 7px rgba(255,180,70,.9)); }
+/* Sichtprüfung Art-Director, 24.12.2026 */
+@media (max-aspect-ratio: 8/5) {
+ #stage.gespraech.p2 .person, #stage.gespraech.p2 .person[data-id], #stage.gespraech.p2 .person.links[data-id], #stage.gespraech.p2 .person.rechts[data-id] { height: calc(66% * var(--gr)) !important; }
+ #stage.gespraech.p2 .person.links, #stage.gespraech.p2 .person.links[data-id] { left: calc(15.5% - 33vh * .75 * var(--gr)) !important; }
+ #stage.gespraech.p2 .person.rechts, #stage.gespraech.p2 .person.rechts[data-id] { right: calc(15.5% - 33vh * .75 * var(--gr)) !important; }
+}
+@media (max-height: 380px) {
+ #stage.gespraech.p1 .scene-panel .body { gap: .2em; }
+ #stage.gespraech.p1 #scenetext { font-size: .9em; line-height: 1.3; }
+ #stage.gespraech.p1 .scene-panel p { margin: .2em 0; }
+ #stage.gespraech.p1 .z-fragen { gap: .3em; }
+ #stage.gespraech.p1 .z-fragen .chip { min-height: 36px !important; padding: .25em .6em !important; font-size: .8em !important; }
+}
+#stage > .layer[data-bg$="skj_suedhang"] { top: max(40px, 2.6em); } #stage > .layer[data-bg$="skj_suedhang"] .bg-img { object-position: 50% 0; }
+/* Zielkarte vor der Abreise */
+#stage .overlay.ziel { padding: 0; background: #14110f; } #stage .overlay.ziel .panel { width: 100%; max-width: none !important; height: 100%; max-height: none; padding: 0; border: 0; background: none; position: relative; } #stage .overlay.ziel .ov-head { display: none; } #stage .overlay.ziel .ov-body { position: absolute; inset: 0; padding: 0; margin: 0; overflow: hidden; }
+#stage .overlay.ziel .choices { position: absolute; right: 1em; bottom: 1em; margin: 0; padding: 0; border: 0; background: none; }
+.ziel-karte { position: absolute; left: 0; right: 0; top: 50%; aspect-ratio: 1376 / 768; transform: translateY(-50%); animation: zkAuf 1s ease both; } .ziel-karte img { width: 100%; height: 100%; display: block; } .ziel-karte svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.ziel-karte path { fill: none; stroke: #c8341f; stroke-width: 7; stroke-linecap: round; stroke-dasharray: 100; stroke-dashoffset: 100; animation: zkWeg 3.2s .8s ease-in-out forwards; }
+.ziel-karte b { position: absolute; transform: translate(-50%, 0); padding: .35em .8em; background: rgba(20,17,14,.92); color: #f3ead6; border-left: 3px solid #d7a65a; font-family: var(--title); font-size: 1.05em; } .ziel-karte b small { display: block; font-size: max(11px, .78em); color: #d7b98a; font-weight: 400; }
+.ziel-karte b, .ziel-karte b small { white-space: nowrap; } .zk-hier { left: 22%; top: 57%; } .zk-dort { left: 85%; top: 24%; opacity: 0; animation: zkAuf .8s 3.4s ease forwards; border-left-color: #e0632c !important; }
+.ziel-karte p { position: absolute; left: 3%; bottom: 12%; margin: 0; max-width: 72%; padding: .5em .9em; background: rgba(20,17,14,.92); color: #f3ead6; font-size: 1.08em; }
+@keyframes zkWeg { to { stroke-dashoffset: 0; } } @keyframes zkAuf { from { opacity: 0; } to { opacity: 1; } } body.nofx .ziel-karte path, body.nofx .zk-dort { animation-duration: .01s; animation-delay: 0s; }

@@ -49,11 +49,13 @@ const RELIKT_ZEICHEN = {
   moospolster: 'M3 17c0-3 2-4 4-4 0-3 3-5 5-3 2-3 6-1 6 2 2 0 3 2 3 5zM3 17c0 3 18 3 18 0M8 16v-1M12 15v-2M16 16v-1'
 };
 // Relikt als Medaillon: überall gleich, beim Händler, in der Beute, im Deck und in der Leiste (Entwickler, 23.12.2026)
-function reliktBild(id) { return RELIKT_ZEICHEN[id] ? `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${RELIKT_ZEICHEN[id]}"/></svg>` : `<b>${RELICS[id].name.replace(/^(Der|Die|Das|Ein|Eine)\s/, '').charAt(0)}</b>`; }
+// Gemalte Relikte (A-21). Fehlt ein Bild, bleibt das Linienzeichen.
+const RELIKT_GEMALT = new Set('andvaranaut apfel baerenzahn basaltring bernstein brors_kiesel eisenhut eschenzweig eulenfeder fimbulherz flintstein frostsalz frostsplitter gerstenkorn gungnir_splitter hallvards_ring hammerstiel heilkraut helvegs_obolus hrimnirs_talisman hundepfeife idunns_kern karis_echo kesselring kohle kupferplatte lokis_fessel met mimirs_auge nornenwaage odrs_eule rabenfeder robbenfett runenstab salzbeutel schildbuckel surts_glut thurisaz torvalds_speer treibholz trockenfisch verdandis_band wolfspelz wollmantel ymirs_zahn'.split(' '));
+function reliktBild(id, klein) { return RELIKT_GEMALT.has(id) ? `<img class="relikt-bild" src="assets/relikte/${klein && id === 'torvalds_speer' ? 'torvalds_speer_klein' : id}.webp" alt="">` : RELIKT_ZEICHEN[id] ? `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${RELIKT_ZEICHEN[id]}"/></svg>` : `<b>${RELICS[id].name.replace(/^(Der|Die|Das|Ein|Eine)\s/, '').charAt(0)}</b>`; }
 function reliktMedaillon(id) { return `<i class="medaillon">${reliktBild(id)}</i>`; }
 function reliktLeiste() {
   const L = (G.relics || []).filter(id => RELICS[id]); if (!L.length) return '';
-  return `<div class="relikte${L.length > 5 ? ' eng' : ''}">${L.map(id => `<button class="relikt" data-relikt-id="${id}" aria-label="${RELICS[id].name}" onclick="event.stopPropagation();toast(\`\${RELICS['${id}'].name}: \${reliktText('${id}')}\`)">${reliktBild(id)}</button>`).join('')}</div>`;
+  return `<div class="relikte${L.length > 5 ? ' eng' : ''}">${L.map(id => `<button class="relikt" data-relikt-id="${id}" aria-label="${RELICS[id].name}" onclick="event.stopPropagation();toast(\`\${RELICS['${id}'].name}: \${reliktText('${id}')}\`)">${reliktBild(id, true)}</button>`).join('')}</div>`;
 }
 function reliktBlinkt(id) { const e = document.querySelector(`.relikt[data-relikt-id="${id}"]`); if (!e) return; e.classList.remove('wirkt'); void e.offsetWidth; e.classList.add('wirkt'); }
 
@@ -180,7 +182,7 @@ function renderScene() {
   if (!sc.mapScene && !sc.prolog) { G.lastBg = detail && IMG_OK[detail] ? detail : sc.bg; if (sc.pins) G.lastStationBg = sc.bg; }
   const bgKey = sc.bgHTML ? '' : sc.bg + (detail ? '|' + detail : '');
   // Gespräch wie in Banner Saga (Entwickler, 21.12.2026): Sprecher groß im Bild, A links, B rechts, C hinten in der Mitte.
-  const schluessel = /^key_/.test(sc.img || sc.bg || '');   // Schlüsselbilder zeigen den Moment selbst: scharf, ohne Sprecherfigur davor (23.12.2026)
+  const schluessel = /^key_/.test(sc.img || sc.bg || '') || MOMENT_BILD.has(detail);   // Schlüsselbilder zeigen den Moment selbst: scharf, ohne Sprecherfigur davor (23.12.2026)
   const personen = (town || sc.mapScene || sc.prolog || schluessel) ? [] : gespraechPersonen((ans || '') + sc.html);
   s.classList.toggle('gespraech', personen.length > 0);
   s.classList.toggle('schluessel', schluessel);
@@ -328,8 +330,11 @@ function sceneTutorial(sc, town, reveal) {
       || once('kw_moral', G.morale !== 60, 'Moral: die Hoffnung der Leute. Unter 30 laufen Menschen davon. Totenwachen, Geschichten und gute Taten heben sie.')
       || once('kw_heilen', G.hp < maxHpEff() * 0.6, 'So heilst du: Rast an Rast-Orten, Salbe beim Händler, warme Quellen unterwegs.');
   }
-  if (G.caravanActive) coach('karawane', TUTORIAL.karawane);
-  if (G.scene === 'weg' && G.route && G.route.schritt !== 'lager' && !G.route.reise) coach('weg', TUTORIAL.weg);   // erst, wenn die Karte zu sehen ist (Neuling-Test 22.12.2026)
+  // Solange ein Berater spricht, kein Fenster: Vorräte werden erst erklärt, wenn man zwischen den Wegen wählt (Test Bruder, 24.12.2026)
+  const beraet = G.scene === 'weg' && stage().classList.contains('etappe-rat');
+  if (G.scene === 'weg' && !beraet && G.route && G.route.p === null && !G.route.reise && !(G.tut || {}).karawane && !(G.tut || {}).weg) { G.tut = G.tut || {}; G.tut.karawane = true; const W = TUTORIAL.weg; coach('weg', [W[0], TUTORIAL.karawane[0], W[2], W[1]]); }
+  if (G.caravanActive && !beraet && town) coach('karawane', TUTORIAL.karawane);
+  if (G.scene === 'weg' && !beraet && G.route && G.route.schritt !== 'lager' && !G.route.reise) coach('weg', TUTORIAL.weg);   // erst, wenn die Karte zu sehen ist (Neuling-Test 22.12.2026)
   if (sc.title === 'Die Wärmeblase') coach('nacht', TUTORIAL.nacht);
   if (town && document.querySelector('.daylight')) coach('tageslicht', TUTORIAL.tageslicht);
 }
@@ -341,13 +346,19 @@ function fsApp() { return !!navigator.standalone || ['fullscreen', 'standalone']
 const FS_ZEICHEN = '<svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 7V3h4M13 3h4v4M17 13v4h-4M7 17H3v-4"/></svg>';
 // Kann der Browser kein Vollbild (iPhone, Link in WhatsApp geöffnet), sagt der Knopf, wie es trotzdem geht (Entwickler, 24.12.2026)
 function fsTippen() {
-  if (fsCan()) return toggleFs();
-  const iphone = /iPhone|iPod|iPad/.test(navigator.userAgent) || (/Mac/.test(navigator.platform) && navigator.maxTouchPoints > 1);
+  if (fsCan()) { toggleFs(); if (FS_WUNSCH) setTimeout(() => { if (!fsOn()) { FS_WUNSCH = false; fsHilfe(); } }, 1200); return; }   // manche iPads bieten es an und tun dann nichts
+  fsHilfe();
+}
+function fsHilfe() {
+  const iphone = APPLE;
   overlay('ov-fs', 'So wird es Vollbild', iphone ? '<p>1. Öffne den Link in <b>Safari</b>.</p><p>2. Tippe auf <b>Teilen</b>, dann auf <b>Zum Home-Bildschirm</b>.</p><p>3. Starte Urdgrund über das neue Symbol.</p><p class="note">Am besten gleich am Anfang: Die App hat einen eigenen Spielstand.</p>'
     : '<p>Dieser Browser kann kein Vollbild. Öffne den Link in <b>Chrome</b> und tippe dort auf „Vollbild“.</p><p class="note">Aus WhatsApp heraus: oben rechts auf ⋮ und „Im Browser öffnen“.</p>', [{ text: 'Verstanden', red: true, action: () => closeOverlay('ov-fs') }], true);
 }
 // Am Handy geht das Spiel beim Start von selbst ins Vollbild. Zurück: Menü, „Vollbild verlassen“.
-function fsStart() { if (fsCan() && !fsOn() && !fsApp() && matchMedia('(pointer: coarse)').matches) { FS_WUNSCH = true; fsAn(); } }
+// Apple-Geräte nie von selbst: Auf dem iPad verschluckte der wiederholte Versuch jeden Tipp (Test Vater, 24.12.2026). Dort nur über den Knopf.
+const APPLE = /iPhone|iPod|iPad/.test(navigator.userAgent) || (/Mac/.test(navigator.platform || '') && navigator.maxTouchPoints > 1);
+let FS_FEHL = 0;   // springt es zweimal nicht an, lassen wir es
+function fsStart() { if (!APPLE && fsCan() && !fsOn() && !fsApp() && matchMedia('(pointer: coarse)').matches) { FS_WUNSCH = true; fsAn(); } }
 function fsOn() { return !!(document.fullscreenElement || document.webkitFullscreenElement); }
 // PC-Ansicht (#pc): Knopf zurück in den Handy-Simulator, in der Leiste und auf dem Titel.
 // Merkt sich pro Szene, welche Absätze schon zu sehen waren (kurze Prüfsummen im Spielstand).
@@ -383,7 +394,7 @@ function wachHalten() { try { if (navigator.wakeLock && !WACH && document.visibi
 function fsAn() { const d = document.documentElement, p = (d.requestFullscreen || d.webkitRequestFullscreen).call(d); if (p && p.then) p.then(() => { try { screen.orientation.lock('landscape').catch(() => {}); } catch (e) {} }).catch(() => {}); }
 document.addEventListener('visibilitychange', () => { if (document.visibilityState !== 'visible') return; wachHalten();
   if (FS_WUNSCH && fsOn()) { try { const p = (document.exitFullscreen || document.webkitExitFullscreen).call(document); if (p && p.catch) p.catch(() => {}); } catch (e) {} } });   // hängengebliebenes Vollbild lösen, sonst nimmt der Browser das neue nicht an
-document.addEventListener('pointerup', e => { wachHalten(); if (FS_WUNSCH && fsCan() && !fsOn() && !(e.target.closest && e.target.closest('[data-fs], [onclick*="toggleFs"], #ov-menu'))) fsAn(); }, true);
+document.addEventListener('pointerup', e => { wachHalten(); if (FS_WUNSCH && !APPLE && FS_FEHL < 2 && fsCan() && !fsOn() && !(e.target.closest && e.target.closest('[data-fs], [onclick*="toggleFs"], #ov-menu'))) { fsAn(); setTimeout(() => { FS_FEHL = fsOn() ? 0 : FS_FEHL + 1; }, 900); } }, true);
 function toggleFs() {
   const d = document.documentElement; FS_WUNSCH = !fsOn();
   if (fsOn()) (document.exitFullscreen || document.webkitExitFullscreen).call(document);
@@ -647,3 +658,15 @@ document.addEventListener('toggle', e => {
   box.innerHTML = ''; neu.forEach(n => box.appendChild(n)); box.scrollTop = 0;
   box.classList.remove('neue-seite'); void box.offsetWidth; box.classList.add('neue-seite');
 }, true);
+
+// Der nächste Schritt leuchtet (Entwickler, 24.12.2026: „narrensicher auch ohne Tutorial“). Wie in Slay the Spire: Spielbares leuchtet, ist nichts mehr spielbar, leuchtet „Zug beenden“.
+// Nur in den ersten drei Kämpfen und nur am Anfang der Geschichte, danach stört es.
+function naechsterSchritt() {
+  const s = stage(); if (!s) return;
+  const an = G && einfach() && !G.volk && ((G.log && G.log.fights) || 0) < 4 && !document.getElementById('coach') && !s.querySelector('.overlay');
+  const ziel = new Set();
+  if (an && typeof C !== 'undefined' && C && !C.over) { if (!AUTO && !C.lern && !C.pending) { const k = [...s.querySelectorAll('.hand .cardslot')].filter((e, i) => C.hand[i] && canPlay(i)); if (k.length) k.forEach(e => ziel.add(e)); else { const z = s.querySelector('.endturn'); if (z) ziel.add(z); } } }
+  else if (an) { const start = s.querySelector('.pin.start:not(.done)'); const e = start || [...s.querySelectorAll('.choices .btn.red, .choices .weiter')].find(x => !x.disabled && x.offsetParent && !x.classList.contains('wegwahl')); if (e) ziel.add(e); }
+  s.querySelectorAll('.naechst').forEach(e => { if (!ziel.has(e)) e.classList.remove('naechst'); }); ziel.forEach(e => e.classList.add('naechst'));
+}
+setInterval(() => { try { naechsterSchritt(); } catch (e) {} }, 500);

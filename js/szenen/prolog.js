@@ -5,7 +5,7 @@
 // f = Punkt, auf den die Kamera zuläuft. hart = harter Schnitt statt Überblenden. Der zweite Mensch im Krater (altes prolog3) bleibt bis Schwerterfeld geheim.
 const PROLOG = [
   // Intro (Entwickler, 22.12.2026: „recht spontan, da Torvald zu sehen“): Die Kamera kommt näher, von der Welt ins Tal ins Haus. Winter 28.
-  { bg: 'spiegelsee', bild: 'prolog_eismeer', f: '45% 0%', ruhe: 1500, lines: [{ w: 'e', t: 'Seit achtundzwanzig Jahren ist Winter.' }] },
+  { bg: 'spiegelsee', bild: 'prolog_eismeer', f: '50% 52%', ruhe: 1500, lines: [{ w: 'e', t: 'Seit achtundzwanzig Jahren ist Winter.' }] },
   { bg: 'skjoldvik', bild: 'skjoldvik', f: '45% 50%', lines: [{ w: 'e', t: 'Nur ein kleines Tal ist warm geblieben.' }, { w: 'e', t: 'Dort lebt ein Junge namens Kari.' }] },
   { bg: 'skjoldvik', bild: 'prolog_nacht', f: '19% 62%', lines: [{ w: 'e', t: 'Torvald zieht ihn groß. Kari ist jetzt sieben.' }] },
   { bg: 'keim', bild: 'prolog_herd', f: '45% 14%', lines: [{ w: 'k', n: 'Kari', t: '„Torvald? Warum leuchtet das da in mir?“' }, { w: 't', n: 'Torvald', t: '„Komm her. Ich erzähle es dir.“' }] },
