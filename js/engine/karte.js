@@ -9,6 +9,16 @@ const ohneMarken = t => String(t || '').replace(/<[^>]*>/g, '');
 
 // size: 'lg' = Mittel, alles andere = Klein. opts: off (nicht spielbar), prev (Vorschau-Zahl), kampf (echte Kosten, Kurzname)
 // „Passt zu“ verrät keine Idee, die Kari noch nicht gelernt hat (Entwickler, 23.12.2026)
+// „Passt zu“ nennt nur Karten, die man jetzt auch bekommen kann (Neuling-Test 24.12.2026)
+function passtJetzt(t) {
+  if (!t || !einfach() || typeof KARI39 === 'undefined' || G.volk) return t;
+  const spaeter = Object.keys(KARI39).filter(id => !/^v /.test(KARI39[id].g || '') && (/z/.test(KARI39[id].m || '') || (/2/.test(KARI39[id].m || '') && !G.flags.akt2))).map(id => CARDS[id] && (EK_FERTIG[id] || CARDS[id]).name).filter(Boolean);
+  if (!spaeter.some(n => t.includes(n))) return t;
+  const namen = Object.keys(KARI39).map(id => (EK_FERTIG[id] || CARDS[id] || {}).name).filter(Boolean).sort((a, b) => b.length - a.length); let x = t;
+  namen.forEach((n, k) => { x = x.split(n).join(`#${k}#`); });   // Namen mit Komma nicht zerteilen
+  const da = x.replace(/\.$/, '').split(/, | und /).map(y => y.trim()).filter(Boolean).map(y => y.replace(/#(\d+)#/g, (_, k) => namen[k])).filter(y => !spaeter.includes(y));
+  return da.length ? (da.length > 1 ? da.slice(0, -1).join(', ') + ' und ' : '') + da[da.length - 1].replace(/\.$/, '') + '.' : '';
+}
 const zuFrueh = x => (/Hitze|Glut|Funke|glüh/i.test(x) && !kann('hitze')) || (/fest|Stein|Fels|Basalt/i.test(x) && !kann('stein')) || (/Saga/.test(x) && !kann('saga'));
 function cardHTML(inst, size, opts) {
   const o = opts || {}, mittel = size === 'lg', c = zeigKarte(cardDef(inst));
@@ -52,7 +62,7 @@ function karteGross(inst, opts) {
   const kosten = c.cost === null ? 'nicht spielbar' : `kostet ${c.cost} Energie`;
   const zeilen = g && !einfach() ? g.z.map(b => [w(b[0]), w(b[1])]) : cardKeywords(c).slice(0, 3).map(k => { const t = begriff(k), i = t.indexOf(':'); return i > 0 ? [t.slice(0, i), t.slice(i + 1).trim()] : [k, t]; });
   const eg = einfach() && typeof EG_GROSS !== 'undefined' && EG_GROSS[inst.id];
-  if (eg) { if (eg.passt && !zuFrueh(eg.passt)) zeilen.unshift(['Passt zu', w(eg.passt)]); zeilen.unshift(['Wann', w(eg.wann)]); }
+  if (eg) { const p = passtJetzt(eg.passt); if (p && !zuFrueh(p)) zeilen.unshift(['Passt zu', w(p)]); zeilen.unshift(['Wann', w(eg.wann)]); }
   if (einfach() && o.kampf) { const j = geradeJetzt(c); if (j) zeilen.unshift(['Gerade jetzt', j]); }
   if (o.zeile) zeilen.unshift(o.zeile);
   if (eg) zeilen.splice(o.kampf ? 4 : 5);
@@ -63,7 +73,7 @@ function karteGross(inst, opts) {
   e.className = `gv t-${c.type} s-${karteRahmen(c)} ${o.kampf || !g ? 'kampf' : ''}`;
   e.innerHTML = `${g && !o.kampf ? `<div class="gv-bg" style="background-image:url(assets/szenen/${g.bg}.jpg)"></div>` : ''}<div class="gv-dunkel"></div>
     <div class="gv-karte">${cardHTML(inst, 'lg')}</div>
-    <div class="gv-text">${o.neu ? '<div class="gv-neu">Neue Karte</div>' : ''}<h1>${c.name}${c.isUp ? '+' : ''}</h1>
+    <div class="gv-text">${o.neu ? `<div class="gv-neu">Neue Karte${(G.schlitten || []).includes(inst) ? ' · liegt im Gepäck' : ''}</div>` : ''}<h1>${c.name}${c.isUp ? '+' : ''}</h1>
       <div class="gv-sub"><span class="gv-typ">${typName(c.type)}</span>${KARTE_SELTEN[c.rarity] || ''}${c.rarity === 'ballast' && c.cost === null ? '' : ' · '}${c.rarity === 'ballast' && c.cost === null ? ' · nicht spielbar' : kosten}</div>
       <div class="gv-lauf"><p class="gv-tut">${eg ? w(eg.tut) : g && !einfach() ? w(g.tut) : kwMark(x)}</p>${zeilen.map(b => `<div class="gv-z${b[0] === 'Gerade jetzt' ? ' jetzt' : ''}"><b>${b[0]}</b><span>${b[1]}</span></div>`).join('')}${story ? `<div class="gv-story">${story}</div>` : ''}</div>
       <div class="gv-fuss"><span class="gv-besser">${besser ? `<b>Verbessert:</b> ${besser}` : ''}</span>${o.ok ? `<button class="btn zurueck">Zurück</button><button class="btn red ok">${o.okText || 'Ins Deck'}</button>` : '<button class="btn zurueck">Schließen</button>'}</div></div>`;

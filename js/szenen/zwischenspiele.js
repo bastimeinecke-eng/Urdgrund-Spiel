@@ -10,6 +10,8 @@ startRoute = function (i) {
   if (ZS_ROUTE[i] && !G.flags['zs' + i]) { G.flags['zs' + i] = 'offen'; G.note = {}; G.answer = null; return go(ZS_ROUTE[i]); }
   _startRouteOhneZS(i);
 };
+// Antwort auf eine Entscheidung, bevor es weitergeht (E-58)
+function antwortDann(text, fn) { openInfo(SCENES[G.scene] ? SCENES[G.scene]().title : '', `<p>${text}</p>`, 'Weiter', fn); }
 function zsWeiter(i) { G.flags['zs' + i] = true; _startRouteOhneZS(i); }
 
 const ZS_INTRO = t => `<p class="zs-intro">${t}</p>`;
@@ -30,23 +32,15 @@ Object.assign(SCENES, {
           : `${EGIL('Sauberer Schuss. Hrimnir wird zufrieden sein.')}
              <p>Zwischen den Kufen bewegt sich ein Mensch, der nicht mehr aufstehen kann.</p>`),
       choices: verschont ? [
-        { text: '„Der Wind.“', meta: 'Lügen · wirkt in Akt II', echo: true, action: () => { G.flags.ylva_ketill = 'belogen'; zsWeiter(0); } },
-        { text: 'Schweigen', meta: 'Der Hauptmann wird sie beobachten · wirkt in Akt II', echo: true, action: () => { G.flags.ylva_ketill = 'misstrauisch'; zsWeiter(0); } }
+        { text: '„Der Wind.“', meta: 'Lügen · wirkt in Akt II', echo: true, action: () => { G.flags.ylva_ketill = 'belogen'; antwortDann('Der Hauptmann hält einen nassen Finger hoch: „Es weht kein Wind.“', () => zsWeiter(0)); } },
+        { text: 'Schweigen', meta: 'Der Hauptmann wird sie beobachten · wirkt in Akt II', echo: true, action: () => { G.flags.ylva_ketill = 'misstrauisch'; antwortDann('„Dann sehe ich ab jetzt selbst hin“, sagt der Hauptmann und reitet hinter ihr.', () => zsWeiter(0)); } }
       ] : [
-        { text: 'Eine Decke den Hang hinunterwerfen', meta: 'Der Hauptmann wird sie beobachten · wirkt in Akt II', echo: true, action: () => { G.flags.ylva_ketill = 'misstrauisch'; G.flags.ylva_decke = true; zsWeiter(0); } },
-        { text: 'Weiterreiten', meta: 'Der Hauptmann vertraut ihr · wirkt in Akt II', echo: true, action: () => { G.flags.ylva_ketill = 'treu'; zsWeiter(0); } }
+        { text: 'Eine Decke den Hang hinunterwerfen', meta: 'Der Hauptmann wird sie beobachten · wirkt in Akt II', echo: true, action: () => { G.flags.ylva_ketill = 'misstrauisch'; G.flags.ylva_decke = true; antwortDann('Die Decke landet neben dem Verletzten, und der Hauptmann sieht, wer sie geworfen hat.', () => zsWeiter(0)); } },
+        { text: 'Weiterreiten', meta: 'Der Hauptmann vertraut ihr · wirkt in Akt II', echo: true, action: () => { G.flags.ylva_ketill = 'treu'; antwortDann('Der Hauptmann reitet neben ihr und lobt den Schuss noch einmal.', () => zsWeiter(0)); } }
       ] };
   },
 
   // ---------- 2 · Nach Rabenbucht: Marens Brief ----------
-  zs_ylva1: () => ({ bg: 'hr_nebelsteg', img: 'zs_rabe', portrait: 'ylva', kicker: `ZWISCHENSPIEL · YLVA · TAG ${G.day}`, title: 'Ein Brief aus Kessel drei',
-    html: ZS_INTRO('Währenddessen, in den Klippen über Rabenbucht. Ein Runen-Rabe bringt Ylva einen Brief von daheim.') +
-      `<div class="quote"><span class="who">Brief aus Kessel drei</span>„Dein Bruder isst wieder. Heute hat er ein Wort gesucht und nicht gefunden. Ich glaube, es war <em>Sommer</em>. Schreib ihm. Er fragt jeden Tag. – M.“</div>
-       <p>Ylva liest es dreimal. Dann sucht sie ein Stück Kohle.</p>`,
-    choices: [
-      { text: '„Ich weiß nicht, ob ich etwas mitbringe. Aber ich komme.“', meta: 'Ehrlich · Ihr Bruder liest es Kari in Akt II vor', echo: true, action: () => { G.flags.ylva_brief = 'ehrlich'; zsWeiter(1); } },
-      { text: '„Ich bringe Wärme mit. Bald.“', meta: 'Ein Versprechen · Ihr Bruder liest es Kari in Akt II vor', echo: true, action: () => { G.flags.ylva_brief = 'versprochen'; zsWeiter(1); } }
-    ] }),
 
   // ---------- 3 · Nach der Kluft: die toten Späher ----------
   zs_ylva2: () => {
@@ -57,15 +51,15 @@ Object.assign(SCENES, {
         `${G.flags.saved_bror ? EGIL('Fußspuren, so lang wie ein Schlitten. Sie haben einen Riesen bei sich. Das wird Hrimnir nicht gefallen.') : ''}
          <div class="quote"><span class="who">Hrimnir an seinen Hauptmann</span>„Wer zurückbleibt, bleibt zurück. Wir haben keine Wärme für Gefangene. Holt den Keim.“</div>`,
       choices: [
-        { text: 'Die Namen der Toten in den Pfeiler ritzen', meta: 'Eine Nacht Vorsprung verloren · wirkt in Akt IV', echo: true, action: () => { G.flags.ylva_namen = true; zsWeiter(2); } },
-        { text: 'Weiter, bevor die Spur kalt wird', meta: 'Hrimnirs Befehl folgen', action: () => { G.flags.ylva_namen = false; zsWeiter(2); } }
+        { text: 'Die Namen der Toten in den Pfeiler ritzen', meta: 'Eine Nacht Vorsprung verloren · wirkt in Akt IV', echo: true, action: () => { G.flags.ylva_namen = true; antwortDann('Ylva ritzt die ganze Nacht, und der Hauptmann hält ihr die Lampe.', () => zsWeiter(2)); } },
+        { text: 'Weiter, bevor die Spur kalt wird', meta: 'Hrimnirs Befehl folgen', action: () => { G.flags.ylva_namen = false; antwortDann('Ylva reitet los und sagt die Namen leise vor sich hin.', () => zsWeiter(2)); } }
       ] };
   },
 
   // ---------- 4 · Nach Windheim: der Friedhof mit den Nummern ----------
   zs_ylva3: () => ({ bg: 'vi_friedhof', img: 'zs_friedhof', portrait: 'ylva', kicker: `ZWISCHENSPIEL · YLVA · TAG ${G.day}`, title: 'Nummern',
     html: ZS_INTRO('Zwei Tage später, auf dem Friedhof von Windheim. Ylva geht die Schilder mit den Nummern ab, Reihe für Reihe, als suche sie jemanden.') +
-      `${YLVA('Bei uns kriegen sie nicht mal eine Nummer.')}
+      `${EGIL(G.flags.ylva_namen ? 'Eine Nacht haben uns deine Namen an der Brücke gekostet.' : 'An der Brücke hast du unseren Toten auch keinen Namen gelassen.')}${YLVA('Bei uns kriegen sie nicht mal eine Nummer.')}
        <p class="regie">Die Hand des Hauptmanns liegt auf dem Webschiffchen.</p>${EGIL('Deine Mutter hatte einen Namen.')}
        ${YLVA('Auf der Waage nicht.')}`,
     choices: [{ text: 'Weiter', red: true, action: () => zsWeiter(3) }] }),
@@ -78,8 +72,8 @@ Object.assign(SCENES, {
         `${EGIL('Wer zurückbleibt, bleibt zurück. Du hast den Befehl gelesen.')}
          <p>Das Mädchen sieht Ylva an, ohne Angst. Es hat keine Kraft mehr dafür.</p>`,
       choices: [
-        { text: 'Das Kind mitnehmen', meta: 'Gegen Hrimnirs Befehl · wirkt in Akt III', echo: true, red: true, action: () => { G.flags.ylva_kind = true; zsWeiter(4); } },
-        { text: 'Liegen lassen, wie befohlen', meta: 'Der Hauptmann nickt', action: () => { G.flags.ylva_kind = false; zsWeiter(4); } }
+        { text: 'Das Kind mitnehmen', meta: 'Gegen Hrimnirs Befehl · wirkt in Akt III', echo: true, red: true, action: () => { G.flags.ylva_kind = true; antwortDann('Das Mädchen wiegt weniger als Ylvas Armbrust.', () => zsWeiter(4)); } },
+        { text: 'Liegen lassen, wie befohlen', meta: 'Der Hauptmann nickt', action: () => { G.flags.ylva_kind = false; antwortDann('Ylva zieht dem Mädchen die Decke bis ans Kinn und reitet weiter.', () => zsWeiter(4)); } }
       ] };
     return { bg: 'ne_rand', img: 'zs_loki', portrait: 'loki', kicker: `ZWISCHENSPIEL · YLVA · TAG ${G.day}`, title: 'Ein zweites Angebot',
       html: ZS_INTRO('Am Nebel-Kamm, eine Nacht hinter der Karawane. Die Vanen haben ihre Kranken getragen, alle. Ylva steht lange vor den Spuren. Als sie sich umdreht, sitzt jemand an ihrem Feuer.') +
@@ -87,19 +81,11 @@ Object.assign(SCENES, {
          ${G.flags.took_loki ? Q('Loki', 'Er hat übrigens ja gesagt. Ihr seid euch ähnlicher, als ihr denkt.') : ''}`,
       choices: [
         { text: 'Ablehnen', meta: 'Loki lacht', action: () => { G.flags.ylva_loki = false; G.note = {}; zsWeiter(4); toast(G.flags.took_loki ? 'Loki: „Schade. Er war leichter zu überzeugen.“' : 'Loki: „Ihr sagt beide dasselbe Nein. Er sagt es nur später.“'); } },
-        { text: 'Annehmen', meta: 'Loki schuldet ihr nichts – sie ihm · wirkt in Akt III', echo: true, action: () => { G.flags.ylva_loki = true; zsWeiter(4); } }
+        { text: 'Annehmen', meta: 'Loki schuldet ihr nichts – sie ihm · wirkt in Akt III', echo: true, action: () => { G.flags.ylva_loki = true; antwortDann('Loki reicht ihr die Hand, und hinter ihm geht der Nebel auf.', () => zsWeiter(4)); } }
       ] };
   },
 
   // ---------- 6 · Nach dem Spiegel-See: Hrimnir kommt selbst ----------
-  zs_ylva5: () => ({ bg: 'spiegelsee', img: 'key_hrimnir', portrait: 'hrimnir', kicker: `ZWISCHENSPIEL · YLVA · TAG ${G.day}`, title: 'Hrimnir',
-    html: ZS_INTRO('Auf dem Kraterrand, während die Karawane nach Osten flieht. Durch das Fernrohr sieht Ylva einen jungen Mann, der zu viel trägt. Dann knirschen Kufen hinter ihr. Hrimnir ist selbst gekommen.') +
-      `<p class="regie">An seinem Gürtel klappern Holzfiguren, jede mit einem Kindernamen.</p>
-       ${Q('Hrimnir', 'Bring ihn lebend, Ylva. Ich brauche den Keim, nicht seinen Tod.')}
-       ${YLVA('Und wenn das nicht geht?')}
-       ${Q('Hrimnir', 'Dann frag mich nicht. Dann tu es.')}
-       ${G.flags.ylva_kind ? '<p>Er sieht das Vanen-Mädchen vor ihrem Sattel. Er sagt nichts. Das ist schlimmer.</p>' : ''}`,
-    choices: [{ text: 'Weiter', red: true, action: () => go('zs_verdandi1') }] }),
 
   // ---------- Verdandi · Zwischenspiel 1 ----------
   zs_verdandi1: () => ({ bg: 'sp_verdandi', img: 'zs_quotenbuch', portrait: 'verdandi', kicker: 'ZWISCHENSPIEL · VERDANDI', title: 'Das Quotenbuch',

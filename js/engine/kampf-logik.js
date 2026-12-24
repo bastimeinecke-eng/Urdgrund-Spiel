@@ -159,6 +159,7 @@ function startTurn(first) {
   C.enemies.forEach(e => { e.runde = 0; });
   if (!first) C.enemies.forEach(e => { if (e.hp <= 0) return; const n = (e.waechst ? 1 : 0) + (e.hunger && C.stats.dmgTaken > (C.schadenVor || 0) ? 1 : 0);   // Gegner, die mit der Zeit gefährlicher werden (S-45)
     if (n) { e.mut += n; clog(`${e.name}: Zorn +${n}.`); KAMPF_HOOKS.fx({ type: 'status', i: e.i, k: 'mut', v: n }); } });
+  if (!first) (C.stats.jeZug = C.stats.jeZug || []).push(C.stats.dmgTaken - (C.schadenVor || 0));   // fürs Logbuch: Schaden je Zug
   C.schadenVor = C.stats.dmgTaken;
   if (!einfach() && C.stoneBlock > STEIN_LAST) { const n = Math.floor((C.stoneBlock - STEIN_LAST) / 2); if (n) { C.stoneBlock -= n; clog(`Fester Block über ${STEIN_LAST} bröckelt: −${n}.`); } }
   C.amEnde = false; C.turn++; C.stats.turns++;
@@ -166,6 +167,7 @@ function startTurn(first) {
   C.energy = C.maxEnergy - (C.kalt ? 1 : 0) + (first && hasRelic('andvaranaut') ? 1 : 0); C.oath = 0; C.speerFree = false; C.kalt = false; C.played = 0; C.skillsThisTurn = 0; C.stabWeg = false; C.speerKarten = 0; C.tafel = 0;
   if (C.haltung === 'berg') { /* Berg: Block bleibt liegen */ }
   else if (!power('eiserne_ruhe')) C.block = 0; else C.block = Math.floor(C.block / 2);
+  if (first && typeof schlittenHilft === 'function' && !C.isTraining && schlittenHilft('kinder')) C.block += 2;   // S-35: Kari kämpft für die Kinder. Erst nach dem Zurücksetzen, sonst ist es weg
   if (C.speer) {
     C.speer.zuege++;
     const w = C.enemies[C.speer.i];
@@ -635,7 +637,7 @@ function damagePlayer(d, src, pierce, von) {
   if (rem > 0 && C.sleds && C.sleds.some(h => h > 0)) {
     let j = C.sleds.length - 1; while (j >= 0 && C.sleds[j] <= 0) j--;
     if (C.cfg.sleds.order === 'mitte') { const lebend = C.sleds.map((h, k) => h > 0 ? k : -1).filter(k => k >= 0); j = lebend[Math.floor(rnd() * lebend.length)]; }
-    C.sleds[j] -= rem; clog(`${src} trifft ${C.sledNames[j]} (${Math.max(0, C.sleds[j])} übrig).`);
+    C.sleds[j] -= rem; clog(`${src}. Getroffen: ${C.sledNames[j]} (${Math.max(0, C.sleds[j])} übrig).`);
     if (C.sleds[j] <= 0) { clog(`${C.sledNames[j]} ist verloren.`); G.kampf.verlust++; if (C.cfg.sleds.pflicht) return combatDefeat(); }
     KAMPF_HOOKS.fx({ type: 'raub' }); return;
   }
@@ -664,7 +666,7 @@ function endTurn() {
     const e = getTarget(), rest = C.block + C.stoneBlock - incomingDamage();
     if (e && e.hp > 0 && rest >= e.hp) { e.hp = 0; e.nieder = true; G.kampf.nieder = (G.kampf.nieder || 0) + 1; clog(`${e.name} legt die Armbrust in den Schnee.`); KAMPF_HOOKS.fx({ type: 'status', i: e.i, k: 'nieder', v: 1 }); checkWin(); if (C.over) return; }
   }
-  if (sc.halten && C.turn <= sc.halten.rounds && C.block < sc.halten.block) { C.haltenFail++; G.kampf.halten++; clog('Der Schildwall wankt: ein Name wird aus dem Buch gestrichen.'); }
+  if (sc.halten && C.turn <= sc.halten.rounds && C.block + (einfach() ? C.stoneBlock : 0) < sc.halten.block) { C.haltenFail++; G.kampf.halten++; clog('Der Schildwall wankt: ein Name wird aus dem Buch gestrichen.'); }
   if (sc.alarm && C.heat > 6) { C.alarm++; G.kampf.alarm = C.alarm; clog(`Zu heiß: Alarm ${C.alarm}.`); }
   if (sc.heatGoal && C.heat > 6) { const d = klein(2) * (C.heat - 6); G.hp = Math.max(1, G.hp - d); C.stats.dmgTaken += d; clog(`Das Feuer frisst an Kari: −${d} LP.`); }
   if (sc.heatGoal && C.heat >= sc.heatGoal) { C.goalRounds = (C.goalRounds || 0) + 1; clog(`Die Hitze hält (${C.goalRounds}/1). Das Eis knackt.`); if (C.goalRounds >= 1) { C.over = true; C.won = true; clog('Das Eis reißt in einem Stern aus Licht.'); return KAMPF_HOOKS.changed(); } }
@@ -720,7 +722,8 @@ function endTurn() {
     const it = currentIntent(e);
     if (e.skip) { e.skip = false; clog(`${e.name} setzt aus.`); }
     else {
-      if (it.t === 'blk') e.block += it.v;
+      if (typeof AKTION !== 'undefined' && AKTION[it.t]) AKTION[it.t](e, it);   // S-49: Aktionen, die weder Angriff noch Block sind (gegner-aktionen.js)
+      else if (it.t === 'blk') e.block += it.v;
       else if (it.t === 'aim') { e.aimed = true; clog(`${e.name} zielt.`); }
       else if (it.t === 'buff') { e.mut += it.v; if (it.blk) e.block += it.blk; clog(`${e.name}: Zorn +${it.v}.`); KAMPF_HOOKS.fx({ type: 'status', i: e.i, k: 'mut', v: it.v }); }
       else if (it.t === 'heal') { const h = Math.round(e.maxHp * it.v / 100); e.hp = Math.min(e.maxHp, e.hp + h); clog(`${e.name} heilt ${h}.`); }

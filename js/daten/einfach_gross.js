@@ -3,7 +3,7 @@
 // Karten ohne Eintrag zeigen weiter den Kartentext und die Begriffe.
 const nochHeiss = () => typeof kann === 'function' && kann('hitze');
 const EG_GROSS = {
-  speerhieb: { tut: c => `Du stichst einmal zu und machst ${c.dmg} Schaden.`, wann: 'Dein Grundangriff. Schwache Karten wie diese kannst du später abgeben oder schleifen.' },
+  speerhieb: { tut: c => `Du stichst einmal zu und machst ${c.dmg} Schaden.`, wann: 'Dein Grundangriff. Schwache Karten wie diese kannst du später abgeben oder verbessern.' },
   schildwall: { tut: c => `Du bekommst ${c.block} Block. Er fängt Schaden ab und verfällt, wenn dein nächster Zug beginnt.`, wann: 'Wenn der Gegner gleich angreift (⚔ über ihm). Block auf Vorrat bringt nichts.' },
   torvalds_wurf: { tut: c => `Du machst ${c.dmg} Schaden, und der Speer bleibt stecken. Ab dann trifft jeder deiner Angriffe diesen Gegner für 2 mehr.`, wann: 'Früh im Zug, vor deinen anderen Angriffen. Am besten auf den zähesten Gegner.', passt: 'Herausreißen und Doppelstoß.' },
   herausreissen: { tut: c => `Du machst ${c.dmg} Schaden. Steckt der Speer, ziehst du ihn heraus: ${c.reiss} Schaden mehr, dazu 2 für jeden Zug, den er steckte, und 3 Block.`, wann: 'Lass den Speer erst zwei, drei Züge stecken. Je länger du wartest, desto härter der Treffer.', passt: 'Torvalds Wurf, Weiter Wurf und Tiefer.' },

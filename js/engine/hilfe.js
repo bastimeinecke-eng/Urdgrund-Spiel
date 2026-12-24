@@ -9,7 +9,7 @@ const LEXIKON = {
   webnebel: { name: 'Weißer Webnebel', w: ['Weiße Webnebel', 'Weißen Webnebel', 'Weißer Webnebel', 'Webnebel'], kurz: 'Eine stille weiße Wand, die die Welt an ihren Rändern auslöscht.',
     lang: 'Seit der Weltenbaum fiel, ist das Muster des Schicksals zerrissen. An den Rändern hört die Welt einfach auf. Wer zu lange in der Nähe bleibt, bekommt die Kälte-Sucht. Im Spiel ist der Nebel als leeres Papier gezeichnet: Dort ist nichts mehr.' },
   kaelte: { name: 'Kälte-Sucht', w: ['Kälte-Sucht'], kurz: 'Eine Krankheit der Kälte: erst taube Finger, dann vergessene Namen.',
-    lang: 'Sie trifft zuerst die, die am Rand der Wärme schlafen. Im Spiel sind das die „Kranken“ in der oberen Leiste. Kranke entstehen nachts, wenn die Wärmeblase eng bleibt. Rasten senkt die Zahl.' },
+    lang: 'Sie trifft zuerst die, die am Rand der Wärme schlafen. Im Spiel siehst du es an den Schlitten in der oberen Leiste: Wer nachts außen schläft, friert durch. An einer Rast kannst du ihn auftauen.' },
   skjoldvik: { name: 'Grünfjord', w: ['Grünfjord'], kurz: 'Karis Heimatdorf, das letzte warme Tal der Welt.',
     lang: 'Ein Fischerdorf der Vanen am Fjord. Vierzig Jahre lang wärmte der Keim hier den Basalt. Auf den Terrassen wächst das letzte Korn, von dem man weiß, nicht viel, aber jedes Jahr. Am ersten Tag des Spiels wird es überfallen.' },
   vanen: { name: 'Vanen', w: ['Vanen'], kurz: 'Karis Volk: Fischer und Bauern an den Fjorden.',
@@ -46,7 +46,7 @@ const LEXIKON = {
     lang: 'Surtr hütet die Vulkaninseln von Muspelheim. Die alten Lieder sagen, er werde kommen und die Welt verbrennen. Also rüsteten die Asen gegen ihn. Gefragt hat ihn keiner.' },
   vigridr: { name: 'Schwerterfeld', w: ['Schwerterfeld'], kurz: 'Das Niemandsland im Osten. Hier sollte die letzte Schlacht stattfinden: die Asen gegen Surtr und die Riesen. Sie fiel aus.' },
   waermeblase: { name: 'Wärmeblase', w: ['Wärmeblase'], kurz: 'Die warme Zone um Kari. Nachts entscheidest du, wie weit sie reicht.',
-    lang: 'Weit: Alle schlafen warm, aber es kostet Kari LP. Eng: Kari schont sich, aber am Rand erkranken Menschen.' },
+    lang: 'Weit: Alle schlafen warm, aber es kostet Kari LP. Eng: Kari schont sich, aber ein Schlitten schläft außen und friert durch.' },
   auszehrung: { name: 'Auszehrung', w: ['Auszehrung'], kurz: 'Vorübergehend weniger Max-LP, weil Kari sich verausgabt hat. Endet bei einer Rast.' },
   verdandi: { name: 'Verdandi', w: ['Verdandi'], kurz: 'Die blinde Hohepriesterin der Nornen. Sie rechnet, wer leben darf.' },
   loki: { name: 'Loki', w: ['Loki'], kurz: 'Ein gebrochener Riese, einst Gefährte der Asen. Er bietet Abkürzungen an – gegen einen Preis.' }
@@ -117,19 +117,19 @@ const HANDBUCH = [
     <li><b>Frost:</b> Am Zugende verliert das Ziel so viel LP, wie es Frost hat. Block hilft nicht. Danach sinkt Frost um 1.</li>
     <li><b>Zorn</b> gibt jedem Angriff mehr Schaden, <b>Abwehr</b> gibt jeder Block-Karte mehr Block.</li>
     <li><b>Gefährten</b> kämpfen als Karte mit: Jeder hat genau eine, und sie trägt sein Gesicht. Stirbt er, ist sie weg.</li></ul>
-    <p><b>Niederlage:</b> Du hast einen zweiten Versuch mit vollem Leben. Aber Menschen der Karawane sterben. Danach gilt: <b>Erzählung</b> – ihr flieht und zahlt einen hohen Preis. <b>Ausgewogen</b> – der Lauf ist verloren. <b>Gnadenlos</b> – schon die erste Niederlage beendet den Lauf.</p>` },
+    <p><b>Niederlage:</b> Du hast einen zweiten Versuch mit vollem Leben. Aber einer deiner Schlitten friert durch. Danach gilt: <b>Erzählung</b> – ihr flieht und zahlt einen hohen Preis. <b>Ausgewogen</b> – der Lauf ist verloren. <b>Gnadenlos</b> – schon die erste Niederlage beendet den Lauf.</p>` },
   { id: 'karawane', t: 'Karawane & Heilen', html: `
-    <p>Nach dem Überfall führst du die Überlebenden. Oben in der Leiste stehen zwei Zahlen für die Karawane und deine LP:</p>
+    <p>Nach dem Überfall führst du die Überlebenden. Oben in der Leiste stehen deine LP, die Vorräte und die Schlitten:</p>
     <ul><li><b>LP:</b> Karis Leben, wichtig für Kämpfe.</li>
-    <li><b>Vorräte:</b> Essen für alle. Jeder Weg und jeder Aufenthalt kostet welche. Bei 0 hungern die Menschen, und manche sterben.</li>
-    <li><b>Menschen:</b> die Überlebenden. Am Ende zählt, wie viele du durchbringst.</li></ul>
+    <li><b>Vorräte:</b> Essen für alle. Jeder Weg und jeder Aufenthalt kostet welche. Bei 0 verhungert jemand, und die Karte „Hunger“ kommt in dein Deck.</li>
+    <li><b>Schlitten:</b> Jeder warme Schlitten hilft dir. Friert er durch, hilft er nicht mehr. Friert er noch einmal, ist er verloren. Auftauen kostet an der Rast 2 Vorräte, jedes Mal etwas mehr. Tippe oben auf die Schlitten, um alle zu sehen.</li></ul>
     <p><b>So heilst du Kari:</b></p>
     <ul><li><b>Rast</b> an Rast-Orten (Schild „Rasten“ in Orten, ♨ auf der Karte): heilt LP. Statt zu heilen kannst du auch eine Karte abgeben oder verbessern.</li>
-    <li><b>Schleifen:</b> Macht eine Karte für immer stärker. Das gibt es für den langen Weg und wenn du bei einem neuen Build bei deinem alten bleibst.</li>
+    <li><b>Verbessern:</b> Macht eine Karte für immer stärker. Das gibt es für den langen Weg und wenn du bei einem neuen Build bei deinem alten bleibst.</li>
     <li><b>Salbe</b> beim Händler: +4 LP für 2 Vorräte.</li>
     <li><b>Warme Quellen</b> und manche Ereignisse unterwegs.</li>
     <li>Nach dem Übungskampf mit Torvald bist du wieder ganz gesund.</li></ul>
-    <p><b>Die Nacht:</b> Jede Etappe endet mit der Wärmeblase. Weit = alle warm, aber es kostet Kari LP. Eng = Kari schont sich, aber am Rand werden Menschen krank.</p>` },
+    <p><b>Die Nacht:</b> Jede Etappe endet mit einer Frage: Hält Kari alle warm und zahlt LP, oder schläft ein Schlitten außen und friert durch?</p>` },
   { id: 'karte', t: 'Karte & Wege', html: `
     <p>Zwischen zwei Orten wählst du auf der Weltkarte einen von zwei Wegen. Der schnelle Weg hat wenige Stationen, der lange mehr Beute und mehr Gefahr.</p>
     <ul><li><b>⚔ Kampf:</b> normale Gegner, Belohnung: Karte und Beute.</li>
@@ -152,7 +152,7 @@ const HANDBUCH = [
     <li><b>Ylva:</b> Bolzen kosten nichts und sind danach weg. Frost trifft am Zugende. Verbrennen wirft Karten für diesen Kampf weg und macht heiß. Zielen lädt einen großen Schuss auf. Sie glüht ab Hitze 3 und überhitzt bei 5 (−7 LP).</li>
     <li><b>Runa:</b> Drei Fäden hängen am Webstuhl und wirken am Zugende. Schneiden löst sie sofort und stärker aus. Skuld wächst, bis sie über 24 reißt (−10 LP).</li>
     <li><b>Bror:</b> In <b>Berg</b> bleibt Block liegen, in <b>Lawine</b> zählt aller Schaden doppelt. Ein Wechsel pro Zug. Geduld 9 weckt Ymir: ein Zug mit dreifachem Schaden.</li></ul>
-    <p><b>Stärker werden:</b> Alle fangen mit wenig LP an. Elites und Bosse geben +3 Max-LP, Essen beim Händler +5.</p>` },
+    <p><b>Stärker werden:</b> Alle fangen mit wenig LP an. Elites und Bosse geben für immer 2 oder 3 Leben dazu.</p>` },
   { id: 'begriffe', t: 'Begriffe', html: '' },
   { id: 'optionen', t: 'Einstellungen', html: '' }
 ];
@@ -175,10 +175,10 @@ function logbuchHTML() {
   if (typeof logbuchZusammenfassung !== 'function') return '';
   const z = logbuchZusammenfassung();
   return `<h3 style="margin-top:1em">Lauf-Logbuch</h3>
-    <p>Das Spiel merkt sich auf diesem Gerät deine Kämpfe und Kartenwahl, damit das Balancing besser wird. Nichts wird verschickt.</p>
+    <p>Das Spiel merkt sich auf diesem Gerät deine Kämpfe und Kartenwahl, damit das Balancing besser wird. ${typeof testerAn === 'function' && testerAn() ? 'Es schickt sie dem Entwickler, weil du zugestimmt hast.' : 'Nichts wird verschickt.'}</p>
     <p><b>${z.laeufe}</b> ${z.laeufe === 1 ? "Lauf" : "Läufe"} · <b>${z.kaempfe}</b> Kämpfe · <b>${z.wahlen}</b> Kartenwahlen</p>
     <div class="optrow"><span>Logbuch</span><span class="optbtns"><button class="btn small red" onclick="logbuchExport()">Herunterladen</button><button class="btn small" onclick="logbuchLoeschen()">Löschen</button></span></div>
-    <p class="note">Die Datei kannst du zum Auswerten weitergeben.</p>`;
+    <p class="note">Die Datei kannst du zum Auswerten weitergeben.</p>${typeof testerHTML === 'function' ? testerHTML() : ''}`;
 }
 applyOpt();
 function openHandbuch(tab) {
@@ -265,7 +265,7 @@ const TUTORIAL = {
     { sel: '.endturn', t: 'Zug beenden', x: 'Fertig? Zug beenden. Du ziehst 5 neue Karten. Mehr brauchst du jetzt nicht.' }
   ],
   karawane: [
-    { sel: '.stat.sup', t: 'Die Karawane', x: 'Ab jetzt führst du <b>120 Menschen</b>, erst die Fjorde hinauf nach Norden, dann nach Osten. Jeder Weg kostet <b>Vorräte</b>. Sind sie leer, sterben Menschen.' }
+    { sel: '.stat.sup', t: 'Die Karawane', x: 'Ab jetzt führst du die Karawane nach Osten. Jeder Weg kostet <b>Vorräte</b>. Daneben stehen deine <b>Schlitten</b>: Jeder warme hilft dir. Tippe sie an, dann siehst du, wobei.' }
   ],
   weg: [
     { t: 'Die Weltkarte', x: 'Zwischen zwei Orten wählst du einen von <b>zwei Wegen</b>. Der schnelle hat wenige Stationen, der lange mehr Beute und mehr Gefahr.' },
@@ -273,7 +273,7 @@ const TUTORIAL = {
     { sel: '#choices', t: 'Weg wählen', x: 'Hier siehst du, wie viele <b>Vorräte</b> jeder Weg kostet. Oben steht, was ihr habt.' }
   ],
   nacht: [
-    { sel: '#choices', t: 'Die Nacht', x: 'Jede Etappe endet mit dieser Wahl. <b>Weit</b>: Alle schlafen warm, aber es kostet Kari LP. <b>Eng</b>: Kari schont sich, aber am Rand werden Menschen krank, und manche sterben.' }
+    { sel: '#choices', t: 'Die Nacht', x: 'Jede Etappe endet mit dieser Frage. Tippe an, wer außen schläft: Der Schlitten friert durch und hilft dir nicht mehr, bis du ihn auftaust. Oder Kari hält alle warm und zahlt LP.' }
   ],
   tageslicht: [
     { sel: '.daylight', t: 'Tageslicht', x: 'Pro Tag schaffst du <b>zwei Orte</b>. Willst du mehr sehen, bleibst du einen Tag länger – das kostet 1 Tag Vorräte. Gespräche an einem Ort sind frei.' }
@@ -291,6 +291,16 @@ const TUTORIAL = {
 
 // ---------- Text in Seiten ----------
 // Lange Szenentexte werden in Seiten geteilt: wenig Text auf einmal, „Weiter ›“ blättert.
+// Kein Knopf über dem Text (Endkontrolle 1.3): Reicht der Platz auf kleinen Handys nicht, wird der Text schrittweise kleiner, nie unter 13 px
+function textFrei() {
+  const t = document.getElementById('scenetext'), s = stage(); if (!t || !s || C) return; const draussen = s.classList.contains('revealing') || s.classList.contains('imgfirst');   // solange das Bild allein steht, ist das Feld noch unter dem Rand
+  t.style.fontSize = ''; t.style.lineHeight = '';
+  const eng = () => { const r = document.createRange(), S = s.getBoundingClientRect(), B = [...document.querySelectorAll('#choices .btn')].filter(b => b.offsetParent).map(b => b.getBoundingClientRect());
+    r.selectNodeContents(t); return [...r.getClientRects()].some(z => z.width > 2 && z.height > 2 && (!draussen && z.bottom > S.bottom + 2 || B.some(b => z.left < b.right && z.right > b.left && z.top < b.bottom - 3 && z.bottom > b.top + 3))); };
+  const g = parseFloat(getComputedStyle(t).fontSize); if (!eng()) return;
+  t.style.lineHeight = '1.32';
+  for (let f = g; f >= 13; f -= .7) { t.style.fontSize = f + 'px'; if (!eng()) return; }
+}
 function paginateScene(sc, renderChoices) {
   const t = document.getElementById('scenetext'), box = document.getElementById('choices');
   if (!t || !box) return renderChoices();
@@ -327,6 +337,6 @@ function paginateScene(sc, renderChoices) {
       renderChoices();
     }
   };
-  const show0 = show; show = () => { show0(); if (typeof markiereSprecher === 'function') markiereSprecher(); merkeNamen(); if (town && typeof fitTown === 'function') fitTown(); };   // Textfeld ändert die Höhe: Ortsbild neu einpassen
+  const show0 = show; show = () => { show0(); setTimeout(textFrei, 0); if (typeof markiereSprecher === 'function') markiereSprecher(); merkeNamen(); if (town && typeof fitTown === 'function') fitTown(); };   // Textfeld ändert die Höhe: Ortsbild neu einpassen
   show();
 }

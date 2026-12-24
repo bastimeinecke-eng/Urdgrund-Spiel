@@ -22,7 +22,7 @@ Object.assign(SCENES, {
       ask('„Warum knien die Jotunn an den Wurzeln?“', 'q_b1', 0, () => { addKnowledge('jotunn_warten'); setNote('bror', '„Die Welt ist aus Ymir gemacht, und wir auch. Die Alten sagen, jetzt nimmt er seinen Körper zurück, und man darf ihn nicht stören.“ Er zögert. „Ich glaube, sie haben nur Angst, sich zu bewegen. Das verstehe ich. Bei mir geht dann immer etwas kaputt.“'); }),
       ask('„Was denkt ihr über die Asen?“', 'q_b2', 0, () => setNote('bror', '„Sie haben unseren Vater erschlagen und in seinem Schädel ihren Himmel aufgehängt.“ Er sieht auf seine Hände. „Aber sie sind tot. Wen soll man hassen, wenn alle tot sind?“')),
       ask('„Und über die Zwerge?“', 'q_b3', 0, () => { addKnowledge('zwerge_maden'); setNote('bror', '„Maden.“ Er sagt es ohne Bosheit. „So nennen die Alten sie, weil sie in Ymirs Knochen gruben. Aber der Sohn unseres Ältesten hatte einen Hammer von ihnen, den schönsten, den ich kenne. Männer mit Brising vor den Augen haben ihn dafür erschlagen.“'); }),
-      ask('„Warum hast du das Menschenkind gewärmt?“', 'q_b4', 0, () => { changeMorale(3); setNote('bror', '„Es hat geweint. Ich habe es auf meinen Bauch gelegt, da ist es warm.“ Er versteht deine Frage nicht ganz. „Hätte ich es nicht tun sollen? Die Alten sagen nein. Du sagst?“ ' + EFF('Moral +3')); }),
+      ask('„Warum hast du das Menschenkind gewärmt?“', 'q_b4', 0, () => { changeMorale(3); setNote('bror', '„Es hatte nur einen Handschuh. Und es hat geweint. Ich habe es auf meinen Bauch gelegt, da ist es warm.“ Er versteht deine Frage nicht ganz. „Hätte ich es nicht tun sollen? Die Alten sagen nein. Du sagst?“ ' + EFF('Moral +3')); }),
       back(null, 'kluft_hub')
     ] }),
 
@@ -80,8 +80,8 @@ Object.assign(SCENES, {
       ask('„Und die Asen?“', 'q_o3', 0, () => { addKnowledge('nornen_asen'); setNote('odr', '„Wir haben das Schicksal gewoben, und die Asen haben uns gesagt, wie es auszusehen hat. Dann fielen sie, und wir webten weiter. Ohne Auftraggeber.“ Seine Eule dreht den Kopf. „Verdandi glaubt, der Auftraggeber sei jetzt sie.“'); })
     ];
     if (G.knowledge.zwergen_rune) ch.push(ask('Die Rune an der Kluft beschreiben', 'q_o4', 0, () => setNote('odr', '„Der Amboss im Kreis, das sind die Schleusenmeister von Zwergenhall. Wenn einer überlebt hat, dann am Krater, wo warme Luft aus dem Fels kommt.“ Er wird still. „Ich hätte ihm etwas zu sagen. Ich weiß seit vierzig Jahren nicht, was.“')));
-    ch.push({ text: G.companions.includes('odr') ? 'Odd ist in der Karawane' : 'Odd in die Karawane aufnehmen', meta: G.companions.includes('odr') ? '' : 'Gefährte · seine Karte kommt in dein Deck', echo: true,
-      done: G.companions.includes('odr'), disabled: G.companions.includes('odr'), action: () => {
+    if (!G.companions.includes('odr')) ch.push({ text: 'Odd in die Karawane aufnehmen', meta: 'Gefährte · seine Karte kommt in dein Deck', echo: true,
+      action: () => {
         G.companions.push('odr'); G.factions.push('nornen'); gainCard('gef_odr', false, { where: 'Windheim' }); // [Story] Autoren prüfen: Fundort in der Chronik
         addChronik('Windheim: Odd schließt sich mit seiner Uhrwerk-Eule an.'); setNote('odr', 'Odd schnallt seinen Werkzeugkasten auf einen Karren. <em>„Endlich wieder Arbeit an lebendigem Holz.“</em>'); } });
     ch.push(back(null, 'vindheimr_hub'));
@@ -112,14 +112,18 @@ Object.assign(SCENES, {
     if (G.flags.took_loki && !G.flags.loki_preis) return { bg: 'nebelkamm', portrait: 'loki', kicker: 'NEBEL-KAMM · +900 M', title: 'Loki fordert seinen Preis',
       html: `<p class="regie">Zwischen den Geister-Kuppeln sitzt der Fremde aus Rabenbucht, als hätte er gewartet.</p>${Q('Loki', 'Ich sagte doch: später. Siehst du, wie pünktlich ich bin? Die Asen haben mich mit den Därmen meines Sohnes gebunden. Seitdem bin ich billiger geworden. Aber nicht umsonst.')}`,
       choices: [
-        { text: 'Mit Vorräten zahlen', meta: '−4 Tage Vorräte', action: () => { G.flags.loki_preis = 'vorraete'; G.supplies = Math.max(0, G.supplies - 4); renderScene(); } },
-        { text: 'Mit dir selbst zahlen', meta: 'Ballastkarte „Lokis Fluch“ ins Deck', action: () => { G.flags.loki_preis = 'karte'; addBallast('seidr_schuld', 'Nebel-Kamm, Lokis Preis'); renderScene(); } } // [Story] Autoren prüfen: Fundort in der Chronik
+        { text: 'Mit Vorräten zahlen', meta: '−4 Tage Vorräte', action: () => { G.flags.loki_preis = 'vorraete'; G.supplies = Math.max(0, G.supplies - 4); antwortDann('Loki bindet vier Säcke auf einen Schlitten, den es eben noch nicht gab.', renderScene); } },
+        { text: 'Mit dir selbst zahlen', meta: 'Ballastkarte „Lokis Fluch“ ins Deck', action: () => { G.flags.loki_preis = 'karte'; addBallast('seidr_schuld', 'Nebel-Kamm, Lokis Preis'); antwortDann('Loki drückt dir etwas in die Hand, und du wirst es nicht mehr los.', renderScene); } } // [Story] Autoren prüfen: Fundort in der Chronik
       ] };
     return { bg: 'nebelkamm', portrait: 'astrid', kicker: `NEBEL-KAMM · TAG ${G.day}`, title: 'Die Geister-Kuppeln der Nornen',
       html: `<p>Hier oben ragen Gerippe aus Brising aus dem Schnee: alte Außen-Siedlungen, die die Nornen selbst ausgeschlachtet haben.</p>
         <p class="regie">Du stützt dich an eine Rippe. Unter deiner Hand wird sie warm.</p>${Q('Astrid', 'Brising. Zwergenmetall, das hält Wärme. Seit vierzig Jahren gießt es keiner mehr. Bei mir ist es kalt geblieben.')}
         <p>Hinter euch summen Linsen auf. Zwei vergessene Automaten erwachen. Auch die sind aus Brising.</p>`,
-      choices: [{ text: 'Die Automaten niederkämpfen', red: true, action: () => startFight({ title: 'Wächter der Geister-Kuppeln', relikt: true, enemies: ['laeuterer', 'sonde'], onWin: () => go('nebelkamm_hub') }) }] };
+      // Der Weg hierher hat keine sichere Heilung, und die Rast im Windschatten liegt dahinter (Lauf 1, S-14). Darum die Wahl: zahlen oder gleich kämpfen. [Story] Knopftext prüfen
+      choices: [...(einfach() && !G.flags.rast_kuppel ? [
+        { text: 'Kurz rasten', meta: '−3 Vorräte · +6 LP', disabled: G.supplies < 3 || G.hp >= maxHpEff(), action: () => { G.supplies -= 3; G.hp = Math.min(maxHpEff(), G.hp + 6); G.flags.rast_kuppel = true; saveGame(); renderScene(); } },
+        ...(hatBallast() ? [{ text: 'Ballast ablegen', meta: '−3 Vorräte', disabled: G.supplies < 3, action: () => ballastAblegen(() => { G.supplies -= 3; G.flags.rast_kuppel = true; saveGame(); renderScene(); }) }] : [])] : []),
+        { text: 'Die Automaten niederkämpfen', red: true, action: () => startFight({ title: 'Wächter der Geister-Kuppeln', relikt: true, enemies: ['laeuterer', 'sonde'], onWin: () => go('nebelkamm_hub') }) }] };
   },
 
   nebelkamm_hub: () => ({
@@ -145,7 +149,7 @@ Object.assign(SCENES, {
     html: `<p class="regie">Hundert feine Nadeln an Fäden. Sie zittern, wenn der Nebel atmet.</p>
       ${Q(G.flags.ylva === 'verschont' ? 'Jon' : 'Astrid', 'Die zeigen, wo die Kälte zuerst zugreift. Dann legen wir die Kranken woanders hin. So einfach wäre das gewesen.')}`,
     choices: [
-      { text: 'Die Kranken neu verteilen', meta: 'Kranke −5 · Moral +2', disabled: G.flags.nadeln, action: () => { G.flags.nadeln = true; G.sick = Math.max(0, G.sick - 5); changeMorale(2); go('nebelkamm_hub'); setNote('nebel', 'Nach den Nadeln legt ihr die Kranken in die warme Mitte. Zum ersten Mal seit Tagen erkrankt in der Nacht niemand neu. ' + EFF('Kranke −5')); } },
+      { text: 'Die Kranken neu verteilen', meta: schlittenListe(1).length ? 'Ein Schlitten taut auf' : '+2 LP', disabled: G.flags.nadeln, action: () => { const kalt = schlittenListe(1).length; tauenLassen(() => { G.flags.nadeln = true; changeMorale(2); if (!kalt) G.hp = Math.min(maxHpEff(), G.hp + 2); go('nebelkamm_hub'); setNote('nebel', 'Nach den Nadeln legt ihr die Kranken in die warme Mitte. Zum ersten Mal seit Tagen erkrankt in der Nacht niemand neu.'); }); } },
       back(null, 'nebelkamm_hub')
     ] }),
 
@@ -225,17 +229,17 @@ Object.assign(SCENES, {
     pins: [
       { x: 12, y: 80, label: 'Pilzkeller · Runa', done: G.visited.runa, action: () => go('spiegelsee_runa') },
       { x: 32, y: 73, label: 'Nornen-Heilstube', done: G.visited.triage, action: () => go('spiegelsee_heilstube') },
-      { x: 61, y: 45, label: 'Herz-Kuppel · Verdandi', new: true, action: () => go('spiegelsee_verdandi') }
+      { x: 61, y: 45, label: 'Herz-Kuppel · Verdandi', new: true, action: () => openInfo2('Zu Verdandi?', '<p>Danach könnt ihr am See nichts anderes mehr besuchen.</p>', 'Hineingehen', () => go('spiegelsee_verdandi'), 'Noch nicht') }
     ],
-    html: `<p>Zweitausend Nornen leben auf dem See, für fünfhundert ist Platz unter dem Glas. Eure Leute planen schon den Frühling: Der Späher mit den blauen Fingern will barfuß laufen, ein kleines Mädchen will Äpfel.</p>`,
+    html: `<p>Zweitausend Nornen leben auf dem See, für fünfhundert ist Platz unter dem Glas. Fünfzehnhundert bleiben draußen. Eure Leute planen schon den Frühling: Der Späher mit den blauen Fingern will barfuß laufen, ein kleines Mädchen will Äpfel.</p>${G.flags.arbeiterin ? '<p>Die Arbeiterin, die du mitgenommen hast, will hier nicht vom Schlitten steigen.</p>' : ''}`,
     choices: []
   }),
 
   spiegelsee_heilstube: () => { G.visited.triage = true;
     const ch = [];
-    if (G.sick > 0 && !G.flags.triage) ch.push({ text: `Die ${G.sick} Kranken den Nornen übergeben`, meta: `−${G.sick} Menschen (sie bleiben hier) · Moral −4`, echo: true, action: () => {
-      G.flags.triage = G.sick; loseSurvivors(G.sick, 'Die Kranken bleiben in der Heilstube der Nornen'); G.sick = 0; changeMorale(-4);
-      setNote('triage', 'Eine Heilerin zeichnet mit Kreide Zeichen auf ihre Stirnen: ein Kreis, ein Strich, ein Kreuz. Du fragst nicht, was die Zeichen bedeuten. Sie sagt es dir trotzdem. „Kreis: wird gesund. Strich: vielleicht. Kreuz: wir sind freundlich zu ihnen.“'); } });
+    // Wer durchgefroren ist, kann hierbleiben. Der Schlitten taut auf, die Kranken seht ihr nicht wieder (S-35)
+    if (schlittenListe(1).length && !G.flags.triage) ch.push({ text: 'Die Kranken den Nornen übergeben', meta: 'Ein Schlitten taut auf · die Kranken bleiben hier', echo: true, action: () => {
+      tauenLassen(() => { G.flags.triage = 5; loseSurvivors(5, 'Die Kranken bleiben in der Heilstube der Nornen'); changeMorale(-4); setNote('triage', 'Eine Heilerin zeichnet mit Kreide Zeichen auf ihre Stirnen: ein Kreis, ein Strich, ein Kreuz. Du fragst nicht, was die Zeichen bedeuten. Sie sagt es dir trotzdem. „Kreis: wird gesund. Strich: vielleicht. Kreuz: wir sind freundlich zu ihnen.“'); }); } });
     ch.push(back(null, 'spiegelsee_hub'));
     return { bg: 'spiegelsee', portrait: 'runa', kicker: 'SPIEGEL-SEE · HEILSTUBE', title: 'Die Heilstube der Nornen',
       html: `<p>Lange Reihen von Liegen, sauber, warm, still. Auf jeder Stirn ein Kreidezeichen. „Eure Kranken können bleiben“, sagt eine Heilerin. „Wir behandeln jeden. Wer danach in die Kuppel darf, entscheiden andere.“</p>`,
@@ -252,96 +256,44 @@ Object.assign(SCENES, {
       setNote('runa', 'Runa atmet scharf ein. „Der Keim braucht ein <em>lebendes</em> Gefäß – kein totes Brising. In der Kuppel verglüht er in wenigen Jahren!“ Sie senkt die Stimme. „' + ENEMIES[seeBoss()].name + ' hat ein loses Ventil. Ich kann es lockern.“ ' + EFF(ENEMIES[seeBoss()].name + ' startet geschwächt')); } });
     if (G.knowledge.grosser_daempfer) ch.push(ask('Odds Protokolle ansprechen', 'q_r2', 0, () => setNote('runa', 'Runa blickt über die Schulter. „Odd lebt noch? Dann weißt du, dass Verdandi eher tausend Fremde opfert, als einen Rechenfehler zuzugeben.“')));
     if (G.knowledge.quote_eins_von_vier) ch.push(ask('„Eins von vier. Bist du ausgewählt?“', 'q_r4', 0, () => { G.flags.runa_trust = true; setNote('runa', 'Runa sieht weg. „Ja. Meine Mutter nicht. Meine Schwester nicht.“ Sie dreht das Astrolabium, bis es klemmt. „Dafür gibt es eine Spalte im Buch. Sie heißt: tragbar.“ ' + EFF('Runa vertraut dir')); }));
-    if (G.flags.kuppel) ch.push(ask('Nach der Außen-Kuppel fragen', 'q_r3', 0, () => {
-      if (G.flags.kuppel === 'verschont') { G.flags.runa_trust = true; setNote('runa', '„Ihr habt die Fässer liegen lassen? Für Familien, die nie kommen?“ Zum ersten Mal sieht sie dich an wie einen Menschen, nicht wie eine Zahl. ' + EFF('Runa vertraut dir')); }
-      else setNote('runa', '„Die Wächter haben gemeldet, dass jemand die letzte Außen-Kuppel geleert hat.“ Sie sagt nichts weiter.'); }));
+    const kuppel = { verschont: 'Ihr habt die Decken liegen lassen. Für Familien, die nie kommen?', gepluendert: 'Ihr habt die letzte Kuppel geleert. Die Decken darin habe ich gewebt.' }[G.flags.kuppel];   // kommt von selbst, nicht erst auf Nachfrage (E-58, Nr. 17)
+    if (G.flags.kuppel === 'verschont') G.flags.runa_trust = true;
     ch.push(back(null, 'spiegelsee_hub'));
     return { bg: 'spiegelsee', portrait: 'runa', kicker: 'SPIEGEL-SEE · PILZKELLER', title: 'Runa, die Zweiflerin',
-      html: `<p class="regie">Runa dreht ein Astrolabium in klammen Fingern. Sie sieht dich nicht an.</p>
+      html: `<p class="regie">Runa dreht ein Astrolabium in klammen Fingern. Sie sieht dich nicht an.</p>${kuppel ? Q('Runa', kuppel) + (G.flags.kuppel === 'verschont' ? EFF('Runa vertraut dir') : '') : ''}
         ${Q('Runa', 'Verdandi will deinen Keim in den Webstuhl spannen. Wärme für fünfhundert, hundert Winter. Ich habe es sechsmal nachgerechnet. Sechsmal kam etwas anderes heraus. Verdandi verrechnet sich nicht. Also muss ich es sein. Bitte.')}`,
       choices: ch };
   },
 
-  // E-45 · 1 von 4: Das Angebot muss man annehmen wollen.
-  spiegelsee_verdandi: () => ({ bg: 'spiegelsee', portrait: 'verdandi', kicker: 'SPIEGEL-SEE · HERZ-KUPPEL', title: 'Unter dem Glas',
-    html: `<p class="regie">Drinnen friert keiner. Leute ziehen Handschuhe aus und wissen nicht, wohin damit.</p>
-      ${Q('Nils', 'Kari, ein Halm! Das Korn hatte ich seit Grünfjord im Schuh. Eben fällt es neben dich, und jetzt ist es schon daumenhoch. Darf ich mich auch mal neben dich stellen?')}
-      <p class="regie">Verdandi ist blind. Trotzdem kommt sie genau auf dich zu.</p>
-      ${Q('Verdandi', 'Esst erst, Betten haben wir auch. Mein Webstuhl kann deine Wärme verteilen, Kari. Bleib, und so wie heute ist es hundert Winter lang, für fünfhundert Menschen.')}
-      ${G.flags.andvari ? '<p>Dann dreht sie den Kopf zu dem kleinen Mann hinter dir. „<strong>Andvari</strong>“, sagt sie, und es klingt nicht wie ein Uhrwerk. Seinen Namen hat er dir nie gesagt. Er antwortet auch jetzt nicht.</p>' : ''}`,
-    choices: [
-      { text: '„Wir bringen den Keim zum Stumpf. Dann wird Frühling.“', red: true, action: () => go('spiegelsee_wahrheit') },
-      back('Noch nicht', 'spiegelsee_hub')
-    ] }),
 
-  // 2 von 4: Der Spieler rechnet selbst. Ab hier gibt es kein „Noch nicht“ mehr.
-  spiegelsee_wahrheit: () => ({ bg: 'spiegelsee', img: 'sp_zeitluege', portrait: 'verdandi', kicker: 'SPIEGEL-SEE · HERZ-KUPPEL', title: 'Die Zeit-Lüge',
-    html: `<p class="regie">Verdandi antwortet nicht dir. Sie geht vor Nils in die Knie.</p>
-      ${Q('Verdandi', 'Wie alt bist du? Neun? Bis ein Weltenbaum den Winter bricht, vergehen hundert Jahre, falls er angeht. Achtzig, wenn alles gut geht. Kannst du schon rechnen?')}
-      <p>Nils rechnet auf der Rinde. „Neunundachtzig“, sagt er. „Das geht noch.“ Er sieht Jon an, rechnet noch einmal und schreibt die Zahl nicht hin. Viele bewegen die Lippen. Gunnar sieht auf seine Hände.</p>
-      <p class="regie">„Wir wussten es“, sagt Astrid. „Torvald wollte warten, bis du groß bist.“</p>
-      ${Q('Astrid', 'Nächstes Jahr pflanzen wir, hat der Rat gesagt, jedes Jahr. Vierzehnmal hob ich die Hand. Vierzig Jahre wären schon um.')}`,
-    choices: [{ text: '„Ich bin neunzehn.“', red: true, action: () => go('spiegelsee_antwort') }] }),
 
-  // 3 von 4: Nils fragt zweimal nach Verdandis Plan und einmal nach Kari. Dann antwortet Kari.
-  spiegelsee_antwort: () => {
-    const ch = [];
-    if (G.knowledge.gesetz_der_brache && !G.flags.astrid_rede) ch.push({ text: 'Astrid zu den Leuten sprechen lassen', meta: 'Kreuz-Wissen: Gesetz der Brache · 10 Überläufer weniger', action: () => { G.flags.astrid_rede = true; renderScene(); } });
-    const haltung = (wert, text, meta) => ({ text, meta, echo: true, action: () => { G.flags.zeitluege_haltung = wert;
-      addChronik(`Tag ${G.day} · Spiegel-See: Der neue Baum braucht hundert Jahre. Astrid und Torvald wussten es. Kari sagt: ${text}`);
-      go(G.flags.runa_trust && G.knowledge.grosser_daempfer && !G.flags.c1 ? 'c1_plan' : 'spiegelsee_nacht'); } });   // C1 schließt hier an
-    ch.push(haltung('ehrlich', '„Dann eben nicht für uns.“', 'Du versprichst ihnen nichts mehr'),
-      haltung('wuetend', '„Zehn Winter hatte er Zeit, es mir zu sagen.“', 'Du machst Torvalds Knoten auf'),
-      haltung('zweifelnd', '„Ich weiß nicht, ob ich das von euch verlangen darf.“', 'Jeder soll selbst entscheiden'));
-    return { bg: 'spiegelsee', img: 'sp_verdandi', portrait: 'astrid', kicker: 'SPIEGEL-SEE · HERZ-KUPPEL', title: 'Für wen?',
-      html: G.flags.astrid_rede ? Q('Astrid', 'Ich habe geschwiegen, als die Fackeln ausgingen, und jetzt wieder. Fragt mich etwas, und ich antworte. Wer trotzdem geht, den halte ich nicht auf.')
-        : `<div class="banter"><p><b>Nils:</b> Und nach den hundert Wintern?</p><p><b>Verdandi:</b> Ein Baum aus Brising. Für den alten habe ich dreitausend Zwerge ertränkt. Er ist trotzdem tot.${G.flags.andvari ? '' : ' Ich wette nicht noch einmal.'}</p><p><b>Nils:</b> Wer kann so was bauen?</p>${G.flags.andvari ? '<p><b>Andvari:</b> Zwölf konnten das. Sie hatten Nachtschicht. <b>Verdandi:</b> Unter dem Glas ist ein Platz für dich. Seit vierzig Wintern.' + (G.flags.runa_trust ? ' <b>Runa, leise:</b> Fünfzehnhundert bleiben draußen.' : '') + '</p>' : '<p><b>Verdandi, zögernd:</b> Einer lebt noch. Er antwortet mir nicht.</p>'}${G.flags.runa_trust && !G.flags.andvari ? '<p><b>Runa, leise:</b> Fünfzehnhundert bleiben draußen.</p>' : ''}</div>
-        <div class="banter"><p><b>Nils:</b> Und wie kommt der Keim aus Kari heraus?</p><p><b>Astrid:</b> Bei seiner Mutter ging er, als sie ging. Torvald hoffte, am Stumpf geht es anders. Und dass dort der Boden taut.</p></div>`,
-      choices: ch };
-  },
 
-  // 4 von 4: Sie gehen einzeln, jeder lässt etwas da. Mit C1 folgt der Morgen in c1_wall.
-  spiegelsee_nacht: () => {
-    const auftakt = { ehrlich: 'Die meisten bleiben am Feuer sitzen.', wuetend: 'Torvalds Knoten ist offen. Das haben alle gesehen.', zweifelnd: 'Viele zählen ihre Jahre an den Fingern ab.' }[G.flags.zeitluege_haltung] || '';
-    return { bg: 'lager', img: 'sp_nacht', portrait: 'gunnar', kicker: `SPIEGEL-SEE · NACHT`, title: 'Wer geht',
-      html: `<p>${auftakt} Der junge Späher geht zuerst in die Kuppel und lässt seine Stiefel da. Drinnen kann er barfuß laufen. Die zwei Alten mit dem Salz gehen auch, streiten sich nach zwanzig Schritten und kehren um.</p>
-        <p>Dann kommt eine Mutter mit dem kleinen Mädchen. Es will nicht. Es bindet seine Strohpuppe am ersten Schlitten fest, mit beiden Händen. „Die ist für meine Enkel“, sagt es zu dir. „Nicht verlieren.“</p>`,
-      choices: [{ text: 'Weiter', red: true, action: () => go('spiegelsee_gunnar') }] };
-  },
-  // Gunnars Seite mit eigenem Bild (A-20)
-  spiegelsee_gunnar: () => {
-    const coup = G.flags.a1_liste && !G.flags.c1, n = ueberlaeufer();
-    return { bg: 'lager', img: 'sp_gunnar', portrait: 'gunnar', kicker: 'SPIEGEL-SEE · NACHT', title: 'Wer geht',
-      html: `<p class="regie">Gunnar kommt zuletzt, im guten Pelz${G.flags.apfel ? ', den Apfel in der Hand' : ''}.</p>
-        ${G.flags.gunnar_saecke === 'schuldet' ? Q('Gunnar', 'Zwei Säcke schulde ich dir, also hör zu. Im Morgengrauen stehen ihre Automaten zwischen euch und dem Ufer. Den Keim gibt sie nicht her. Damit sind wir quitt.')
-          : Q('Gunnar', 'Im Morgengrauen stehen ihre Automaten zwischen euch und dem Ufer. Den Keim gibt sie nicht her. Sag später nicht, ich hätte nichts gesagt. Ich denke an die Familien.')}`,
-      choices: [{ text: G.flags.apfel ? '„Iss den Apfel, Gunnar. Das hier ist der Notfall.“' : '„Dann grüß mir die Familien.“', meta: `${n} Leute gehen mit ihm · am Morgen der Schildwall`, red: true, action: () => {
-        ueberlaufen();
-        if (coup) return go('c1_wall');
-seeKampf({ onWin: () => go('zs_ylva5') }); } }] };
-  },
 
   akt1_ende: () => {
-    const hooks = [];
-    if (G.flags.soren === 'gestaendnis') hooks.push('Soren hat gestanden – und ist frei. Die Küste wird davon erfahren.');
-    else if (G.flags.soren === 'angeklagt') hooks.push('Soren liegt in Rabenbucht in Ketten.');
-    else hooks.push('Soren handelt weiter in Rabenbucht. Niemand hat ihn zur Rede gestellt.');
-    hooks.push(G.flags.saved_bror ? 'Bror geht mit euch nach Osten.' : 'Unter der Kluft-Brücke liegt ein junger Jotunn, den niemand ausgegraben hat.');
-    if (G.flags.ylva === 'verschont') hooks.push('Vom Kraterrand sieht euch eine Bannerträgerin nach, die nicht geschossen hat.');
-    if (G.flags.andvari) hooks.push('Andvari, der letzte Zwerg, geht mit euch. Abends schreibt er in ein Buch aus Kupferblech.');
-    else if (G.flags.seen_kraterspalt) hooks.push('Unter dem Kraterrand sitzt ein alter Zwerg auf einem Floß und angelt. Er wird lange auf den nächsten Besuch warten.');
-    if (G.flags.zurueckgelassen) hooks.push(`${G.flags.zurueckgelassen} Kranke blieben am Nebel-Kamm zurück. Ylva hat sie gefunden.`);
-    hooks.push(G.flags.runa_trust ? 'Im Schnee hinter euch folgt eine einzelne Gestalt mit Brising-Astrolabium: Runa.' : 'Runa bleibt hinter dem Panzerglas zurück. Noch.');
-    if (G.flags.took_loki) hooks.push('Loki führt ein Schuldbuch. Dein Name steht darin.');
-    hooks.push(G.flags.apfel ? 'Am ersten Schlitten hängt eine Strohpuppe. Gunnar hat den Apfel nicht gegessen.' : 'Am ersten Schlitten hängt eine Strohpuppe. Gunnar hat sich nicht umgedreht.');
-    if (G.flags.ylva_kind) hooks.push('Vor Ylvas Sattel reitet ein Vanen-Mädchen, das sie gegen Hrimnirs Befehl mitgenommen hat.');
-    if (!G.flags.totenliste1) setTimeout(() => { if (G.scene === 'akt1_ende' && !G.flags.totenliste1) openTotenliste(); }, 700);
+    // Höchstens sechs Zeilen, zuerst das, was der Spieler selbst entschieden hat (E-58)
+    const F = G.flags, hooks = [
+      F.zurueckgelassen && `${F.zurueckgelassen} Kranke blieben am Nebel-Kamm zurück. Ylva hat sie gefunden.`,
+      F.ylva_kind && 'Vor Ylvas Sattel sitzt ein Mädchen, das du am Kamm zurückgelassen hast. Hrimnir hat es gesehen und nichts gesagt. Das ist schlimmer.',
+      F.ylva_kind === false && 'Hrimnir weiß, dass am Kamm ein Kind lag und Ylva weitergeritten ist.',
+      F.ylva_loki && 'Ylva war zwei Tage zu früh am See. Hrimnir fragt, wer ihr den Weg gezeigt hat.',
+      F.ylva === 'verschont' && 'Durch das Fernrohr sieht Ylva dir nach, einem jungen Mann, der zu viel trägt.',
+      F.triage && `${F.triage} Kranke liegen noch bei den Nornen, weil du sie dort gelassen hast.`,
+      F.loki_preis === 'vorraete' && 'Loki hat vier Säcke von dir und nennt das die erste Rate.',
+      F.loki_preis === 'karte' && G.deck.some(c => c.id === 'seidr_schuld') && 'Lokis Fluch steckt noch in deinem Deck, weil du mit dir selbst bezahlt hast.',
+      F.took_loki && !F.loki_preis && 'Loki führt ein Schuldbuch. Dein Name steht darin.',
+      F.runa_trust ? 'Im Schnee hinter euch folgt eine einzelne Gestalt mit Brising-Astrolabium: Runa.' : 'Runa bleibt hinter dem Panzerglas zurück. Noch.',
+      F.apfel ? 'Am ersten Schlitten hängt eine Strohpuppe. Gunnar hat den Apfel nicht gegessen.' : 'Am ersten Schlitten hängt eine Strohpuppe. Gunnar hat sich nicht umgedreht.',
+      F.andvari ? 'Andvari, der letzte Zwerg, geht mit euch. Abends schreibt er in ein Buch aus Kupferblech.' : F.seen_kraterspalt && 'Unter dem Kraterrand sitzt ein alter Zwerg auf einem Floß und angelt. Er wird lange auf den nächsten Besuch warten.',
+      F.soren === 'gestaendnis' ? 'Soren hat gestanden – und ist frei. Die Küste wird davon erfahren.' : F.soren === 'angeklagt' ? 'Soren liegt in Rabenbucht in Ketten.' : 'Soren handelt weiter in Rabenbucht. Niemand hat ihn zur Rede gestellt.',
+      F.saved_bror ? 'Bror geht mit euch nach Osten.' : 'Unter der Kluft-Brücke liegt ein junger Jotunn, den niemand ausgegraben hat.'
+    ].filter(Boolean).slice(0, 6);
+    if (!G.flags.totenliste1) totenlisteBald('akt1_ende', 'totenliste1', () => openTotenliste());
     return { bg: 'spiegelsee', portrait: 'runa', kicker: `ENDE AKT I · TAG ${G.day} · ${G.km} KM`, title: 'Der Weg ins Niemandsland',
       html: `<p>Der Schildwall bricht. Hinter Verdandi schnappen die Riegel ein. Ihr jagt über den Kraterrand nach Osten, ins Niemandsland.</p>
-        <div class="summary"><div><b>${G.survivors}</b>Überlebende</div><div><b>${G.flags.defection || 0}</b>Überläufer</div><div><b>${G.deck.length}</b>Karten im Deck</div><div><b>${G.relics.length}</b>Relikte</div></div>
+        <div class="summary"><div><b>${schlittenListe().length}</b>Schlitten</div><div><b>${G.flags.defection || 0}</b>Überläufer</div><div><b>${G.deck.length}</b>Karten im Deck</div><div><b>${G.relics.length}</b>Relikte</div></div>
         <p>${hooks.join('<br>')}</p>
-        <p class="zs-intro">Am Kraterrand steckt ein Bolzen mit rotem Tuch. Darum gewickelt: eine Karte eures Weges, ein Kreis um den Wurzelschrein. An ihm führt kein Weg zum Stumpf vorbei. Jemand hat Hrimnir verraten, wohin ihr wollt.</p>`,
-      choices: [{ text: 'Weiter: Akt II', meta: einfach() ? 'Vorher packst du dein Deck neu' : 'Der Bruch des Fadens', red: true, action: () => einfach() ? packen({ titel: 'Akt II · Was nimmst du mit?', platz: DECK_PLATZ[2], zurueck: renderScene, done: () => go('a2_titel') }) : go('a2_titel') }, { text: 'Die Toten nennen', action: () => openTotenliste() }, { text: 'Weltkarte ansehen', action: () => openMap() }, { text: 'Neues Spiel', action: () => showTitle() }] };
+        <p class="zs-intro">Auf der Karte ist der Wurzelschrein eingekreist. An ihm führt kein Weg zum Stumpf vorbei.</p>`,
+      choices: [{ text: 'Weiter: Akt II', meta: einfach() ? 'Erst Deck packen' : 'Der Bruch des Fadens', red: true, action: () => testerFragen('akt1', () => einfach() ? packen({ titel: 'Akt II · Was nimmst du mit?', platz: DECK_PLATZ[2], zurueck: renderScene, done: () => go('a2_titel') }) : go('a2_titel')) }, { text: 'Die Toten nennen', action: () => openTotenliste() }, { text: 'Weltkarte ansehen', action: () => openMap() }, { text: 'Neues Spiel', action: () => showTitle() }] };
   },
 
   // Ein verlorener Lauf bekommt ein richtiges Ende (S-25): wie weit, woran, neuer Versuch. [Story] Texte prüft der Erzähler (E-28)
@@ -349,7 +301,7 @@ seeKampf({ onWin: () => go('zs_ylva5') }); } }] };
     return { bg: 'raid', portrait: 'kaelen', kicker: `DER LAUF ENDET · TAG ${G.day}`, title: 'Kari fällt',
       html: `<p>${v.kampf ? `Gefallen bei „${v.kampf}“${v.gegner ? `, gegen ${v.gegner}` : ''}. ` : ''}${ort.name ? `Weiter als ${ort.name} kam die Karawane nicht.` : ''}</p>${v.grund ? `<p class="hinweis">${v.grund}</p>` : ''}
         <div class="statgrid"><div><b>${G.day}</b><span>Tage</span></div><div><b>${G.km}</b><span>Kilometer</span></div><div><b>${G.log ? G.log.fights : 0}</b><span>Kämpfe</span></div><div><b>${G.survivors}</b><span>lebten noch</span></div></div>`,
-      choices: [{ text: 'Neuer Lauf', red: true, action: () => showTitle() }] }; },
+      choices: [{ text: 'Neuer Lauf', red: true, action: () => testerFragen('ende', () => showTitle()) }] }; },
   verblassen: () => ({ bg: 'raid', img: 'zs_totenwache', portrait: 'keim', kicker: 'ENDE', title: 'Das Verblassen',
     html: `<p>Die letzten Schlitten bleiben im Schnee stehen. Der Funke in deiner Brust brennt weiter – aber es ist niemand mehr da, den er wärmen könnte.</p>`,
     choices: [{ text: 'Neues Spiel', red: true, action: () => showTitle() }] }),
@@ -360,11 +312,10 @@ seeKampf({ onWin: () => go('zs_ylva5') }); } }] };
 
   // ==================== NACHTLAGER (Story-Ereignis jeder Etappe) ====================
   marsch3: () => legScene(2, { title: 'Brors Frage', portrait: G.flags.saved_bror ? 'bror' : 'kaelen',
-    html: G.flags.saved_bror ? `<p>Am Feuer stellt Bror die Frage, die alle meiden. „Bäume wachsen langsam. Für wen tragt ihr ihn?“ Niemand antwortet. Dann sagt ein kleines Mädchen: „Für meine Enkel.“ Bror nickt sehr langsam.</p>`
-      : `<p>Die Mühlen von Windheim sind schon am Horizont. Ein Kind fragt dich, ob der neue Baum auch Äpfel trägt. Du weißt es nicht.</p>`,
-    choices: [
-      { text: 'Eine Geschichte von Grünfjord erzählen', meta: '+1 Max-LP', action: () => { changeMorale(4); G.maxHp += 1; G.hp += 1; legDone(); } },
-      { text: 'Früh schlafen gehen', meta: '+2 LP', action: () => { G.hp = Math.min(maxHpEff(), G.hp + klein(6)); legDone(); } }
+    html: `${G.flags.gerste ? Q('Jon', 'Die Gerste, die du eingesteckt hast, ist vielleicht die letzte.') : ''}` + (G.flags.saved_bror ? `<p>${{ menschen: 'Zu Bror setzt sich keiner, weil beim Graben Leute erfroren sind.', waerme: 'Bror hält den Wind von dir ab, weil du seit dem Fels frierst.', vorraete: 'Bror isst nur die halbe Schale, weil für ihn ein Schlitten zerbrochen ist.' }[G.flags.bror_preis] || ''}</p><p>Am Feuer stellt Bror die Frage, die alle meiden. „Bäume wachsen langsam. Für wen tragt ihr ihn?“ Niemand antwortet. Dann sagt ein kleines Mädchen: „Für meine Enkel.“ Bror nickt sehr langsam.</p>`
+      : `<p>Die Mühlen von Windheim sind schon am Horizont. Ein Kind fragt dich, ob der neue Baum auch Äpfel trägt. Du weißt es nicht.</p>`),
+    choices: [   // Die Wahl nach Brors Frage war eine Nichtigkeit und fällt weg (E-58, Nr. 13). [Wert] prüft der Spieldesigner
+      { text: 'Weiter', meta: '+1 Max-LP', red: true, action: () => { changeMorale(4); G.maxHp += 1; G.hp += 1; legDone(); } }
     ] }),
 
   marsch4: () => {
@@ -382,8 +333,8 @@ seeKampf({ onWin: () => go('zs_ylva5') }); } }] };
   marsch5: () => legScene(4, { title: 'Die letzte Geister-Kuppel', portrait: 'kaelen',
     html: `<p>Eine Außen-Kuppel ist noch nicht geplündert. Hinter dem gesprungenen Glas: Fässer mit Pilzmehl und gefaltete Decken, ordentlich beschriftet für Familien, die nicht mehr kommen.</p>`,
     choices: [
-      { text: 'Plündern', meta: '+5 Tage Vorräte · die Nornen werden davon hören', echo: true, action: () => { G.supplies += 5; G.flags.kuppel = 'gepluendert'; legDone(); } },
-      { text: 'Liegen lassen', meta: 'Moral −3 · Runa wird davon hören', echo: true, action: () => { G.flags.kuppel = 'verschont'; changeMorale(-3); legDone(); } }
+      { text: 'Plündern', meta: '+5 Tage Vorräte · die Nornen werden davon hören', echo: true, action: () => { G.supplies += 5; G.flags.kuppel = 'gepluendert'; nachtSatz('Das kleinste Mädchen bekommt eine Decke, auf der ein fremder Name steht.'); legDone(); } },
+      { text: 'Liegen lassen', meta: 'Moral −3 · Runa wird davon hören', echo: true, action: () => { G.flags.kuppel = 'verschont'; changeMorale(-3); nachtSatz('„Wir hätten sie gebraucht“, sagt Jon, und du machst die Tür wieder zu.'); legDone(); } }
     ] })
 });
 
@@ -403,10 +354,15 @@ const STATION_SCENE = { hrafnvik: 'hrafnvik_hub', kluft: 'kluft_arrival', vindhe
 // Etappen-Szene: das Story-Ereignis der Nacht, dann das Nachtlager, dann die Ankunft
 function legScene(i, ev) {
   const leg = LEGS[i];
-  const days = leg.days + ((G.leg && G.leg.extra) || 0);
+  const days = marschKosten(leg.days + ((G.leg && G.leg.extra) || 0));
   const head = { bg: 'lager', kicker: `NACHTLAGER · ${placeName(leg.from).toUpperCase()} → ${placeName(leg.to).toUpperCase()}` };
   if (G.leg && G.leg.step === 'night') {
     if (G.leg.banterAt === undefined) G.leg.banterHTML = nextBanter(), G.leg.banterAt = 1;
+    // S-35: eine Frage, ein Tipp. Kari zahlt, oder ein Schlitten schläft außen.
+    if (schlittenAn()) return Object.assign(head, { portrait: 'keim', title: 'Wer schläft außen?',
+      html: `${G.leg.banterHTML || ''}<p>Die Wärmeblase reicht nicht für alle. Tippe an, wer heute außen schläft, oder Kari hält alle warm. Der Marsch kostet ${mitZeichen(vorrat(days))}, ihr habt ${mitZeichen(vorrat(G.supplies))}.</p>`,
+      choices: schlittenListe().filter(kannFrieren).map(id => ({ text: `<img src="assets/portraits/${SCHLITTEN[id].bild}.jpg" alt=""><span>${SCHLITTEN[id].name}</span>`, meta: G.kar[id] === 1 ? 'geht verloren' : 'verliert ' + SCHLITTEN[id].kurz, cls: 'gesicht schl z' + G.kar[id], action: () => nightDone(false, id) }))
+        .concat([{ text: 'Alle bleiben warm', cls: 'schlafen', meta: zehrText(warmPreis(), half(3)), red: true, action: () => nightDone(true) }]) });
     return Object.assign(head, { portrait: 'keim', title: 'Die Wärmeblase',
       html: `${G.leg.banterHTML || ''}<p>Die Wärmeblase reicht zwanzig Schritt weit, nicht für ${G.survivors} Menschen. Der Marsch kostet ${mitZeichen(vorrat(days))}, ihr habt ${mitZeichen(vorrat(G.supplies))}.</p>`,
       choices: [
@@ -414,16 +370,20 @@ function legScene(i, ev) {
         { text: 'Die Blase eng halten', meta: `Kari schont sich · hinten werden Menschen krank, und nicht alle stehen wieder auf`, action: () => nightDone(false) }
       ] });
   }
-  return Object.assign(head, { portrait: ev.portrait, title: ev.title, html: ev.html,
+  return Object.assign(head, { portrait: ev.portrait, title: ev.title, html: ev.html, img: ev.img,
     choices: ev.choices.length ? ev.choices : [{ text: 'Lager aufschlagen', red: true, action: () => legDone() }] });
 }
+// Antwort auf eine Entscheidung am Abend, steht über dem Nachtlager (E-58)
+function nachtSatz(t) { G.leg.banterAt = 1; G.leg.banterHTML = `<div class="banter"><p>${t}</p></div>`; }
 function legDone() { G.leg.step = 'night'; renderScene(); }
-function nightDone(weit) {
-  applyNight(weit);
+function nightDone(weit, schlitten) {
+  const an = schlittenAn(); if (!weit) G.flags.blase_eng = true;
+  if (!an) applyNight(weit);
   const i = G.leg.i; const lines = finishLeg(i, G.leg.extra || 0);
+  if (an) { if (weit) { if (warmPreis() > 2) zehrt(warmPreis() - 2, 0); applyNight(true); G.flags.warm_n = (G.flags.warm_n || 0) + 1; } else friert(schlitten, 'Nacht am Rand der Wärme'); }   // erst der Marsch, dann der Frost: Der gezeigte Preis stimmt
   G.leg = null;
   if (G.survivors <= 0) return go('verblassen');
-  G.arrival = { i, lines: [weit ? 'Die Wärmeblase war weit: alle schliefen warm.' : `Die Blase blieb eng: am Rand froren die Menschen.${einfach() ? ' ' + EFF(`−${half(3)} Menschen`) : ''}`].concat(lines) };
+  G.arrival = { i, lines: [weit ? 'Alle haben warm geschlafen, nur du stehst langsam auf.' : 'Am Rand bleiben Decken liegen, und Jon faltet sie zusammen.'].concat(!weit && schlitten && G.kar[schlitten] === 2 ? 'Jon: „Die lagen am Rand, als du die Wärme klein gehalten hast.“' : [], G.rueckblick || [], lines) }; G.rueckblick = null;
   go('ankunft');
 }
 

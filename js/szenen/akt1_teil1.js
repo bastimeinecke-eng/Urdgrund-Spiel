@@ -36,7 +36,7 @@ const SCENES = {
     choices: [{ text: 'Auf den Abend warten', meta: G.visited.torvald_train ? 'Leitet die Dämmerung ein – sieh dich vorher um' : 'Torvald wartet am Tempelplatz', disabled: !G.visited.torvald_train, red: !!G.visited.torvald_train, action: () => {
       const seen = ['mulde', 'heilstube_hub', 'torvald_hub', 'nordmauer_hub'].filter(k => G.visited[k]).length;
       const go2 = () => go('schwierigkeit');
-      if (seen < 4) return openInfo2('Schon weiter?', `<p>Du hast <b>${seen} von 4 Orten</b> besucht.</p><p>Empfohlen: Sieh dich in Grünfjord um. Die Gespräche erklären die Welt.</p>`, 'Trotzdem weiter', go2, 'Weiter umsehen');
+      if (seen < 4) return openInfo2('Schon weiter?', `<p>Du warst erst an <b>${seen === 1 ? 'einem Ort' : seen ? seen + ' Orten' : 'keinem Ort'}</b>.</p><p>Empfohlen: Sieh dich in Grünfjord um. Die Gespräche erklären die Welt.</p>`, 'Trotzdem weiter', go2, 'Weiter umsehen');
       go2(); } }]
   }),
 
@@ -120,11 +120,11 @@ const SCENES = {
 
   schwierigkeit: () => ({
     bg: 'skjoldvik', portrait: 'kaelen', kicker: 'BEVOR DIE NACHT KOMMT', title: 'Wie hart soll die Reise sein?',
-    html: `<p>Gleich beginnt die Flucht. Ab dann zählen Vorräte, Menschen und jeder Kampf. Wähle, wie schwer es werden soll. Du kannst das später nicht mehr ändern.</p>`,
+    html: `<p>Gleich beginnt die Flucht. Ab dann zählen Vorräte, Schlitten und jeder Kampf. Wähle, wie schwer es werden soll. Du kannst das später nicht mehr ändern.</p>`,
     choices: [
-      { text: 'Erzählung', meta: 'Mildere Kämpfe, halbe Verluste. Die Reise geht auch nach Niederlagen weiter.', action: () => { G.mode = 'story'; G.hard = false; addChronik('Schwierigkeit: Erzählung.'); go('skjoldvik_abend'); } },
-      { text: 'Ausgewogen', meta: 'Empfohlen. Faire Kämpfe. Zwei Versuche pro Kampf, dann beginnt die Reise von vorn.', red: true, action: () => { G.mode = 'taktik'; G.hard = false; addChronik('Schwierigkeit: Ausgewogen.'); go('skjoldvik_abend'); } },
-      { text: 'Gnadenlos', meta: 'Stärkere Gegner, volle Verluste. Für erfahrene Deckbauer.', action: () => { G.mode = 'taktik'; G.hard = true; addChronik('Schwierigkeit: Gnadenlos.'); go('skjoldvik_abend'); } }
+      { text: 'Erzählung · leicht', meta: 'Gut für den Anfang. Mildere Kämpfe, halbe Verluste. Die Reise geht auch nach Niederlagen weiter.', action: () => { G.mode = 'story'; G.hard = false; addChronik('Schwierigkeit: Erzählung.'); go('skjoldvik_abend'); } },
+      { text: 'Ausgewogen · mittel', meta: 'Empfohlen, wenn du schon Kartenspiele kennst. Zwei Versuche pro Kampf, dann beginnt die Reise von vorn.', red: true, action: () => { G.mode = 'taktik'; G.hard = false; addChronik('Schwierigkeit: Ausgewogen.'); go('skjoldvik_abend'); } },
+      { text: 'Gnadenlos · schwer', meta: 'Stärkere Gegner, volle Verluste, ein Versuch pro Kampf. Für erfahrene Deckbauer.', action: () => { G.mode = 'taktik'; G.hard = true; addChronik('Schwierigkeit: Gnadenlos.'); go('skjoldvik_abend'); } }
     ]
   }),
 
@@ -138,50 +138,14 @@ const SCENES = {
         onWin: () => { G.caravanActive = true; if (G.hp < maxHpEff()) { G.hp = maxHpEff(); toast('Astrid zieht dir den Verband fest: LP voll'); } if (G.flags.funke_erwacht) return go('skjoldvik_tor'); G.flags.funke_erwacht = true; ersetze(['urdfunke']); ersetze(['urdfunke']); go('skjoldvik_ylva'); } }); } }]
   }),
 
-  // Torvald sieht den Funken und weiß, wofür er geübt hat (E-35, Entwickler 23.12.2026). Danach bleibt er am Tor.
-  skjoldvik_tor: () => ({
-    bg: 'raid', portrait: 'torvald', kicker: 'TAG 1 · AM SÜDTOR', title: 'Zehn Winter',
-    html: `<p class="regie">Um dich herum liegt kein Schnee mehr. Torvald sieht es.</p>
-      ${Q('Torvald', 'Da ist er, der Funke. So heißt der Keim, wenn er zuschlägt, statt zu wärmen. Den Speer hättest du in drei Wintern gekonnt, Kari. Die anderen sieben haben wir für das da geübt.')}
-      <p class="regie">Deine Hand glüht. Torvald nimmt sie trotzdem, und es zischt.</p>
-      ${Q('Torvald', 'Das sind zwei Wege, Junge. Der Speer tut, was du willst, der Funke, was er will. Heute brauchst du nur deine Beine. Aber bald entscheide dich: Wer beides halb kann, kann nichts ganz.')}
-      <p class="regie">„Du wolltest bei mir sein“, sagst du. Er rückt den Griff zurecht.</p>
-      ${Q('Torvald', 'Ich habe auch gesagt, du bist dann groß. Eins von beidem stimmt ja.')}
-      <p>Torvald zeigt an dir vorbei, den Südhang hinauf. „Sieh mal, hinter dir. Ein Schneehuhn.“ Du drehst dich um, wie jeden Morgen. Da fällt das Tor zu, und Torvald steht auf der anderen Seite.</p>`,
-    choices: [{ text: 'Laufen', red: true, action: () => go('skjoldvik_ylva') }]
-  }),
 
-  skjoldvik_ylva: () => ({
-    bg: 'raid', portrait: 'ylva', kicker: 'TAG 1 · SÜDHANG', title: 'Die Bannerträgerin',
-    html: `<p>Am Südhang steckt der letzte Schlitten fest. Darauf sitzen Jon und acht Leute aus der Heilstube, die meisten Kinder. Oben am Hang steht eine Bannerträgerin aus Niflheim, ein rotes Tuch am Arm, und zielt mit der Armbrust auf das Reifrind davor. Fällt das Tier, kommt hier keiner mehr weg. Dann sieht sie das Leuchten in deiner Brust und wartet.</p>`,
-    choices: [
-      { text: 'Dich vor das Reifrind stellen', meta: '−3 LP · der Schlitten kommt durch', echo: true, action: () => {
-        G.hp = Math.max(1, G.hp - klein(8)); G.flags.ylva = 'verschont';
-        addChronik('Südhang: Kari stellt sich vor den letzten Schlitten. Die Bannerträgerin senkt die Armbrust. Niemand weiß, warum.');
-        G.note = {}; go('skjoldvik_flucht'); } },
-      { text: 'Weiterlaufen, ohne den Schlitten', meta: 'Leute −8', echo: true, action: () => {
-        G.flags.ylva = 'geschossen'; loseSurvivors(8, 'Der letzte Schlitten bleibt am Südhang unter der Lawine');
-        go('skjoldvik_flucht'); } }
-    ]
-  }),
 
-  skjoldvik_flucht: () => ({
-    bg: 'raid', portrait: 'astrid', kicker: 'FLUCHT AUS DER ASCHE', title: 'Die Lawine',
-    html: `${G.flags.ylva === 'verschont'
-        ? '<p>Du stellst dich vor das Rind. Die Frau zielt jetzt genau auf dich und schießt nicht. Aber ein anderer Schütze schießt, und sein Bolzen reißt dir die Schulter auf. Da senkt sie die Armbrust, und danach schießt keiner mehr. Der Schlitten kommt frei. „Warum hat sie das getan?“, fragst du. „Frag sie, wenn du sie wiedersiehst“, sagt Jon. „Jetzt zieh.“</p>'
-        : '<p>Du läufst. Hinter dir trifft ihr Bolzen das Reifrind, es bricht zusammen, und der Schlitten steht. Jon hebt das erste Kind herunter und ruft deinen Namen.</p>'}
-      <p>Astrid war noch einmal am Tor. „Torvald ist tot“, sagt sie, „und das Tor ist offen.“ Hrimnirs Leute sind dicht hinter ihr${G.flags.ylva === 'verschont'
-        ? '. Da schlägt sie den Keil in den Fels über dem Weg, und der halbe Südhang begräbt alles, was euch folgt.'
-        : ', und der Schlitten steht noch auf dem Weg. Sie sieht hin. Dann schlägt sie den Keil in den Fels, und der halbe Südhang begräbt die Verfolger und den Schlitten. Als es still ist, steht Jon neben dir, außer Atem. Allein.'}</p>
-      <p>Am Morgen brennt der Kornspeicher immer noch. „So viel war da gar nicht drin“, sagt ein Junge mit Birkenrinde auf den Knien. Gunnar, der Speicherwart, sieht nicht hin. ${EFF(`${G.survivors} Menschen, ${G.supplies} Vorräte. Ab jetzt zählt beides, oben in der Leiste.`)}</p>`,
-    choices: [{ text: 'Nach Norden, entlang der Fjorde', meta: 'Wegwahl auf der Karte', red: true, action: () => { addChronik('Tag 1: Ein Stoßtrupp aus Niflheim überfällt Grünfjord. Torvald fällt am Tor. Astrid löst eine Lawine aus und deckt die Flucht.'); zielKarte(() => startRoute(0)); } }]
-  }),
 
   // ==================== ETAPPE 1 ====================
   marsch1: () => legScene(0, {
-    title: 'Torvalds Speer', portrait: 'astrid',
+    title: 'Torvalds Speer', portrait: 'astrid', img: 'raid',
     html: `<p class="regie">Zweite Nacht. Torvalds Knoten hält noch.</p>
-      ${Q('Nils', 'Ich bin Nils, Jons Enkel. Ich schreibe die Toten auf. Wie schreibt man Torvald? Ich hab es durch den Torspalt gesehen: Dem Alten im Glanzmantel ist die Kapuze gerutscht, da hat er den Speer runtergenommen. Einfach so.')}
+      ${Q('Nils', 'Ich bin Nils, Jons Enkel. Ich schreibe alle Toten in mein Buch, damit sie keiner vergisst. Torvald steht jetzt auch drin. Wie schreibt man Torvald? Ich habe es am Tor gesehen: Dem alten Mann mit dem Schwert ist die Kapuze gerutscht, da hat er den Speer runtergenommen. Als ob er ihn kennt.')}
       <p class="regie">Gunnar räuspert sich, am wärmsten Platz, ohne aufzustehen.</p>
       ${Q('Gunnar', 'Wenn der Älteste im Rat tot ist, führt der Nächste. Das wäre dann wohl ich. Ich sage nur, was alle denken.')}
       <p class="regie">Torvalds Speer schlägt neben ihm in den Schlitten. Astrid hat geworfen.</p>
@@ -194,7 +158,7 @@ const SCENES = {
         addChronik('Etappe 1: Totenwache für Torvald. Jeder nennt einen Namen. Kari trägt jetzt seinen Speer.');
         G.leg.banterAt = 1; G.leg.banterHTML = `<div class="banter"><div class="kicker">DAS SAAT-LIED</div><p><em>Leg das Korn in kalte Erde,<br>leg den Namen in den Stein.<br>Was wir säen, wird nicht unser,<br>doch es wird nicht einsam sein.</em></p><p>Daheim haben die Kinder dazu gehüpft. Heute hüpft keiner. Jon buchstabiert Torvald für Nils und macht nach jedem Buchstaben eine Pause.</p></div>`;
         legDone(); } },
-      { text: 'Weiterziehen – die Toten können warten', meta: 'Spart einen Vorrat', action: () => { changeMorale(-4); G.flags.totenwache = false; legDone(); } }
+      { text: 'Weiterziehen – die Toten können warten', meta: 'Spart einen Vorrat', action: () => { changeMorale(-4); G.flags.totenwache = false; nachtSatz('Keiner sagt etwas, aber Nils schreibt Torvalds Namen allein im Dunkeln.'); legDone(); } }
     ]
   }),
 
@@ -205,14 +169,14 @@ const SCENES = {
       { x: 60, y: 45, label: G.flags.rest_h ? 'Bootshaus ✓' : 'Bootshaus · Rasten', done: G.flags.rest_h, action: () => { if (G.flags.rest_h) return toast('Ihr habt hier schon gerastet.'); openRest({ heal: 20, upgrade: false, onDone: () => { G.flags.rest_h = true; changeMorale(5); renderScene(); } }); } },
       { x: 22, y: 63, label: 'Bootsschuppen · Soren', done: !!G.flags.soren && !(G.knowledge.soren_kohle && (!G.flags.gunnar_saecke || G.flags.gunnar_saecke === 'gefunden')),  action: () => go('hrafnvik_soren') },
       { x: 80, y: 55, label: 'Nebelsteg · Der Fremde', done: G.visited.loki, action: () => go('hrafnvik_loki') },
-      { x: 54, y: 68, label: 'Steg · Tauschhändlerin', done: false, action: () => G.flags.soren === 'angeklagt' ? toast('Die Sippen verweigern dir jeden Handel.') : openShop() },
+      { x: 54, y: 68, label: 'Steg · Tauschhändlerin', done: false, action: () => G.flags.soren === 'angeklagt' ? toast('Händlerin: „Ihr habt Soren in Ketten gelegt, also behaltet euer Zeug.“') : openShop() },
       { x: 74, y: 74, label: G.flags.trade_h ? 'Trockengestelle ✓' : 'Trockengestelle · Vorräte', done: G.flags.trade_h, action: () => {
-        if (G.flags.soren === 'angeklagt') return toast('Die Sippen verweigern dir jeden Handel.');
+        if (G.flags.soren === 'angeklagt') return toast('Händlerin: „Ihr habt Soren in Ketten gelegt, also behaltet euer Zeug.“');
         if (G.flags.trade_h) return toast('Hier gibt es nichts mehr zu tauschen.');
         G.flags.trade_h = true; G.supplies += 8; G.lastQ = 'Gerste und Werkzeug gegen Trockenfisch'; setNote('hrafn', 'Trockenfisch und Robbenfett wechseln den Besitzer, Gerste und Nägel aus Grünfjord gehen in die andere Richtung. ' + EFF('+8 Tage Vorräte')); } }
     ]),
     html: `<p>Hier wohnen die Familien, die Grünfjord vor vierzehn Jahren vor die Tür gesetzt hat, weil sie den Keim teilen wollten. Jetzt steht ihr vor ihrer.</p>${daylightLine('hrafnvik')}`,
-    choices: [{ text: 'Weiter zur Kluft-Brücke', meta: aufenthaltMeta(1, 'Wegwahl auf der Karte'), red: true, action: () => departOrWarn(1, () => startRoute(1), 'rest_h') }]
+    choices: [{ text: 'Weiter zur Kluft-Brücke', meta: aufenthaltMeta(1, 'Wegwahl auf der Karte'), red: true, action: () => departOrWarn(1, () => { if (G.knowledge.soren_kohle && !G.flags.soren) G.flags.soren = 'gelassen'; startRoute(1); }, 'rest_h') }]
   }),
 
   hrafnvik_soren: () => {
@@ -239,7 +203,8 @@ const SCENES = {
       ch.push({ text: 'Nichts sagen und abends allein mit Gunnar reden', meta: '+3 Vorräte · Gunnar schuldet dir etwas', echo: true, action: () => { G.flags.gunnar_saecke = 'schuldet'; G.supplies += 3;
         setNote('soren', 'Am Abend setzt du dich neben Gunnar und sagst nur: „Zwei Säcke.“ Am Morgen liegen sie wieder auf dem Schlitten. „Das vergesse ich dir nicht, Junge“, sagt er leise, und du überlegst bis Mittag, ob das ein Dank war. ' + EFF('+3 Tage Vorräte')); } });
     }
-    ch.push({ kind: 'back', text: 'Noch etwas anderes …', action: () => { if (G.knowledge.soren_kohle && !G.flags.soren) G.flags.soren = 'gelassen'; G.note = {}; go('hrafnvik_hub'); } });
+    ch.push({ kind: 'back', text: 'Noch etwas anderes …', action: () => { const neu = G.knowledge.soren_kohle && !G.flags.soren; G.note = {}; G.answer = null; go('hrafnvik_hub');
+      if (neu) setNote('hrafn', 'Soren schiebt die Kiste mit der Kohle unter die Bank, und du hast nichts gesagt.'); } });
     return { bg: 'hrafnvik', portrait: 'soren', kicker: 'RABENBUCHT · BOOTSSCHUPPEN', title: 'Händler Soren',
       html: `<p>Soren kauft und verkauft alles, was auf ein Boot passt. Früher hatte er sogar eins. Seine Hände sind schwarz von Kohle, obwohl es an dieser Küste keine gibt. Hinter ihm, in einem Verschlag, hustet ein Kind.</p>
         ${Q('Soren', 'Grünfjord ist gefallen? Das tut mir leid. Wirklich. An den Gestellen draußen hängt Fisch, tauscht, was ihr braucht, und dann zieht weiter. Am besten noch heute.')}`,
@@ -264,26 +229,14 @@ const SCENES = {
   // ==================== ETAPPE 2 & KLUFT ====================
   marsch2: () => {
     const ch = [
-      { text: 'Umweg über den Gletscher', meta: '+2 Tage Marsch · die Späher verlieren eure Spur', action: () => { G.flags.kluft = 'umweg'; G.leg.extra = (G.leg.extra || 0) + 2; legDone(); } },
-      { text: 'Direkt weiter', meta: 'Keine Zeit verlieren · der Hinterhalt an der Kluft wird härter', action: () => { G.flags.kluft = 'direkt'; legDone(); } }
+      { text: 'Umweg über den Gletscher', meta: '+2 Tage Marsch · die Späher verlieren eure Spur', action: () => { G.flags.kluft = 'umweg'; G.leg.extra = (G.leg.extra || 0) + 2; G.leg.antwort = Q('Astrid', 'Zwei Tage länger, aber hinter uns ist dann keiner mehr.'); legDone(); } },
+      { text: 'Direkt weiter', meta: 'Keine Zeit verlieren · der Hinterhalt an der Kluft wird härter', action: () => { G.flags.kluft = 'direkt'; G.leg.antwort = Q('Astrid', 'Dann sind sie vor uns da.'); legDone(); } }
     ];
-    if (G.flags.soren === 'gestaendnis') ch.unshift({ text: 'Den Spähern selbst eine Falle stellen', meta: 'Sorens Route · nur ein Gegner an der Kluft', red: true, action: () => { G.flags.kluft = 'falle'; legDone(); } });
+    if (G.flags.soren === 'gestaendnis') ch.unshift({ text: 'Den Spähern selbst eine Falle stellen', meta: 'Sorens Route · nur ein Gegner an der Kluft', red: true, action: () => { G.flags.kluft = 'falle'; G.leg.antwort = '<p>Astrid lässt sich zeigen, was Soren in den Ruß gezeichnet hat.</p>'; legDone(); } });
     return legScene(1, { title: 'Spuren im Schnee', portrait: 'astrid',
-      html: `<p class="regie">Frische Kufenspuren. Daneben Pfoten, größer als die eines Wolfs.</p>${Q('Astrid', 'Hrimnirs Späher. Sie haben die Lawine umgangen. Jetzt warten sie auf uns. Die Frage ist nur, wo.')}`, choices: ch });
+      html: `<p class="regie">Frische Kufenspuren. Daneben Pfoten, größer als die eines Wolfs.</p>${Q('Astrid', 'Hrimnirs Späher. Sie haben die Lawine umgangen. Jetzt warten sie auf uns. Die Frage ist nur, wo.')}${G.flags.soren === 'gelassen' ? '<p>Soren wüsste, wo sie warten, aber du hast ihn nicht zur Rede gestellt.</p>' : ''}`, choices: ch });
   },
 
-  kluft_arrival: () => ({
-    bg: 'kluft', portrait: 'bror', kicker: `KLUFT-BRÜCKE · TAG ${G.day}`, title: 'Stöhnen unter dem Basalt',
-    html: `<p>Hinter der Brücke ist ein halber Hang abgerutscht. Darunter liegt ein <strong>junger Jotunn</strong>, ein Riese aus blaugrauem Stein. Es rutscht immer noch nach, und jeder Brocken, der ihn trifft, bleibt einfach auf ihm liegen.</p>
-      ${Q('Bror', 'Ich heiße Bror. Ihr könnt drübergehen, es hält. Was auf mich fällt, behalte ich. Habt ihr ein Menschenkind gesehen? Ich habe es gewärmt, da haben sie mich fortgeschickt. Es war klein und hatte nur einen Handschuh.')}
-      ${Q('Astrid', 'Er trägt den halben Hang und fragt nach einem Handschuh. So einen will ich vor den Schlitten haben, wenn geschossen wird. Aber wenn wir im Sturm halten, erfrieren uns hinten die Leute.')}`,
-    choices: [
-      // Bror kommt immer mit, die Frage ist nur, wer zahlt (S-24, Entwickler 23.12.2026). [Story] Arbeitstexte, die endgültigen kommen mit E-26
-      { text: 'Alle graben, mitten im Sturm', meta: `−${half(8)} Menschen`, echo: true, action: () => { G.flags.bror_preis = 'menschen'; loseSurvivors(half(8), 'Bror wird an der Kluft freigegraben, der Sturm fordert seinen Preis'); brorDabei(); } },
-      { text: 'Kari wärmt den Fels, bis er springt', meta: '−2 Max-LP', echo: true, action: () => { G.flags.bror_preis = 'waerme'; G.maxHp = Math.max(10, G.maxHp - 2); G.hp = Math.min(G.hp, maxHpEff()); brorDabei(); } },
-      { text: 'Schlitten und Vorräte als Hebel opfern', meta: '−4 Vorräte', echo: true, disabled: G.supplies < 4, action: () => { G.flags.bror_preis = 'vorraete'; G.supplies = Math.max(0, G.supplies - 4); brorDabei(); } }
-    ]
-  }),
 
   kluft_ragna: () => {
     if (!G.flags.ragna_tot) { G.flags.ragna_tot = true; addChronik(`Tag ${G.day} · Kluft-Brücke: Die Fahrerin des ersten Schlittens fiel. Ihr Pferd blieb.`); if (typeof gainCard === 'function') gainCard('grauhuf', false, { where: 'Kluft-Brücke, Tod der Fahrerin' }); }
@@ -292,8 +245,8 @@ const SCENES = {
         <p class="regie">Nils hält die Kohle schon in der Hand. Jon sieht weg.</p>
         ${Q('Nils', 'Sie hat gesagt, wenn sie fällt, kriegt das Pferd ihren Mantel. Alle schreib ich auf, und sie hab ich nie gefragt, wie sie heißt. Weiß es einer?')}`,
       choices: [
-        { text: 'Dem Pferd ihren Mantel überlegen', meta: 'Moral +3', red: true, action: () => { changeMorale(3); G.flags.grauhuf = true; go('kluft_hub'); } },
-        { text: 'Weiter. Es ist keine Zeit.', action: () => go('kluft_hub') }
+        { text: 'Dem Pferd ihren Mantel überlegen', meta: 'Moral +3', red: true, action: () => { changeMorale(3); G.flags.grauhuf = true; go('kluft_hub'); setNote('kluft', 'Nils hält das Pferd fest, und du bindest ihm den Mantel um.'); } },
+        { text: 'Weiter. Es ist keine Zeit.', action: () => { go('kluft_hub'); setNote('kluft', 'Nils deckt die Fahrerin selbst zu und läuft euch dann hinterher.'); } }
       ] };
   },
 
@@ -301,7 +254,7 @@ const SCENES = {
     const falle = G.flags.kluft === 'falle', direkt = G.flags.kluft === 'direkt';
     return { bg: 'kluft', portrait: falle ? 'kaelen' : 'astrid', kicker: 'KLUFT-BRÜCKE · HINTERHALT', title: falle ? 'Die Falle schnappt zu' : 'Bolzen aus dem Schneetreiben',
       html: falle ? `<p>Dank Sorens Route liegt ihr zuerst im Fels. Der Hundemeister läuft mit seinen Kesselhunden geradewegs in eine Steinlawine. Nur der Schütze bleibt.</p>`
-        : `<p>${G.flags.saved_bror ? 'Kaum stemmt sich Bror aus dem Geröll, ' : 'Kaum rollt der letzte Schlitten von den Planken, '}pfeifen Bolzen aus den Felsen. ${direkt ? 'Die Späher sind ausgeruht und vorbereitet.' : ''}</p>`,
+        : `<p>${G.flags.saved_bror ? 'Kaum stemmt sich Bror aus dem Geröll, ' : 'Kaum rollt der letzte Schlitten von den Planken, '}pfeifen Bolzen aus den Felsen. ${direkt ? 'Sie warten schon, weil du den kurzen Weg genommen hast.' : G.flags.kluft === 'umweg' ? 'Eure Spur haben sie am Gletscher verloren, also warten sie an der Brücke.' : ''}</p>`,
       choices: [{ text: 'Kämpfen', red: true, action: () => startFight({ title: 'Gefecht an der Kluft-Brücke', relikt: true,
         enemies: falle ? ['schuetze'] : ['schuetze', 'hundemeister'], hpBonus: direkt ? 1.1 : 1,
         onWin: () => go('kluft_ragna') }) }] };

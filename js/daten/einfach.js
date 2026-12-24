@@ -41,7 +41,7 @@ const LERNWEG = {
 const BUILDS39 = ['trotz', 'hitze'], hatBuild = () => BUILDS39.some(kann);   // Karis Builds. Stein kommt von Bror und ist kein eigener Build
 const kann = k => !einfach() || !G.kann || !!G.kann[k];
 // Neue Karten ersetzen einfache derselben Sorte: Das Deck wird besser statt dicker
-function ersetze(ids) { ids.forEach(id => { const alt = CARDS[id].type === 'Block' ? 'schildwall' : 'speerhieb', k = G.deck.findIndex(c => c.id === alt && !c.up), voll = k < 0 && typeof deckAnzahl === 'function' && deckAnzahl() >= deckPlatz() ? schwaechste(meinBuild()) : null; if (k >= 0) G.deck.splice(k, 1); else if (voll) aufSchlitten(voll.i); if (typeof gainCard === 'function') gainCard(id, false, { still: true }); else G.deck.push({ id, up: false }); }); }
+function ersetze(ids) { ids.forEach(id => { const alt = CARDS[id].type === 'Block' ? 'schildwall' : 'speerhieb', k = G.deck.findIndex(c => c.id === alt && !c.up), voll = k < 0 && typeof deckAnzahl === 'function' && deckAnzahl() >= deckPlatz() ? schwaechste(meinBuild()) : null; if (k >= 0) G.deck.splice(k, 1); else if (voll && !(typeof stage === 'function' && stage())) aufSchlitten(voll.i); if (typeof gainCard === 'function') gainCard(id, false, { still: true }); else G.deck.push({ id, up: false }); }); }
 // Neuer Build. danach = was nach dem Fenster kommt (z. B. der kleine Übungskampf).
 // Ab dem zweiten Build wählt man: die neuen Karten nehmen oder beim bisherigen bleiben und dort eine Karte verbessern (Entwickler, 23.12.2026: „Es macht keinen Sinn, alles zu machen“).
 // G.lernOffen hält fest, dass das Fenster noch wartet: Nach Neuladen oder Szenenwechsel erscheint es wieder (renderScene), die Karten gehen nie verloren.
@@ -107,7 +107,7 @@ function lernZeigen() {
   const knoepfe = [{ text: 'Verstanden', red: true, action: nimm }];
   // Üben ist ein Angebot, kein Zwang (Entwickler, 23.12.2026). Danach steht dasselbe Fenster wieder da.
   if (VORFUEHRUNG[L.k]) knoepfe.unshift({ text: `${G.flags['demo_' + L.k] ? 'Noch einmal mit' : 'Mit'} ${LEHRER[L.wer]} üben`, cls: 'ueben', action: () => { closeOverlay('ov-lern'); vorfuehren(L.k, L.wer, () => { G.flags['demo_' + L.k] = true; saveGame(); renderScene(); }); } });
-  overlay('ov-lern', L.titel, `<div class="lern"><img class="lern-wer" src="assets/portraits/${wer}.jpg" alt="">${L.karten.length ? `<div class="lern-karten${L.karten.length > 2 ? ' drei' : ''}">${L.karten.map(id => cardHTML({ id, up: false }, 'lg')).join('')}</div>` : ''}<div class="lern-text">${L.text.map(x => `<p>${x}</p>`).join('')}
+  overlay('ov-lern', L.titel, `<div class="lern"><img class="lern-wer" src="assets/portraits/${wer}.jpg" alt="">${L.karten.length ? `<div class="lern-karten${L.karten.length > 2 ? ' drei' : ''}">${L.karten.map(id => cardHTML({ id, up: false }, 'lg')).join('')}</div>` : ''}<div class="lern-text">${L.text.map(x => `<p>${mitZeichen(x)}</p>`).join('')}
     <p class="lern-frei">${!BUILDS39.includes(L.k) ? 'Beide Karten sind jetzt in deinem Deck.' : `<b>Freigeschaltet:</b> ${L.name} kannst du ab jetzt nach Kämpfen wählen. Zwei oder drei, die zusammenpassen, sind besser als eine starke.`}</p></div></div>`, knoepfe, true);
 }
 // Der Funke bricht zum ersten Mal im Kampf hervor: Zug 2 am Südtor. Er liegt gratis auf der Hand und bleibt danach zweimal im Deck.
@@ -215,24 +215,24 @@ const EG_MUSTER = {
 const EG_LP = { torvald: 13, pluenderer: 17, fackel: 13, see_ofen: 42, see_klinge: 60, see_waage: 42 };
 // ---------- Drei Endgegner für Akt I, einer kommt zufällig (S-45, Entwickler, 24.12.2026) ----------
 // Jeder wird mit der Zeit gefährlicher: Ofen gut für Zorn, Waage gut für Glut, Klinge dazwischen. Angekündigt ab Vindheimr, damit man an der Rast umpacken kann. Messung: tests/s39/gegner.js
-// [Story] Namen und Sätze sind Arbeitstexte (E-56)
+// Namen und Sätze: E-56, freigegeben 24.12.2026
 const SEE_BOSS = {
-  see_ofen: { hp: 1.48, dmg: 1.385, satz: 'Alle vier Runden heizt er nach und schlägt härter zu. Besieg ihn schnell.' },
-  see_klinge: { hp: 1.28, dmg: 1.23, satz: 'Sie trifft oft, aber leicht. Alle vier Runden schärft sie sich.' },
-  see_waage: { hp: 1.28, dmg: 1.23, satz: 'Sie wird stärker, sobald du Leben verlierst. Block zahlt sich aus.' } };
+  see_ofen: { hp: 1.48, dmg: 1.385, satz: 'Er heizt Verdandis Kuppel. Er pumpt eine Runde lang, dann schlägt er doppelt zu. Triff ihn vorher hart, dann verpufft es.' },
+  see_klinge: { hp: 1.28, dmg: 1.23, satz: 'Sie schneidet ab, was Verdandi zu viel ist. Sie schneidet Karten aus deinem Stapel, und je mehr du auf der Hand behältst, desto öfter trifft sie.' },
+  see_waage: { hp: 1.28, dmg: 1.23, satz: 'Er schlägt so hart zu wie dein härtester Treffer in diesem Zug. Und er schreibt dir Rechnungen.' } };
 Object.assign(ENEMIES, {
-  see_ofen: { name: 'Der Ofen', sprite: 'automat', bild: 'schmiedeautomat', hp: 126, trait: 'heizt', traitText: 'Heizt nach: Jede vierte Runde Zorn +2.', pattern: [] },
-  see_klinge: { name: 'Die Klinge', sprite: 'automat', bild: 'klingenautomat', hp: 180, trait: 'schaerft', traitText: 'Schärft sich: Jede vierte Runde Zorn +1, und der zählt bei jedem Treffer.', pattern: [] },
-  see_waage: { name: 'Die Waage', sprite: 'waechter', bild: 'schildwaechter', hp: 126, trait: 'waage', hunger: 1, traitText: 'Wiegt mit: Hast du seit ihrem letzten Zug LP verloren, bekommt sie Zorn +1.', pattern: [] } });
+  see_ofen: { name: 'Der Heizer', sprite: 'automat', bild: 'schmiedeautomat', hp: 126, trait: 'heizt', traitText: 'Pumpt er, trifft er danach doppelt. Triff ihn hart genug, dann verpufft es. Jede vierte Runde Zorn +2.', pattern: [] },
+  see_klinge: { name: 'Die Fadenschere', sprite: 'automat', bild: 'klingenautomat', hp: 180, trait: 'schaerft', traitText: 'Ein Schnitt mehr für jede Karte, die du auf der Hand behältst (höchstens 7). Jede vierte Runde Zorn +1.', pattern: [] },
+  see_waage: { name: 'Der Zähler', sprite: 'waechter', bild: 'schildwaechter', hp: 126, trait: 'waage', hunger: 1, traitText: 'Schlägt so hart zu wie dein härtester Treffer in diesem Zug. Eine Rechnung wirst du für 1 Energie los.', pattern: [] } });
 Object.assign(EG_MUSTER, {
   see_ofen: [{ t: 'atk', v: 4, n: 'Hammerarm' }, { t: 'blk', v: 5, n: 'Klappe zu' }, { t: 'atk', v: 5, n: 'Glutzange' }, { t: 'buff', v: 2, blk: 2, n: 'Nachheizen' }],
   see_klinge: [{ t: 'atk', v: 1, hits: 3, n: 'Schnitte' }, { t: 'blk', v: 5, n: 'Dampf-Schleier' }, { t: 'atk', v: 1, hits: 4, n: 'Wirbel' }, { t: 'buff', v: 1, blk: 2, n: 'Schärfen' }],
-  see_waage: [{ t: 'atk', v: 4, n: 'Wiegen' }, { t: 'atk', v: 2, hits: 2, n: 'Nachzählen' }, { t: 'blk', v: 6, n: 'Schale zu' }] });
+  see_waage: [{ t: 'atk', v: 4, n: 'Abzählen' }, { t: 'atk', v: 2, hits: 2, n: 'Nachzählen' }, { t: 'blk', v: 6, n: 'Buch zu' }] });
 function seeBoss() { const k = Object.keys(SEE_BOSS); if (!SEE_BOSS[G.flags.see_boss]) { G.flags.see_boss = k[Math.floor(rnd() * k.length)]; if (!G.volk && typeof saveGame === 'function' && typeof document !== 'undefined') saveGame(); } return G.flags.see_boss; }
 function seeKampf(mehr) { const id = seeBoss(), b = SEE_BOSS[id];
   startFight(Object.assign({ title: 'Ausbruch am Spiegel-See', enemies: [id], isBoss: true, rewards: 'none', hpBonus: b.hp * (G.hard ? 1.08 : 1) * (G.flags.runa_trust ? .88 : 1), dmgBonus: b.dmg * (G.hard ? 1.06 : 1) }, mehr)); }
 // Ab Vindheimr weiß man, wer am See wartet
-const bossHinweis = () => einfach() && !G.flags.akt2 && (G.station || 0) >= 3 && (G.station || 0) < 5 ? `<p class="boss-hinweis"><b>Endgegner am Spiegel-See: ${ENEMIES[seeBoss()].name}, eine Maschine der Nornen.</b> ${SEE_BOSS[seeBoss()].satz}</p>` : '';
+const bossHinweis = () => einfach() && !G.flags.akt2 && (G.station || 0) >= 3 && (G.station || 0) < 5 ? `<p class="boss-hinweis"><b>Endgegner am Spiegel-See: ${ENEMIES[seeBoss()].name}.</b> ${SEE_BOSS[seeBoss()].satz}</p>` : '';
 // Aufschlag für Elites und Bosse, gemessen mit tests/akt1_balance.js
 // Mit jeder Station werden normale Gegner etwas härter, weil das Deck besser wird
 const KLEIN_WEG = { hp: [.9, 1, 1.15, 1.4, 1.55], dmg: [1, 1, 1.05, 1.15, 1.2] };   // S-44: mehr LP als Schaden, gemessen am ganzen Akt am Stück (tests/s39/durchgang.js)
@@ -287,11 +287,12 @@ const zeichen = k => `<svg class="zeichen z-${k}" viewBox="0 0 24 24" role="img"
 function mitZeichen(t) {
   if (!einfach()) return t;
   return String(t).replace(/([+−]?\d+) (?:Vorräte|Vorrat)(?![a-zäöüß])/g, `<span class="wert">$1${zeichen('vorrat')}</span>`).replace(/([+−]?\d+) (?:Menschen|Mensch)(?![a-zäöüß])/g, `<span class="wert">$1${zeichen('mensch')}</span>`)
-    .replace(/([+−]?\d+) Max-LP/g, `<span class="wert">max. $1${zeichen('lp')}</span>`).replace(/([+−]\d+) LP/g, `<span class="wert">$1${zeichen('lp')}</span>`);
+    .replace(/([+−]?\d+) Max-LP/g, (_, n) => `<span class="wert">${n[0] === '+' ? n : 'max. ' + n}${zeichen('lp')}${n[0] === '+' ? ' für immer' : ''}</span>`).replace(/([+−]\d+) LP/g, `<span class="wert">$1${zeichen('lp')}</span>`);
 }
 // Macht aus alten Marken („+3 Tage Vorräte“, „+1 Tag Marsch“, „Moral +3“, „Kranke −3“) die einfache Fassung. '' = weglassen
 function einfacheMarke(t) {
   if (!einfach()) return t;
+  if (/Moral/.test(t) && typeof schlittenAn === 'function' && schlittenAn()) return '';   // hat in der Geschichte keine sichtbare Wirkung mehr (S-35)
   if (/Moral/.test(t)) return /[−-]\s*\d/.test(t) ? 'Das nehmen dir manche übel' : 'Das tut den Leuten gut';
   if (/^\+?[^,]*Kranke/.test(t) && /\d/.test(t)) return /[−-]\s*\d/.test(t) ? 'Weniger Leute husten' : 'Einige werden krank';
   return t.replace(/\+\s*(\d+) Tage? Marsch/, (_, n) => '−' + vorrat(+n)).replace(/(\d+) Tage? Vorräte/, (_, n) => vorrat(+n)).replace(/Vorräte ([+−])\s*(\d+)/, (_, v, n) => v + vorrat(+n))
@@ -303,14 +304,14 @@ const EW = {
   Einmalig: 'Einmalig: Nach dem Spielen ist die Karte für diesen Kampf weg.',
   Werfen: 'Werfen: Der Speer bleibt im Gegner stecken. Deine Angriffe auf ihn machen +2 Schaden.',
   Herausreißen: 'Herausreißen: Zieht den Speer heraus. +2 Schaden je Zug, den er steckte, und 3 Block.',
-  Hitze: 'Hitze: Jede Flamme macht deine Glut-Karten stärker, oder du gibst sie aus. Endet dein Zug bei 6 oder mehr, verbrennst du dich: −2 LP, im selben Kampf jedes Mal 1 mehr.',
+  Hitze: 'Hitze: Jede Flamme macht deine Glut-Karten stärker, oder du gibst sie aus. Endet dein Zug bei 6 oder mehr, verbrennst du dich: −2 LP, im selben Kampf jedes Mal 1 mehr. Danach fällt sie auf 3.',
   Zahle: 'Zahle: Du gibst Hitze oder LP aus. Hast du nicht genug, kannst du die Karte nicht spielen.',
   Glühend: 'Glühend: Ab Hitze 3 wirkt dieser Teil der Karte.',
   Wunde: 'Wunde: Jedes Mal, wenn du im Kampf LP verlierst, zählt das als eine Wunde, egal wie viele LP.',
   Behalten: 'Behalten: Die Karte bleibt am Zugende auf der Hand.',
   Zorn: 'Zorn: Jeder Angriff macht so viel mehr Schaden, den ganzen Kampf lang.',
   Saga: 'Saga: Einmal spielen, wirkt bis zum Ende des Kampfes.',
-  'Fester Block': 'Fester Block: Verfällt nicht. Du trägst höchstens 12.',
+  'Fester Block': 'Fester Block: Normaler Block ist im nächsten Zug weg, fester bleibt, bis ihn jemand wegschlägt. Höchstens 12.',
   Verwundbar: 'Verwundbar: Jeder Angriff auf das Ziel macht +1 Schaden. Sinkt jede Runde um 1.',
   Schwäche: 'Schwäche: Jeder Angriff macht 1 Schaden weniger. Sinkt jede Runde um 1.'
 };

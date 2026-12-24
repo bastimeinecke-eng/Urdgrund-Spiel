@@ -44,14 +44,15 @@ SCENES.lagernacht = () => {
   if (fi < fragen.length) {
     const f = fragen[fi];
     return Object.assign(head, { portrait: f.portrait || cfg.portrait, title: f.title, html: ((L.antwort || '') + (f.html ? f.html() : '')) || stand,
-      choices: f.wahl.filter(w => !w.when || w.when()).map(w => ({ text: w.text, meta: w.meta, echo: w.echo, action: () => { w.act(); lagerWeiter(); } })) });
+      choices: f.wahl.filter(w => !w.when || w.when()).map(w => ({ text: w.text, meta: w.meta, echo: w.echo, action: () => { L.antwort = null; const weiter = () => { L.step++; saveGame(); renderScene(); }; if (w.act(weiter) !== 'wartet') weiter(); }   // die Antwort auf die Wahl bleibt stehen (ging vorher verloren)
+        })) });
   }
   const gespraeche = cfg.gespraeche().filter(g => !g.when || g.when());
   const max = (cfg.maxTalks ? cfg.maxTalks() : 2);
   // Ein Gespräch hat seinen eigenen Bildschirm: groß im Bild, wer spricht. Danach zurück ans Feuer.
   if (L.antwort && L.wer) return Object.assign(head, { portrait: LAGER_FIGUR[L.wer] || cfg.portrait, title: L.werName || 'Am Feuer', html: L.antwort,
     choices: [{ text: 'Weiter', red: true, action: () => { L.antwort = null; L.wer = null; saveGame(); renderScene(); } }] });
-  if (L.antwort && !L.schlaf) return Object.assign(head, { portrait: cfg.portrait, title: cfg.title, html: L.antwort,
+  if (L.antwort && !L.schlaf) return Object.assign(head, { portrait: cfg.portrait, title: 'Am Feuer', html: L.antwort,
     choices: [{ text: 'Ans Feuer setzen', red: true, action: () => { L.antwort = null; saveGame(); renderScene(); } }] });
   if (!L.schlaf && L.talks.length < max && gespraeche.some(g => !L.talks.includes(g.k))) {
     // Gesichter als Reihe im Textfeld, das Lagerbild bleibt frei (Entwickler, 23.12.2026: „Köpfe passen nicht zum Bild“)
@@ -122,9 +123,9 @@ LAGER.l2 = { ort: 'NEBEL-KAMM', title: 'Die Waage', portrait: 'halfdan', bg: 'la
     { title: 'Die hinteren Schlitten', portrait: 'halfdan',
       html: () => `<p>Dort liegen Kranke und Alte. Wer sie trägt, braucht Kraft und Essen.</p>`,
       wahl: [
-        { text: 'Zurücklassen', meta: `−${half(11)} Menschen · Moral −15 · Fluch „Die hinteren Schlitten“`, echo: true, act: () => hintereZurueck(false) },
-        { text: 'Erst Nils die Namen aufschreiben lassen, dann zurücklassen', meta: 'Wie oben, aber die Namen bleiben · wirkt im Ödland', echo: true, act: () => hintereZurueck(true) },
-        { text: 'Sie mittragen', meta: 'Vorräte −3 · Moral +5', act: () => { G.supplies = Math.max(0, G.supplies - 3); changeMorale(5); G.flags.zurueckgelassen = 0; } }] }
+        { text: 'Zurücklassen', meta: 'Ein Schlitten geht verloren · Ballastkarte · +3 Vorräte', echo: true, when: () => schlittenListe().length > 1, act: weiter => hintereZurueck(false, weiter) },
+        { text: 'Erst Nils die Namen aufschreiben lassen, dann zurücklassen', meta: 'Wie oben, aber die Namen bleiben · wirkt im Ödland', echo: true, when: () => schlittenListe().length > 1, act: weiter => hintereZurueck(true, weiter) },
+        { text: 'Sie mittragen', meta: 'Vorräte −3 · Moral +5', act: () => { G.supplies = Math.max(0, G.supplies - 3); changeMorale(5); G.flags.zurueckgelassen = 0; G.lager.antwort = SZA('Astrid spannt sich selbst vor den letzten Schlitten.'); } }] }
   ],
   maxTalks: () => 1,
   gespraeche: () => [
@@ -137,15 +138,22 @@ LAGER.l2 = { ort: 'NEBEL-KAMM', title: 'Die Waage', portrait: 'halfdan', bg: 'la
   ding: () => 'Eine der Kranken hinten trägt eine Sichel, blank gewetzt, seit vierzig Jahren ohne Halm.',
   morgen: () => `„Tag ${lagerTag()} · Nebel-Kamm. Die hinteren Schlitten ${G.flags.zurueckgelassen ? 'blieben' : 'kamen mit'}.“`
 };
-function hintereZurueck(namen) {
-  const n = half(11); G.flags.zurueckgelassen = n; loseSurvivors(n, 'Die hinteren Schlitten bleiben am Nebel-Kamm zurück');
-  G.sick = 0; changeMorale(-15); addBallast('hintere_wagen', 'Nebel-Kamm');
-  if (namen) { G.flags.eyvind_hinten = true; G.lager.antwort = SZA('Nils braucht eine Stunde und fragt jeden, wie man ihn schreibt. Einer der Kranken will nicht aufgeschrieben werden. Nils schreibt ihn trotzdem auf.'); }
+function hintereZurueck(namen, weiter) {   // erst wählen, dann gilt es
+  waehleSchlitten('Welcher Schlitten bleibt zurück?', 'weg', id => {
+    const n = half(11); G.flags.zurueckgelassen = n; loseSurvivors(n, 'Die hinteren Schlitten bleiben am Nebel-Kamm zurück');
+    changeMorale(-15); G.supplies += 3;   // [Wert] weniger Esser
+    if (id && schlittenListe().length > 1) { G.kar[id] = 1; friert(id, 'Nebel-Kamm'); }
+    G.lager.antwort = SZA('Jon sagt ihnen, ihr holt sie nach, und alle nicken.');
+    if (namen) { G.flags.eyvind_hinten = true; G.lager.antwort = SZA('Nils braucht eine Stunde und fragt jeden, wie man ihn schreibt. Einer der Kranken will nicht aufgeschrieben werden. Nils schreibt ihn trotzdem auf.'); }
+    weiter();
+  });
+  return 'wartet';
 }
 
 // ---------- L3 · Am warmen Rohr (Tag 35, Aquädukt) ----------
 LAGER.l3 = { ort: 'AM AQUÄDUKT', title: 'Am warmen Rohr', portrait: 'astrid', bg: 'zs_a2_rohr',
   intro: () => `${G.flags.a1_schluessel === 'gunnar' ? SZA('Die Rationskiste ist aufgebrochen und zu leicht. Den Schlüssel hat Gunnar mitgenommen.') : ''}
+    ${SZA('Über dem Eistal läuft ein Rohr aus Brising. Alle drängen sich daran.')}${Q('Jon', 'Fühlt sich an wie Sommer. Fühlt sich an wie gestohlen.')}
     ${SZA('Am warmen Rohr liegen Inga und Ivar, die Alten mit dem Salz.')}${Q('Inga', 'Mach dich nicht so breit. Du bist nicht der Einzige, der friert.')}${Q('Ivar', 'Ich bin der Einzige, der so lange friert wie du. Das gibt Rechte.')}
     ${Q('Astrid', 'Es reicht für zwanzig, Kari. Sag du, für wen. Sonst entscheidet Inga.')}`,
   fragen: () => [
@@ -212,7 +220,8 @@ LAGER.l4 = { ort: 'DIE SENKE', title: 'Vier Völker, ein Topf', portrait: 'freja
 const _legDoneAlt = legDone;
 legDone = function () {
   const id = G.leg && { 1: 'l1', 5: 'l3' }[G.leg.i];
-  if (id && !G.flags['lager_' + id]) { lagerBeginn(id, 'leg'); return go('lagernacht'); }
+  if (id && !G.flags['lager_' + id]) { lagerBeginn(id, 'leg'); G.lager.antwort = G.leg.antwort || null; G.leg.antwort = null; return go('lagernacht'); }
+  if (G.leg && G.leg.antwort) { G.leg.banterAt = 1; G.leg.banterHTML = `<div class="banter">${G.leg.antwort}</div>`; G.leg.antwort = null; }
   _legDoneAlt();
 };
 const _marsch4Alt = SCENES.marsch4;
@@ -261,7 +270,7 @@ SCENES.skjoldvik_tuer = () => { G.visited.tuer = true; G.flags.tuer_saat = true;
 // Rabenbucht: Sorens Depot (Berger 1) und die Kufen (Freya, Tag 7, Nacht)
 const _hrafHubAlt = SCENES.hrafnvik_hub;
 SCENES.hrafnvik_hub = () => { const sc = _hrafHubAlt();
-  if (G.flags.soren && G.flags.soren !== 'angeklagt') sc.pins.push({ x: 32, y: 45, label: 'Sorens Lager', done: G.visited.depot, action: () => go('hrafnvik_depot') });
+  if ((G.flags.soren || G.knowledge.soren_kohle) && G.flags.soren !== 'angeklagt') sc.pins.push({ x: 32, y: 45, label: 'Sorens Lager', done: G.visited.depot, action: () => go('hrafnvik_depot') });
   return sc; };
 SCENES.hrafnvik_depot = () => { G.visited.depot = true;
   const ch = G.flags.a1_kerbholz ? [] : [
@@ -294,11 +303,11 @@ SCENES.p1_grauhuf = () => ({ bg: 'marsch', portrait: 'astrid', kicker: `PFLICHTK
     enemies: isStory() ? ['spaeherhund', 'spaeherhund'] : ['spaeherhund', 'spaeherhund', 'hundemeister'], survive: isStory() ? 4 : 5, surviveText: 'Der führerlose Schlitten erreicht den Wald.',
     sleds: { hp: [8, 8, 8], names: ['der vorderste Nachzüglerschlitten', 'der mittlere Nachzüglerschlitten', 'der hinterste Nachzüglerschlitten'] },
     onWin: () => { const v = (G.kampf && G.kampf.verlust) || 0; G.flags.p1 = true;
-      if (v) { loseSurvivors(2 * v, 'Hrimnirs Späherhunde holen Nachzügler'); G.supplies = Math.max(0, G.supplies - v); }
+      if (v) { loseSurvivors(2 * v, 'Hrimnirs Späherhunde holen Nachzügler'); G.supplies = Math.max(0, G.supplies - v); einerFriert('Hrimnirs Späherhunde'); }   // die Nachzügler kommen auf einem deiner Schlitten unter
       changeMorale(3 - v); addChronik(v ? `Tag ${G.day} · ${v} Nachzüglerschlitten blieben bei den Hunden.` : `Tag ${G.day} · Die Hunde bekamen niemanden.`);
       go('p1_danach'); } }) }] });
 SCENES.p1_danach = () => ({ bg: 'marsch', portrait: 'eyvind', kicker: 'NACH DEM KAMPF', title: 'Das Pferd wartet',
-  html: `${G.flags.grauhuf ? SZA('Der Mantel ist dem Pferd verrutscht. Nils zieht ihn dreimal wieder hoch.') : SZA('Reif auf dem Rücken des Pferdes. Nils legt seine Rinde darüber.')}${Q('Nils', 'Wie es heißt, wusste auch nur sie. Na ja. Pferde zählen sowieso nicht.')}${SZA('Er schreibt es trotzdem auf, ganz unten: „Pferd. Läuft noch.“')}`,
+  html: `${G.flags.grauhuf ? SZA('Das Pferd trägt den Mantel noch, den du ihm umgebunden hast.') : SZA('Für den Mantel war keine Zeit, jetzt hat das Pferd Reif auf dem Rücken.')}${Q('Nils', 'Wie es heißt, wusste auch nur sie. Na ja. Pferde zählen sowieso nicht.')}${SZA('Er schreibt es trotzdem auf, ganz unten: „Pferd. Läuft noch.“')}`,
   choices: [{ text: 'Weiter nach Windheim', red: true, action: () => startRoute(2) }] });
 
 // E-34 · Hitze: Jon misst das Fieber. Danach das Fenster „Neuer Build“ (startRoute → lernen).
@@ -322,9 +331,9 @@ SCENES.c1_plan = () => ({ bg: 'spiegelsee', portrait: 'runa', kicker: 'COUP · I
     ${Q('Kari', 'Und wer trägt ein?')}${Q('Runa', 'Wer die Feder hat. Heute Nacht ich.')}
     ${Q('Jon', 'Fünfundfünfzig Kranke und Alte. Vierzig freie Zeilen. Fünfzehn müssen mit euch durch den Wall.')}`,
   choices: [
-    { text: 'Die Kranken zuerst', meta: 'Kranke 0 nach dem Ausbruch · dort 1 Block mehr nötig', echo: true, action: () => { G.flags.a1_liste = 'kranke'; go('spiegelsee_nacht'); } },
-    { text: 'Die Ältesten zuerst', meta: 'Kranke +3 nach dem Ausbruch', echo: true, action: () => { G.flags.a1_liste = 'alte'; go('spiegelsee_nacht'); } },
-    { text: 'Jon entscheidet', meta: 'Moral +2', echo: true, action: () => { G.flags.a1_liste = 'halfdan'; changeMorale(2); go('spiegelsee_nacht'); } }] });
+    { text: 'Die Kranken zuerst', meta: schlittenListe(1).some(id => id !== 'speicher') ? 'Ein Schlitten taut auf · am Morgen 1 Block mehr nötig' : 'Am Morgen 1 Block mehr nötig', echo: true, action: () => { G.flags.a1_liste = 'kranke'; antwortDann('Vierzig Kranke stehen im Buch, und die Ältesten binden sich die Stiefel zu.', () => go('spiegelsee_nacht')); } },
+    { text: 'Die Ältesten zuerst', meta: 'Nach dem Ausbruch friert ein Schlitten durch', echo: true, action: () => { G.flags.a1_liste = 'alte'; antwortDann('Die Alten stehen im Buch, und die Kranken müssen mit durch den Wall.', () => go('spiegelsee_nacht')); } },
+    { text: 'Jon entscheidet', meta: 'Moral +2', echo: true, action: () => { G.flags.a1_liste = 'halfdan'; changeMorale(2); antwortDann('Jon sagt Runa vierzig Namen, und seinen eigenen lässt er weg.', () => go('spiegelsee_nacht')); } }] });
 SCENES.c1_wall = () => ({ bg: 'spiegelsee', portrait: 'astrid', kicker: 'COUP · AM MORGEN', title: 'Der Schildwall',
   html: `${SZA('Zwei lassen sich nicht eintragen, die Alten mit dem Salz.')}${Q('Alte', 'Ich bin kein Zugang. Ich bin seine Frau.')}
     ${SZA('Vierzig gehen hinein. Dann drehen die Automaten sich um.')}${G.companions.includes('odr') ? Q('Odd', 'Sie lässt sie rein, weil sie draufstehen. Sie hätte sie auch ertränkt, wenn sie draufgestanden hätten. Ordnung ist Ordnung.') : ''}
@@ -336,14 +345,15 @@ SCENES.c1_wall = () => ({ bg: 'spiegelsee', portrait: 'astrid', kicker: 'COUP ·
     seeKampf({
       halten: { rounds: 3, block: G.flags.a1_liste === 'kranke' ? 4 : 3 },
       onWin: () => { const f = (G.kampf && G.kampf.halten) || 0;
-        if (G.flags.a1_liste === 'alte') G.sick += 3;
-        if (G.flags.a1_liste === 'kranke') G.sick = 0;   // sie sind jetzt in der Kuppel (S-21)
+        if (G.flags.a1_liste === 'alte') einerFriert('Ausbruch am Spiegel-See');
         addChronik(`Tag ${G.day} · Spiegel-See: ${40 - f} Zugänge stehen in Verdandis Buch${f ? `, ${f} Namen wurden wieder gestrichen` : ''}. Die Feder führte Runa.`);
         addChronik(`Tag ${G.day} · Herz-Kuppel. Eingetragen, also eingelassen.`);
+        if (G.flags.a1_liste === 'kranke') return tauenLassen(() => go('c1_rueck'));   // die Kranken sind jetzt in der Kuppel (S-21)
         go('c1_rueck'); } }); } }] });
 SCENES.c1_rueck = () => ({ bg: 'spiegelsee', portrait: 'verdandi', kicker: 'COUP · RÜCKSCHLAG', title: 'Wer hat die Feder geführt?',
   html: `${Q('Verdandi', `${40 - ((G.kampf && G.kampf.halten) || 0)} Zugänge. Ordnungsgemäß eingetragen. Wer hat die Feder geführt?`)}
     ${SZA('Runa steht schon draußen im Schnee. Sie antwortet nicht. Später schreibt Nils auf: „Runa.“ Die in der Kuppel stehen schon auf seiner Rinde, bei den Lebenden. Sie zählen weiter zu euch.')}
+    ${G.flags.a1_liste === 'kranke' ? SZA('Die Ältesten laufen neben dir, weil du die Kranken zuerst eingetragen hast.') : G.flags.a1_liste === 'alte' ? SZA('Drei husten jetzt schlimmer, weil ihre Zeilen an die Alten gingen.') : ''}
     ${G.flags.a1_liste === 'halfdan' ? `${SZA('Am Kraterrand fragt Kari Jon, warum er sich nicht selbst eingetragen hat.')}${Q('Jon', 'Weil ich der Einzige bin, der den Husten von euch allen kennt. Und weil Nils draußen ist.')}` : ''}`,
   choices: [{ text: 'Weiter', red: true, action: () => go('zs_ylva5') }] });
 

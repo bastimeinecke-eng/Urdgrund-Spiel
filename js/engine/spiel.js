@@ -66,8 +66,8 @@ function topbarHTML(extra) {
   return `<div id="topbar"${(G.relics || []).length > 3 || extra ? ' class="knapp"' : ''}>
     <div class="stats">
       <span class="stat hp" onclick="toast('LP: deine Lebenskraft. Die zweite Zahl ist dein Maximum (Max-LP). Eine Rast heilt dich.')">${einfach() ? zeichen('lp') : 'LP '}<b>${G.hp}/${maxHpEff()}</b></span>
-      ${c ? `<span class="stat sup${warn(G.supplies <= 3)}" onclick="toast('Vorräte: Jeder Weg und jeder Aufenthalt kostet welche. Sind sie leer, sterben Menschen.')">${zeichen('vorrat')}<b>${G.supplies}</b></span>
-      <span class="stat ppl" onclick="toast('Menschen: So viele leben noch in deiner Karawane.')">${zeichen('mensch')}<b>${G.survivors}</b></span>` : G.winter ? `<span class="stat sup" onclick="toast('Vorräte: Damit kaufst du beim Händler Karten, Relikte und Essen.')">Vorräte <b>${G.supplies}</b></span>` : ''}
+      ${c ? `<span class="stat sup${warn(G.supplies <= 3)}" onclick="toast('Vorräte: Jeder Weg und jeder Aufenthalt kostet welche. Sind sie leer, verhungert jemand.')">${zeichen('vorrat')}<b>${G.supplies}</b></span>
+      ${schlittenAn() ? schlittenLeiste() : ''}${schlittenAn() && !G.flags.akt2 ? '' : `<span class="stat ppl" onclick="toast('Menschen: So viele leben noch in deiner Karawane.')">${zeichen('mensch')}<b>${G.survivors}</b></span>`}` : G.winter ? `<span class="stat sup" onclick="toast('Vorräte: Damit kaufst du beim Händler Karten, Relikte und Essen.')">Vorräte <b>${G.supplies}</b></span>` : ''}
     </div>
     ${reliktLeiste()}<div class="loc">${G.winter ? `Akt ${G.winter.floor >= AKT2_AB ? 'II' : 'I'} · Etappe ${G.winter.floor % AKT2_AB + 1}` : (einfach() ? '' : `Tag ${G.day}`)}</div>
     <div class="btns">${extra || ''}
@@ -107,6 +107,15 @@ function togglePeek() {
   const b = $('peekbtn'); if (b) b.textContent = s.classList.contains('peek') ? 'Text zeigen' : 'Bild ansehen';
   setTimeout(fitTown, 360);
 }
+// „Bild ansehen“ liegt nie über einem Ort: rechts oben, sonst links, sonst in der Mitte
+function peekPlatz() {
+  const s = stage(), b = $('peekbtn'); if (!b || !s.classList.contains('town-view')) return;
+  const frei = () => { const r = b.getBoundingClientRect(); return ![...s.querySelectorAll('.pin, .ausgang')].some(p => { const q = p.getBoundingClientRect(); return q.width && q.left < r.right + 4 && q.right > r.left - 4 && q.top < r.bottom + 4 && q.bottom > r.top - 4; }); };
+  const setz = (l, r) => { b.style.setProperty('left', l, 'important'); b.style.setProperty('right', r, 'important'); };
+  b.style.left = b.style.right = ''; if (s.classList.contains('peek') || frei()) return;
+  for (const [l, r] of [['.8em', 'auto'], ['auto', '.8em'], ['42%', 'auto'], ['28%', 'auto'], ['58%', 'auto'], ['72%', 'auto']]) { setz(l, r); if (frei()) return; }
+  b.style.left = b.style.right = '';
+}
 // Ortsbild und Pins gemeinsam so legen, dass alle Pins über dem Textfeld sichtbar sind.
 // Bild und Pins teilen sich ein Rechteck im Seitenverhältnis des Bildes: Pins sitzen so genau auf ihren Objekten.
 const TOWN_RATIO = 1376 / 768;
@@ -144,10 +153,12 @@ function fitTown() {
   }
 }
 window.addEventListener('resize', () => setTimeout(fitTown, 50));
+{ const ft = fitTown; fitTown = function () { ft(); peekPlatz(); }; }
 function renderScene() {
   C = null; setTimeout(neueKarteZeigen, 700);   // neue Karten aus Szenen einmal groß
   if (!SCENES[G.scene]) console.error('Szene fehlt: ' + G.scene);
   const sc = (SCENES[G.scene] || SCENES.skjoldvik_hub)();
+  if (sc.sequenz) return sequenzSpielen(sc);
   const s = stage();
   // Antwort auf eine Nachfrage steht oben, nicht versteckt am Textende
   // Antwort kurz – mehr Hintergrund nur auf Wunsch („Mehr erfahren“)
@@ -213,7 +224,7 @@ function renderScene() {
       ${sc.portrait && PORTRAITS[sc.portrait] && sc.portrait !== 'keim' && portraitPasst(sc, rohHtml) ? `<div class="portrait">${portraitHTML(sc.portrait)}</div>` : ''}
       <div class="body">
         <div><div class="kicker">${sc.kicker || ''}</div><div class="h">${sc.title}</div></div>
-        <div class="text" id="scenetext">${ans || (nurFragen ? '<p class="regie">Was willst du noch wissen?</p>' : sc.html)}</div>
+        <div class="text" id="scenetext">${ans && G.scene === 'weg' ? ans + sc.html : ans || (nurFragen ? '<p class="regie">Was willst du noch wissen?</p>' : sc.html)}</div>
         <div class="choices" id="choices"></div>
       </div>
     </div>`;
@@ -231,7 +242,7 @@ function renderScene() {
     if (ch.kind !== 'ask' && ch.kind !== 'back' && ch.echo) b.classList.add('entscheid'); // Entscheidungen sehen aus wie die anderen Karten, nur kräftiger umrandet (Entwickler, 22.12.2026)
     if (ch.cls) b.classList.add(...ch.cls.split(' ').filter(Boolean));
     if (ch.disabled) b.disabled = true;
-    b.onclick = () => { if (ch.disabled) return; G.lastQ = ch.text; G.vorWege = sc.choices.map(c => c.text); ch.action(); };
+    b.onclick = () => { if (ch.disabled) return; G.lastQ = ch.text; G.vorWege = sc.choices.map(c => c.text); const vor = folgeStand(); ch.action(); if (ch.kind !== 'ask' && ch.kind !== 'back') setTimeout(() => zeigFolge(vor, ch), 90); };
     // UX-13: „↻ wirkt nach“ erklärt sich beim ersten Auftauchen einmal selbst
     if (ch.echo && !G.tutOff && !(G.tut || {}).echo) { G.tut = G.tut || {}; G.tut.echo = true; saveGame(); setTimeout(() => toast('⚖ wird nicht vergessen: Diese Entscheidung hat später Folgen – manchmal erst Tage später.'), 600); }
     return b;
@@ -262,7 +273,7 @@ function renderScene() {
     if (ans && asks.length) {
       const f = document.createElement('div'); f.className = 'zone z-fuss';
       f.insertAdjacentHTML('beforeend', '<span class="z-luecke"></span>');
-      const b = document.createElement('button'); b.className = 'btn choice red weiter'; b.textContent = abschiedJetzt ? abschied : alleGefragt ? 'Weiter' : '„Ich habe noch andere Fragen.“';
+      const b = document.createElement('button'); b.className = 'btn choice red weiter'; b.textContent = abschiedJetzt ? abschied : alleGefragt ? 'Weiter' : sc.portrait && /„|quote/.test(ans.html || '') ? '„Ich habe noch andere Fragen.“' : 'Zurück';
       b.onclick = () => { if (abschiedJetzt) return window._ausgang(); G.answer = null; G.fragenListe = G.scene; renderScene(); }; f.appendChild(b); box.appendChild(f);
       return;
     }
@@ -317,6 +328,7 @@ function renderScene() {
     fitTown(); requestAnimationFrame(fitTown); }
   sceneTutorial(sc, town, reveal);
   if (G.lernOffen) lernZeigen(); else if (!sc.prolog) setTimeout(deckZuVoll, 0);
+  setTimeout(textFrei, 60); setTimeout(textFrei, 1300); setTimeout(textFrei, 2700);   // zweites Mal, wenn das Textfeld steht
 }
 // Tutorial-Hinweise passend zur Szene (jeder nur einmal)
 function sceneTutorial(sc, town, reveal) {
@@ -412,8 +424,9 @@ function showTitle() {
       <div class="title-sub">AKT I · FLUCHT AUS DER ASCHE</div>
       <p class="title-tag">Vierzig Winter nach dem Fall der Götter. Ein Keim, ein Herz, hundertzwanzig Menschen – und tausend Kilometer Eis.</p>
       <div class="choices title-main">
-        ${save ? '<button class="btn red big" onclick="fsStart();continueGame()">Fortsetzen</button><button class="btn" onclick="fsStart();startNew()">Neues Spiel</button>' : '<button class="btn red big" onclick="fsStart();startNew()">Neues Spiel</button>'}
+        ${save ? '<button class="btn red big" onclick="fsStart();testerFrage(continueGame)">Fortsetzen</button><button class="btn" onclick="fsStart();testerFrage(startNew)">Neues Spiel</button>' : '<button class="btn red big" onclick="fsStart();testerFrage(startNew)">Neues Spiel</button>'}
       </div>
+      <div id="offline">${typeof offHTML === 'function' ? offHTML() : ''}</div>
       <details class="title-more"><summary>Weitere Wege ›</summary>
         <div class="choices">
           <button class="btn" onclick="openAkt2Start()">Akt II direkt</button>
@@ -423,11 +436,11 @@ function showTitle() {
         </div>
         <p class="note">Winterlauf: jedes Mal ein neuer Weg durch denselben Winter, ohne deine Geschichte zu berühren.</p>
       </details>
-      <div class="title-ver">Version 1.2 · Akt I neu, Akt II folgt</div>
+      <div class="title-ver">Version 1.3 · Akt I neu, Akt II folgt</div>
     </div>`;
   startFx();
 }
-function startNew() { G = newGame('story'); playProlog(); }
+function startNew() { G = newGame('story'); if (typeof logbuch === 'function') logbuch('neues_spiel'); playProlog(); }   // Laufbeginn sofort notieren, nicht erst nach dem ersten Kampf (T-41)
 function continueWinter() { G = loadWinter(); if (!G) return openWinterMenu(); renderScene(); }
 function continueGame() { G = loadSave(); if (!G) return startNew(); if (G.scene === 'prolog') return playProlog(); renderScene(); }
 
@@ -491,7 +504,7 @@ function afterCombat() {
     if (rew === 'none') return cfg.onWin();
     // Jeder Kampf gibt eine Kartenwahl, seit nichts mehr geschenkt wird (24.12.2026, vorher S-38: nur jeder zweite)
     if (einfach()) G.siege = (G.siege || 0) + 1;
-    const fertig = () => wahlFehlt() ? openReward('normal', () => cfg.onWin(), 'DAZU') : cfg.onWin();   // höchstens eine Wahl dazu, auch bei alten Spielständen
+    const fertig = () => wahlFehlt() ? openReward('normal', () => cfg.onWin(), 'NOCH EINE KARTE') : cfg.onWin();   // höchstens eine Wahl dazu, auch bei alten Spielständen
     return openReward(['elite', 'boss'].includes(rew) ? rew : false, rew === 'boss' ? () => cfg.onWin() : fertig);
   }
   // Niederlage
@@ -515,15 +528,16 @@ function afterCombat() {
     G.verloren = { kampf: cfg.title, gegner: bosse, grund }; G.hp = 1; C = null; G.scene = 'lauf_ende'; saveGame(); return go('lauf_ende');
   }
   const leute = Math.min(art === 'erzaehlung' ? (n >= 2 ? 12 : 5) : 8, Math.max(0, G.survivors - 5));
-  if (G.caravanActive) loseSurvivors(leute, `Niederlage im Kampf: ${cfg.title}`);
+  const frost = schlittenAn() ? einerFriert('Niederlage') : null, zahlt = frost ? EFF(schlittenSatz(frost)) : schlittenAn() ? EFF('Der letzte Schlitten hält') : G.caravanActive ? EFF(`−${leute} Überlebende`) : '';
+  if (G.caravanActive && !schlittenAn()) loseSurvivors(leute, `Niederlage im Kampf: ${cfg.title}`);
   changeMorale(-10); C = null;
   if (art === 'erzaehlung' && n >= 2) {
     delete G.niederlagen[cfg.title]; G.hp = Math.max(1, Math.round(maxHpEff() * .5)); saveGame();
-    return openInfo('Flucht', `<p class="hinweis">${grund}</p><p>Ihr lasst alles liegen und lauft. Die Karawane kommt durch, aber nicht alle.</p><p>${EFF(`LP auf ${G.hp}`)}${G.caravanActive ? EFF(`−${leute} Überlebende`) : ''}${EFF('Moral −10')}${EFF('Keine Beute')}</p>`, 'Weiter', () => cfg.onWin());
+    return openInfo('Flucht', `<p class="hinweis">${grund}</p><p>Ihr lasst alles liegen und lauft. Die Karawane kommt durch, aber nicht alle.</p><p>${EFF(`LP auf ${G.hp}`)}${zahlt}${EFF('Keine Beute')}</p>`, 'Weiter', () => cfg.onWin());
   }
   cfg.hpBonus = (cfg.hpBonusBase || (cfg.hpBonusBase = cfg.hpBonus || 1)) * .9;
   G.hp = maxHpEff(); saveGame();
-  openInfo('Niedergeschlagen', `<p class="hinweis">${grund}</p><p>Deine Gefährten ziehen dich aus dem Kampf. Die Karawane zahlt dafür. Auch die Gegner sind angeschlagen (−10 % Lebenskraft).</p><p>${EFF('Volle LP')}${G.caravanActive ? EFF(`−${leute} Überlebende`) : ''}${EFF('Moral −10')}</p><p><b>${art === 'ausgewogen' ? 'Das ist dein letzter Versuch. Verlierst du noch einmal, ist der Lauf vorbei.' : 'Verlierst du noch einmal, flieht ihr und zahlt einen hohen Preis.'}</b></p>`,
+  openInfo('Niedergeschlagen', `<p class="hinweis">${grund}</p><p>Deine Gefährten ziehen dich aus dem Kampf. Die Karawane zahlt dafür. Auch die Gegner sind angeschlagen (−10 % Lebenskraft).</p><p>${EFF('Volle LP')}${zahlt}</p><p><b>${art === 'ausgewogen' ? 'Das ist dein letzter Versuch. Verlierst du noch einmal, ist der Lauf vorbei.' : 'Verlierst du noch einmal, flieht ihr und zahlt einen hohen Preis.'}</b></p>`,
     'Letzter Versuch', () => startFight(cfg));
 }
 

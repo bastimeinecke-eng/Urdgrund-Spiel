@@ -66,7 +66,7 @@ const AKT2_GEGNER = ['pluenderer_hauptmann', 'einherjar', 'messing_brille', 'hri
 const BRISING_GEGNER = ['laeuterer', 'schleusenwaechter', 'schmiedeautomat', 'schildwaechter', 'klingenautomat', 'messingwaechter', 'einherjar'], BRISING_GLUT = 1.2;
 const PRUEFUNG = { elite: { hp: 1, dmg: .9 }, boss1: { hp: 1.15, dmg: 1 }, boss2: { hp: .95, dmg: .95 },
   winter1: { hp: 1.2, dmg: 1.03 }, winter2: { hp: 1.14, dmg: 1 },   // Winterlauf behält seine eigenen Bosswerte (23.12.2026)
-  hart: { hp: 1.12, dmg: 1.08 }, hartBoss: { hp: 1.1, dmg: 1.06 } };
+  hart: { hp: 1.2, dmg: 1.2 }, hartBoss: { hp: 1.1, dmg: 1.06 } };
 const BALANCE = { hp: 1.6, dmg: 1.3 };
 // Story-Modus (nur dort wirksam, Taktik bleibt unberührt): Gegner haben weniger Lebenskraft und treffen schwächer.
 // Ziel: Wer die Geschichte erleben will, verliert selten, knappe Momente bleiben.

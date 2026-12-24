@@ -15,4 +15,5 @@
   let rt; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => { if (C) renderCombat(); else if (G) renderScene(); else showTitle(); }, 120); });
   preloadScenes();
   showTitle();
+  if (typeof offPruefen === "function") offPruefen();
 })();

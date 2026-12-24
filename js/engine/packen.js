@@ -52,21 +52,22 @@ const BUILD_NAME = { trotz: 'ZORN', stein: 'VON BROR', hitze: 'GLUT', saga: 'SAG
 // ---------- 2. Deck voll: eine Karte geht auf den Schlitten ----------
 function aufSchlitten(i) { const c = G.deck.splice(i, 1)[0]; (G.schlitten = G.schlitten || []).push(c); return c; }
 function stapel(L) { const G1 = {}; L.forEach((c, i) => { const k = [c.id, c.up ? 1 : 0, c.rune ? 1 : 0].join('|'); (G1[k] = G1[k] || { c, i, n: 0 }).n++; }); return Object.values(G1); }
-function tauschWahl(neu, done) {
+function tauschWahl(neu, done, alt) {   // alt: nur aufräumen, dann gibt es keine „neue Karte“ zum Ablehnen
   if (!einfach() || deckAnzahl() <= deckPlatz()) return done();
   const b = meinBuild(), h = heldFuer(b), rat = isStory() ? schwaechste(b, neu) : null, n = rat ? G.deck.filter(c => c.id === rat.c.id).length - 1 : 0;
   const weg = i => { const c = aufSchlitten(i); saveGame(); closeOverlay('ov-tausch'); toast(`${cardDef({ id: c.id }).name} liegt im Gepäck.`); done(); };
   window._ts = weg;
   const L = stapel(G.deck).filter(g => zaehlt(g.c) && !istPerson(g.c.id)).sort((x, y) => kartenGewicht(x.c, b, G.deck) - kartenGewicht(y.c, b, G.deck));
-  overlay('ov-tausch', `Dein Deck ist voll: ${deckPlatz()} Karten`, `${rat ? ratHTML(h, `Leg ${/^(Eine|Ein|Die|Der|Das) /.test(cardDef({ id: rat.c.id }).name) ? '' : 'dafür '}<b>${cardDef({ id: rat.c.id }).name}</b> ins Gepäck.${n > 0 ? ` Davon hast du noch ${n}.` : ''}`) : '<p>Welche Karte legst du dafür ins Gepäck? Sie ist nicht weg: An jeder Rast kannst du neu packen.</p>'}
+  overlay('ov-tausch', `Dein Deck ist voll: ${deckPlatz()} Karten`, `${rat ? ratHTML(h, `Leg ${/^(Eine|Ein|Die|Der|Das) /.test(cardDef({ id: rat.c.id }).name) ? '' : 'dafür '}<b>${cardDef({ id: rat.c.id }).name}</b> ins Gepäck.${n > 0 ? ` Davon hast du noch ${n}.` : ''}`) : `<p>${G.deck.includes(neu) && zaehlt(neu) && (!alt || istPerson(neu.id)) ? `Neu dabei: <b>${cardDef(neu).name}</b>. ` : ''}Welche Karte legst du dafür ins Gepäck? Sie ist nicht weg: An jeder Rast kannst du neu packen.</p>`}
     <div class="cardgrid pickgrid">${L.map(g => `<button class="pick${rat && g.c.id === rat.c.id && !!g.c.up === !!rat.c.up ? ' rat' : ''}" onclick="window._ts(${g.i})">${cardHTML(g.c, 'sm')}${g.n > 1 ? `<span class="stackn">×${g.n}</span>` : ''}${g.c === neu ? '<span class="updiff">neu</span>' : ''}</button>`).join('')}</div>`,
-    (G.deck.includes(neu) ? [{ text: 'Neue Karte doch nicht nehmen', action: () => { const k = G.deck.indexOf(neu); if (k >= 0) G.deck.splice(k, 1); saveGame(); closeOverlay('ov-tausch'); done(); } }] : []).concat(rat ? [{ text: `${h.name}s Rat folgen`, red: true, action: () => weg(G.deck.indexOf(rat.c)) }] : []), true);
+    (!alt && G.deck.includes(neu) && !istPerson(neu.id) && neu.id !== 'schlupfloch' ? [{ text: 'Neue Karte doch nicht nehmen', action: () => { const k = G.deck.indexOf(neu); if (k >= 0) G.deck.splice(k, 1); saveGame(); closeOverlay('ov-tausch'); done(); } }] : []).concat(rat ? [{ text: `${h.name}s Rat folgen`, red: true, action: () => weg(G.deck.indexOf(rat.c)) }] : []), true);
 }
 // Karten, die man nicht gewählt hat: Personen und Lokis Pakt gehören ins Deck, Geschenke fahren auf dem Schlitten mit (S-36)
 function einsortieren(inst, why) {
   if (!einfach() || why.wahl || why.still || !zaehlt(inst)) return;
-  if (!istPerson(inst.id) && inst.id !== 'schlupfloch') { aufSchlitten(G.deck.indexOf(inst)); if (typeof toast === 'function' && typeof stage === 'function' && stage()) setTimeout(() => toast(`${cardDef({ id: inst.id }).name} liegt im Gepäck.`), 50); return; }
-  if (deckAnzahl() > deckPlatz()) { const r = schwaechste(meinBuild(), inst); if (r) aufSchlitten(r.i); }
+  if (!istPerson(inst.id) && inst.id !== 'schlupfloch') { aufSchlitten(G.deck.indexOf(inst)); if (typeof toast === 'function' && typeof stage === 'function' && stage() && inst.id !== 'grauhuf') setTimeout(() => toast(`Dein Deck ist gepackt: ${cardDef({ id: inst.id }).name} liegt im Gepäck. Tauschen kannst du an jeder Rast.`), 900); return; }
+  if (typeof stage === 'function' && stage()) return;   // Der Spieler wählt selbst, was dafür ins Gepäck geht: deckZuVoll fragt, sobald die Szene steht (Testrunde 1.3)
+  if (deckAnzahl() > deckPlatz()) { const r = schwaechste(meinBuild(), inst); if (r) { aufSchlitten(r.i); } }
 }
 
 // ---------- 3. Neu packen ----------
@@ -112,7 +113,7 @@ function packen(o) {
 function deckZuVoll() {
   if (!G || !einfach() || C || G.lernOffen || document.querySelector('.overlay, .reward-screen, #demo')) return false;
   const zuviel = deckAnzahl() - deckPlatz(); if (zuviel <= 0) return false;
-  if (zuviel === 1) tauschWahl(G.deck[G.deck.length - 1], renderScene); else packen({ titel: `Dein Deck hat jetzt ${deckPlatz()} Plätze` });
+  if (zuviel === 1) tauschWahl(G.deck.filter(zaehlt).pop(), renderScene, true); else packen({ titel: `Zu viele Karten: Nimm ${zuviel} heraus` });
   return true;
 }
 // Kleiner Sieg ohne Karte (jeder zweite normale Kampf): Zeit für eine Sache

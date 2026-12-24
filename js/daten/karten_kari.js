@@ -7,10 +7,10 @@
 // Akt I hat nur gewöhnliche Karten, die sich gegenseitig verstärken. Seltene gibt es ab dem Boss von Akt I, sie kosten 2 bis 3 Energie. Messung: tests/s39/waehrung.js, akt2_plan.js.
 const KARI39 = {};   // id -> { g: '' Standard | trotz | hitze | stein, m: Marken }
 (() => {
-  const TYP = { A: 'Angriff', B: 'Block', F: 'Fertigkeit', S: 'Kraft' }, BILD = { b_brocken: 'steinbruch', k_schule: 'torvalds_schule', k_ausholen: 'robbenspeer', k_gabel: 'doppelstoss', k_lehre: 'schildmutter',  k_stoss: 'astrid_schildstoss', k_reihe: 'durchbohren', k_tspeer: 'speerwurf', k_hieb: 'torvalds_wurf',
+  const TYP = { A: 'Angriff', B: 'Block', F: 'Fertigkeit', S: 'Kraft' }, BILD = { k_wieder: 'steinhaut', k_rundum: 'herausreissen', k_loesch: 'gluehender_speer', k_pusten: 'glutatem', b_brocken: 'steinbruch', k_schule: 'torvalds_schule', k_ausholen: 'robbenspeer', k_gabel: 'doppelstoss', k_lehre: 'schildmutter',  k_stoss: 'astrid_schildstoss', k_reihe: 'durchbohren', k_tspeer: 'speerwurf', k_hieb: 'torvalds_wurf',
     k_kern: 'glutkern', k_entf: 'entfesseln', k_welt: 'weltenbrand', k_brand: 'brennendes_herz', k_hammer: 'schmiedeglut', k_dampf: 'tranlampe', k_gschild: 'abkuehlen',
     k_zhieb: 'bohren', k_zaehne: 'eiserne_ruhe', k_blut: 'torvalds_griff', k_anlauf: 'letzter_stoss', k_aua: 'offene_wunde', k_bruell: 'glutschwur', k_lohn: 'saatfeuer', k_dick: 'torvalds_schule', k_alles: 'kein_zurueck', k_heute: 'brandung', k_weiter: 'aschewind', k_nochda: 'wachstein', k_kraft: 'blosse_haende', k_dreimal: 'lavafaust', k_atemzug: 'geduld', b_nein: 'basaltwache', b_grab: 'grabstein', b_fels: 'felswurf', b_sfaust: 'steinfaust', b_beben: 'basaltbeben', b_locker: 'kieselhagel', b_ymir: 'ymirs_knochen', b_drauf: 'bror_schulter' };
-  const KURZ = { k_wand: 'Kopf vor Wand', k_zaehne: 'Zähne zusammen', k_lohn: 'Schon wieder', k_alles: 'Alles auf eine', k_erst: 'Jetzt erst recht', k_weh: 'Wehgetan', k_dreimal: 'Links, rechts', k_schule: 'Zehn Jahre', k_entf: 'Entfesseln', k_brand: 'Brandherz', b_locker: 'War locker', b_drauf: 'Draufgesetzt', b_brocken: 'Ganzer Tisch', k_dann: 'Der, dann der', k_schaufel: 'Schaufel' };
+  const KURZ = { k_wieder: 'Kriegst du wieder', k_wand: 'Kopf vor Wand', k_zaehne: 'Zähne zusammen', k_lohn: 'Schon wieder', k_alles: 'Alles auf eine', k_erst: 'Jetzt erst recht', k_weh: 'Wehgetan', k_dreimal: 'Links, rechts', k_schule: 'Zehn Jahre', k_entf: 'Entfesseln', k_brand: 'Brandherz', b_locker: 'War locker', b_drauf: 'Draufgesetzt', b_brocken: 'Ganzer Tisch', k_dann: 'Der, dann der', k_schaufel: 'Schaufel' };
   const NAMEN = ['Astrid', 'Odd', 'Jon', 'Nils', 'Inga', 'Leif', 'Loki', 'Die Frau mit den Kufen'];
   let gruppe = '';
   const zeig = (f, a) => { if (a && f.dmg === undefined) { const d = f.d !== undefined ? f.d : f.b !== undefined ? f.b : f.n; if (d !== undefined && f.dx === undefined && f.a === undefined) f.dmg = d; } if (f.dmg === undefined) { const d = f.dx !== undefined ? f.dx : f.a !== undefined ? f.a : undefined; if (d !== undefined) f.dmg = d; } return f; };
@@ -54,9 +54,9 @@ const KARI39 = {};   // id -> { g: '' Standard | trotz | hitze | stein, m: Marke
   K('k_erst', 'Jetzt erst recht', 1, 'F', 'Verdopple deinen Zorn (höchstens +{n}). Einmalig.', { n: 4, exhaust: true, nach: c => { C.mut += Math.min(c.n, Math.max(0, C.mut)); } }, { cost: 0 }, 'Sagte er. Dann fragte er, worum es ging.', 'xhu');
   K('k_aua', 'Aua. Noch mal.', 1, 'B', '{block} Block, +1 je Zorn.', { block: 3, blockF: c => c.block + Math.max(0, C.mut) }, { block: 5 }, 'Aua. Gut. Noch mal.', 'u');
   // Zorn (Entwickler, 24.12.2026, vorher Trotz): Karis Zorn heißt Zorn. Gewöhnliche Karten sind Hieb und Schild mit einem Zusatz, aufbauende sind ungewöhnlich. Messung: tests/s39/durchgang.js, zorn_tunen.js
-  K('k_zhieb', 'Mit aller Kraft', 1, 'A', 'Zahle 1 LP: {dmg} Schaden.', { dmg: 5, zahlt: { lp: 1 }, vor: () => zahlLP(1) }, { dmg: 8 }, '');
+  K('k_zhieb', 'Mit aller Kraft', 1, 'A', 'Zahle 1 LP: {dmg} Schaden.', { dmg: 5, zahlt: { lp: 1 }, vor: () => zahlLP(1) }, { dmg: 8 }, 'Danach musste er sich kurz setzen.');
   K('k_zaehne', 'Zähne zusammenbeißen', 1, 'B', 'Zahle 1 LP: {block} Block.', { block: 7, zahlt: { lp: 1 }, vor: () => zahlLP(1) }, { block: 10 }, 'Man hört es bis zum dritten Schlitten.');
-  K('k_anlauf', 'Mit Anlauf', 1, 'A', '{dx} Schaden. Dein Zorn zählt doppelt.', { dx: 3, wert: c => c.dx + Math.max(0, C.mut) }, { dx: 6 }, '', 'u');
+  K('k_anlauf', 'Mit Anlauf', 1, 'A', '{dx} Schaden. Dein Zorn zählt doppelt.', { dx: 3, wert: c => c.dx + Math.max(0, C.mut) }, { dx: 6 }, 'Bremsen hat ihm keiner beigebracht.', 'u');
   K('k_weh', 'Das hat wehgetan', 1, 'A', '{dx} Schaden, +{n} je Wunde.', { dx: 3, n: 2, wert: c => c.dx + c.n * (C.wunden || 0) }, { dx: 5 }, 'Eine Feststellung. Und eine Ankündigung.', 'z');
 
   K('k_ausholen', 'Weit ausholen', 2, 'A', '{dx} Schaden. Zorn zählt vierfach.', { dx: 5, wert: c => c.dx + 3 * C.mut }, { dx: 8 }, 'Man sah es kommen. Das half nicht.', 'z');   // raus (24.12.2026), bleibt nur für alte Spielstände
@@ -73,16 +73,21 @@ const KARI39 = {};   // id -> { g: '' Standard | trotz | hitze | stein, m: Marke
   K('k_bruell', 'Brüllen', 1, 'F', 'Zorn +1. Alle Gegner {weak} Schwäche. Ziehe 1.', { mut: 1, weak: 1, weakAll: true, draw: 1 }, { weak: 2 }, 'Kein Wort. Trotzdem hat es jeder verstanden.', 'u');
   K('k_heute', 'Nicht heute', 2, 'F', 'Bis zu deinem nächsten Zug fällst du nicht unter 1 LP. Zorn +{mut}. Einmalig.', { mut: 5, exhaust: true, nach: () => { C.heute = true; } }, { cost: 1 }, 'Der Tod war da. Er kommt später wieder.', 's');
   K('k_schule', 'Zehn Jahre Übung', 2, 'S', 'Sofort und zu Beginn jedes Zuges: Zorn +1.', { mut: 1 }, { cost: 1 }, 'Der Griff stimmte längst.', 'sh');
+  // Vier schlichte Karten mehr (Entwickler, 24.12.2026: Heißes Eis kam in jeder zweiten Glut-Belohnung). Werte: Spieldesigner. [Story] Namen und Sprüche sind Arbeitstexte
+  K('k_wieder', 'Das kriegst du wieder', 1, 'A', '{dx} Schaden. Hat dich zuletzt ein Gegner verletzt: +{n}.', { dx: 4, n: 3, wert: c => c.dx + (C.lpweg ? c.n : 0) }, { dx: 6, n: 4 }, 'Er vergisst viel. Das nicht.');
+  K('k_rundum', 'Um sich schlagen', 1, 'A', 'Zahle 1 LP: {dmg} Schaden an alle Gegner.', { dmg: 4, aoe: true, zahlt: { lp: 1 }, vor: () => zahlLP(1) }, { dmg: 6 }, 'Einer davon war der Zaun.');
   gruppe = 'hitze';
   K('k_kern', 'Glutkern', 2, 'S', 'Hitze +{heat}. Bei deinen Glut-Karten zählt jede Hitze 1 mehr.', { heat: 3 }, { cost: 1 }, 'Er schläft nie. Er wartet nur leiser.', 's');
   K('urdfunke', 'Urd-Funke', 2, 'A', c => `${c.dmg} Schaden, ignoriert Block.${c.heat ? ` Hitze +${c.heat}.` : ''}`, { dmg: 8, durchBlock: true, heat: 2 }, { dmg: 11 }, 'Loki hat ihn geklaut. Kari hat ihn geerbt.', 'z');
   K('k_hammer', 'Hammer und Amboss', 2, 'S', 'Ziehe 1. Jeder Angriff: Hitze +1. Jeder Block zahlt 1 Hitze für {n} Block mehr.', { draw: 1, n: 6 }, { cost: 1 }, 'Odd: Heiß machen, draufhauen, abkühlen. Mehr ist Schmieden nicht.', 's');
   K('glutstoss', 'Glutstoß', 1, 'A', '{dx} Schaden, +1 je Hitze. Hitze +1.', { dx: 4, wert: c => c.dx + jeH(1), heizt: 1, nach: () => addHeat(1) }, { dx: 6 }, 'Der Schnee ging zuerst.', 'u');
   K('funkenmesser', 'Funkenmesser', 1, 'A', '{dmg} Schaden. Hitze +1.', { dmg: 3, heat: 1 }, { dmg: 6 }, 'Zum Brotschneiden zu heiß. Haben wir probiert.');
-  K('k_gschild', 'Heißes Eis', 1, 'B', '{block} Block. Hitze +1.', { block: 3, heizt: 1, nach: () => addHeat(1) }, { block: 6 }, '');
+  K('k_gschild', 'Heißes Eis', 1, 'B', '{block} Block. Hitze +1.', { block: 3, heizt: 1, nach: () => addHeat(1) }, { block: 6 }, 'Es tropft, aber es hält.');
   K('funkenschild', 'Funkenschild', 1, 'B', '{block} Block, +1 je Hitze. Hitze +1.', { block: 4, blockF: c => c.block + jeH(1), heizt: 1, nach: () => addHeat(1) }, { block: 6 }, 'Wer ihn anfasst, lässt schnell wieder los.', 'u');
   K('waermeblase', 'Wärmeblase', 1, 'B', 'Zahle bis zu 2 Hitze: je {n} Block.', { n: 4, blockF: c => c.n * Math.min(2, C.heat), nach: () => zahlHitze(Math.min(2, C.heat)) }, { n: 6 }, 'Jon: So war Frühling. Nur größer.', '2u');
   K('daempfen', 'Funke dämpfen', 0, 'F', c => `Zahle 2 Hitze: +1 Energie${c.draw ? ', ziehe 1' : ''}.`, { energy: 1, zahlt: { h: 2 }, vor: () => zahlHitze(2) }, { draw: 1 }, 'Tief atmen. An Schnee denken. Davon gibt es genug.', 'u');
+  K('k_loesch', 'Abschrecken', 1, 'B', 'Zahle 1 Hitze: {block} Block.', { block: 6, zahlt: { h: 1 }, vor: () => zahlHitze(1) }, { block: 9 }, 'Es zischt. Dann ist es hart. Er auch.');
+  K('k_pusten', 'Pusten', 0, 'F', 'Hitze +{heat}. Dein nächster Angriff: +{n} Schaden.', { heat: 1, n: 2, nach: c => { C.firstAtkBonus = (C.firstAtkBonus || 0) + c.n; } }, { n: 4 }, 'Jon: So hab ich dir die Suppe gekühlt. Bei dir geht es andersrum.');
   K('k_dampf', 'Dampf ablassen', 0, 'F', 'Zahle 2 Hitze: ziehe {draw}.', { draw: 2, zahlt: { h: 2 }, vor: () => zahlHitze(2) }, { draw: 3 }, '', '2u');
   K('herzofen', 'Herzofen', 1, 'B', '{g} Block, +2 je Hitze.', { g: 3, blockF: c => c.g + jeH(2) }, { g: 5 }, 'Andere haben ein Herz. Er heizt.', 'u');
   K('k_entf', 'Funke entfesseln', 2, 'A', '{dx} Schaden. Zahle alle Hitze: je +{m} Schaden.', { dx: 4, m: 5, wert: c => c.dx + jeH(c.m), nach: () => zahlHitze(C.heat) }, { m: 6 }, 'Danach lag im ganzen Tal kein Schnee. Und kein Feind.', 'u');
@@ -91,7 +96,7 @@ const KARI39 = {};   // id -> { g: '' Standard | trotz | hitze | stein, m: Marke
   K('k_brand', 'Brennendes Herz', 2, 'S', 'Hitze +{heat}. Überhitzt du, trifft es alle Gegner mit 15 statt dich. Hitze fällt auf 2.', { power: 'brennendes_herz', heat: 3, amount: 3 }, { cost: 1 }, 'Es tut nicht mehr weh. Das ist das Beunruhigende.', 's');
   gruppe = 'stein';
   K('b_nein', 'Nein.', 1, 'B', '{n} festen Block. In diesem Zug keine Angriffe mehr.', { n: 6, nach: c => { stein(c.n); C.ruhig = true; } }, { n: 9 }, 'Nein.', '2');
-  K('b_grab', 'Grabstein', 1, 'B', '{n} festen Block.', { n: 4, nach: c => stein(c.n) }, { n: 6 }, 'Der Name fehlt noch. Nur Geduld.');
+  K('b_grab', 'Grabstein', 1, 'B', '{n} festen Block. Er bleibt auch im nächsten Zug liegen.', { n: 4, nach: c => stein(c.n) }, { n: 6 }, 'Der Name fehlt noch. Nur Geduld.');
   K('b_ymir', 'Ymirs Knochen', 1, 'B', '{n} festen Block, dann verdopple ihn. Einmalig.', { n: 3, exhaust: true, nach: c => { stein(c.n); stein(C.stoneBlock); } }, { n: 5 }, 'Aus so etwas ist die Welt gemacht. Man merkt es.', 's');
   K('b_drauf', 'Aus Versehen draufgesetzt', 1, 'A', 'Zahle allen Block. Schaden = bezahlter Block + {n}.', { n: 3, wert: c => C.stoneBlock + C.block + c.n, nach: () => { C.stoneBlock = 0; C.block = 0; } }, { n: 6 }, 'Oh.', '2u');
   K('b_fels', 'Felswurf', 1, 'A', '{dmg} Schaden. {n} festen Block.', { dmg: 3, n: 2, nach: c => stein(c.n) }, { dmg: 5, n: 3 }, 'Hinter dem Loch, wo der Fels war, sitzt er jetzt.');

@@ -107,3 +107,4 @@
 @keyframes geschliffen { 0% { filter: brightness(1); transform: scale(1); } 35% { filter: brightness(2.2); transform: scale(1.12); box-shadow: 0 0 60px 18px rgba(255,200,100,.9); } 100% { filter: brightness(1); transform: scale(1.04); } }
 .pickgrid .stackn { top: 42% !important; right: -.5em !important; bottom: auto !important; } .pickgrid .pick { align-self: flex-start; } .schleifen { padding-top: .9em; }
 .uk img[src*="/speerhieb."] { object-position: 92% 50%; }   /* Speerspitze muss zu sehen sein */
+.k-stn svg { width: 1em; height: 1em; vertical-align: -.12em; fill: none; stroke: currentColor; stroke-width: 1.4; }

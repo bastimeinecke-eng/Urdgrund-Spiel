@@ -1,7 +1,7 @@
 // Lauf-Logbuch: hält echte Läufe auf DIESEM Gerät fest (Kämpfe, Kartenwahl, Boss-Relikte).
-// Nichts wird verschickt. Der Spieler kann die Datei im Handbuch → Einstellungen herunterladen
+// Verschickt wird nur mit Zustimmung (tester.js). Der Spieler kann die Datei im Handbuch → Einstellungen herunterladen
 // und zum Auswerten weitergeben: node tests/logbuch_auswerten.js <datei.json>
-const LOGBUCH_KEY = 'urdgrund_logbuch_v1', LOGBUCH_MAX = 2000;
+const LOGBUCH_KEY = 'urdgrund_logbuch_v1', LOGBUCH_MAX = 4000, SPIEL_VERSION = '1.3';
 
 function logbuchLaden() { try { const l = JSON.parse(localStorage.getItem(LOGBUCH_KEY) || '[]'); return Array.isArray(l) ? l : []; } catch (e) { return []; } }
 function logbuchSpeichern(l) {
@@ -21,8 +21,10 @@ function logbuch(typ, daten) {
     logbuchSpeichern(l);
   } catch (e) {}
 }
+let LOG_NR = 0;
 function logbuchEintrag(typ, daten) {
-  return Object.assign({ typ, zeit: new Date().toISOString(), lauf: G.laufId, modus: G.winter ? 'winter' : G.mode,
+  if (!LOG_NR) LOG_NR = logbuchLaden().reduce((m, e) => Math.max(m, e.nr || 0), 0);
+  return Object.assign({ typ, nr: ++LOG_NR, v: SPIEL_VERSION, lp: G.hp, hart: G.hard || undefined, zeit: new Date().toISOString(), lauf: G.laufId, modus: G.winter ? 'winter' : G.mode,
     stufe: G.winter ? G.winter.stufe || 0 : undefined, tag: G.day }, daten || {});
 }
 // Ein Kampf ist vorbei (aufgerufen in afterCombat, solange C noch steht)
@@ -30,8 +32,9 @@ function logbuchKampf(cfg) {
   if (!C) return;
   logbuch('kampf', { titel: cfg.title, gegner: cfg.enemies, elite: !!cfg.isElite, boss: !!cfg.isBoss, training: !!cfg.isTraining,
     sieg: !!C.won, zuege: C.stats.turns, lpVorher: C.hpStart, lpNachher: Math.max(0, G.hp), lpMax: maxHpEff(),
-    schaden: C.stats.dmgTaken, karten: C.stats.cardsPlayed, duos: C.stats.duos, leer: C.stats.leer, maxTreffer: C.maxHit,
-    versuch: cfg.retries || 0, gefaehrten: G.companions.slice(), deck: G.deck.map(c => c.id) });
+    schaden: C.stats.dmgTaken, jeZug: (C.stats.jeZug || []).concat(C.stats.dmgTaken - (C.schadenVor || 0)), karten: C.stats.cardsPlayed, duos: C.stats.duos, leer: C.stats.leer, maxTreffer: C.maxHit,
+    versuch: cfg.retries || 0, gefaehrten: G.companions.slice(), deck: G.deck.map(c => c.id + (c.up ? '+' : '')), relikte: (G.relics || []).slice() });
+  if (typeof testerSenden === 'function') setTimeout(testerSenden, 800);
 }
 function logbuchZusammenfassung() {
   const l = logbuchLaden();

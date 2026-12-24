@@ -110,8 +110,42 @@ function changeMorale(d) { G.morale += d; clampMorale(); }
 function loseSurvivors(n, why) {
   if (n <= 0) return;
   G.survivors = Math.max(0, G.survivors - n); G.log.dead += n;
-  if (why) addChronik(`Tag ${G.day}: ${why} (Leute −${n}).`);
+  if (why) addChronik(schlittenAn() && !G.flags.akt2 ? `Tag ${G.day}: ${why}.` : `Tag ${G.day}: ${why} (Leute −${n}).`);   // in Akt I zählen die Schlitten
 }
+// ---------- Die Karawane: Schlitten statt Menschenzahl (S-35, Entwickler 24.12.2026; Konzept: docs/design/schlitten.md) ----------
+// Jeder Schlitten hat ein Gesicht und hilft Kari. Wo früher „−8 Menschen“ stand, friert einer durch: Sein Nutzen ruht.
+// Friert ein durchgefrorener noch einmal, ist er verloren. Auftauen kostet Vorräte. Benannte Figuren steigen um, sie sterben so nie.
+// G.kar[id]: 0 warm · 1 durchgefroren · 2 verloren · 3 fort (Gunnar am Spiegel-See). Achtung: G.schlitten ist das Gepäck (Karten).
+const SCHLITTEN = {
+  heil:      { name: 'Heilstube', art: 'die Heilstube', wer: 'Jon', bild: 'halfdan', nutzen: 'Rast heilt 2 mehr', kurz: '2 Leben je Rast' },
+  kueche:    { name: 'Küche', art: 'die Küche', wer: 'Inga und Ivar', bild: 'thorgest_ulla', nutzen: 'Marsch: 1 Vorrat weniger', kurz: '1 Essen je Marsch' },
+  kinder:    { name: 'Kinder', art: 'der Kinderschlitten', wer: 'Nils', bild: 'eyvind', nutzen: 'Kampfbeginn: 2 Block', kurz: '2 Block je Kampf' },
+  speicher:  { name: 'Speicher', art: 'der Speicher', wer: 'Gunnar', bild: 'gunnar', nutzen: 'Händler 1 billiger', kurz: 'den Rabatt' },
+  werkstatt: { name: 'Werkstatt', art: 'die Werkstatt', wer: 'Odd', bild: 'odr', nutzen: 'Rast verbessert 2 Karten', kurz: 'die zweite Karte' }
+};
+const steigt = k => isStory() ? 0 : Math.min(2, (G.flags && G.flags[k]) || 0);   // Testrunde 1.3 (Carsten, Tobias): Immer dieselbe billige Lösung war keine Wahl. Jedes Mal kostet sie 1 mehr, höchstens 2 mehr. Erzählung bleibt mild
+const tauPreis = () => 2 + steigt('tau_n'), warmPreis = () => 2 + steigt('warm_n');   // [Wert] Spieldesigner
+function schlittenAn() { return !!G && einfach() && !!G.caravanActive && !G.winter && !G.volk; }
+function karawane() {
+  if (!G.kar) { G.kar = { heil: 0, kueche: 0, kinder: 0, speicher: 0 }; if (!G.winter) G.sick = 0; }   // auch für alte Spielstände: alle warm, die Kranken gibt es nicht mehr als Zahl
+  if ((G.companions || []).includes('odr') && G.kar.werkstatt === undefined) G.kar.werkstatt = 0;
+  if (G.flags.gunnar_weg && G.kar.speicher < 2) { G.kar.speicher = 3; if (!Object.values(G.kar).some(z => z < 2)) G.kar.heil = 1; }   // einer bleibt immer: Jon holt seinen Schlitten zurück
+  return G.kar;
+}
+const schlittenListe = zustand => Object.keys(karawane()).filter(id => zustand === undefined ? G.kar[id] < 2 : G.kar[id] === zustand);
+function schlittenHilft(id) { return schlittenAn() && karawane()[id] === 0; }
+function kannFrieren(id) { const z = karawane()[id]; return z === 0 || (z === 1 && schlittenListe().length > 1); }   // einer bleibt immer
+function friert(id, wo) {
+  if (!id || !kannFrieren(id)) return;
+  const z = ++G.kar[id], S = SCHLITTEN[id];
+  if (z === 2) { G.survivors = Math.max(10, G.survivors - 5); G.log.dead += 5; if (!G.deck.some(c => c.id === 'hintere_wagen')) addBallast('hintere_wagen', wo); }
+  addChronik(`Tag ${G.day}${wo ? ' · ' + wo : ''}: ${S.art[0].toUpperCase() + S.art.slice(1)} ${z === 2 ? 'bleibt zurück' : 'friert durch'}.`);   // [Story] sachliche Zeile
+  if (typeof zeigSchlitten === 'function') zeigSchlitten(id, z);
+}
+function tautAuf(id) { if (!id || karawane()[id] !== 1) return; G.kar[id] = 0; if (typeof zeigSchlitten === 'function') zeigSchlitten(id, 0); }
+// Schaden ohne Wahl (Niederlage im Kampf): zuerst trifft es einen warmen
+function einerFriert(wo) { const L = schlittenListe(0), M = L.length ? L : schlittenListe(1).filter(kannFrieren), id = M[Math.floor(Math.random() * M.length)]; friert(id, wo); return id; }
+const marschKosten = tage => Math.max(1, tage - (schlittenHilft('kueche') ? 1 : 0));
 function addBallast(id, wo) { gainCard(id, false, { where: wo }); }
 
 // ---------- Etappen ----------
@@ -130,7 +164,7 @@ const LEGS = [
 // Nachtlager: Wärmeblase weit (Kari zehrt sich aus) oder eng (hintere Schlitten erkranken)
 function applyNight(weit) {
   if (weit) { zehrt(2, half(3)); }
-  else { G.sick += half(5); if (einfach()) loseSurvivors(half(3), 'Am Rand der Wärmeblase wachen nicht alle wieder auf'); }   // Der Knopf verspricht es, also muss man es sehen (Entwickler, 24.12.2026)
+  else G.sick += half(5);
 }
 
 // Hungertote mit Namen (Designrunde 21.12.2026): pro Hungermarsch einer, nie zweimal im selben Lauf. Texte: Tolkien und Martin.
@@ -158,13 +192,13 @@ function hungertoter(akt) {
 // Marsch abschließen: Tage vergehen, Vorräte werden verbraucht, Krankheit wirkt. Gibt Bericht-Zeilen zurück.
 function finishLeg(legIdx, extraDays) {
   const leg = LEGS[legIdx]; const days = leg.days + (extraDays || 0);
-  const lines = [];
+  const lines = [], kost = marschKosten(days);
   G.day += days; G.km += leg.km;
   // Hunger aus dem Aufenthalt an der letzten Station (Vorräte reichten dort nicht) zählt mit
-  const short = Math.max(0, days - G.supplies) + (G.aufenthaltHunger || 0);
-  G.supplies = Math.max(0, G.supplies - days);
+  const short = Math.max(0, kost - G.supplies) + (G.aufenthaltHunger || 0);
+  G.supplies = Math.max(0, G.supplies - kost);
   const rast = G.aufenthaltTage || 0; G.aufenthaltHunger = 0; G.aufenthaltTage = 0;
-  lines.push(`Der Marsch hat ${vorrat(days)} gekostet.`);
+  lines.push(`Der Marsch hat ${vorrat(kost)} gekostet.`);
   if (short > 0) {
     // Hunger: die Karawane sucht Nahrung – 1 Mensch pro fehlendem Tag, Moral −3 pro Tag (höchstens −12 je Etappe)
     const dead = half(short); loseSurvivors(dead, `Hunger auf dem Marsch nach ${placeName(leg.to)}`);
@@ -172,12 +206,13 @@ function finishLeg(legIdx, extraDays) {
     const toter = dead > 0 ? hungertoter(legIdx >= 5 ? 2 : 1) : null;
     if (G.deck.filter(c => c.id === 'hunger').length < 2) { const k = gainCard('hunger', false, { still: !!toter }); if (toter) k.mensch = toter.name; }
     if (toter) lines.push(`<b>${toter.name}</b> wacht nicht mehr auf. ${toter.was}`);
-    lines.push(`<span class="effect">${vorrat(short)} zu wenig: Menschen −${dead}, Ballastkarte „Hunger“</span>`);
+    lines.push(`<span class="effect">${vorrat(short)} zu wenig: ${schlittenAn() && !G.flags.akt2 ? '' : `Menschen −${dead}, `}Ballastkarte „Hunger“</span>`);
   }
   if (G.sick > 0) {
     if (G.sick >= 10) {
       const dead = half(Math.floor(G.sick / 4)); G.sick -= dead; loseSurvivors(dead, 'Die Kälte-Sucht fordert Opfer');
       changeMorale(-half(4));
+      if (G.flags.blase_eng) { G.flags.blase_eng = false; lines.push('Jon: „Die lagen am Rand, als du die Wärme klein gehalten hast.“'); }
       lines.push(`<span class="effect">Kälte-Sucht: Menschen −${dead}</span>`);
       if (!G.deck.some(c => c.id === 'frostfinger')) { addBallast('frostfinger'); lines.push('<span class="effect">Ballastkarte „Frostfinger“</span>'); }
     } else G.sick += 2;
@@ -198,7 +233,7 @@ function defectors() {   // E-45: Karis Haltung am Spiegel-See verschiebt die Za
 
 // Vorschau für Aufbruch-Knöpfe: reicht das Essen?
 function supplyMeta(legIdx, extra) {
-  const days = LEGS[legIdx].days + (extra || 0);
+  const days = marschKosten(LEGS[legIdx].days + (extra || 0));
   return G.supplies >= days ? `−${vorrat(days)}` : `⚠\uFE0E ${vorrat(days - G.supplies)} zu wenig: Hunger`;
 }
 // Aufenthalt an einer Station (Drehbuch: drei Tage an jeder Station). Wird beim Aufbruch einmal verbucht:
@@ -217,14 +252,14 @@ function aufenthaltMeta(legIdx, vorne) {
   return [vorne, t].filter(Boolean).join(' · ');
 }
 function departOrWarn(legIdx, fn, restFlag) {
-  const rast = aufenthaltTage(legIdx), days = LEGS[legIdx].days + rast;
+  const rast = aufenthaltTage(legIdx), days = marschKosten(LEGS[legIdx].days) + rast;
   const los = () => { aufenthalt(legIdx); fn(); };
   if (restFlag && !G.flags[restFlag] && G.hp < maxHpEff() * 0.7 && !G.flags['warned_' + restFlag]) {
     G.flags['warned_' + restFlag] = true;
     return openInfo2('Ohne Rast weiter?', `<p>Du hast <strong>${G.hp} von ${maxHpEff()} LP</strong> und hier noch nicht gerastet. Der nächste Kampf kommt bestimmt.</p>`, 'Trotzdem aufbrechen', () => departOrWarn(legIdx, fn), 'Noch bleiben');
   }
   if (G.supplies >= days || G.aufenthaltVon === legIdx) return los();
-  openInfo2('Zu wenig Vorräte', `<p>Ihr habt <strong>${vorrat(G.supplies)}</strong>. ${rast ? `Der Aufenthalt hier kostet <strong>${rast}</strong>, der` : 'Der'} Marsch mindestens <strong>${LEGS[legIdx].days}</strong>. Fehlen Vorräte, sterben Menschen.</p><p>Hier gibt es vielleicht noch etwas zu tauschen oder zu holen.</p>`,
+  openInfo2('Zu wenig Vorräte', `<p>Ihr habt <strong>${vorrat(G.supplies)}</strong>. ${rast ? `Der Aufenthalt hier kostet <strong>${rast}</strong>, der` : 'Der'} Marsch mindestens <strong>${marschKosten(LEGS[legIdx].days)}</strong>. Fehlen Vorräte, verhungert jemand.</p><p>Hier gibt es vielleicht noch etwas zu tauschen oder zu holen.</p>`,
     'Trotzdem aufbrechen', los, 'Noch bleiben');
 }
 function placeName(id) { const n = MAP_NODES.find(x => x.id === id); return n ? n.name : id; }

@@ -180,5 +180,5 @@ function winterEnter(n) {
 // Laufstatistik am Ende von Akt I
 if (SCENES.akt1_ende) {
   const _akt1Ende = SCENES.akt1_ende;
-  SCENES.akt1_ende = () => { const sc = _akt1Ende(); sc.html = (sc.html || '') + `<div class="panel" style="margin-top:.8em;padding:.6em"><p class="t" style="color:var(--gold);margin:0 0 .3em">Dein Lauf durch Akt I</p>${statsHTML()}</div>`; return sc; };
+  SCENES.akt1_ende = () => { const sc = _akt1Ende(); sc.html = (sc.html || '') + `<div class="laufblatt"><p class="t">Dein Lauf durch Akt I</p>${statsHTML()}</div>`; return sc; };
 }
