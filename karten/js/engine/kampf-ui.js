@@ -209,7 +209,8 @@ function handSchaden(c) {
   return KARI39[c.id] && einfach() ? previewDamage(c, e) : Math.round(previewDamage(c, e) / (c.hits || 1));   // neue Karten: ganzer Schaden, weil +2 nur einmal zählt
 }
 function kurzwert(c, hand) {
-  const w = [];
+  const w = [], z = einfach() && (c.zahlt || c.preis) || {};   // Der Preis steht vorn (Neuling-Test 24.12.2026: „Kostet 0, warum habe ich 2 Leben weniger?“)
+  if (z.lp) w.push(`<b class="k-preis">−${z.lp} ♥</b>`); if (z.h) w.push(`<b class="k-preis glut">−${z.h} ♨</b>`);
   if (!c.dmg && c.je && c.type === 'Angriff') w.push(`<b class="k-atk">⚔ je ${c.je}</b>`);
   const jetzt = hand ? handSchaden(c) : null;
   const viele = einfach() && KARI39[c.id] ? (c.treffer ? (C ? c.treffer(c) : 2) : c.hits || 1) : 0;
@@ -221,7 +222,9 @@ function kurzwert(c, hand) {
   if (c.frost) w.push(`<b class="k-frost">❄ ${c.frost}</b>`);
   if (c.stone) w.push(`<b class="k-stn">◆ ${c.stone}</b>`);
   if (c.oath) w.push(`<b class="k-atk">+${c.oath} ⚔</b>`);
-  if (c.heat > 0) w.push(`<b class="k-heat">♨+${c.heat}</b>`);
+  if (c.heat > 0 || c.heizt) w.push(`<b class="k-heat">♨+${c.heat || c.heizt}</b>`);
+  if (einfach() && c.energy && KARI39[c.id]) w.push(`<b>+${c.energy} ⚡</b>`);
+  if (einfach() && c.mut && KARI39[c.id] && c.type !== 'Kraft') w.push(`<b>+${c.mut} Stärke</b>`);
   if (c.draw) w.push(`<b>+${c.draw} ✋</b>`);
   return w.slice(0, 2).join(' ') || `<i>${typName(c.type)}</i>`;
 }
@@ -264,7 +267,7 @@ function intentLabel(e) {
 // Runen je Fraktion (Tolkien, Autorenrunde 21.12.2026): Ingwaz Vanen, Kenaz Funke, Thurisaz Jotunn, Naud Nornen, Gebo Loki, Fehu Zwerge, Raidho Reise
 const FACTION_RUNE = { vanen: 'ᛜ', funke: 'ᚲ', jotunn: 'ᚦ', nornen: 'ᚾ', loki: 'ᚷ', zwerge: 'ᚠ', reise: 'ᚱ', kueste: 'ᛚ', niflheim: 'ᛁ' };
 const RARITY_LABEL = { basis: 'Basis', common: 'Gewöhnlich', uncommon: 'Ungewöhnlich', rare: 'Selten', story: 'Geschichte' };
-const KW_RE = /\b(Einmalig|Verfällt|Behalten|Verwundbar|Schwäche|Frost|Stärke|Abwehr|Vorschau|Fluch|Werfen|Herausreißen|Hitze|Glühend|Starre|Bolzen|Verbrenne|Zielen|Gegenschlag|Urd|Verdandi|Skuld|Fadenstärke|Berg|Lawine|Geduld|[Ff]este[rmn] Blocks?)\b/g;
+const KW_RE = /\b(Einmalig|Verfällt|Behalten|Verwundbar|Schwäche|Frost|Stärke|Abwehr|Vorschau|Fluch|Werfen|Herausreißen|Hitze|Zahle|Glühend|Starre|Bolzen|Verbrenne|Zielen|Gegenschlag|Urd|Verdandi|Skuld|Fadenstärke|Berg|Lawine|Geduld|[Ff]este[rmn] Blocks?)\b/g;
 function kwMark(t) { return t.replace(KW_RE, '<b class="kw">$1</b>'); }
 const POWER_NAMES = { speerbruder: 'Speerbruder', torvalds_schule: 'Zehn Jahre Übung', offene_wunde: 'Offene Wunde', saatfeuer: 'Saatfeuer', glutkern: 'Glutkern',
   brennendes_herz: 'Brennendes Herz', ahnen: 'Geduld der Ahnen', eiserne_ruhe: 'Eiserne Ruhe', lawine: 'Lawine', berg_ohne_zeit: 'Berg ohne Zeit',
@@ -299,6 +302,7 @@ const ICO = {
   ruhe: '<circle cx="8" cy="8" r="5.5"/><circle cx="8" cy="8" r="1.5"/>',
   weak: '<path d="M2 14 L6.5 9.5 M8.5 7.5 L14 2 M5 6 L10 11"/>',
   vul: '<path d="M8 1.5 L14 3.5 V8 C14 11.5 11 13.8 8 14.8 C5 13.8 2 11.5 2 8 V3.5 Z"/><path d="M8 3 L6.5 7 L9.5 8.5 L7.5 13" stroke-width="1.2"/>',
+  wunde: '<path d="M8 1.5 C10.500 5 12.500 7.500 12.500 10.200 A4.500 4.500 0 0 1 3.500 10.200 C3.500 7.500 5.500 5 8 1.500 Z" fill="currentColor"/>',
   frost: '<path d="M8 1 V15 M2 4.5 L14 11.5 M2 11.5 L14 4.5 M6 2.5 L8 4 L10 2.5 M6 13.5 L8 12 L10 13.5"/>',
   faden: '<rect x="4" y="2" width="8" height="12" rx="1.5"/><path d="M4 5 H12 M4 8 H12 M4 11 H12" stroke-width="1"/>',
   oath: '<path d="M8 1.5 V11 M5 11 H11 M8 11 V14.5"/><path d="M5.5 4 H10.5" stroke-width="1"/>',
@@ -340,7 +344,7 @@ function renderCombat() {
   const xs = ENEMY_X(C.enemies.length);
   const fs = parseFloat(getComputedStyle(s).fontSize) || 14;
   const total = C.hand.length, hm = handMasse(total, s.clientWidth, s.clientHeight);
-  const pips = (n, max) => `<span class="pips">${Array.from({ length: max }, (_, i) => `<i class="pip ${i < n ? 'on' : ''}"></i>`).join('')}</span>`;
+  const pips = (n, max, zuviel) => `<span class="pips">${Array.from({ length: max }, (_, i) => `<i class="pip ${i < n ? 'on' : ''}${zuviel && i >= zuviel ? ' zuviel' : ''}"></i>`).join('')}</span>`;
   const incoming = incomingDamage(), net = netIncoming();
   const mood = C.isBoss || C.title.includes('Geister') ? 'mirror' : (C.title.includes('Südtor') ? 'fire' : 'pass');
 
@@ -365,11 +369,12 @@ function renderCombat() {
         <div class="bar"><div class="fillr" style="width:${Math.max(0, G.hp / maxHpEff() * 100)}%"></div><div class="lbl">${G.hp} / ${maxHpEff()}</div></div></div>
       <div class="tags">
         ${incoming ? `<span class="tag ${net ? 'vul' : 'blk'}">${net ? '−' + net + ' droht' : 'geblockt'}</span>` : ''}
+        ${einfach() && C.heat >= overheatAt() && !C.klasse && !C.powers.brennendes_herz ? `<span class="tag vul brennt" onclick="explain('hitze')">−${2 + (C.ueberhitzt || 0)} verbrennt</span>` : ''}
         ${C.stoneBlock ? chip('stn', 'stn', C.stoneBlock, "explain('steinblock')", 'Fester Block ' + C.stoneBlock) : ''}
-        ${C.heat || C.klasse === 'ylva' || kann('hitze') && C.hand.some(c => cardDef(c).faction === 'funke') ? `<span class="tag st heat" title="Hitze ${C.heat}" aria-label="Hitze ${C.heat}" onclick="explain('hitze')">${ico('heat')}${pips(C.heat, heatMax())}</span>` : ''}
+        ${C.heat || C.klasse === 'ylva' || kann('hitze') && C.hand.some(c => cardDef(c).faction === 'funke') ? `<span class="tag st heat" title="Hitze ${C.heat}" aria-label="Hitze ${C.heat}" onclick="explain('hitze')">${ico('heat')}${pips(C.heat, heatMax(), einfach() ? overheatAt() - 1 : 0)}</span>` : ''}
         ${!einfach() && ((G.companions.includes('bror') && C.klasse !== 'bror') || C.stone) ? `<span class="tag st stn" title="Starre ${C.stone} von ${C.petrifyAt || PETRIFY_AT}" aria-label="Starre ${C.stone} von ${C.petrifyAt || PETRIFY_AT}" onclick="explain('stein')">${ico('stein')}${pips(C.stone, C.petrifyAt || PETRIFY_AT)}</span>` : ''}
         ${klassenTags()}${volkTags()}${C.petrified ? chip('pet', 'pet', '', "explain('stein')", 'Versteinert') : ''}${C.petrifyNext ? chip('pet soon', 'pet', '!', "explain('stein')", 'Im nächsten Zug versteinert') : ''}
-        ${einfach() && C.wunden && kann('trotz') ? chip('vul', 'vul', C.wunden, "explain('wunde')", 'Wunden ' + C.wunden) : ''}
+        ${einfach() && C.wunden && kann('trotz') ? chip('vul', 'wunde', C.wunden, "explain('wunde')", 'Wunden ' + C.wunden) : ''}
         ${C.oath ? chip('heat', 'oath', '+' + C.oath, "toast('Deine Angriffe in diesem Zug: +" + C.oath + " Schaden')", 'Angriffe +' + C.oath) : ''}
         ${C.mut ? chip('mut', 'mut', C.mut, "explain('mut')", 'Stärke ' + C.mut) : ''}${C.ruhe ? chip('blk', 'ruhe', C.ruhe, "explain('ruhe')", 'Abwehr ' + C.ruhe) : ''}
         ${C.weak ? chip('weak', 'weak', C.weak, "explain('schwaeche')", 'Schwäche ' + C.weak) : ''}${C.vuln ? chip('vul', 'vul', C.vuln, "explain('verwundbar')", 'Verwundbar ' + C.vuln) : ''}
@@ -411,7 +416,7 @@ function renderCombat() {
   bindDrag();
   if (COACH) coachRestore();
   else if (C.turn === 1 && !(G.tut || {}).kampf && !G.tutOff) coach('kampf', TUTORIAL.kampf);
-  else if (C.heat >= 3 && !(G.tut || {}).hitze) coach('hitze', [{ sel: '.tag.heat', t: 'Hitze', x: einfach() ? 'Ab <b>3</b> glühst du: Manche Karten werden stärker. Endet dein Zug bei <b>6 oder mehr</b>, verbrennst du dich.' : 'Funke-Karten heizen auf. Ab <b>4</b> bist du <b>glühend</b>, dann werden manche stärker. Endet dein Zug bei <b>5 oder mehr</b>, verbrennst du dich: −5 LP (im selben Kampf jedes Mal 3 mehr) und −2 Max-LP bis zur Rast. Wärmeblase und Funke dämpfen kühlen.' }]);
+  else if (C.heat >= 3 && !(G.tut || {}).hitze) coach('hitze', [{ sel: '.tag.heat', t: 'Hitze', x: einfach() ? 'Jede Flamme macht deine Glut-Karten stärker. Du kannst sie behalten oder ausgeben. Endet dein Zug bei <b>6 oder mehr</b>, verbrennst du dich.' : 'Funke-Karten heizen auf. Ab <b>4</b> bist du <b>glühend</b>, dann werden manche stärker. Endet dein Zug bei <b>5 oder mehr</b>, verbrennst du dich: −5 LP (im selben Kampf jedes Mal 3 mehr) und −2 Max-LP bis zur Rast. Wärmeblase und Funke dämpfen kühlen.' }]);
   else if (C.turn === 2 && C.held && !(G.tut || {}).tat) coach('tat', [{ sel: '.held-tat', t: `${COMPANIONS[C.held].name}s Tat`, x: `Einmal pro Zug, kostet <b>1 Energie</b>: ${HELDEN_TATEN[C.held].text}` }]);
   else if (C.turn === 3 && !(G.tut || {}).stapel) coach('stapel', [{ sel: '.pilebar.left .pile', t: 'Stapel', x: 'Links dein <b>Nachziehstapel</b>, rechts die <b>Ablage</b>. Ist der Stapel leer, wird die Ablage neu gemischt. Antippen zeigt, was drin ist.' }]);
   else if (C.speer && !(G.tut || {}).speer) coach('speer', [{ sel: '.tag.speer', t: 'Torvalds Speer', x: einfach() ? 'Der Speer <b>steckt</b>. Deine Angriffe auf diesen Gegner machen <b>+2 Schaden</b>. Je länger er steckt, desto härter trifft das <b>Herausreißen</b>.' : 'Der Speer <b>steckt</b>. Deine Angriffe auf diesen Gegner machen <b>+5 Schaden</b>, deine Block-Karten geben <b>5 weniger</b>. Eine Karte mit <b>Herausreißen</b> zieht ihn heraus. Je länger er steckt, desto härter.' }]);
@@ -462,7 +467,7 @@ function bindDrag() {
       if (canPlay(d.i)) {
         if (needsTarget(c)) { const hit = enemyAt(ev.clientX, ev.clientY); if (hit !== null) { SEL = null; HOVER = null; handSpielen(d.i, hit); } }
         else if (ev.clientY - st.top < st.height * 0.62) { SEL = null; HOVER = null; handSpielen(d.i, C.target); }
-      } else toast(whyNot(d.i));
+      } else { renderCombat(); return toast(whyNot(d.i)); }
       renderCombat();
     });
     el.addEventListener('pointercancel', () => { DRAG = null; renderCombat(); });
@@ -472,13 +477,13 @@ function enemyAt(x, y) {
   for (const e of document.elementsFromPoint(x, y)) { const a = e.closest && e.closest('[data-enemy]'); if (a && C.enemies[+a.dataset.enemy].hp > 0) return +a.dataset.enemy; }
   return null;
 }
-function whyNot(i) { const c = cardDef(C.hand[i]); return c.unplayable ? 'Ballast – nicht spielbar.' : (C.petrified && c.type === 'Angriff' ? 'Versteinert: keine Angriffe.' : 'Zu wenig Energie.'); }
+function whyNot(i) { const c = cardDef(C.hand[i]); if (kariAn() && !kannZahlen(c)) return c.zahlt.h ? `Dafür brauchst du ${c.zahlt.h} Hitze.` : 'Dafür hast du zu wenig LP.'; return c.unplayable ? 'Ballast – nicht spielbar.' : (C.petrified && c.type === 'Angriff' ? 'Versteinert: keine Angriffe.' : 'Zu wenig Energie.'); }
 function hoverCard() {}
 function tapCard(i) {
   if (!C || AUTO) return;
   if (SEL !== i) { SEL = i; renderCombat(); G.tut = G.tut || {}; if (!G.tut.halten && !C.lern) { G.tut.halten = true; toast('Noch einmal tippen spielt die Karte. Gedrückt halten zeigt sie groß und erklärt sie.'); } return; }
   SEL = null; HOVER = null;
-  if (!canPlay(i)) { toast(whyNot(i)); renderCombat(); return; }
+  if (!canPlay(i)) { renderCombat(); toast(whyNot(i)); return; }   // erst zeichnen, sonst ersetzt die Kampfzeile den Hinweis
   handSpielen(i, C.target); renderCombat();
 }
 function enemyInfo(i) {

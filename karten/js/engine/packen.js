@@ -3,7 +3,8 @@
 // 2. Ist das Deck voll, geht danach eine Karte auf den Schlitten.
 // 3. Am Ende des Aktes wird einmal ganz neu gepackt, beim Händler gegen Vorräte, bei der Rast statt zu heilen.
 // Gilt nur für die Geschichte, der Winterlauf behält seine Regeln.
-const DECK_PLATZ = { 1: 15, 2: 17, 3: 19, 4: 21 };
+// 12 statt 15 (Entwickler, 24.12.2026): Wer selbst wählt, sieht seine Kombis so fast jeden zweiten Zug. Mit 15 schafft Trotz den Boss nur in 7 von 10 Läufen
+const DECK_PLATZ = { 1: 12, 2: 14, 3: 16, 4: 18 };
 const BUILD_HELD = { trotz: { id: 'astrid', name: 'Astrid', build: 'Trotz' }, stein: { id: 'bror', name: 'Bror', build: 'Brors Karten' }, hitze: { id: 'halfdan', name: 'Jon', build: 'Glut' } };
 const aktJetzt = () => G.flags.akt3 || String(G.scene || '').startsWith('a3') ? 3 : G.flags.akt2 || (G.station || 0) >= 5 ? 2 : 1;
 const deckPlatz = () => einfach() ? DECK_PLATZ[aktJetzt()] : 999;
@@ -55,7 +56,7 @@ function tauschWahl(neu, done) {
   const weg = i => { const c = aufSchlitten(i); saveGame(); closeOverlay('ov-tausch'); toast(`${CARDS[c.id].name} liegt auf dem Schlitten.`); done(); };
   window._ts = weg;
   const L = stapel(G.deck).filter(g => zaehlt(g.c) && !istPerson(g.c.id)).sort((x, y) => kartenGewicht(x.c, b, G.deck) - kartenGewicht(y.c, b, G.deck));
-  overlay('ov-tausch', `Dein Deck ist voll: ${deckPlatz()} Karten`, `${rat ? ratHTML(h, `Leg ${/^(Eine|Ein|Die|Der|Das) /.test(CARDS[rat.c.id].name) ? '' : 'dafür '}<b>${CARDS[rat.c.id].name}</b> auf den Schlitten.${n > 0 ? ` Davon hast du noch ${n}.` : ''}`) : '<p>Welche Karte legst du dafür auf den Schlitten?</p>'}
+  overlay('ov-tausch', `Dein Deck ist voll: ${deckPlatz()} Karten`, `${rat ? ratHTML(h, `Leg ${/^(Eine|Ein|Die|Der|Das) /.test(CARDS[rat.c.id].name) ? '' : 'dafür '}<b>${CARDS[rat.c.id].name}</b> auf den Schlitten.${n > 0 ? ` Davon hast du noch ${n}.` : ''}`) : '<p>Welche Karte legst du dafür auf den Schlitten? Sie ist nicht weg: An jeder Rast kannst du neu packen.</p>'}
     <div class="cardgrid pickgrid">${L.map(g => `<button class="pick${rat && g.c.id === rat.c.id && !!g.c.up === !!rat.c.up ? ' rat' : ''}" onclick="window._ts(${g.i})">${cardHTML(g.c, 'sm')}${g.n > 1 ? `<span class="stackn">×${g.n}</span>` : ''}${g.c === neu ? '<span class="updiff">neu</span>' : ''}</button>`).join('')}</div>`,
     rat ? [{ text: `${h.name}s Rat folgen`, red: true, action: () => weg(G.deck.indexOf(rat.c)) }] : [], true);
 }

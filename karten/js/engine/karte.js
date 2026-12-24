@@ -19,7 +19,7 @@ function cardHTML(inst, size, opts) {
     <div class="uk-t ${L > 17 ? 'mini' : L > 14 ? 'sehr' : L > 9 ? 'lang' : ''}"><b>${name}${c.isUp ? '<span class="plus">+</span>' : ''}</b></div>
     <div class="uk-b">${cardArt(c, mittel)}</div>
     ${mittel ? `<div class="um-y">${typName(c.type)}</div><div class="um-x ${xl > 112 ? 'sehrviel' : xl > 75 ? 'viel' : ''}"><div>${kwMark(x)}</div></div>`
-      : `<div class="uk-z ${ohneMarken(z).length > 9 ? 'eng' : ''}"><div>${z}</div></div>`}
+      : `<div class="uk-z ${ohneMarken(z).length > (z.includes('k-preis') ? 7 : 9) ? 'eng' : ''}"><div>${z}</div></div>`}
     <div class="uk-r"></div>${o.prev ? `<div class="uk-p">${o.prev}</div>` : ''}</div>`;
 }
 

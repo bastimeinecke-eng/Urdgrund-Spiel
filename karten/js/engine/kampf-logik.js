@@ -668,7 +668,7 @@ function endTurn() {
   const bleibt = C.klasse === 'bror' && C.petrified ? C.hand.filter(x => cardDef(x).type === 'Angriff').sort((a, b) => (cardDef(b).cost || 0) - (cardDef(a).cost || 0))[0] : null;
   C.hand.forEach(inst => {
     const c = cardDef(inst);
-    if (c.endInHand) { G.hp -= c.endInHand; C.stats.dmgTaken += c.endInHand; clog(`${c.name}: −${c.endInHand} LP.`); }
+    if (c.endInHand) { G.hp -= c.endInHand; C.stats.dmgTaken += c.endInHand; clog(`${c.name}: −${c.endInHand} LP.`); if (typeof kariAn === 'function' && kariAn()) wunde(); }
     if (c.ethereal) { C.exhaust.push(inst); clog(`${c.name} verfliegt.`); }
     else if (c.retain || inst === bleibt) keep.push(inst);
     else C.discard.push(inst);
@@ -689,7 +689,7 @@ function endTurn() {
     } else {
       C.ueberhitzt = (C.ueberhitzt || 0) + 1; const v = einfach() ? 1 + C.ueberhitzt : (C.klasse === 'ylva' ? 4 : 2) + 3 * C.ueberhitzt;   // 5, dann 8, dann 11 …
       if (!einfach()) G.auszehrung = Math.min(30, (G.auszehrung || 0) + 2);
-      G.hp = Math.min(G.hp - v, maxHpEff()); C.stats.dmgTaken += v; { const vorher = C.heat; C.heat = einfach() ? 3 : overheatAt() - 1; if (C.heat < vorher && power('saatfeuer')) gainBlock(klein(6) * power('saatfeuer')); } if (G.klasse && !einfach()) wunde(); if (C.klasse === 'ylva') C.kalt = true;   // Ylva: im nächsten Zug 1 Energie weniger
+      G.hp = Math.min(G.hp - v, maxHpEff()); C.stats.dmgTaken += v; { const vorher = C.heat; C.heat = einfach() ? 3 : overheatAt() - 1; if (C.heat < vorher && power('saatfeuer')) gainBlock(klein(6) * power('saatfeuer')); } if (G.klasse && !einfach()) wunde(); else if (typeof kariAn === 'function' && kariAn()) wunde(); if (C.heute && G.hp < 1) G.hp = 1; if (G.hp <= 0) C.verbrannt = true; if (C.klasse === 'ylva') C.kalt = true;   // Ylva: im nächsten Zug 1 Energie weniger
       clog(`Überhitzung! −${v} LP${einfach() ? '' : ' und −2 Max-LP bis zur nächsten Rast'}.`); KAMPF_HOOKS.fx({ type: 'overheat' });
     }
   }

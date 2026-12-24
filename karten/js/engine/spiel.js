@@ -399,7 +399,7 @@ function showTitle() {
         </div>
         <p class="note">Winterlauf: jedes Mal ein neuer Weg durch denselben Winter, ohne deine Geschichte zu berühren.</p>
       </details>
-      <div class="title-ver">Kartentest 4 · Akt I und II, Auftakt von Akt III</div>
+      <div class="title-ver">Probeversion 1.15 · Akt I neu, Akt II noch alt</div>
     </div>`;
   startFx();
 }
@@ -458,15 +458,17 @@ function afterCombat() {
   if (C.won) {
     if (G.niederlagen) delete G.niederlagen[cfg.title];
     G.log.hpLost += Math.max(0, (C.hpStart || G.hp) - G.hp); G.log.overheats += C.stats.overheats;
+    if (einfach() && C.powers.k_lohn && C.gezahlt) { G.hp = Math.min(maxHpEff(), G.hp + C.gezahlt); toast(`Wird schon wieder: +${C.gezahlt} LP`); }
     C = null;
     if (!cfg.isTraining) (G.relics || []).forEach(id => RELICS[id] && RELICS[id].win && RELICS[id].win());
     if (G.relics.includes('andvaranaut') && !cfg.isTraining) G.supplies = Math.max(0, G.supplies - 1);
     saveGame();
     const rew = cfg.rewards || 'normal';
     if (rew === 'none') return cfg.onWin();
-    // Weniger Auswahl (S-38): Karten nur nach jedem zweiten normalen Kampf, sonst eine kurze Pause. Elites, Bosse und Kämpfe mit Relikt geben immer eine.
-    if (einfach() && !hatBuild() && !['elite', 'boss'].includes(rew) && !cfg.relikt && (G.siege = (G.siege || 0) + 1) % 2 === 0) return beuteOhneKarte(() => cfg.onWin());
-    return openReward(['elite', 'boss'].includes(rew) ? rew : false, () => cfg.onWin());
+    // Jeder Kampf gibt eine Kartenwahl, seit nichts mehr geschenkt wird (24.12.2026, vorher S-38: nur jeder zweite)
+    if (einfach()) G.siege = (G.siege || 0) + 1;
+    const fertig = () => wahlFehlt() ? openReward('normal', () => cfg.onWin(), 'DAZU') : cfg.onWin();   // höchstens eine Wahl dazu, auch bei alten Spielständen
+    return openReward(['elite', 'boss'].includes(rew) ? rew : false, rew === 'boss' ? () => cfg.onWin() : fertig);
   }
   // Niederlage
   if (cfg.isTraining) { C = null; return (cfg.onLose || cfg.onWin)(); }
@@ -475,6 +477,7 @@ function afterCombat() {
   // Ein Satz, warum (Neuling-Test 21.12.2026): Duo ungenutzt oder schon wund in den Kampf gegangen
   const grund = (() => {
     const bereit = Object.keys(C.res || {}).filter(k => canDuo(k)).map(k => COMPANIONS[k].name);
+    if (C.verbrannt) return 'Du hast dich verbrannt: Dein Zug endete mit sechs oder mehr Hitze. Gib sie vorher aus, dann kostet sie dich nichts.';
     if (bereit.length) return `${bereit[0]} war bereit und wurde nicht gerufen. Tippe auf das leuchtende Bild, wenn ein Gefährte bereit ist.`;
     if (C.hpStart && C.hpStart < maxHpEff() * 0.5) return `Du bist mit nur ${C.hpStart} LP in den Kampf gegangen. Eine Rast oder Salbe vorher hilft.`;
     return 'Achte auf die Absicht über dem Gegner: Bei einem großen Angriff lieber Block spielen.';

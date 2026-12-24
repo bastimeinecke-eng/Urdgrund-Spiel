@@ -110,8 +110,8 @@ const HANDBUCH = [
     <li><b>Zug beenden:</b> Übrige Karten gehen auf die Ablage, du ziehst 5 neue. Ist der Stapel leer, wird die Ablage gemischt.</li></ul>
     <p><b>Besondere Werte</b> (antippen im Kampf zeigt sie auch):</p>
     <ul><li><b>Stoß und Schild:</b> Angriff direkt nach Block oder Block direkt nach Angriff bekommt +2. Karten, die gerade mehr bekommen, leuchten.</li>
-    <li><b>Wunde:</b> Jedes Mal, wenn du im Kampf LP verlierst. Mit Trotz-Karten wird daraus Stärke.</li>
-    <li><b>Hitze:</b> Funke-Karten heizen auf. Ab 3 <b>glühst</b> du: Glut-Karten werden stärker, mit dem Glutkern alle Angriffe. Endet dein Zug bei 6 oder mehr, verbrennst du dich: −2 LP, im selben Kampf jedes Mal 1 mehr. In Akt II gilt dazu: <b>Brising glüht mit.</b> Glühst du, haben Wächter und Automaten keinen Block und nehmen +1 Schaden, schlagen aber mit +1 zu.</li>
+    <li><b>Wunde:</b> Jedes Mal, wenn du im Kampf LP verlierst. Trotz-Karten machen daraus Block und Schaden. Manche Karten <b>zahlen</b> selbst mit LP, auch das ist eine Wunde.</li>
+    <li><b>Hitze:</b> Glut-Karten heizen auf. Jede Hitze macht sie stärker, oder du <b>zahlst</b> damit für Karten, Energie und große Schläge. Fünf sind gut. Endet dein Zug bei 6 oder mehr, verbrennst du dich: −2 LP, im selben Kampf jedes Mal 1 mehr. In Akt II gilt dazu: <b>Brising glüht mit.</b> Ab Hitze 3 haben Wächter und Automaten keinen Block und nehmen +1 Schaden, schlagen aber mit +1 zu.</li>
     <li><b>Fester Block:</b> verfällt nicht. Du trägst höchstens 12.</li>
     <li><b>Verwundbar:</b> Jeder Angriff auf das Ziel macht +1 Schaden.</li>
     <li><b>Frost:</b> Am Zugende verliert das Ziel so viel LP, wie es Frost hat. Block hilft nicht. Danach sinkt Frost um 1.</li>

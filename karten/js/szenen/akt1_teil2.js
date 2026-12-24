@@ -308,7 +308,7 @@ Object.assign(SCENES, {
         <div class="summary"><div><b>${G.survivors}</b>Überlebende</div><div><b>${G.flags.defection || 0}</b>Überläufer</div><div><b>${G.deck.length}</b>Karten im Deck</div><div><b>${G.relics.length}</b>Relikte</div></div>
         <p>${hooks.join('<br>')}</p>
         <p class="zs-intro">Am Kraterrand steckt ein Bolzen mit rotem Tuch. Darum gewickelt: eine Karte eures Weges, ein Kreis um den Wurzelschrein. An ihm führt kein Weg zum Stumpf vorbei. Jemand hat Hrimnir verraten, wohin ihr wollt.</p>`,
-      choices: [{ text: 'Weiter: Akt II', meta: einfach() ? 'Vorher packst du dein Deck neu' : 'Der Bruch des Fadens', red: true, action: () => einfach() ? packen({ titel: 'Akt II · Was nimmst du mit?', gabe: true, platz: DECK_PLATZ[2], zurueck: renderScene, done: () => go('a2_titel') }) : go('a2_titel') }, { text: 'Die Toten nennen', action: () => openTotenliste() }, { text: 'Weltkarte ansehen', action: () => openMap() }, { text: 'Neues Spiel', action: () => showTitle() }] };
+      choices: [{ text: 'Weiter: Akt II', meta: einfach() ? 'Vorher packst du dein Deck neu' : 'Der Bruch des Fadens', red: true, action: () => einfach() ? packen({ titel: 'Akt II · Was nimmst du mit?', platz: DECK_PLATZ[2], zurueck: renderScene, done: () => go('a2_titel') }) : go('a2_titel') }, { text: 'Die Toten nennen', action: () => openTotenliste() }, { text: 'Weltkarte ansehen', action: () => openMap() }, { text: 'Neues Spiel', action: () => showTitle() }] };
   },
 
   // Ein verlorener Lauf bekommt ein richtiges Ende (S-25): wie weit, woran, neuer Versuch. [Story] Texte prüft der Erzähler (E-28)

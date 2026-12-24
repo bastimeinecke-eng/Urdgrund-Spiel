@@ -1,15 +1,15 @@
 // S-39 (Entwickler, 23.12.2026): Karis 45 Karten in zwei Builds (Trotz, Glut) und die neun Karten, die Bror als Partner leiht.
 // Gilt nur für die Geschichte (einfach()), der Winterlauf behält die alten Karten. Entwurf und Messwerte: docs/design/karten_s39/regelwerk.md, Simulator aller vier Völker: tests/s39/.
 // Text und Wirkung stehen an einer Stelle: K(id, Name, Kosten, Typ, Text mit {feld}, Felder, Verbesserung, Spruch, Marken)
-// Typ: A Angriff, B Block, F Fertigkeit, S Saga · Marken: k Schlüssel, s selten, 1 Startkarte, x für Expertenkombis, h knifflig: nur auf Gnadenlos
-// vor/nach = Wirkung vor und nach dem Schaden, wert = berechneter Schaden, treffer = Zahl der Treffer. Regeln (Stoß und Schild, Wunden, glühend): js/engine/kari-regeln.js
-// Synergie (Entwickler, 23.12.2026: „Builds leben von Synergien“): ein Wort je Build, ein Satz je Karte. Trotz: Wunden liefern, Dickkopf macht daraus Stärke, Stärke zahlt aus. Glut: heizen, kassieren, kühlen mit Gewinn, der Glutkern verstärkt alles.
-// Allein sind Buildkarten eher schwächer als Standardkarten, zusammen deutlich stärker. Nur Brors Leihkarten wirken allein.
+// Typ: A Angriff, B Block, F Fertigkeit, S Saga · Marken: k Schlüssel, s selten, 1 Startkarte, x für Expertenkombis, h knifflig: nur auf Gnadenlos, z wird nicht mehr angeboten
+// vor/nach = Wirkung vor und nach dem Schaden, wert = berechneter Schaden, treffer = Zahl der Treffer. Regeln (Stoß und Schild, Wunden, Hitze und LP als Währung): js/engine/kari-regeln.js
+// Hitze und LP sind Währungen, wie Brors fester Block (Entwickler, 24.12.2026): sammeln, dann halten oder ausgeben. „Zahle“ heißt: Wer es nicht hat, kann die Karte nicht spielen (zahlt: { h | lp }).
+// Akt I hat nur gewöhnliche Karten, die sich gegenseitig verstärken. Seltene gibt es ab dem Boss von Akt I, sie kosten 2 bis 3 Energie. Messung: tests/s39/waehrung.js, akt2_plan.js.
 const KARI39 = {};   // id -> { g: '' Standard | trotz | hitze | stein, m: Marken }
 (() => {
   const TYP = { A: 'Angriff', B: 'Block', F: 'Fertigkeit', S: 'Kraft' }, BILD = { k_gabel: 'doppelstoss', k_lehre: 'schildmutter', k_wand: 'torvalds_griff', k_aufb: 'blosse_haende', k_stoss: 'astrid_schildstoss', k_reihe: 'durchbohren', k_tspeer: 'speerwurf', k_hieb: 'torvalds_wurf',
-    k_ausholen: 'herausreissen', k_kern: 'glutkern', k_entf: 'entfesseln', k_welt: 'funkenregen', k_brand: 'glutatem', b_nein: 'basaltwache', b_grab: 'grabstein', b_fels: 'felswurf', b_sfaust: 'steinfaust', b_beben: 'basaltbeben', b_locker: 'kieselhagel', b_ymir: 'steinhaut', b_drauf: 'bror_schulter' };
-  const KURZ = { k_wand: 'Kopf vor Wand', k_zaehne: 'Zähne zusammen', k_erst: 'Jetzt erst recht', k_weh: 'Wehgetan', k_dreimal: 'Links, rechts', k_schule: 'Zehn Jahre', k_entf: 'Entfesseln', k_brand: 'Brandherz', b_locker: 'War locker', b_drauf: 'Draufgesetzt', b_brocken: 'Ganzer Tisch', k_dann: 'Der, dann der', k_schaufel: 'Schaufel' };
+    k_kern: 'glutkern', k_entf: 'entfesseln', k_welt: 'funkenregen', k_brand: 'glutatem', b_nein: 'basaltwache', b_grab: 'grabstein', b_fels: 'felswurf', b_sfaust: 'steinfaust', b_beben: 'basaltbeben', b_locker: 'kieselhagel', b_ymir: 'steinhaut', b_drauf: 'bror_schulter' };
+  const KURZ = { k_wand: 'Kopf vor Wand', k_zaehne: 'Zähne zusammen', k_lohn: 'Schon wieder', k_alles: 'Alles auf eine', k_erst: 'Jetzt erst recht', k_weh: 'Wehgetan', k_dreimal: 'Links, rechts', k_schule: 'Zehn Jahre', k_entf: 'Entfesseln', k_brand: 'Brandherz', b_locker: 'War locker', b_drauf: 'Draufgesetzt', b_brocken: 'Ganzer Tisch', k_dann: 'Der, dann der', k_schaufel: 'Schaufel' };
   const NAMEN = ['Astrid', 'Odd', 'Jon', 'Nils', 'Inga', 'Leif', 'Loki', 'Die Frau mit den Kufen'];
   let gruppe = '';
   const zeig = (f, a) => { if (a && f.dmg === undefined) { const d = f.d !== undefined ? f.d : f.b !== undefined ? f.b : f.n; if (d !== undefined && f.dx === undefined && f.a === undefined) f.dmg = d; } if (f.dmg === undefined) { const d = f.dx !== undefined ? f.dx : f.a !== undefined ? f.a : undefined; if (d !== undefined) f.dmg = d; } return f; };
@@ -24,7 +24,8 @@ const KARI39 = {};   // id -> { g: '' Standard | trotz | hitze | stein, m: Marke
     if (KURZ[id]) c.kurz = KURZ[id];
   }
   const ziel = () => getTarget(), halb = () => G.hp <= maxHpEff() / 2, stein = n => gainStone(n, 0);
-  const selbst = n => { const h = G.hp; G.hp = Math.max(1, G.hp - n); C.stats.dmgTaken += h - G.hp; KAMPF_HOOKS.fx({ type: 'selfdmg', v: n }); wunde(); };
+  const jeH = n => C ? (n + (C.powers.k_kern || 0)) * C.heat : 0;   // Hitze ist Währung: jede einzelne zählt, mit dem Glutkern eine mehr
+  const selbst = n => { const h = G.hp; G.hp = Math.max(1, G.hp - n); C.stats.dmgTaken += h - G.hp; KAMPF_HOOKS.fx({ type: 'selfdmg', v: n }); if (h > G.hp) wunde(); };
 
   gruppe = '';
   K('speerhieb', 'Speerhieb', 1, 'A', '{dmg} Schaden.', { dmg: 3 }, { dmg: 5 }, 'Erst der Fuß, dann die Esche, dann du.', '1');
@@ -45,35 +46,44 @@ const KARI39 = {};   // id -> { g: '' Standard | trotz | hitze | stein, m: Marke
   K('k_reihe', 'Leifs Wurf', 2, 'A', '{dmg} Schaden an alle Gegner. Steht nur einer da: +4.', { dmg: 6, aoe: true, nach: (c, t) => { const l = livingEnemies(); if (l.length === 1) hitEnemy(l[0], 4, true); } }, { dmg: 9 }, 'Leif: Einer fing ihn. Die anderen auch. Schreib das auf, Nils.');
   K('k_tuer', 'Tür zu!', 2, 'B', '{block} Block. Verlierst du bis zum nächsten Zug keine LP: ziehe dann 2 mehr.', { block: 7, nach: () => { C.tuer = true; } }, { block: 10 }, 'Inga: Es zieht. Und es schießt. In der Reihenfolge ärgert es mich.');
   K('k_tspeer', 'Torvalds Speer', 2, 'A', '{a} Schaden. Direkt nach einer Block-Karte: {b}.', { a: 10, b: 15, wert: c => C.zuletzt === 'B' ? c.b : c.a }, { a: 13, b: 19 }, 'Er hatte nur den einen. Also musste er treffen.', 's');
-  K('k_hieb', 'Erster Hieb', 1, 'S', 'Dein erster Angriff in jedem Zug: +{amount} Schaden.', { amount: 3, nach: c => { C.firstAtkBonus = (C.firstAtkBonus || 0) + c.amount; } }, { amount: 5 }, 'Wer zuerst haut, muss weniger erklären.', 's');
+  K('k_hieb', 'Erster Hieb', 2, 'S', 'Dein erster Angriff in jedem Zug: +{amount} Schaden.', { amount: 9, nach: c => { C.firstAtkBonus = (C.firstAtkBonus || 0) + c.amount; } }, { amount: 12 }, 'Wer zuerst haut, muss weniger erklären.', 's');
+  K('k_atemzug', 'Zweiter Atem', 3, 'S', '+{energy} Energie. Danach in jedem Zug +1 Energie.', { energy: 2 }, { cost: 2 }, '', 's');
   gruppe = 'trotz';
-  K('k_dick', 'Dickkopf', 1, 'S', '{s}Jedes Mal, wenn du LP verlierst: Stärke +1.', { mut: 0, s: '' }, { mut: 1, s: 'Stärke +1. ' }, 'Man kann ihn hauen. Man kann ihn nur nicht überzeugen.', 'k');
+  K('k_dick', 'Dickkopf', 2, 'S', 'Stärke +{mut}. Jedes Mal, wenn du LP verlierst: Stärke +{amount}.', { mut: 2, amount: 2 }, { cost: 1 }, 'Man kann ihn hauen. Man kann ihn nur nicht überzeugen.', 's');
   K('k_erst', 'Jetzt erst recht', 1, 'F', 'Verdopple deine Stärke (höchstens +{n}). Einmalig.', { n: 4, exhaust: true, nach: c => { C.mut += Math.min(c.n, Math.max(0, C.mut)); } }, { cost: 0 }, 'Sagte er. Dann fragte er, worum es ging.', 'xh');
   K('k_aua', 'Aua. Noch mal.', 1, 'B', '{block} Block, +1 je Stärke.', { block: 3, blockF: c => c.block + Math.max(0, C.mut) }, { block: 5 }, 'Aua. Gut. Noch mal.');
-  K('k_zaehne', 'Zähne zusammenbeißen', 1, 'B', 'Verliere 1 LP. {block} Block.', { block: 6, vor: () => selbst(1) }, { block: 9 }, 'Man hört es bis zum dritten Schlitten.');
-  K('k_weh', 'Das hat wehgetan', 1, 'A', '{dx} Schaden, +{n} je Wunde.', { dx: 3, n: 1, wert: c => c.dx + c.n * (C.wunden || 0) }, { dx: 6 }, 'Eine Feststellung. Und eine Ankündigung.');
-  K('k_ausholen', 'Weit ausholen', 2, 'A', '{dx} Schaden. Stärke zählt vierfach.', { dx: 5, wert: c => c.dx + 3 * C.mut }, { dx: 8 }, 'Man sah es kommen. Das half nicht.', 'x');
+  K('k_zaehne', 'Zähne zusammenbeißen', 1, 'B', 'Zahle 1 LP: {block} Block.', { block: 6, zahlt: { lp: 1 }, vor: () => zahlLP(1) }, { block: 9 }, 'Man hört es bis zum dritten Schlitten.');
+  K('k_weh', 'Das hat wehgetan', 1, 'A', '{dx} Schaden, +{n} je Wunde.', { dx: 3, n: 2, wert: c => c.dx + c.n * (C.wunden || 0) }, { dx: 5 }, 'Eine Feststellung. Und eine Ankündigung.');
+
+  K('k_ausholen', 'Weit ausholen', 2, 'A', '{dx} Schaden. Stärke zählt vierfach.', { dx: 5, wert: c => c.dx + 3 * C.mut }, { dx: 8 }, 'Man sah es kommen. Das half nicht.', 'z');   // raus (24.12.2026), bleibt nur für alte Spielstände
   K('k_dreimal', 'Links, rechts, links', 1, 'A', '{dmg} Schaden, dreimal.', { dmg: 1, hits: 3 }, { dmg: 2 }, 'Er wollte noch mal rechts. War keiner mehr da.', 'x');
   K('k_narben', 'Alte Narben', 1, 'S', 'Jedes Mal, wenn du LP verlierst: {amount} Block.', { amount: 3 }, { amount: 4 }, 'Jede hat eine Geschichte. Die meisten sind kurz.');
-  K('k_nochda', 'Bin noch da', 0, 'F', 'Verliere 1 LP. Ziehe {draw}.', { draw: 2, vor: () => selbst(1) }, { draw: 3 }, 'Leider, sagt der Plünderer.');
-  K('k_fell', 'Dickes Fell', 1, 'S', 'Deine Stärke zählt auch für alle Block-Karten.{s}', { mut: 0, s: '' }, { mut: 1, s: ' Stärke +1.' }, 'Es ist kein Fell. Es sind drei Mäntel und ein Vorsatz.');
+  K('k_nochda', 'Bin noch da', 0, 'F', 'Zahle 1 LP: ziehe {draw}.', { draw: 2, zahlt: { lp: 1 }, vor: () => zahlLP(1) }, { draw: 3 }, 'Leider, sagt der Plünderer.');
+  // [Story] Arbeitstitel, die endgültigen Namen und Sprüche kommen mit E-54
+  K('k_kraft', 'Ärmel hoch', 1, 'F', 'Stärke +{mut}. Einmalig.', { mut: 2, exhaust: true }, { mut: 3 }, '');
+  K('k_blut', 'Blut und Wille', 0, 'F', 'Zahle 2 LP: Stärke +{mut}. Einmalig.', { mut: 2, exhaust: true, zahlt: { lp: 2 }, vor: () => zahlLP(2) }, { mut: 3 }, '');
+  K('k_weiter', 'Weiter, weiter', 0, 'F', c => `Zahle 1 LP: +1 Energie${c.draw ? ', ziehe 1' : ''}.`, { energy: 1, zahlt: { lp: 1 }, vor: () => zahlLP(1) }, { draw: 1 }, '');
+  K('k_lohn', 'Wird schon wieder', 1, 'S', 'Nach dem Sieg heilst du alle LP, die du in diesem Kampf gezahlt hast.', {}, { cost: 0 }, '');
+  K('k_alles', 'Alles auf eine Karte', 2, 'A', '{dx} Schaden, +{n} je Wunde.', { dx: 8, n: 6, wert: c => c.dx + c.n * (C.wunden || 0) }, { dx: 12 }, '', 's');
+  K('k_fell', 'Dickes Fell', 1, 'S', 'Deine Stärke zählt auch für alle Block-Karten.{s}', { mut: 0, s: '' }, { mut: 1, s: ' Stärke +1.' }, 'Es ist kein Fell. Es sind drei Mäntel und ein Vorsatz.', 'h');
   K('k_bruell', 'Brüllen', 1, 'F', 'Stärke +1. Alle Gegner {weak} Schwäche. Ziehe 1.', { mut: 1, weak: 1, weakAll: true, draw: 1 }, { weak: 2 }, 'Kein Wort. Trotzdem hat es jeder verstanden.');
-  K('k_heute', 'Nicht heute', 2, 'F', 'Bis zu deinem nächsten Zug fällst du nicht unter 1 LP. Stärke +1. Einmalig.', { mut: 1, exhaust: true, nach: () => { C.heute = true; } }, { cost: 1 }, 'Der Tod war da. Er kommt später wieder.', 'sx');
-  K('k_schule', 'Zehn Jahre Übung', 2, 'S', 'Sofort und zu Beginn jedes Zuges: Stärke +1.', { mut: 1 }, { cost: 1 }, 'Der Griff stimmte längst.', 's');
+  K('k_heute', 'Nicht heute', 2, 'F', 'Bis zu deinem nächsten Zug fällst du nicht unter 1 LP. Stärke +{mut}. Einmalig.', { mut: 5, exhaust: true, nach: () => { C.heute = true; } }, { cost: 1 }, 'Der Tod war da. Er kommt später wieder.', 's');
+  K('k_schule', 'Zehn Jahre Übung', 2, 'S', 'Sofort und zu Beginn jedes Zuges: Stärke +1.', { mut: 1 }, { cost: 1 }, 'Der Griff stimmte längst.', 'sh');
   gruppe = 'hitze';
-  K('k_kern', 'Glutkern', 1, 'S', 'Hitze +{heat}. Glühend machen alle deine Angriffe +{amount} Schaden.', { heat: 2, amount: 3 }, { amount: 4 }, 'Er schläft nie. Er wartet nur leiser.', 'k');
+  K('k_kern', 'Glutkern', 2, 'S', 'Hitze +{heat}. Bei deinen Glut-Karten zählt jede Hitze 1 mehr.', { heat: 3 }, { cost: 1 }, 'Er schläft nie. Er wartet nur leiser.', 's');
   K('urdfunke', 'Urd-Funke', 2, 'A', c => `${c.dmg} Schaden, ignoriert Block.${c.heat ? ` Hitze +${c.heat}.` : ''}`, { dmg: 8, durchBlock: true, heat: 2 }, { dmg: 11 }, 'Loki hat ihn geklaut. Kari hat ihn geerbt.');
-  K('k_hammer', 'Hammer und Amboss', 1, 'S', 'Jeder Angriff: Hitze +1. Jeder Block: Hitze −1 und 3 Block mehr.', { }, { cost: 0 }, 'Odd: Heiß machen, draufhauen, abkühlen. Mehr ist Schmieden nicht.');
-  K('glutstoss', 'Glutstoß', 1, 'A', '{dmg} Schaden. Glühend: +{hotDmg}. Hitze +1.', { dmg: 4, hotDmg: 4, heat: 1 }, { dmg: 5, hotDmg: 6 }, 'Der Schnee ging zuerst.');
-  K('funkenmesser', 'Funkenmesser', 0, 'A', '{dmg} Schaden. Glühend: ziehe 1. Hitze +1.', { dmg: 2, heat: 1, hotDraw: 1 }, { dmg: 4 }, 'Zum Brotschneiden zu heiß. Haben wir probiert.');
-  K('funkenschild', 'Funkenschild', 1, 'B', '{block} Block. Glühend: +{hotBlock} Block. Hitze +1.', { block: 4, hotBlock: 4, heat: 1 }, { block: 5, hotBlock: 6 }, 'Wer ihn anfasst, lässt schnell wieder los.');
-  K('waermeblase', 'Wärmeblase', 1, 'B', 'Kühlt um bis zu 2. {n} Block je gekühlter Hitze.', { n: 4, blockF: c => { const h = Math.min(2, C.heat); return c.n * h; }, nach: () => addHeat(-2) }, { n: 6 }, 'Jon: So war Frühling. Nur größer.');
-  K('daempfen', 'Funke dämpfen', 0, 'F', 'Hast du Hitze 2: Hitze −2, +{n} Energie.', { n: 1, nach: c => { if (C.heat >= 2) { addHeat(-2); C.energy += c.n; } } }, { draw: 1, n: 1 }, 'Tief atmen. An Schnee denken. Davon gibt es genug.', 'h');
-  K('herzofen', 'Herzofen', 1, 'B', '3 Block, + {n} je Hitze.', { n: 2, blockF: c => 3 + c.n * C.heat }, { n: 3 }, 'Andere haben ein Herz. Er heizt.', 'x');
-  K('k_entf', 'Funke entfesseln', 2, 'A', '4 Schaden, + {m} je Hitze. Danach Hitze 0.', { m: 5, wert: c => 4 + c.m * C.heat, nach: () => addHeat(-C.heat) }, { m: 6 }, 'Danach lag im ganzen Tal kein Schnee. Und kein Feind.', 'x');
+  K('k_hammer', 'Hammer und Amboss', 2, 'S', 'Ziehe 1. Jeder Angriff: Hitze +1. Jeder Block zahlt 1 Hitze für {n} Block mehr.', { draw: 1, n: 6 }, { cost: 1 }, 'Odd: Heiß machen, draufhauen, abkühlen. Mehr ist Schmieden nicht.', 's');
+  K('glutstoss', 'Glutstoß', 1, 'A', '{dx} Schaden, +1 je Hitze. Hitze +1.', { dx: 4, wert: c => c.dx + jeH(1), heizt: 1, nach: () => addHeat(1) }, { dx: 6 }, 'Der Schnee ging zuerst.');
+  K('funkenmesser', 'Funkenmesser', 0, 'A', '{dmg} Schaden. Hitze +1.', { dmg: 2, heat: 1 }, { dmg: 4 }, 'Zum Brotschneiden zu heiß. Haben wir probiert.');
+  K('funkenschild', 'Funkenschild', 1, 'B', '{block} Block, +1 je Hitze. Hitze +1.', { block: 4, blockF: c => c.block + jeH(1), heizt: 1, nach: () => addHeat(1) }, { block: 6 }, 'Wer ihn anfasst, lässt schnell wieder los.');
+  K('waermeblase', 'Wärmeblase', 1, 'B', 'Zahle bis zu 2 Hitze: je {n} Block.', { n: 4, blockF: c => c.n * Math.min(2, C.heat), nach: () => zahlHitze(Math.min(2, C.heat)) }, { n: 6 }, 'Jon: So war Frühling. Nur größer.');
+  K('daempfen', 'Funke dämpfen', 0, 'F', c => `Zahle 2 Hitze: +1 Energie${c.draw ? ', ziehe 1' : ''}.`, { energy: 1, zahlt: { h: 2 }, vor: () => zahlHitze(2) }, { draw: 1 }, 'Tief atmen. An Schnee denken. Davon gibt es genug.');
+  K('k_dampf', 'Dampf ablassen', 0, 'F', 'Zahle 2 Hitze: ziehe {draw}.', { draw: 2, zahlt: { h: 2 }, vor: () => zahlHitze(2) }, { draw: 3 }, '');
+  K('herzofen', 'Herzofen', 1, 'B', '{g} Block, +2 je Hitze.', { g: 3, blockF: c => c.g + jeH(2) }, { g: 5 }, 'Andere haben ein Herz. Er heizt.');
+  K('k_entf', 'Funke entfesseln', 2, 'A', '{dx} Schaden. Zahle alle Hitze: je +{m} Schaden.', { dx: 4, m: 5, wert: c => c.dx + jeH(c.m), nach: () => zahlHitze(C.heat) }, { m: 6 }, 'Danach lag im ganzen Tal kein Schnee. Und kein Feind.');
   K('kohlenatem', 'Kohlenatem', 0, 'F', 'Hitze +{heat}. Ziehe 1.', { heat: 2, draw: 1 }, { heat: 3 }, 'Einatmen. Ausatmen. Bitte nicht in Richtung der Zelte.');
-  K('k_welt', 'Weltenbrand', 2, 'A', '{dx} + 2 × Hitze Schaden an alle Gegner. Danach Hitze 0.', { dx: 6, aoe: true, wert: c => c.dx + 2 * C.heat, nach: () => addHeat(-C.heat) }, { dx: 8 }, 'So hat es angefangen. So hört es auf.', 's');
-  K('k_brand', 'Brennendes Herz', 1, 'S', 'Hitze +{heat}. Verbrennst du dich, trifft es alle Gegner mit 5 statt dich. Hitze fällt auf 2.', { power: 'brennendes_herz', heat: 2 }, { heat: 3 }, 'Es tut nicht mehr weh. Das ist das Beunruhigende.', 'sx');
+  K('k_welt', 'Weltenbrand', 3, 'A', '{dx} Schaden an alle Gegner. Zahle alle Hitze: je +{m} Schaden.', { dx: 14, m: 6, aoe: true, wert: c => c.dx + jeH(c.m), nach: () => zahlHitze(C.heat) }, { dx: 18 }, 'So hat es angefangen. So hört es auf.', 's');
+  K('k_brand', 'Brennendes Herz', 2, 'S', 'Hitze +{heat}. Überhitzt du, trifft es alle Gegner mit 15 statt dich. Hitze fällt auf 2.', { power: 'brennendes_herz', heat: 3, amount: 3 }, { cost: 1 }, 'Es tut nicht mehr weh. Das ist das Beunruhigende.', 's');
   gruppe = 'stein';
   K('b_nein', 'Nein.', 1, 'B', '{n} festen Block. In diesem Zug keine Angriffe mehr.', { n: 6, nach: c => { stein(c.n); C.ruhig = true; } }, { n: 9 }, 'Nein.');
   K('b_grab', 'Grabstein', 1, 'B', '{n} festen Block. Fällt ein Gegner, kommt diese Karte zurück auf die Hand.', { n: 4, nach: c => stein(c.n) }, { n: 6 }, 'Der Name fehlt noch. Nur Geduld.');

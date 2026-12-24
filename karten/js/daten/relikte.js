@@ -63,11 +63,12 @@ const RELICS = {
 
   // ---------- Boss ----------
   fimbulherz: { name: 'Fimbulherz', tier: 'boss', text: '+1 Energie in jedem Zug. Rasten heilt nur noch halb so viel.',
-    turn: () => { C.energy += 1; } },
+    start: () => { if (einfach()) C.enemies.forEach(e => { e.mut = (e.mut || 0) + 1; }); }, turn: () => { C.energy += 1; } },
   verdandis_band: { name: 'Verdandis Brisingband', tier: 'boss', text: '+1 Energie in jedem Zug. Im ersten Zug ziehst du 2 Karten weniger.',
     turn: () => { C.energy += 1; } },
   lokis_fessel: { name: 'Lokis Fessel', tier: 'boss', text: '+1 Energie in jedem Zug. Nach jedem Sieg kommt 1 Zweifel ins Deck.',
     turn: () => { C.energy += 1; }, win: () => { addBallast('zweifel'); } },
+  zahltag: { name: 'Wer zahlt, bekommt', tier: 'boss', story: true, text: 'Hast du in einem Zug mindestens 2 Hitze oder 1 LP gezahlt, bekommst du im nächsten Zug +1 Energie.' },   // [Story] Arbeitstitel, E-54. Wirkung in kari-regeln.js
   ymirs_zahn: { name: 'Ymirs Zahn', tier: 'boss', text: 'Jeder Kampf beginnt mit 14 festem Block und Stärke 1.',
     start: () => { C.stoneBlock += klein(14); C.mut += 1; } }
 };

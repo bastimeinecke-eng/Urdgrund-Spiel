@@ -1,5 +1,5 @@
 // Spielzustand, Speicherstand und Karawanen-Regeln (Version 2.0)
-const SAVE_KEY = 'urdgrund_karten_test';
+const SAVE_KEY = 'urdgrund_test_115';
 const START_LP = 58;
 let G = null;
 

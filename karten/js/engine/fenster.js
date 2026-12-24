@@ -31,16 +31,24 @@ function rewardPool() {
 }
 // kind: false/'normal', true/'elite', 'shop', 'boss'
 const imZweitenAkt = () => !!(G.flags.akt2 || (G.winter && G.winter.floor >= AKT2_AB));   // ab hier sind manche Karten schon verbessert
+function wahlSchema() {
+  const n = k => G.deck.filter(c => KARI39[c.id] && KARI39[c.id].g === k && c.id !== 'urdfunke').length, frei = G.companions.includes('bror') && rnd() < .5 ? 'stein' : '', offen = BUILDS39.filter(kann);
+  if (offen.length < 2) return [offen[0], offen[0], frei];
+  const h = n('hitze'), t = n('trotz'), mein = h === t ? G.flags.build39 || 'hitze' : h > t ? 'hitze' : 'trotz', wahl = G.flags.wahlen39 || 0;
+  return [mein, mein, wahl % 2 ? frei : mein === 'hitze' ? 'trotz' : 'hitze'];
+}
+// In Akt I gibt es bis zum Boss mindestens zehn Kartenwahlen, auch auf dem kurzen Weg (Entwickler, 24.12.2026: „ob die Anzahl der Karten ausreicht“). Wer zurückliegt, wählt nach einem Kampf zweimal.
+const WAHL_SOLL = [1, 2, 5, 7, 9];
+function wahlFehlt() { const s = G.station || 0; return einfach() && G.kann && !G.flags.akt2 && s < 5 && hatBuild() && (G.flags.wahlen39 || 0) < WAHL_SOLL[s]; }
 function rollRewards(kind) {
   if (kind === true) kind = 'elite';
   const pool = rewardPool();
   const base = kind === 'boss' ? { rare: 100, unc: 0 } : kind === 'elite' ? { rare: 10, unc: 40 } : kind === 'shop' ? { rare: 9, unc: 37 } : { rare: 3, unc: 37 };
   const picks = [];
-  // Schwerpunkt (G.fokus): Nach Kämpfen gehören immer zwei Karten zu deinem Build, die dritte ist frei. So wird das Deck gezielt statt bunt.
   if (einfach() && kind === 'boss') { const P = seltenePool().map(id => ({ id, up: false })); P.forEach(p => typeof metaSee === 'function' && metaSee(p.id)); return P; }
-  // Die erste Wahl danach zeigt sicher beide Build-Sagas (Dickes Fell, Hammer und Amboss), sie machen aus einfachen Karten Buildkarten.
-  // Ab dem ersten Build zeigt jede Wahl je eine Karte aus Trotz, Glut und dem Rest. Den Build baust du selbst, das Spiel schiebt ihn dir nicht zu (Entwickler, 23.12.2026: Synergien müssen sich lohnen).
-  if (einfach() && hatBuild() && kind !== 'shop') (BUILDS39.every(kann) && !G.flags.sagen39 ? (G.flags.sagen39 = true, ['k_fell', 'k_hammer'].filter(id => !G.deck.concat(G.schlitten || []).some(c => c.id === id)).forEach(id => picks.push({ id, up: false })), ['']) : BUILDS39.every(kann) ? ['trotz', 'hitze', G.companions.includes('bror') && rnd() < .5 ? 'stein' : ''] : [BUILDS39.find(kann), '', G.companions.includes('bror') ? 'stein' : '']).forEach(g => {
+  // Angebot garantiert, Karte nicht (Entwickler, 24.12.2026): Zwei von drei Karten gehören zu dem Build, von dem du am meisten im Deck hast, die dritte ist abwechselnd der andere Build oder frei.
+  // Den Build baust du selbst, das Spiel schiebt ihn dir nicht zu. Gemessen: tests/s39/waehrung.js
+  if (einfach() && hatBuild() && kind !== 'shop') wahlSchema().forEach(g => {
     const L = pool.filter(id => !(EK_FERTIG[id].type === 'Kraft' && G.deck.some(c => c.id === id)) && KARI39[id].g === g && KARI39[id].m.includes('s') === false && !picks.some(p => p.id === id)), M = L.filter(id => !(G.letzteWahl || []).includes(id)), W = M.length ? M : L; if (W.length) picks.push({ id: W[Math.floor(rnd() * W.length)], up: false }); });
   const frei = pool;
   let guard = 0;
@@ -62,8 +70,14 @@ function rollRewards(kind) {
 }
 function randomRelic(tiers) {
   if (einfach() && (G.station || 0) < 5 && !tiers.includes('boss')) { const p = AKT1_RELIKTE.filter(k => !G.relics.includes(k) && (!RELIKT_IDEE[k] || kann(RELIKT_IDEE[k])) && (k !== 'odrs_eule' || G.companions.includes('odr'))); return p.length ? p[Math.floor(rnd() * p.length)] : null; }
-  const pool = Object.keys(RELICS).filter(k => { const r = RELICS[k]; return !r.story && (!einfach() || (G.station || 0) >= 5 || AKT1_RELIKTE.includes(k)) && !(einfach() && RELIKT_IDEE[k] && !kann(RELIKT_IDEE[k])) && reliktPasst(k, G.klasse || 'kari') && tiers.includes(r.tier) && !G.relics.includes(k) && !(G.winter && typeof metaLocked === 'function' && metaLocked('r:' + k)); });
+  const pool = Object.keys(RELICS).filter(k => { const r = RELICS[k]; return !r.story && !(einfach() && k === 'surts_glut') && (!einfach() || (G.station || 0) >= 5 || AKT1_RELIKTE.includes(k)) && !(einfach() && RELIKT_IDEE[k] && !kann(RELIKT_IDEE[k])) && reliktPasst(k, G.klasse || 'kari') && tiers.includes(r.tier) && !G.relics.includes(k) && !(G.winter && typeof metaLocked === 'function' && metaLocked('r:' + k)); });
   return pool.length ? pool[Math.floor(rnd() * pool.length)] : null;
+}
+// Boss-Relikte der Geschichte: Eins gibt +1 Energie und hat einen Nachteil, die anderen sind anders stark. Zwei Energie-Relikte gibt es nie, dauerhaft sind höchstens 4 Energie möglich (Entwickler, 24.12.2026)
+function bossRelikte() {
+  const L = (hatEnergieRelikt() ? [] : ['fimbulherz', 'zahltag']).concat(G.relics.includes('ymirs_zahn') ? [] : ['ymirs_zahn']);
+  for (let k = 0; k < 40 && L.length < 3; k++) { const r = randomRelic(['rare']) || randomRelic(['uncommon', 'common']); if (r && !L.includes(r)) L.push(r); }
+  return L;
 }
 function rollRelicTier() { const r = rnd(); return r < 0.5 ? ['common'] : r < 0.83 ? ['uncommon'] : ['rare']; }
 function randomPotion() { const ks = Object.keys(POTIONS).filter(k => !POTIONS[k].story); return ks[Math.floor(rnd() * ks.length)]; }
@@ -96,7 +110,7 @@ function schleifstein(done) {
 function openReward(kind, done, title) {
   if (kind === true) kind = 'elite'; if (!kind) kind = 'normal';
   if (kind === 'boss' && !openReward._relicDone) {
-    const opts = []; for (let k = 0; k < 40 && opts.length < 3; k++) { const r = randomRelic(['boss']); if (r && !opts.includes(r)) opts.push(r); }
+    const opts = einfach() ? bossRelikte() : []; if (!einfach()) for (let k = 0; k < 40 && opts.length < 3; k++) { const r = randomRelic(['boss']); if (r && !opts.includes(r)) opts.push(r); }
     if (opts.length) {
       window._br = id => { if (typeof logbuch === 'function') logbuch('bossrelikt', { angeboten: opts, gewaehlt: id || null }); if (id) gainRelic(id); closeOverlay('ov-bossrelic'); openReward._relicDone = true; openReward(kind, done, title); openReward._relicDone = false; };
       return overlay('ov-bossrelic', 'Boss bezwungen · Wähle ein Relikt', `<div class="relic-row">${opts.map(r => `<button class="relic-pick" onclick="window._br('${r}')">${reliktMedaillon(r)}<b>${RELICS[r].name}</b><span>${reliktText(r)}</span></button>`).join('')}</div>`,
@@ -107,6 +121,7 @@ function openReward(kind, done, title) {
   const loot = rollLoot(kind);
   if (kind === 'elite' || kind === 'boss') loot.unshift({ t: 'Narbe', name: `+${einfach() ? 2 : NARBE} Max-LP`, text: 'Was dich nicht umbringt.', cls: 'l-relic' });
   const picks = rollRewards(kind);
+  if (einfach() && kind !== 'boss') G.flags.wahlen39 = (G.flags.wahlen39 || 0) + 1;
   const RL = { common: 'GEWÖHNLICH', uncommon: 'UNGEWÖHNLICH', rare: 'SELTEN' };
   const sN = (G.schleif || 0) % 3;   // Schleifstein als vierter Platz in der Reihe (Art-Director 22.12.2026): spart eine Zeile, ist eine echte Wahl
   const schleifKnopf = einfach() ? `<button class="btn skip schleif-slot" aria-label="Keine Karte nehmen"><b>Keine Karte</b><small>Dein Deck bleibt klein, und du ziehst deine besten Karten öfter.</small></button>` : `<button class="btn skip schleif-slot" aria-label="Keine Karte, Schleifstein nehmen"><b>Schleifstein</b><span class="steine">${[0, 1, 2].map(i => `<i class="${i < sN ? 'an' : i === sN ? 'neu' : ''}"></i>`).join('')}</span><small>Keine Karte nehmen. Drei Steine verbessern eine Karte.</small></button>`;
@@ -122,6 +137,7 @@ function openReward(kind, done, title) {
     if (typeof logbuch === 'function') logbuch('belohnung', { art: kind, angeboten: picks.map(p => p.id), gewaehlt: id || null });
     const pk = picks.find(p => p.id === id);
     const inst = id ? gainCard(id, !!(pk && pk.up), { rune: pk && pk.rune, wahl: true }) : null;
+    if (einfach() && id && BUILDS39.includes(buildVon(id))) G.flags.build39 = buildVon(id);   // bei Gleichstand zählt, was du zuletzt genommen hast
     saveGame();
     if (!id) { el.remove(); return einfach() ? done() : schleifstein(done); }   // Geschichte: Schleifen ist der Lohn für den langen Weg und neue Builds, nicht für jeden Kampf (Entwickler, 23.12.2026)
     el.classList.add('chosen');
@@ -153,7 +169,7 @@ function campfireLines() {
 function openRest(opt) {
   restAt();
   let healV = einfach() ? Math.round(opt.heal * .4) : opt.heal;
-  if (G.relics.includes('fimbulherz')) healV = Math.ceil(healV / 2);
+  if (G.relics.includes('fimbulherz') && !einfach()) healV = Math.ceil(healV / 2);
   if (G.winter && G.winter.stufe >= 3) healV = Math.ceil(healV * 0.8);
   const hasBallast = G.deck.some(c => CARDS[c.id].type === 'Ballast');
   const btns = [

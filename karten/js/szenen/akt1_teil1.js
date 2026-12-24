@@ -184,8 +184,8 @@ const SCENES = {
         G.supplies = Math.max(0, G.supplies - 1); changeMorale(12); G.flags.totenwache = true; G.maxHp += 1; G.hp += 1;   // Das Saat-Lied ist hier Geschichte, keine Karte: Niemand kennt es vorher (Entwickler, 23.12.2026)
         addChronik('Etappe 1: Totenwache für Torvald. Jeder nennt einen Namen. Kari trägt jetzt seinen Speer.');
         G.leg.banterAt = 1; G.leg.banterHTML = `<div class="banter"><div class="kicker">DAS SAAT-LIED</div><p><em>Leg das Korn in kalte Erde,<br>leg den Namen in den Stein.<br>Was wir säen, wird nicht unser,<br>doch es wird nicht einsam sein.</em></p><p>Daheim haben die Kinder dazu gehüpft. Heute hüpft keiner. Jon buchstabiert Torvald für Nils und macht nach jedem Buchstaben eine Pause.</p></div>`;
-        legDone(); lernen(1); } },
-      { text: 'Weiterziehen – die Toten können warten', meta: 'Spart einen Vorrat', action: () => { changeMorale(-4); G.flags.totenwache = false; legDone(); lernen(1); } }
+        legDone(); } },
+      { text: 'Weiterziehen – die Toten können warten', meta: 'Spart einen Vorrat', action: () => { changeMorale(-4); G.flags.totenwache = false; legDone(); } }
     ]
   }),
 
