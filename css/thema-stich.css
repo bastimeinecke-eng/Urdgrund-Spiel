@@ -1541,3 +1541,8 @@ body.nofx .person { transition: none; animation: none !important; }
 @media (max-width: 700px) { #stage .scene-panel .banter p { margin: 0 !important; line-height: 1.25; } }
 /* Endgegner-Hinweis an der Rast (S-45) */
 .boss-hinweis { border-left: 3px solid #e0632c; padding: .5em .8em; background: rgba(224,99,44,.08); margin: 0; }
+
+/* Vollbild-Knopf in der Kopfleiste, verschwindet im Vollbild */
+#topbar .fs-knopf { display: inline-flex; align-items: center; justify-content: center; }
+html:fullscreen .fs-knopf { display: none !important; }
+html:-webkit-full-screen .fs-knopf { display: none !important; }

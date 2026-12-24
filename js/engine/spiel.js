@@ -71,6 +71,7 @@ function topbarHTML(extra) {
     <div class="btns">${extra || ''}
       ${G.caravanActive ? '<button class="btn small" onclick="openMap()" aria-label="Karte">' + LEISTE_ZEICHEN.karte + '<span>Karte</span></button>' : ''}
       <button class="btn small" onclick="openDeck()" aria-label="Deck, ${G.deck.length} Karten">${LEISTE_ZEICHEN.deck}<span>Deck</span>${G.deck.length}</button>
+      ${fsApp() ? '' : `<button class="btn small fs-knopf" onclick="fsTippen()" data-fs aria-label="Vollbild">${FS_ZEICHEN}</button>`}
       <button class="btn small menubtn" id="helpbtn" onclick="openMenu()" aria-label="Menü und Hilfe">≡</button>
     </div></div>`;
 }
@@ -81,7 +82,7 @@ function openMenu() {
   const btns = [b('Handbuch & Begriffe', () => openHandbuch()), b('Nils\u2019 Rinde · Wer ist wer', () => openRinde()), b('Chronik der Karawane', () => openChronik())];
   if (inFight) btns.push(b('Kampfprotokoll ' + (SHOWLOG ? 'aus' : 'an'), () => { SHOWLOG = !SHOWLOG; renderCombat(); }), b(AUTO ? 'Auto-Kampf aus' : 'Auto-Kampf an', () => toggleAuto()));
   btns.push(b(SOUND_ON ? 'Ton aus' : 'Ton an', () => { toggleSound(); if (inFight) renderCombat(); else if (G) renderScene(); }));
-  if (fsCan()) btns.push(b(fsOn() ? 'Vollbild verlassen' : 'Vollbild', () => toggleFs()));
+  if (!fsApp()) btns.push(b(fsOn() ? 'Vollbild verlassen' : 'Vollbild', () => fsTippen()));
   overlay('ov-menu', 'Menü', '<div class="menu-list"></div>', []);
   const list = document.querySelector('#ov-menu .menu-list');
   btns.forEach(x => { const el = document.createElement('button'); el.className = 'btn'; el.textContent = x.text; el.onclick = x.action; list.appendChild(el); });
@@ -335,6 +336,18 @@ function sceneTutorial(sc, town, reveal) {
 
 // ---------- Titel ----------
 function fsCan() { const d = document.documentElement; return !!(document.fullscreenEnabled || document.webkitFullscreenEnabled) && !!(d.requestFullscreen || d.webkitRequestFullscreen); }
+// Schon als App vom Startbildschirm geöffnet: Dann ist es bereits Vollbild
+function fsApp() { return !!navigator.standalone || ['fullscreen', 'standalone'].some(m => matchMedia(`(display-mode: ${m})`).matches) && !fsOn(); }
+const FS_ZEICHEN = '<svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 7V3h4M13 3h4v4M17 13v4h-4M7 17H3v-4"/></svg>';
+// Kann der Browser kein Vollbild (iPhone, Link in WhatsApp geöffnet), sagt der Knopf, wie es trotzdem geht (Entwickler, 24.12.2026)
+function fsTippen() {
+  if (fsCan()) return toggleFs();
+  const iphone = /iPhone|iPod|iPad/.test(navigator.userAgent) || (/Mac/.test(navigator.platform) && navigator.maxTouchPoints > 1);
+  overlay('ov-fs', 'So wird es Vollbild', iphone ? '<p>1. Öffne den Link in <b>Safari</b>.</p><p>2. Tippe auf <b>Teilen</b>, dann auf <b>Zum Home-Bildschirm</b>.</p><p>3. Starte Urdgrund über das neue Symbol.</p><p class="note">Am besten gleich am Anfang: Die App hat einen eigenen Spielstand.</p>'
+    : '<p>Dieser Browser kann kein Vollbild. Öffne den Link in <b>Chrome</b> und tippe dort auf „Vollbild“.</p><p class="note">Aus WhatsApp heraus: oben rechts auf ⋮ und „Im Browser öffnen“.</p>', [{ text: 'Verstanden', red: true, action: () => closeOverlay('ov-fs') }], true);
+}
+// Am Handy geht das Spiel beim Start von selbst ins Vollbild. Zurück: Menü, „Vollbild verlassen“.
+function fsStart() { if (fsCan() && !fsOn() && !fsApp() && matchMedia('(pointer: coarse)').matches) { FS_WUNSCH = true; fsAn(); } }
 function fsOn() { return !!(document.fullscreenElement || document.webkitFullscreenElement); }
 // PC-Ansicht (#pc): Knopf zurück in den Handy-Simulator, in der Leiste und auf dem Titel.
 // Merkt sich pro Szene, welche Absätze schon zu sehen waren (kurze Prüfsummen im Spielstand).
@@ -370,7 +383,7 @@ function wachHalten() { try { if (navigator.wakeLock && !WACH && document.visibi
 function fsAn() { const d = document.documentElement, p = (d.requestFullscreen || d.webkitRequestFullscreen).call(d); if (p && p.then) p.then(() => { try { screen.orientation.lock('landscape').catch(() => {}); } catch (e) {} }).catch(() => {}); }
 document.addEventListener('visibilitychange', () => { if (document.visibilityState !== 'visible') return; wachHalten();
   if (FS_WUNSCH && fsOn()) { try { const p = (document.exitFullscreen || document.webkitExitFullscreen).call(document); if (p && p.catch) p.catch(() => {}); } catch (e) {} } });   // hängengebliebenes Vollbild lösen, sonst nimmt der Browser das neue nicht an
-document.addEventListener('pointerup', e => { wachHalten(); if (FS_WUNSCH && fsCan() && !fsOn() && !(e.target.closest && e.target.closest('[onclick*="toggleFs"]'))) fsAn(); }, true);
+document.addEventListener('pointerup', e => { wachHalten(); if (FS_WUNSCH && fsCan() && !fsOn() && !(e.target.closest && e.target.closest('[data-fs], [onclick*="toggleFs"], #ov-menu'))) fsAn(); }, true);
 function toggleFs() {
   const d = document.documentElement; FS_WUNSCH = !fsOn();
   if (fsOn()) (document.exitFullscreen || document.webkitExitFullscreen).call(document);
@@ -381,14 +394,14 @@ function showTitle() {
   const s = stage();
   const save = loadSave();
   s.innerHTML = `<div class="layer title-bg">${bgFor('skjoldvik')}</div><div class="title-vignette"></div><canvas id="fx"></canvas>
-    ${fsCan() ? `<button class="btn small fsbtn" onclick="toggleFs()">${fsOn() ? 'Fenster' : 'Vollbild'}</button>` : ''}
+    ${fsApp() ? '' : `<button class="btn small fsbtn" onclick="fsTippen()" data-fs>${fsOn() ? 'Fenster' : 'Vollbild'}</button>`}
     <div class="title-box">
       <div class="title-rune">ᚢ ᚱ ᛞ</div>
       <h1>URDGRUND</h1>
       <div class="title-sub">AKT I · FLUCHT AUS DER ASCHE</div>
       <p class="title-tag">Vierzig Winter nach dem Fall der Götter. Ein Keim, ein Herz, hundertzwanzig Menschen – und tausend Kilometer Eis.</p>
       <div class="choices title-main">
-        ${save ? '<button class="btn red big" onclick="continueGame()">Fortsetzen</button><button class="btn" onclick="startNew()">Neues Spiel</button>' : '<button class="btn red big" onclick="startNew()">Neues Spiel</button>'}
+        ${save ? '<button class="btn red big" onclick="fsStart();continueGame()">Fortsetzen</button><button class="btn" onclick="fsStart();startNew()">Neues Spiel</button>' : '<button class="btn red big" onclick="fsStart();startNew()">Neues Spiel</button>'}
       </div>
       <details class="title-more"><summary>Weitere Wege ›</summary>
         <div class="choices">
