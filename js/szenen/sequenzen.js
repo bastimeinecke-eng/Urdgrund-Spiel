@@ -4,8 +4,7 @@
 // Dazu entweder  ende: fn   oder   wahl: [{ text, meta, antwort, act, ziel }]: act wirkt sofort, bleibt = Antwort ohne Ende der Wahl. nach = Funktion statt ziel. ziel ist die nächste Szene (wird vor der Antwort gespeichert, Neuladen bringt nichts doppelt).
 // Texte wörtlich aus docs/story/texte_fuer_bau/. Vor Änderungen: docs/story/das_bleibt.md
 let SEQ = null;
-const SEQ_BILDER = new Set(['seq_rat', 'seq_pelle_kessel', 'seq_holzfiguren', 'seq_viggo_erkennt', 'seq_viggo_keim', 'seq_fackelnacht', 'seq_bror_schild', 'seq_astrid_blick']);
-// Noch zu malen (Malauftrag 20, Bild 1–4): seq_bolzen (M), seq_schrein (J), seq_bror_kind (D), seq_schneehuhn (A)
+const SEQ_BILDER = new Set(['seq_rat', 'seq_pelle_kessel', 'seq_holzfiguren', 'seq_viggo_erkennt', 'seq_viggo_keim', 'seq_fackelnacht', 'seq_bror_schild', 'seq_astrid_blick', 'seq_bolzen', 'seq_schrein', 'seq_bror_kind', 'seq_schneehuhn']);
 function sequenzSpielen(sc) {
   if (SEQ) clearTimeout(SEQ.timer);
   C = null; closeOverlay('ov-info'); const s = stage(); s.className = s.className.replace(/\b(town-view|gespraech|imgfirst|peek|zwischenspiel|entscheidung|p[123])\b/g, ' ');
@@ -93,7 +92,7 @@ Object.assign(SCENES, {
     { bild: 'skjoldvik_tor', f: '55% 24%', links: 'Torvald', lines: [['Torvald', '„Hrimnirs Krieger. Ihr Volk erfriert.“'], ['Torvald', '„Sie wollen den Keim, die Wärme in dir.“']] },
     { bild: 'skjoldvik_tor', f: '62% 42%', z: 1.2, links: 'Torvald', lines: [['Torvald', '„Der Speer tut, was du willst. Der Funke, was er will.“'], ['Torvald', '„Entscheide dich bald. Halb kannst du beides nicht.“']] },
     { bild: 'skjoldvik_tor', f: '62% 26%', z: 1.12, links: 'Torvald', lines: [['Kari', '„Du hast gesagt, du bist dann bei mir.“'], ['Torvald', '„Ich habe auch gesagt, du bist dann groß.“']] },
-    { bild: seqBildOder('seq_schneehuhn', 'skjoldvik_tor'), f: '50% 18%', links: 'Torvald', lines: [['Torvald', '„Sieh mal, hinter dir. Ein Schneehuhn.“'], ['', 'Kari dreht sich um. Da macht Torvald das Tor zu.']] }
+    { ...seqBild2('seq_schneehuhn', { f: '50% 14%' }, 'skjoldvik_tor', { f: '50% 18%' }), links: 'Torvald', lines: [['Torvald', '„Sieh mal, hinter dir. Ein Schneehuhn.“'], ['', 'Kari dreht sich um. Da macht Torvald das Tor zu.']] }
   ], ende: () => go('skjoldvik_ylva') }),
   skjoldvik_ylva: () => ({ sequenz: [
     { bild: 'skj_suedhang', f: '50% 40%', lines: [['Jon', '„Kari! Die da oben zielt auf unser Rind!“'], ['Jon', '„Trifft sie es, kommen wir hier nicht weg!“']] }
@@ -118,7 +117,7 @@ const _brorFrei = preis => ({ text: preis.text, meta: preis.meta, disabled: prei
 Object.assign(SCENES, {
   kluft_arrival: () => ({ sequenz: [
     { bild: 'kl_verschuettet', f: '30% 45%', lines: [['', 'Unter dem Fels liegt ein junger Riese.'], ['Bror', '„Ich heiße Bror. Ich störe hoffentlich nicht.“']], links: 'Bror' },
-    { bild: seqBildOder('seq_bror_kind', 'kl_verschuettet'), f: '20% 50%', z: 1.6, links: 'Bror', lines: [['Bror', '„Ein Menschenkind hat gefroren. Ich habe es gewärmt.“'], ['Bror', '„Dafür haben mich die Riesen fortgejagt.“']] },
+    { ...seqBild2('seq_bror_kind', { f: '35% 32%' }, 'kl_verschuettet', { f: '20% 50%', z: 1.6 }), links: 'Bror', lines: [['Bror', '„Ein Menschenkind hat gefroren. Ich habe es gewärmt.“'], ['Bror', '„Dafür haben mich die Riesen fortgejagt.“']] },
     { bild: 'kl_verschuettet', f: '40% 45%', lines: [] }
   ], frage: 'Wir holen ihn raus, sagt Astrid. Aber der Sturm wird schlimmer. Was gibst du dafür her?', wahl: [
     _brorFrei({ text: 'Alle graben, mitten im Sturm', meta: `Ein Schlitten friert durch · ${half(8)} Leute erfrieren`, antwort: `${half(8)} Leute erfrieren, bis Bror frei ist.`,
@@ -212,8 +211,8 @@ const SEQ_FACKEL = () => [
 ];
 const SEQ_FALLE = g => { const schrein = g === 'wagen' ? 'key_wurzelschrein_wagen' : 'key_wurzelschrein'; return [
   { bild: schrein, f: '50% 50%', lines: [['', 'Kari geht allein vor. Alle sehen nur auf ihn.'], ['', 'Bei den Geiseln stehen nur noch zwei Wachen.']] },
-  { bild: seqBildOder('seq_schrein', schrein), f: '20% 45%', z: 1.5, links: 'Ylva', lines: [['', G.flags.ylva === 'verschont' ? 'Ylva schießt zweimal. Diesmal trifft sie.' : 'Ylva schießt zweimal. Sie trifft beide Male.'], ['Ylva', '„Du hast mir beigebracht, nur die zu retten, die genug wiegen. Ich habe nachgewogen.“']] },
-  { bild: seqBildOder('seq_schrein', schrein), f: '80% 60%', z: 1.6, links: 'Ylva', lines: [['Hrimnir', '„Du warst meine Tochter, als ich keine mehr hatte.“'], ['Ylva', '„Ich weiß.“']] },
+  { ...seqBild2('seq_schrein', { f: '12% 88%', z: 1.4 }, schrein, { f: '20% 45%', z: 1.5 }), links: 'Ylva', lines: [['', G.flags.ylva === 'verschont' ? 'Ylva schießt zweimal. Diesmal trifft sie.' : 'Ylva schießt zweimal. Sie trifft beide Male.'], ['Ylva', '„Du hast mir beigebracht, nur die zu retten, die genug wiegen. Ich habe nachgewogen.“']] },
+  { ...seqBild2('seq_schrein', { f: '100% 62%', z: 1.6 }, schrein, { f: '80% 60%', z: 1.6 }), links: 'Ylva', lines: [['Hrimnir', '„Du warst meine Tochter, als ich keine mehr hatte.“'], ['Ylva', '„Ich weiß.“']] },
   { bild: seqBildOder('seq_schrein', schrein), f: '50% 50%', ruhe: 1300, lines: [['', '']] }
 ]; };
 const SEQ_BOLZEN = () => [{ bild: seqBildOder('seq_bolzen', 'key_uebergabe_1'), f: '50% 40%', links: 'Kari', lines: [['', 'Der Bolzen galt Pelle, Ylvas kleinem Bruder.'], ['Kari', '„Wenn ich sterbe, lässt der Keim mich los. Nimm ihn.“']] }];
