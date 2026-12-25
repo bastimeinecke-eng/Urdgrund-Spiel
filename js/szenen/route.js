@@ -345,7 +345,7 @@ const EVENTS = {
     choices: [{ text: 'Die Vision festhalten', meta: 'Eine starke Karte wählen · −3 LP', action: () => { zehrt(3, 2); openReward(true, () => nodeDone()); } },
       { text: 'Sie loslassen', action: () => nodeDone() }] }) },
   u_arbeiterin: { when: () => G.route.i >= 2, run: () => ({ title: 'Eine Nornen-Arbeiterin', portrait: 'runa',
-    html: `<p>Eine Frau in grauer Nornen-Wolle, die Hände vom Pilzanbau verfärbt. Sie war eine von vier in ihrer Kuppel – und die anderen drei wurden ausgewählt. „Eins von vier darf in die Herz-Kuppel“, sagt sie. „Wir haben gelost. Ich habe nicht verloren. Ich bin gegangen, bevor sie es tun konnten.“</p>`,
+    html: `<p>Eine Frau in grauer Nornen-Wolle, die Hände vom Pilzanbau verfärbt. Sie war eine von vier in ihrer Kuppel – und die anderen drei wurden ausgewählt. „Eins von vier darf in die Herz-Kuppel“, sagt sie. „Nach Nutzen, heißt es. Wir haben lieber gelost. Ich habe nicht verloren. Ich bin gegangen, bevor sie es tun konnten.“</p>`,
     choices: [
       { text: 'Sie mitnehmen', meta: 'Sie zieht mit · Wissen: Die Quote', echo: true, action: () => { G.survivors += 1; G.flags.arbeiterin = true; addKnowledge('quote_eins_von_vier'); nodeDone('Sie fragt nach Arbeit, bevor sie nach Essen fragt.'); } },
       { text: 'Ihr den Weg nach Westen zeigen', meta: 'Wissen: Die Quote', action: () => { addKnowledge('quote_eins_von_vier'); nodeDone('Sie bedankt sich, und am Abend ist ihre Spur zugeschneit.'); } }

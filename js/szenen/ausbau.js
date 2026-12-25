@@ -185,7 +185,7 @@ LAGER.l3 = { ort: 'AM AQUÄDUKT', title: 'Am warmen Rohr', portrait: 'astrid', b
 LAGER.l4 = { ort: 'DIE SENKE', title: 'Vier Völker, ein Topf', portrait: 'freja', bg: 'a2_lager_voelker',
   intro: () => `${SZA('Ein Topf, vier Völker, vier Meinungen, was hineingehört.')}${Q('Jon', 'Robbe, Gerste, Pilz.' + (G.flags.andvari ? ' Und der Zwerg will Steine hineinlegen.' : ''))}
     ${Q('Freya', 'Meine Leute haben zehn Tage Fischhaut gegessen. Sie essen zuerst. Ich nicht. Ich habe keinen Hunger.')}
-    ${G.knowledge.asen_saft ? `${Q('Kari', 'Die, die die Welt eingefroren haben, sind seit vierzig Jahren tot. Wir streiten uns um ihre Reste.')}${SZA(`${G.flags.saved_bror ? 'Bror' : 'Freya'} füllt die erste Schale. Für einen von den anderen.`)}` : ''}
+    ${G.knowledge.asen_saft ? `${Q('Kari', 'Die, die den Baum leergetrunken haben, sind seit vierzig Jahren tot. Wir streiten uns um ihre Reste.')}${SZA(`${G.flags.saved_bror ? 'Bror' : 'Freya'} füllt die erste Schale. Für einen von den anderen.`)}` : ''}
     ${G.flags.a2_sigrun === 'gerettet' ? `${SZA('Sigrun webt am Rand die Namen der Verschwundenen aus dem Moor.')}${Q('Sigrun', 'Mein Mann hat mich gerufen. Jetzt rufe ich sie. Damit sie wissen, wo wir sind.')}`
       : G.flags.a2_sigrun === 'loki' ? SZA('Die alte Weberin sitzt am Rand und webt.')
       : G.flags.a2_sigrun ? `${SZA('Sigruns leerer Webrahmen. Inga knotet einen Faden daran, zu locker.')}${Q('Jon', 'Sigrun hat immer gesagt, sie webt zu locker.')}` : ''}`,
@@ -243,7 +243,7 @@ SCENES.a2_wagenthing = () => {
   const fertig = (wert, titel, html, chron) => { G.flags.a2_thing = wert; addChronik(`Tag ${G.day} · Senke: ${chron}`);
     openInfo(titel, html, 'Weiter', () => { G.answer = null; saveGame(); renderScene(); }); };
   return { bg: 'a2_lager_voelker', portrait: 'freja', kicker: 'DIE SENKE · NACHTLAGER 1', title: 'Das Wagenthing',
-    html: `${Q('Freya', 'Auf einem Schiff hat jedes Volk eine Stimme. Das letzte Wort hat, wer das Ruder hält. Danach haftet er allein.')}
+    html: `${Q('Freya', 'Im Sturm wirft man Fracht über Bord. Menschen nie.')}${Q('Freya', 'Auf einem Schiff hat jedes Volk eine Stimme. Das letzte Wort hat, wer das Ruder hält. Danach haftet er allein.')}
       ${Q('Kari', 'Und wenn er sich irrt?')}${Q('Freya', 'Dann hat er wenigstens zugehört.')}
       ${SZA('Die Schlitten stehen im Ring. Hier wird ab heute beraten und gerichtet. Jon nennt es Wagenthing. Eine Lücke bleibt, einen Schlitten breit.')}
       ${Q('Kari', 'Und Niflheim?')}${Q('Freya', 'Niflheim sitzt nicht im Ring. Niflheim steht auf den Hügeln.')}`,

@@ -43,7 +43,7 @@ const MAP_NODES = [
     id: 'nidavellir', name: 'Eingang zu Zwergenhall', x: 580, y: 515, actOrder: 99,
     day: 'Unbereist', dist: 'Südflanke', region: 'Geflutetes Zwergenreich',
     dossierVisited: '',
-    dossierUnknown: 'Verschüttete Tore zu den alten Tiefenschmieden der Zwerge. Seit dem Großen Dämpfer vor Ragnarök unter Eiswasser begraben.'
+    dossierUnknown: 'Verschüttete Tore zu den alten Tiefenschmieden der Zwerge. Seit dem Großen Dämpfer vor vierzig Jahren unter Wasser.'
   },
   {
     id: 'vigridr', name: 'Schwerterfeld', x: 790, y: 420, actOrder: 99,

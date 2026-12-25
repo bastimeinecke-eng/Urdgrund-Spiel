@@ -17,7 +17,7 @@ const LEXIKON = {
   nornen: { name: 'Nornen', w: ['Nornen', 'Norne'], kurz: 'Ein Volk von Rechnern und Uhrmachern am Spiegel-See. Sie entscheiden nach Zahlen, wer leben darf.',
     lang: 'Früher hüteten die Nornen Urds Brunnen unter dem Weltenbaum und sahen das Schicksal voraus. Seit der Baum verbrannt ist, sind sie blind und rechnen stattdessen. Heute leben rund zweitausend von ihnen am Spiegel-See, aber nur fünfhundert passen in die warme Herz-Kuppel: eins von vier. Im Kampf: Uhrwerk-Karten, Vorschau und Kontrolle.' },
   jotunn: { name: 'Jotunn', w: ['Jotunn', 'Riesen', 'Riese'], kurz: 'Riesen aus Stein. Sie knien an den Wurzeln des toten Baums und warten auf das Ende.',
-    lang: 'Die Jotunn stammen vom Urriesen Ymir ab, aus dessen Körper die Asen die Welt bauten. Sie hassen die Asen und misstrauen den Zwergen. Bror ist ein junger Jotunn. Im Kampf: fester Block, der nicht verfällt, aber zu viel Starre lässt dich versteinern.' },
+    lang: 'Die Jotunn glauben, dass die Welt aus dem Körper ihres Ahnen Ymir gebaut ist und dass er ihn am Ende zurücknimmt. Sie hassen die Asen und misstrauen den Zwergen. Bror ist ein junger Jotunn. Im Kampf: fester Block, der nicht verfällt, aber zu viel Starre lässt dich versteinern.' },
   niflheim: { name: 'Niflheim', w: ['Niflheims', 'Niflheim'], kurz: 'Das große Bergbauvolk im Norden. Es hat seine Herren gestürzt und wählt seitdem selbst. Jetzt verheizt es seine Städte, um die Kinder zu wärmen.',
     lang: 'Mit rund neuntausend Menschen ist Niflheim das größte Volk. Kriegsherr Hrimnir überfällt Grünfjord, weil seine Kessel nur noch einen Winter reichen. Bevor sie dort ein Haus verheizen, nehmen sie Abschied davon wie von einem Toten.' },
   asen: { name: 'Asen', w: ['Asen'], kurz: 'Die alten Götter. Sie sind tot, aber ihre Taten wirken nach.',
@@ -37,7 +37,7 @@ const LEXIKON = {
   brising: { name: 'Brising', w: ['Brising'], kurz: 'Das Metall der Zwerge. Es hält Wärme länger als jedes andere. Seit vierzig Jahren gießt es keiner mehr.',
     lang: 'Rohre, Uhrwerke, Automaten: Was von der alten Welt noch läuft, ist meist daraus. Bronze kann fast dasselbe, aber Bronze friert fest. Wie man Brising macht, wussten nur die Zwerge. Jedes Stück ist älter als der Winter, und jedes Jahr werden es weniger. In Karis Nähe wird es warm. Warum, musst du selbst herausfinden.' },
   daempfer: { name: 'Großer Dämpfer', w: ['Großen Dämpfer', 'Großer Dämpfer'], kurz: 'Die Nacht, in der die Nornen die Zwergenstädte fluteten.',
-    lang: 'Die Schmieden liefen heiß, weil die Asen Waffen bestellt hatten. Verdandi war sicher, dass die Hitze die Wurzel des Weltenbaums unter dem See dörrt. Sie ließ die Schleusen öffnen, obwohl sie wusste, dass die Asen ohne Waffen verlieren würden. Dreitausend Zwerge ertranken.' },
+    lang: 'Die Schmieden liefen heiß, weil die Asen Waffen bestellt hatten. Verdandi war sicher, dass ihre Hitze den Weltenbaum umbringt. Sie ließ die Schleusen öffnen. Dreitausend Zwerge ertranken. So sagen es die Nornen.' },
   seidr: { name: 'Seidr', w: ['Seidr'], kurz: 'Alte Schattenmagie. Mächtig, aber sie fordert immer einen Preis.',
     lang: 'Loki handelt damit. Seidr-Karten kosten wenig, bringen aber Ballast ins Deck oder fordern später etwas ein.' },
   hrimnir: { name: 'Hrimnir', w: ['Hrimnirs', 'Hrimnir'], kurz: 'Kriegsherr aus Niflheim. Er will den Keim für seine Kessel.',
@@ -93,7 +93,7 @@ function showTerm(k) {
 // ---------- Handbuch ----------
 const HANDBUCH = [
   { id: 'start', t: 'Erste Schritte', html: `
-    <p><b>Worum geht es?</b> Die Götter sind tot, die Welt erfriert. Du bist <b>Kari</b>, und in deiner Brust schlägt der Urd-Keim, das letzte Stück Wärme der Welt. Nach einem Überfall führst du 120 Menschen nach Osten. Ziel von Akt I ist der Spiegel-See.</p>
+    <p><b>Worum geht es?</b> Die Götter sind tot, die Welt erfriert. Du bist <b>Kari</b>, und in deiner Brust schlägt der Urd-Keim, das letzte Stück Wärme der Welt. Nach einem Überfall führst du einige hundert Menschen nach Osten. Ziel von Akt I ist der Spiegel-See.</p>
     <p><b>So spielst du:</b></p>
     <ul><li><b>Orte antippen:</b> Die Schilder im Bild sind Orte und Menschen. Gespräche kosten nichts.</li>
     <li><b>Rote Knöpfe</b> bringen die Geschichte voran. Andere Knöpfe sind Fragen oder Nebenwege.</li>

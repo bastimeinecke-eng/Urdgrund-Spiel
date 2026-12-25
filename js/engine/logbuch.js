@@ -30,11 +30,12 @@ function logbuchEintrag(typ, daten) {
 // Ein Kampf ist vorbei (aufgerufen in afterCombat, solange C noch steht)
 function logbuchKampf(cfg) {
   if (!C) return;
-  logbuch('kampf', { titel: cfg.title, gegner: cfg.enemies, elite: !!cfg.isElite, boss: !!cfg.isBoss, training: !!cfg.isTraining,
+  logbuch('kampf', { titel: cfg.title, gegner: cfg.enemies, elite: !!cfg.isElite, boss: !!cfg.isBoss, training: !!cfg.isTraining, auto: C.auto || undefined,
     sieg: !!C.won, zuege: C.stats.turns, lpVorher: C.hpStart, lpNachher: Math.max(0, G.hp), lpMax: maxHpEff(),
     schaden: C.stats.dmgTaken, jeZug: (C.stats.jeZug || []).concat(C.stats.dmgTaken - (C.schadenVor || 0)), karten: C.stats.cardsPlayed, duos: C.stats.duos, leer: C.stats.leer, maxTreffer: C.maxHit,
     versuch: cfg.retries || 0, gefaehrten: G.companions.slice(), deck: G.deck.map(c => c.id + (c.up ? '+' : '')), relikte: (G.relics || []).slice() });
   if (typeof testerSenden === 'function') setTimeout(testerSenden, 800);
+  if (typeof devSenden === 'function') setTimeout(devSenden, 900);
 }
 function logbuchZusammenfassung() {
   const l = logbuchLaden();

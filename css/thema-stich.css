@@ -1652,3 +1652,27 @@ body { box-sizing: border-box; padding-left: var(--sl); padding-right: var(--sr)
 /* Porträts, die schon Nahaufnahmen sind, im kleinen Schild nicht noch einmal vergrößern (sonst Schnitt unter der Nase, Torvald 25.12.2026) */
 .pin-gesicht img:is([src*="/bror."], [src*="/eyvind."], [src*="/toke."], [src*="/loki."]) { transform: scale(1.12); }
 .pin-gesicht img:is([src*="/kaelen."], [src*="/soren."]) { transform: scale(1.3); }
+
+/* ---------- Karawane als großes Bild (S-57, tross-ui.js) ---------- */
+.overlay.tross { padding: 0; background: #17191b; overflow: hidden; display: block; z-index: 60; }
+.tr-b { position: absolute; left: 50%; bottom: 0; transform: translateX(-50%); aspect-ratio: 16 / 9; width: 100%; }
+.tr-grund { position: absolute; inset: 0; width: 100%; height: 100%; }
+.tr-g { position: absolute; transform: translate(-50%, -50%); transition: filter .5s, opacity .5s; }
+.tr-g > img { display: block; width: 100%; } .tr-g > img.um { transform: scaleX(-1); }
+.tr-k { position: absolute; left: 50%; top: 50%; width: 92%; height: 96%; transform: translate(-50%, -50%); background: none; border: 0; color: #fff3dc; font: inherit; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; padding: 0; }
+.tr-k svg { width: 26px; height: 26px; flex: none; padding: 4px; margin-top: -6px; background: #1b1512; fill: none; stroke: #ffd9a0; stroke-width: 2; stroke-linejoin: round; }
+.tr-k b { background: rgba(14, 11, 9, .92); padding: 1px 6px; font-size: 13px; line-height: 1.3; white-space: nowrap; }
+.tr-g.an .tr-k svg, .tr-g.neu .tr-k svg { background: #e8672a; stroke: #1b0d05; } .tr-k:focus-visible { outline: 3px solid #e8672a; }
+.tr-g.blass { opacity: .5; } .tr-g.ziel .tr-k svg { animation: trPuls 1.4s infinite; } @keyframes trPuls { 50% { box-shadow: 0 0 0 6px rgba(232, 103, 42, .6); } }
+.tr-g.fort > img { opacity: 0; } .tr-g.fort .tr-k svg { background: #cdd8de; stroke: #55656f; } .tr-g.fort .tr-k b { background: rgba(205, 216, 222, .92); color: #2b363d !important; text-decoration: line-through; } .tr-g.fort .tr-k { justify-content: center; }
+.tr-g.geht > img { animation: trGeht 2.2s .3s both; } @keyframes trGeht { from { opacity: 1; } 40% { opacity: 1; filter: grayscale(1) brightness(.6); } to { opacity: 0; filter: grayscale(1) brightness(1.6); } }
+.tr-g.neu > img { animation: trNeu 1.6s .2s both; } @keyframes trNeu { from { opacity: 0; filter: brightness(.3); } to { opacity: 1; filter: none; } }
+.tr-kopf { position: absolute; left: 0; right: 0; top: 0; padding: 10px max(18px, env(safe-area-inset-left)) 26px; background: linear-gradient(#0d0e10 45%, transparent); color: #f6efe0; pointer-events: none; }
+.tr-kopf h2 { margin: 0; font-size: 23px; line-height: 1.1; } .tr-kopf p { margin: 3px 0 0; font-size: 15.5px; line-height: 1.3; max-width: 46em; }
+.tr-fuss { position: absolute; left: 0; right: 0; bottom: 0; display: flex; align-items: center; gap: 12px; padding: 7px max(14px, env(safe-area-inset-left)); background: rgba(13, 14, 16, .93); color: #f6efe0; }
+.tr-info { flex: 1; min-width: 0; font-size: 15.5px; line-height: 1.25; } .tr-info b { color: #ffc27d; } .tr-kn { display: flex; gap: 8px; flex: none; max-width: 62%; }
+.tr-kn .btn { min-height: 44px; display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1.15; } .tr-kn .btn > span { font-size: 15.5px !important; } .tr-kn .btn small { font-size: 12.5px !important; opacity: .95; }
+@media (prefers-reduced-motion: reduce) { .tr-g *, .tr-g { animation-duration: .01s !important; } }
+/* Testmodus (T-57) */
+.title-ver { cursor: default; padding: 12px 0 12px 24px; margin: -12px 0; } .btn.dev-knopf { margin-top: .5em; display: inline-flex; gap: .9em; align-items: baseline; } .dev-knopf b { color: inherit; }
+#ov-test a { color: #ffc27d; }

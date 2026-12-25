@@ -75,7 +75,7 @@ Object.assign(SCENES, {
 
   vindheimr_odr: () => {
     const ch = [
-      ask('„Was ist am Spiegel-See passiert?“', 'q_o1', 0, () => { addKnowledge('grosser_daempfer'); setNote('odr', '„Die Essen der Zwerge liefen heiß, und die Hitze stieg bis zu uns. Verdandi ließ die Schleusen öffnen. Dreitausend Zwerge in einer Nacht. Wir nennen es den Großen Dämpfer.“ Er wischt sich die Hände ab, obwohl sie sauber sind. „Befohlen hat es eine. Die Kurbel hat einer gedreht. Frag mich nicht, wer.“'); }),
+      ask('„Was ist am Spiegel-See passiert?“', 'q_o1', 0, () => { addKnowledge('grosser_daempfer'); setNote('odr', '„Die Schmieden der Zwerge liefen heiß, und die Hitze stieg bis zu uns. Verdandi ließ die Schleusen öffnen. Dreitausend Zwerge in einer Nacht. Wir nennen es den Großen Dämpfer.“ Er wischt sich die Hände ab, obwohl sie sauber sind. „Befohlen hat es eine. Die Kurbel hat einer gedreht. Frag mich nicht, wer.“'); }),
       ask('„Wie standen die Nornen zu den Zwergen?“', 'q_o2', 0, () => { addKnowledge('kuehlvertrag'); setNote('odr', '„Der Kühlvertrag: Wasser gegen Brising, dreihundert Jahre lang. Dann hat Verdandi die Meister ertränkt und ihre Uhren behalten. Sie gehen noch. Auf die Minute.“'); }),
       ask('„Und die Asen?“', 'q_o3', 0, () => { addKnowledge('nornen_asen'); setNote('odr', '„Wir haben das Schicksal gewoben, und die Asen haben uns gesagt, wie es auszusehen hat. Dann fielen sie, und wir webten weiter. Ohne Auftraggeber.“ Seine Eule dreht den Kopf. „Verdandi glaubt, der Auftraggeber sei jetzt sie.“'); })
     ];
@@ -95,7 +95,7 @@ Object.assign(SCENES, {
   vindheimr_friedhof: () => { G.visited.friedhof = true; addKnowledge('quote_eins_von_vier');
     return { bg: 'vindheimr', portrait: 'odr', kicker: 'WINDHEIM · FRIEDHOF', title: 'Der Friedhof der Müller',
       html: `<p>Vierhundert Pfähle im Schnee, in Reihen, an jedem ein Schild mit einer Nummer, keinem Namen. Am Eingang steht: <em>„Quote der Herz-Kuppel: Eins von vier. Auswahl nach Nutzen. Den Übrigen danken wir für ihren Dienst.“</em></p>
-        ${G.companions.includes('odr') ? Q('Odd', 'Ich habe die Schilder gegossen. Verdandi wollte, dass es ordentlich aussieht. Es sieht ordentlich aus.') : ''}`,
+        ${G.companions.includes('odr') ? Q('Odd', 'Ich habe die Schilder gegossen. Verdandi ließ mich nie holen, sie schickte Bestellungen. Sie wollte, dass es ordentlich aussieht. Es sieht ordentlich aus.') : ''}`,
       choices: [back(null, 'vindheimr_hub')] }; },
 
   vindheimr_werkstatt: () => ({ bg: 'vindheimr', portrait: 'odr', kicker: 'WINDHEIM · WERKSTATT', title: 'Die Uhrwerk-Werkstatt',
@@ -190,7 +190,7 @@ Object.assign(SCENES, {
     return { bg: 'nida', portrait: 'odr', kicker: 'ZWERGENHALL · DVALINSHEIM', title: 'Das Runenarchiv',
       html: `<p>Tausend Kupfertafeln. Zwei liegen noch auf dem Pult. Die erste ist der <strong>Kühlvertrag</strong>: Wasser gegen Brising, gesiegelt von Verdandi und dem Schleusenmeister der dritten Ebene.</p>
         <p>Die zweite trägt das goldene Siegel der Asen: <strong>„Auftrag für den Endkampf gegen Surtr und die Riesen: zehntausend Klingen, dazu ein Heer aus Brising. Lieferung vor dem Fimbulwinter. Ausfall wird als Verrat gewertet.“</strong></p>
-        ${G.companions.includes('odr') ? Q('Odd', 'Darum liefen die Essen heiß. Sie haben getan, was Asgard verlangte. Wir auch. Dann haben wir uns gegenseitig umgebracht, damit die Rechnung aufgeht.') : ''}`,
+        ${G.companions.includes('odr') ? Q('Odd', 'Darum liefen die Schmieden heiß. Sie haben getan, was Asgard verlangte. Wir auch. Dann haben wir uns gegenseitig umgebracht, damit die Rechnung aufgeht.') : ''}`,
       choices: [back(null, 'nida_hub')] }; },
 
   nida_esse: () => ({ bg: 'nida', portrait: 'kaelen', kicker: 'ZWERGENHALL · BROKKRS ESSE', title: 'Brokkrs Esse',
@@ -207,7 +207,7 @@ Object.assign(SCENES, {
     const asked = ['q_an1', 'q_an2', 'q_an3', 'q_an4', 'q_an5'].filter(k => G.visited[k]).length;
     const ch = [
       ask('„Wer bist du?“', 'q_an1', 0, () => setNote('andvari', '„Schleusenmeister der dritten Ebene. Der einzige, der es noch ist, weil der einzige, der noch ist.“ Er sieht auf seine Angel. „Einen Namen hatte ich auch. Aber dazu braucht es zwei, einen, der ihn hat, und einen, der ihn ruft.“')),
-      ask('„Was geschah beim Großen Dämpfer?“', 'q_an2', 0, () => { addKnowledge('andvari_schuld'); setNote('andvari', '„Verdandi schickte eine Warnung: Kühlt die Essen, oder wir öffnen die Schleusen. Ich habe sie gelesen. Meinem König habe ich sie nicht gezeigt. Ich dachte, sie blufft.“ Lange Stille. „Dreitausend. Ich kannte jeden zweiten Namen.“'); }),
+      ask('„Was geschah beim Großen Dämpfer?“', 'q_an2', 0, () => { addKnowledge('andvari_schuld'); setNote('andvari', '„Verdandi schickte eine Warnung: Kühlt die Schmieden, oder wir öffnen die Schleusen. Ich habe sie gelesen. Dem Rat habe ich sie nicht gezeigt. Ich dachte, sie blufft.“ Lange Stille. „Dreitausend. Ich kannte jeden zweiten Namen.“'); }),
       ask('„Wie standet ihr zu den Asen?“', 'q_an3', 0, () => setNote('andvari', '„Die besten Kunden und die schlimmsten. Sie zahlten in Gold und nahmen unsere Söhne als Geiseln, damit wir pünktlich liefern. Man widerspricht Asen nicht. Man liefert.“')),
       ask('„Und zu den Nornen?“', 'q_an4', 0, () => setNote('andvari', '„Wir verkauften ihnen Uhren, damit sie pünktlich verachten konnten.“ Er wird leiser. „Verdandi hat einmal über einen meiner Witze gelacht. Ein einziges Mal.“')),
       ask('„Und zu den Riesen?“', 'q_an5', 0, () => setNote('andvari', '„Sie sagen, wir hätten in Ymirs Leiche gegraben. Stimmt. Wo sonst? Gedankt haben sie nie. Einmal hat es einer in den Stein gekratzt, an der Kluft. Ich bin hingelaufen, um es zu sehen.“' + (G.knowledge.zwergen_rune ? ' <em>Du hast die Rune gesehen. Das Wort darunter auch.</em>' : '')))
@@ -215,7 +215,7 @@ Object.assign(SCENES, {
     if (!G.flags.andvari) ch.push({ text: '„Komm mit uns. Erzähl es denen, die noch leben.“', meta: asked >= 3 ? 'Er kommt mit' : `Er vertraut dir noch nicht (${asked}/3 Gespräche)`, red: asked >= 3, echo: true, disabled: asked < 3,
       action: () => { G.flags.andvari = true; G.companionsLore = (G.companionsLore || []).concat('andvari');
         addChronik('Zwergenhall: Der letzte Zwerg schließt sich der Karawane an. Er will berichten.');
-        setNote('andvari', 'Er schultert einen Hammer, der größer ist als er. „Ich komme mit. Einer muss aufschreiben, wie es wirklich war. Auch das mit mir.“ Er sieht auf seine Hand. „Einen Ring hatte ich, der hat Gold vermehrt. Man hat ihn mir gestohlen, und seitdem tut mir jeder leid, der ihn trägt.“ ' + EFF('Der Schleusenmeister reist mit')); } });
+        setNote('andvari', 'Er schultert einen Hammer, der größer ist als er. „Ich komme mit. Einer muss aufschreiben, wie es wirklich war. Auch das mit mir. Und einen Baum brauche ich nicht. Ich brauche einen Lehrling.“ Er sieht auf seine Hand. „Einen Ring hatte ich, der hat Gold vermehrt. Man hat ihn mir gestohlen, und seitdem tut mir jeder leid, der ihn trägt.“ ' + EFF('Der Schleusenmeister reist mit')); } });
     ch.push(back(null, 'nida_hub'));
     return { bg: 'nida', portrait: 'andvari', kicker: 'ZWERGENHALL · DAS SCHLEUSENTOR', title: 'Der letzte Schleusenmeister',
       html: `<p>Vor dem Schleusentor sitzt ein Zwerg auf einem Floß aus Türen und angelt. Unter ihm treiben Lichter: Leuchtfische. Er hat sie gezüchtet, damit es nicht so dunkel ist.</p>
@@ -231,7 +231,7 @@ Object.assign(SCENES, {
       { x: 32, y: 73, label: 'Nornen-Heilstube', done: G.visited.triage, action: () => go('spiegelsee_heilstube') },
       { x: 61, y: 45, label: 'Herz-Kuppel · Verdandi', new: true, action: () => openInfo2('Zu Verdandi?', '<p>Danach könnt ihr am See nichts anderes mehr besuchen.</p>', 'Hineingehen', () => go('spiegelsee_verdandi'), 'Noch nicht') }
     ],
-    html: `<p>Zweitausend Nornen leben auf dem See, für fünfhundert ist Platz unter dem Glas. Fünfzehnhundert bleiben draußen. Eure Leute planen schon den Frühling: Der Späher mit den blauen Fingern will barfuß laufen, ein kleines Mädchen will Äpfel.</p>${G.flags.arbeiterin ? '<p>Die Arbeiterin, die du mitgenommen hast, will hier nicht vom Schlitten steigen.</p>' : ''}`,
+    html: `<p>Zweitausend Nornen leben auf dem See, für fünfhundert reicht die Wärme unter dem Glas. Fünfzehnhundert bleiben draußen. Eure Leute planen schon den Frühling: Der Späher mit den blauen Fingern will barfuß laufen, ein kleines Mädchen will Äpfel.</p>${G.flags.arbeiterin ? '<p>Die Arbeiterin, die du mitgenommen hast, will hier nicht vom Schlitten steigen.</p>' : ''}`,
     choices: []
   }),
 

@@ -53,7 +53,7 @@ const KARTEN_HERKUNFT = {
   kein_zurueck: 'Grünfjord brennt am Abend von Tag 1. Danach gibt es nur Norden.',
   glutkern: 'Erst seine Mutter, dann Kari: der Keim, der einundzwanzig Jahre wartete.',
   brennendes_herz: 'Die zweite Nacht in der Basalthöhle, über einem frierenden Jungen.',
-  weltenbrand: 'Der Stumpf im Osten glimmt seit vierzig Jahren. Das ist sein Rest.',
+  weltenbrand: 'So hat der Winter angefangen. Das hier ist ein Funke davon.',
   ahnengeduld: 'Die Knienden in ihrer Halle, auf den Knien seit 350 v. R.',
   lawine: 'Astrid sprengte sie bei der Flucht aus Grünfjord.',
   berg_ohne_zeit: 'Brors Großvater: ein Kniender mit Moos auf den Schultern.',

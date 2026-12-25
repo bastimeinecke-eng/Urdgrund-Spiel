@@ -168,6 +168,7 @@ function startTurn(first) {
   if (C.haltung === 'berg') { /* Berg: Block bleibt liegen */ }
   else if (!power('eiserne_ruhe')) C.block = 0; else C.block = Math.floor(C.block / 2);
   if (first && typeof schlittenHilft === 'function' && !C.isTraining && schlittenHilft('kinder')) C.block += 2;   // S-35: Kari kämpft für die Kinder. Erst nach dem Zurücksetzen, sonst ist es weg
+  if (typeof trossZug === 'function') extraDraw += trossZug();   // S-57: Die Karawane hilft (tross.js)
   if (C.speer) {
     C.speer.zuege++;
     const w = C.enemies[C.speer.i];

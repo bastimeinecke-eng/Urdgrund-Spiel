@@ -96,7 +96,7 @@ function kartenEreignis(id, art, wo, standard) {
   if (!t && sachlich) t = wo ? sachlich.replace(/\.$/, ` (${wo}).`) : sachlich;
   if (t) addChronik(t);
 }
-function saveGame() { if (G && G.volk) return; try { localStorage.setItem(G && G.winter ? 'urdgrund_winter_v2' : SAVE_KEY, JSON.stringify(G)); } catch (e) {} }
+function saveGame() { if (G && (G.volk || G.probelauf)) return; try { localStorage.setItem(G && G.winter ? 'urdgrund_winter_v2' : SAVE_KEY, JSON.stringify(G)); } catch (e) {} }
 function loadWinter() { try { const r = localStorage.getItem('urdgrund_winter_v2'); const g = r ? migrateSave(JSON.parse(r)) : null; return g && g.winter && !g.winter.closed && (g.winter.floors || []).length === WINTER_FLOORS ? g : null; } catch (e) { return null; } }
 function winterVeraltet() { try { const g = JSON.parse(localStorage.getItem('urdgrund_winter_v2') || 'null'); return !!(g && g.winter && !g.winter.closed && !loadWinter()); } catch (e) { return false; } }   // laufender Winterlauf aus einer älteren Version
 function loadSave() { try { const r = localStorage.getItem(SAVE_KEY); return r ? migrateSave(JSON.parse(r)) : null; } catch (e) { return null; } }
@@ -125,7 +125,7 @@ const SCHLITTEN = {
 };
 const steigt = k => isStory() ? 0 : Math.min(2, (G.flags && G.flags[k]) || 0);   // Testrunde 1.3 (Carsten, Tobias): Immer dieselbe billige Lösung war keine Wahl. Jedes Mal kostet sie 1 mehr, höchstens 2 mehr. Erzählung bleibt mild
 const tauPreis = () => 2 + steigt('tau_n'), warmPreis = () => 2 + steigt('warm_n');   // [Wert] Spieldesigner
-function schlittenAn() { return !!G && einfach() && !!G.caravanActive && !G.winter && !G.volk; }
+function schlittenAn() { return !!G && einfach() && !!G.caravanActive && !G.winter && !G.volk && !G.tross; }   // S-57: Mit dem neuen Tross ruhen die alten Schlitten
 function karawane() {
   if (!G.kar) { G.kar = { heil: 0, kueche: 0, kinder: 0, speicher: 0 }; if (!G.winter) G.sick = 0; }   // auch für alte Spielstände: alle warm, die Kranken gibt es nicht mehr als Zahl
   if ((G.companions || []).includes('odr') && G.kar.werkstatt === undefined) G.kar.werkstatt = 0;

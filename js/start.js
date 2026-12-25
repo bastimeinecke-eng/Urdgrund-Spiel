@@ -12,7 +12,8 @@
       const n = parseInt(e.key, 10); if (n >= 1 && n <= 9 && n <= C.hand.length) { SEL = null; tapCard(n - 1); if (isTouch()) tapCard(n - 1); }
     }
   });
-  let rt; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => { if (C) renderCombat(); else if (G) renderScene(); else showTitle(); }, 120); });
+  let rt; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => { if (C) renderCombat(); else if (typeof trossWieder === 'function' && trossWieder()) { /* Karawanenbild bleibt offen */ } else if (document.querySelector('#stage .cine')) {}   // Film läuft: regie.js passt das Bild selbst an
+  else if (G) renderScene(); else showTitle(); }, 120); });
   preloadScenes();
   showTitle();
   if (typeof offPruefen === "function") offPruefen();

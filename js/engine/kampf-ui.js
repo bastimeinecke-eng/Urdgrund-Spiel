@@ -534,7 +534,7 @@ function duo(k) { if (!C) return; if (!canDuo(k)) { const cp = COMPANIONS[k]; to
 function toast(t) { const old = document.querySelector('.toast'); if (old) old.remove(); const d = document.createElement('div'); d.className = 'toast'; d.textContent = t; stage().appendChild(d); }
 
 function toggleAuto() { if (typeof testModus === 'function' && testModus()) return testSieg();   // Testphase: Auto-Kampf ist sofort vorbei
-  AUTO = !AUTO; SEL = null; if (AUTO) autoTick(); else stopAuto(); renderCombat(); }
+  AUTO = !AUTO; SEL = null; if (AUTO && C) C.auto = true; if (AUTO) autoTick(); else stopAuto(); renderCombat(); }
 function stopAuto() { AUTO = false; clearTimeout(AUTO_T); }
 function autoTick() {
   clearTimeout(AUTO_T);

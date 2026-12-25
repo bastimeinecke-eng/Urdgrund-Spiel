@@ -43,7 +43,7 @@ const SCENES = {
   skjoldvik_mulde: () => {
     G.visited.mulde = true;
     return { bg: 'skjoldvik', portrait: 'keim', kicker: 'GRÜNFJORD · DIE EINSCHLAG-MULDE', title: 'Wo der Keim lag',
-      html: `<p>Eine Schale aus geschmolzenem Basalt. Hier brannte sich vor vierzig Wintern der Keim in den Fels. Alle flohen, nur deine Mutter lief hinein. Der Stein ist noch warm wie ein schlafendes Tier.</p>`,
+      html: `<p>Eine Schale aus geschmolzenem Basalt. Hier brannte sich vor vierzig Wintern der Keim in den Fels. Einer musste ihn nehmen. Alle flohen, nur deine Mutter lief hinein. Der Stein ist noch warm wie ein schlafendes Tier.</p>`,
       choices: [
         ask('Die Hand auf den Basalt legen', 'q_mulde1', 0, () => setNote('mulde', 'Es pocht unter deiner Hand, im Takt deines Herzens. Tief unten, wie unter Wasser, singt jemand. Du summst mit. Woher du das Lied kennst, weißt du nicht.')),
         { text: 'Eine Handvoll Gerste von den warmen Terrassen einstecken', meta: 'Für später', echo: true, done: G.flags.gerste, disabled: G.flags.gerste, action: () => { G.flags.gerste = true; G.lastQ = 'Gerste einstecken'; G.supplies += 1; setNote('mulde', 'Die Ähren am Rand der Mulde sind die letzten, die in dieser Welt noch von selbst wachsen. Du füllst einen Lederbeutel, nicht mehr als zwei Hände voll. Jon sieht es und sagt nichts. Er nickt nur.'); } },

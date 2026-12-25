@@ -67,7 +67,7 @@ function topbarHTML(extra) {
     <div class="stats">
       <span class="stat hp" onclick="toast('LP: deine Lebenskraft. Die zweite Zahl ist dein Maximum (Max-LP). Eine Rast heilt dich.')">${einfach() ? zeichen('lp') : 'LP '}<b>${G.hp}/${maxHpEff()}</b></span>
       ${c ? `<span class="stat sup${warn(G.supplies <= 3)}" onclick="toast('Vorräte: Jeder Weg und jeder Aufenthalt kostet welche. Sind sie leer, verhungert jemand.')">${zeichen('vorrat')}<b>${G.supplies}</b></span>
-      ${schlittenAn() ? schlittenLeiste() : ''}${schlittenAn() && !G.flags.akt2 ? '' : `<span class="stat ppl" onclick="toast('Menschen: So viele leben noch in deiner Karawane.')">${zeichen('mensch')}<b>${G.survivors}</b></span>`}` : G.winter ? `<span class="stat sup" onclick="toast('Vorräte: Damit kaufst du beim Händler Karten, Relikte und Essen.')">Vorräte <b>${G.supplies}</b></span>` : ''}
+      ${G.tross ? trossKnopf() : schlittenAn() ? schlittenLeiste() : ''}${G.tross || schlittenAn() && !G.flags.akt2 ? '' : `<span class="stat ppl" onclick="toast('Menschen: So viele leben noch in deiner Karawane.')">${zeichen('mensch')}<b>${G.survivors}</b></span>`}` : G.winter ? `<span class="stat sup" onclick="toast('Vorräte: Damit kaufst du beim Händler Karten, Relikte und Essen.')">Vorräte <b>${G.supplies}</b></span>` : ''}
     </div>
     ${reliktLeiste()}<div class="loc">${G.winter ? `Akt ${G.winter.floor >= AKT2_AB ? 'II' : 'I'} · Etappe ${G.winter.floor % AKT2_AB + 1}` : (einfach() ? '' : `Tag ${G.day}`)}</div>
     <div class="btns">${extra || ''}
@@ -422,21 +422,23 @@ function showTitle() {
       <div class="title-rune">ᚢ ᚱ ᛞ</div>
       <h1>URDGRUND</h1>
       <div class="title-sub">AKT I · FLUCHT AUS DER ASCHE</div>
-      <p class="title-tag">Vierzig Winter nach dem Fall der Götter. Ein Keim, ein Herz, hundertzwanzig Menschen – und tausend Kilometer Eis.</p>
+      <p class="title-tag">Vierzig Winter nach dem Fall der Götter. Ein Keim, ein Herz, einige hundert Menschen – und tausend Kilometer Eis.</p>
       <div class="choices title-main">
         ${save ? '<button class="btn red big" onclick="fsStart();testerFrage(continueGame)">Fortsetzen</button><button class="btn" onclick="fsStart();testerFrage(startNew)">Neues Spiel</button>' : '<button class="btn red big" onclick="fsStart();testerFrage(startNew)">Neues Spiel</button>'}
       </div>
+      <div id="dev">${typeof devTitelHTML === 'function' ? devTitelHTML() : ''}</div>
       <div id="offline">${typeof offHTML === 'function' ? offHTML() : ''}</div>
       <details class="title-more"><summary>Weitere Wege ›</summary>
         <div class="choices">
           <button class="btn" onclick="openAkt2Start()">Akt II direkt</button>
           ${loadWinter() ? '<button class="btn" onclick="continueWinter()">Winterlauf fortsetzen</button>' : '<button class="btn" onclick="openWinterMenu()">Winterlauf</button>'}
           <button class="btn" onclick="openProbe()">Völkerprobe: Bror, Runa, Ylva</button>
+          <button class="btn" onclick="openTrossProbe()">Karawanenprobe</button>
           <button class="btn" onclick="openCardChronik()">Kartenchronik</button>
         </div>
         <p class="note">Winterlauf: jedes Mal ein neuer Weg durch denselben Winter, ohne deine Geschichte zu berühren.</p>
       </details>
-      <div class="title-ver">Version 1.3 · Akt I neu, Akt II folgt</div>
+      <div class="title-ver" onclick="devTipp()">Version 1.3 · Akt I neu, Akt II folgt</div>
     </div>`;
   startFx();
 }
@@ -467,10 +469,10 @@ function kampfBeginnen(cfg) {
   C.hpStart = G.hp;
   if (cfg.lern && !G.tutOff) lernkampfSetup(); else if (G.uebung && !cfg.isTraining) uebungSetup();
   renderCombat();
-  if (testModus()) setTimeout(testSieg, 0);
+  if (typeof devKampfBeginn === 'function') devKampfBeginn();   // Testmodus: Autokampf oder sofort gewinnen
 }
-// Testmodus nur für die Entwicklung: „#test“ an die Adresse hängen, dann werden Kämpfe sofort gewonnen. Kein Knopf, wird nicht gespeichert.
-function testModus() { try { return location.hash === '#test'; } catch (e) { return false; } }
+// Kämpfe sofort gewinnen (testmodus.js)
+function testModus() { return typeof devKampf === 'function' && devKampf() === 'sofort'; }
 function testSieg() { if (typeof C === 'undefined' || !C || C.over) return; C.enemies.forEach(e => { e.hp = 0; }); checkWin(); renderCombat(); }
 // UX-4: Geführter Lernkampf gegen Torvald. Feste Ziehreihenfolge, je Zug eine neue Sache:
 // Zug 1 Angriff und Block, Zug 2 Speer, Zug 3 Hitze. Hinweise als Torvalds Sprechzeilen, ohne Fenster.
@@ -496,6 +498,7 @@ function afterCombat() {
     if (G.niederlagen) delete G.niederlagen[cfg.title];
     G.log.hpLost += Math.max(0, (C.hpStart || G.hp) - G.hp); G.log.overheats += C.stats.overheats;
     if (einfach() && C.powers.k_lohn && C.gezahlt) { G.hp = Math.min(maxHpEff(), G.hp + C.gezahlt); toast(`Wird schon wieder: +${C.gezahlt} LP`); }
+    if (typeof trossSieg === 'function') { const h = trossSieg(); if (h) toast(`Krankenlager: +${h} LP`); }
     C = null;
     if (!cfg.isTraining) (G.relics || []).forEach(id => RELICS[id] && RELICS[id].win && RELICS[id].win());
     if (G.relics.includes('andvaranaut') && !cfg.isTraining) G.supplies = Math.max(0, G.supplies - 1);

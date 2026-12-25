@@ -199,6 +199,11 @@ Object.assign(SCENES, {
         joinComp('runa', 'nornen', 'gegenrechnung');
         addChronik(`Tag ${G.day} · Aquädukt: ${G.flags.a2_gedaempft ? 'Kari dämpft den Funken.' : `Kampf auf dem Steg. ${G.flags.a2_rohre || 0} Rohre platzen.`} Runa schließt sich der Karawane an.`);
         addKnowledge('runa_blindfleck'); a2Next('aq', 5); } }] });
+    // Pflichtseite davor (E-68): was mit dem Weltenbaum geschah. Einmal, auch nach dem Laden
+    if (!G.flags.a2_brand_gehoert && !G.visited.q_aq_rohr && !G.flags.rest_aq) return Object.assign(head, { portrait: 'runa', title: 'Am warmen Rohr',
+      html: `${Q('Runa', 'Der Weltenbaum hat von unten gebrannt, von den Zwergen her. Verdandi hat das Feuer ertränkt. Und dreitausend Zwerge mit.')}${Q('Nils', 'Wusste sie, dass da Leute sind?')}
+        ${Q('Runa', 'Ja. Sie hat gerechnet. Dreitausend gegen alle.')}${Q('Nils', 'Und der Baum?')}${Q('Runa', 'Sie sagt, der ist trotzdem gestorben.')}`,
+      choices: [{ text: 'Weiter', red: true, action: () => { G.flags.a2_brand_gehoert = true; saveGame(); renderScene(); } }] });
     // Lager am Aquädukt
     return Object.assign(head, { portrait: 'runa', title: 'Am warmen Rohr',
       html: `<p>Runa hat das Rohr an einer Stelle aufgeschraubt, wo es niemandem schadet. ${G.flags.a2_gedaempft ? 'Kari fühlt sich an wie ein Ofen, dessen Klappe jemand zugedrückt hat.' : ''}</p>
@@ -206,7 +211,7 @@ Object.assign(SCENES, {
         ${G.flags.andvari ? Q('Runa', 'Nur ein Zwerg kann so etwas gießen.') + Q('Andvari', 'Zwölf konnten das. Sie hatten Nachtschicht.') + '<p class="regie">Runa sieht ihn an. Er sieht das Rohr an.</p>' : Q('Runa', 'Nur ein Zwerg kann so etwas gießen. Einer lebt noch. Sie schreibt ihm jeden Winter. Er schreibt zurück: erhalten.')}`,
       choices: [
         { text: G.flags.rest_aq ? 'Am Rohr gerastet ✓' : 'Am Rohr rasten', done: G.flags.rest_aq, action: () => { if (G.flags.rest_aq) return toast('Ihr habt hier schon gerastet.'); openRest({ heal: 18, upgrade: true, onDone: () => { G.flags.rest_aq = true; renderScene(); } }); } },
-        ask('„Wofür wurde das Rohr gebaut?“', 'q_aq_rohr', 0, () => setNote('aq', `${Q('Runa', 'Für die Wurzel. Nicht für uns. Jeder Becher, den wir abzweigen, fehlt da unten.')}${Q('Kari', 'Und die Wurzel?')}${Q('Runa', 'Jedes Jahr kommt das Wasser ein wenig kälter an. Verdandi weiß es. Sie sagt es nur niemandem.')}`)),
+        ask('„Wofür wurde das Rohr gebaut?“', 'q_aq_rohr', 0, () => setNote('aq', `${Q('Runa', 'Für die Wurzel. Nicht für uns. Jeder Becher, den wir abzweigten, fehlte da unten.')}${Q('Kari', 'Und die Wurzel?')}${Q('Runa', 'Tot. Seit der Nacht, in der wir sie retten wollten. Und jedes Jahr kommt das Wasser ein wenig kälter an. Verdandi weiß es. Sie sagt es nur niemandem.')}`)),
         ask('„Sieht noch eine von euch das Schicksal?“', 'q_aq_skuld', 0, () => setNote('aq', `${Q('Runa', 'Skuld war die Letzte. Sie sitzt seit vierzig Jahren vor dem Webstuhl, und er webt nur noch Löcher. Als du durch die Kuppel gegangen bist, hat sie den Kopf gedreht. Zum ersten Mal, seit ich lebe.')}`)),
         { text: 'Weiter zur Asen-Wacht', meta: 'Wegwahl auf der Karte', red: true, action: () => departOrWarn(6, () => startRoute(6), 'rest_aq') }
       ] });
@@ -221,7 +226,7 @@ Object.assign(SCENES, {
       html: `<p>Auf dem Schwerterfeld sollte die letzte Schlacht stattfinden: die Asen gegen Surtr und die Riesen. Zehntausend rostige Schwerter stehen in Reihen. Benutzt hat sie keiner.</p>
         ${G.flags.saved_bror ? SZ('Bror bleibt stehen, als wüsste er noch, wo sein Platz ist.') + Q('Bror', 'Hier haben wir gewartet. Zehntausend Klingen hört man kommen, und zu Hause sterben wollten wir nicht. Ich durfte vorne stehen, damit ich etwas sehe. Niemand kam.')
           : Q('Runa', 'Hier standen die Riesen und haben gewartet. Sie wollten keinen Krieg. Sie wollten nur nicht zu Hause sterben.')}
-        ${Q('Runa', 'Surtr hat den Zwergen den Ton für ihre Essen verkauft. Für das Heer gegen ihn. Angreifen wollte er nie. Das stand bei uns im Archiv, unter: nicht angefordert.')}`,
+        ${Q('Runa', 'Surtr hat den Zwergen den Ton für ihre Schmieden verkauft. Für das Heer gegen ihn. Angreifen wollte er nie. Das stand bei uns im Archiv, unter: nicht angefordert.')}`,
       choices: [a2Weiter('vg', 'Zur Brücke')] });
     if (s === 1) return Object.assign(head, { portrait: 'ylva', title: 'Das Banner',
       html: `<p>Die Brücke der Asen ist in der Mitte eingestürzt. Zwölf Schritt Lücke, darunter schwarzes Eis. Drüben steht Hrimnirs Vorhut, vorne die Frau mit dem roten Tuch. „<strong>Ylva</strong>“, sagt Astrid. „Seine Bannerträgerin.“</p>${zaehler}`,
@@ -249,11 +254,10 @@ Object.assign(SCENES, {
       choices: [{ text: 'Ihm auf dem Eis entgegengehen', meta: 'Mini-Boss · Galdr, Runenzauber der Asen: Er nimmt dir deine teuerste Karte', red: true,
         action: () => startFight({ title: 'Das Duell auf dem Eis', enemies: ['eisgaenger', 'hallvard', 'eisgaenger'], isElite: true, rewards: 'none',
           onWin: () => a2Next('vg', 5) }) }] });
-    if (s === 5 || s === 6) return { sequenz: SEQ_VIGGO(), ende: () => a2Next('vg', 7) };
-    if (s === 7) return { sequenz: [Object.assign({}, SEQ_VIGGO()[3], { lines: [] })], frage: ['Viggo', '„Ich habe ihn nicht erkannt. Er mich schon.“'], wahl: [{ text: 'Der letzte Zug', meta: 'Auf der Hand liegt nur noch eine Karte', act: () => {},
-      nach: () => startFight({ title: 'Der letzte Zug', enemies: ['hallvard'], scripted: 'senken', rewards: 'none',
+    if (s === 5 || s === 6) return seqViggo();
+    if (s === 7) return seqLetzterZug(() => startFight({ title: 'Der letzte Zug', enemies: ['hallvard'], scripted: 'senken', rewards: 'none',
         onWin: () => { G.flags.a2_duell = 'gesenkt'; addKnowledge('hallvard_vater');
-          addChronik(`Tag ${G.day} · Schwerterfeld: Auf dem Eis senkt Kari den Speer vor Viggo, Sohn des Ulf. Torvalds Bruder. Sein Vater.`); a2Next('vg', 8); } }) }] };
+          addChronik(`Tag ${G.day} · Schwerterfeld: Auf dem Eis senkt Kari den Speer vor Viggo, Sohn des Ulf. Torvalds Bruder. Sein Vater.`); a2Next('vg', 8); } }));
     if (s === 8) return Object.assign(head, { bg: 'key_vigridr_duell', portrait: 'kaelen', title: 'Derselbe Speer',
       html: `<p class="regie">Am Tor senkte Torvald den Speer, als er Viggos Gesicht sah. Jetzt senkt ihn Kari. Derselbe Speer, dieselbe Geste. Viggo dreht sich um und schlägt den ersten seiner eigenen Männer nieder.</p><p>Der andere flieht über das Eis. Am Ufer sieht Ylva zu.</p>
         ${Q('Viggo', 'Bei allen toten Göttern. Du hast das Gesicht deiner Mutter.')}
@@ -264,22 +268,10 @@ Object.assign(SCENES, {
     // s === 9: Die Nacht danach (b2, Autoren-Backlog 22.12.2026): Viggo am Lagerrand, der halbe Ring, der Keim in seinen Händen, der Zweig, der Brief im Mantel
     if (s === 9) { const zweig = G.flags.a2_zweig;
       if (!G.flags.hrimnir_4_gelesen) { G.flags.hrimnir_4 = true; G.flags.hrimnir_4_gelesen = true; }
-      const nk = `SCHWERTERFELD · DIE NACHT DANACH · TAG ${G.day}`;
-      if (!zweig && !G.flags.a2_nacht_viggo) return Object.assign(head, { bg: seqBildOder('seq_viggo_keim', 'key_hallvard_spur'), portrait: 'hallvard', kicker: nk, title: 'Die Nacht danach',
-        html: `${Q('Viggo', 'Loki sagt, du trägst das Letzte, was der Baum hergibt. Schlaf nicht neben mir ein, Junge.')}
-          <p class="regie">Du schläfst trotzdem ein. In der Nacht holt er den Keim aus deiner Brust, und du lebst.</p>
-          <p class="regie"><strong>Nur er kann das. Jeder andere müsste dich töten.</strong></p>
-          <p class="regie">Er könnte ihn behalten. Er legt ihn zurück, wie man ein Kind zudeckt.</p>`,
-        choices: [{ text: 'Der Morgen', red: true, action: () => { G.flags.a2_nacht_viggo = true; saveGame(); renderScene(); } }] });
-      return Object.assign(head, { bg: 'zs_lager', portrait: 'halfdan', kicker: nk, title: 'Die Nacht danach',
-        html: zweig ? `<p>Die Spur im Schnee endet im Weiß.</p>${Q('Bror', 'Wer zum Sterben geht, nimmt keine drei Schwerter mit.')}` :
-          `<p class="regie">Du hast Reif in den Wimpern. Neben dir liegt ein grüner Zweig, Runen in der Rinde.</p>
-          ${Q('Astrid', 'Er ist gegangen. Jetzt kann dir keiner mehr helfen.')}${Q('Jon', 'Nein. Er ist hinausgegangen. Das ist bei uns ein Unterschied.')}
-          <p class="regie">In Viggos Mantel steckt ein Brief von Hrimnir, nie abgeschickt: „Ylva. Du warst die Einzige, die mir widersprochen hat. Bring den Keim oder bring ihn nicht. Aber komm zurück.“ Du steckst ihn ein.</p>`,
-        choices: zweig ? [{ text: 'Weiter', red: true, action: () => a2Next('vg', 10) }] : [
-          { text: 'Den Zweig behalten', meta: 'Kari trägt ihn am Speer · Max-LP −1 (Reif)', echo: true, action: () => { G.flags.a2_zweig = 'zweig'; maxHpLoss(4, 'Schwerterfeld: Reif in Karis Brust, nach Viggos Galdr'); addChronik(`Tag ${G.day} · Schwerterfeld: Viggo geht hinaus. Kari behält den grünen Zweig.`); a2Next('vg', 10); } },
-          { text: 'Ihn in die Spur legen', meta: 'Moral +4 · Max-LP −1 (Reif)', action: () => { G.flags.a2_zweig = 'spur'; changeMorale(4); maxHpLoss(4, 'Schwerterfeld: Reif in Karis Brust, nach Viggos Galdr'); addChronik(`Tag ${G.day} · Schwerterfeld: Kari legt den Zweig in Viggos Spur. Runa hat die Runen vorher abgeschrieben.`); a2Next('vg', 10); } },
-          { text: 'Jon bitten, den Namen aufzuschreiben', meta: 'Chronik · Max-LP −1 (Reif)', action: () => { G.flags.a2_zweig = 'name'; G.flags.namen = true; maxHpLoss(4, 'Schwerterfeld: Reif in Karis Brust, nach Viggos Galdr'); addChronik(`Tag ${G.day} · Schwerterfeld: Viggo, Sohn des Ulf, ging hinaus.`); a2Next('vg', 10); } }] }); }
+      if (!zweig) return seqZweig();
+      return Object.assign(head, { bg: 'zs_lager', portrait: 'halfdan', kicker: `SCHWERTERFELD · DIE NACHT DANACH · TAG ${G.day}`, title: 'Die Nacht danach',
+        html: `<p>Die Spur im Schnee endet im Weiß.</p>${Q('Bror', 'Wer zum Sterben geht, nimmt keine drei Schwerter mit.')}`,
+        choices: [{ text: 'Weiter', red: true, action: () => a2Next('vg', 10) }] }); }
     // s === 10: Übergang
     const ch = [{ text: 'Den Umweg um die Brücke', meta: '+2 Tage auf dem nächsten Weg', action: () => { startRoute(8); G.route.extra = 2; renderScene(); } }];
     if (G.flags.saved_bror) ch.unshift({ text: 'Bror trägt die Schlitten über das Eis', meta: 'Moral +5 · kein Umweg', red: true, action: () => { changeMorale(5); G.flags.a2_bror_eis = true; addChronik(`Tag ${G.day} · Schwerterfeld: Bror trägt die Schlitten einzeln über den gefrorenen Fluss.`); startRoute(8); } });
@@ -327,7 +319,7 @@ Object.assign(SCENES, {
     }
     ch.push(back(null, 'a2_asenwacht'));
     return { bg: 'a2_saftkammer', portrait: G.companions.includes('odr') ? 'odr' : 'halfdan', kicker: 'ASEN-WACHT · SAFT-KAMMER', title: 'Die Saft-Kammer',
-      html: `${SZ('Rinnen im Fels. An ihrem Ende eine Wurzel, dick wie ein Haus.')}${G.companions.includes('odr') ? Q('Odd', 'Zapfhähne. Hunderte. Die Asen haben den Baum gemolken, bis er tot war, und nannten es ewiges Leben. Gute Arbeit, die Hähne. Keiner tropft.') : Q('Jon', 'Das in den Rinnen ist kein Harz. Das ist Blut. Baumblut. Die Asen haben ihn leergetrunken.')}
+      html: `${SZ('Rinnen im Fels. An ihrem Ende eine Wurzel, dick wie ein Haus.')}${G.companions.includes('odr') ? Q('Odd', 'Zapfhähne. Hunderte. Die Asen haben den Baum gemolken, bis er leer war, und nannten es ewiges Leben. Götter. Das waren Leute mit einem Zapfhahn. Gute Arbeit, die Hähne. Keiner tropft.') : Q('Jon', 'Das in den Rinnen ist kein Harz. Das ist Blut. Baumblut. Die Asen haben ihn leergetrunken. Götter. Das waren Leute mit einem Zapfhahn.')}
         ${G.companions.includes('odr') ? Q('Odd', 'Die zweite Rinne läuft zu den Zwergen. Zum Löschen braucht man das hier, sonst springt das Metall. In jedem Stück Brising steckt ein Tropfen Baumsaft.') + Q('Runa', 'Dann kann Verdandi ihren Baum nie bauen.')
           : Q('Runa', 'Die zweite Rinne läuft zu den Zwergen. Zum Löschen braucht man das hier, sonst springt das Metall. In jedem Stück Brising steckt ein Tropfen Baumsaft. Dann kann Verdandi ihren Baum nie bauen.')}
         ${G.flags.andvari ? Q('Andvari', 'Unsere Bohrer. Unsere Krüge. Dreihundert Jahre habe ich sie gezählt. Gefragt habe ich nie.') : ''}
@@ -436,7 +428,7 @@ Object.assign(SCENES, {
           ${Q('Ylva', 'Meine Mutter war Weberin. Sie war zu leicht für die Waage. Danach hat der Mann mit der Waage mich aufgenommen. Ich weiß bis heute nicht, ob das Reue war oder Ordnung.')}
           ${Q('Kari', 'Meine ist an mir gestorben. Ich habe immer doppelt gegessen. Von der Mauer sah man eure Feuer, und ich habe nie gefragt, wem es fehlt.')}
           ${Q('Ylva', 'Pelle.')}
-          ${Q('Ylva', 'Gefragt haben wir. Einmal, vor unserer Zeit. Kohle gegen Korn, drei Nächte an eurem Tor. Ihr habt nach Norden die Läden zugemacht.')}
+          ${Q('Ylva', 'Gefragt haben wir. Einmal, vor unserer Zeit. Kohle gegen Korn, drei Nächte an eurem Tor. In der ersten lag eine Handvoll Gerste da. Darum haben sie gewartet. Ihr habt nach Norden die Läden zugemacht.')}
           ${Q('Kari', 'Wegen des Winds. Hat man uns gesagt.')}
           ${SZ('Neben ihnen hört Astrid auf zu schnarchen. ' + (fieber ? 'Keiner sagt mehr etwas. Keiner rückt weg.' : 'Ylva lacht, vor Wut. Kari auch. Beides geht gleichzeitig.'))}`,
         choices: [a2Weiter('hh', 'Der Morgen')] }); }
@@ -489,20 +481,8 @@ Object.assign(SCENES, {
     const head = { bg: 'a2_kliff_halle', portrait: 'freja', kicker: 'KLIFF · FREYAS HALLE' };
     if (G.flags.a2_freja) return Object.assign(head, { bg: 'key_kliff_nacht', title: 'Freyas Halle', html: `${SZ('Später sitzt Freya am Kliffrand, die Beine über dem Eismeer.')}${Q('Freya', G.flags.kufen ? 'Fünfundvierzig Tage hatte ich dich ohne Namen. Das war leichter.' : 'Ich wollte deinen Namen nicht wissen. Es war leichter ohne.')}${Q('Kari', 'Ich habe nur den einen.')}
       ${SZ('Sie legt ihm die Hand auf die Brust, dorthin, wo es glüht.')}${Q('Freya', 'Ich dachte, es würde brennen.')}${SZ('Sie steht auf und geht, bis sie friert. Zwanzig Schritt. Sie kommt zurück.')}${Q('Freya', 'Das hätte für keinen Hafen gereicht. Und dafür haben sie die Boote verbrannt.')}<p>Es sind sechs Nächte bis zum Schrein.</p>`, choices: [back(null, 'a2_kliff')] });
-    if (s === 0) return { sequenz: SEQ_FACKEL(), ende: () => a2Next('fr', 1) };
-    if (s === 1) return Object.assign(head, { title: 'Die Fackel',
-      html: `${Q('Freya', 'Das Kind war mein Bruder. Meine Mutter war noch drin.')}
-        ${Q('Kari', 'Im Dorf hat man es geflüstert. Immer wenn er hinkte.')}
-        ${Q('Astrid', 'Gunnar gab den Befehl. Dann zitterten ihm die Hände, und die Fackel fiel in den Schnee. Ich habe sie aufgehoben. Ich lasse nichts liegen.')}
-        ${Q('Freya', 'Dein Schildbuckel hat im Feuer geblitzt. Ich dachte vierzehn Jahre lang, Torvald hätte es befohlen. Und ihr habt beide geschwiegen.')}
-        ${Q('Astrid', 'Ja. Er schwieg, damit der Rat hält und der Junge sicher ist. Ich schwieg, weil es ging.')}
-        ${Q('Kari', 'Dann hat es meinetwegen gebrannt.' + (G.knowledge.torvald_bruder ? ' Und er ist gerannt. Seinen Bruder hatte ihm auch keiner herausgetragen.' : ' Und er ist gerannt.'))}
-        ${SZ('Hände liegen an Messern. Alle sehen Kari an.')}`,
-      choices: [   // Entscheidung aus b2 („Was geschieht mit Astrid?“), Anlage für Akt III/IV (`a2_astrid`), nachgetragen 22.12.2026
-        { text: 'Astrid schützen', meta: '„Sie hat vierzig Jahre auf der Mauer gestanden. Ich brauche sie.“', action: () => { G.flags.a2_astrid = 'geschuetzt'; addChronik(`Tag ${G.day} · Kliff: Kari schützt Astrid. Die Küstenleute murren.`); a2Next('fr', 2); } },
-        { text: 'Freya richten lassen', meta: 'Freya nimmt Astrids Schildbuckel', action: () => { G.flags.a2_astrid = 'freja'; addChronik(`Tag ${G.day} · Kliff: Freya wirft Astrids Schildbuckel ins Meer. Mehr nicht.`); a2Next('fr', 2); } },
-        { text: 'Astrid vor allen verurteilen', meta: 'Moral −4 · Astrid geht ans Ende der Karawane', action: () => { G.flags.a2_astrid = 'verurteilt'; changeMorale(-4); addChronik(`Tag ${G.day} · Kliff: Kari spricht das Urteil, das Torvald nie sprach. Astrid geht ans Ende der Karawane.`); a2Next('fr', 2); } }] });
-    if (s === 2) { const so = G.flags.soren;
+    if (s < 2 && !G.flags.a2_astrid) return seqFackel(s);
+    if (s <= 2) { const so = G.flags.soren;
       const txt = so === 'gestaendnis' ? `${Q('Freya', 'Soren hat dir die Wahrheit gesagt, und du hast ihn gehen lassen? Dann bist du nicht ganz wie Grünfjord.')}${EFF('Freya vertraut leichter · Moral +6')}`
         : so === 'angeklagt' ? `${Q('Freya', 'Du hast Soren vor allen angeklagt, ohne ihn anzuhören. Du machst es wie euer Rat.')}${EFF('Die Sippen fordern einen Preis')}`
           : so === 'gelassen' ? `<p>Freya fragt nach Soren. Kari denkt an die Kohle. „Er verkauft Fisch“, sagt er. Sie nickt, als hätte sie das erwartet.</p>`
@@ -514,7 +494,7 @@ Object.assign(SCENES, {
       G.survivors += 40; G.supplies = Math.max(0, G.supplies - 4); if (preis) G.supplies = Math.max(0, G.supplies - 3);
       addChronik(`Tag ${G.day} · Kliff: ${chron} Freya und vierzig Küstenleute schließen sich an.`); G.day += 2; G.a2.fr = 4; renderScene(); };
     return Object.assign(head, { title: 'Was Kari gibt',
-      html: `${SZ('An den Wänden hängen Ruder, jedes mit einem Namen.')}${Q('Freya', 'Du stehst da wie Torvald. Als wärst du zuständig für alles, was in deinem Schatten liegt.')}${Q('Freya', 'Von Hafen zu Hafen hätten wir dich gefahren, in jedem eine Weile. Darum habt ihr die Boote verbrannt.')}${preis ? EFF('Die Sippen verlangen zusätzlich 3 Tage Vorräte') : ''}`,
+      html: `${SZ('An den Wänden hängen Ruder, jedes mit einem Namen.')}${Q('Freya', 'Wer mit uns fährt, kriegt ein Ruder. Wer nicht heimkommt, dessen Ruder bleibt hier.')}${Q('Freya', 'Du stehst da wie Torvald. Als wärst du zuständig für alles, was in deinem Schatten liegt.')}${Q('Freya', 'Von Hafen zu Hafen hätten wir dich gefahren, in jedem eine Weile. Darum habt ihr die Boote verbrannt.')}${preis ? EFF('Die Sippen verlangen zusätzlich 3 Tage Vorräte') : ''}`,
       choices: [
         { text: 'Eine Nacht Wärme für alle Boote auf dem Kliff', meta: 'Kari −1 Max-LP · wirkt in Akt III', red: true, echo: true, action: () => { maxHpLoss(4); fertig('vertrauen', 'Kari wärmt eine Nacht lang alle Boote auf dem Kliff. Freya legt ihr Ruder neben seinen Speer.'); } },
         { text: '„Wo der neue Baum wächst, ist Platz für euch.“', meta: 'Keine Kosten · Freya: „Versprechen hat Grünfjord auch gemacht.“', echo: true, action: () => fertig('versprochen', 'Kari verspricht den Sippen Platz am neuen Baum.') },
@@ -609,28 +589,24 @@ Object.assign(SCENES, {
       choices: [a2Weiter('ws', 'Die Forderung')] });
     if (s === 2) return Object.assign(head, { portrait: 'hrimnir', title: 'Die Forderung',
       html: `${Q('Hrimnir', 'Gib mir den Keim, und sie gehen. Ich bin kein Schlächter, Vanen. Ich bin ein Mann mit einer Waage und zu wenig Gewichten.')}
-        ${Q('Kari', 'In deinem Kessel brennt er hundert Jahre. Dann ist er Asche, und es gibt nie wieder einen.')}
-        ${Q('Hrimnir', 'Hundert Jahre, in denen kein Kind auf die Waage muss. Es endet, Vanen, nur langsam. Ich will, dass bis dahin keiner allein friert.')}`,
+        ${Q('Kari', 'In deinem Kessel verbrennt er. Dann wächst nie wieder ein Baum.')}
+        ${Q('Hrimnir', 'Er wärmt vier Generationen, und jede bekommt weniger Kinder. Die Letzten werden im Warmen alt.')}
+        ${Q('Hrimnir', 'Die Welt endet, Vanen, nur langsam. Bis dahin soll keiner allein frieren. Drei Nächte haben unsere Boten an eurem Tor gebeten. An meinem Ofen ist trotzdem Platz für euch.')}
+        ${Q('Kari', 'Und wer nicht will?')}${Q('Hrimnir', 'Den setze ich dazu. Hassen kann er mich im Warmen.')}`,
       choices: [a2Weiter('ws', 'Ylva')] });
-    if (s === 3 && !G.flags.a2_ws_seq) return { sequenz: SEQ_FALLE(g), ende: () => { G.flags.a2_ws_seq = true; saveGame(); renderScene(); } };
+    if (s === 3 && !G.flags.a2_ws_seq) return seqFalle(g, () => { G.flags.a2_ws_seq = true; saveGame(); renderScene(); });
     if (s === 3) return Object.assign(head, { portrait: 'ketill', title: 'Ylvas Bruch',
       html: verrat ? SZ('Egil hebt die Armbrust gegen Ylva.') + Q('Egil', G.flags.ylva_ketill === 'treu' ? 'Drei Nächte habe ich dich im Sturm gesucht. Ich dachte, du erfrierst.' : 'Ich wusste es seit dem Südhang.') : SZ('Egil senkt die Armbrust und geht.') + Q('Egil', 'Am Südhang ging kein Wind, und ich habe es trotzdem keinem gesagt. Ich decke dich nicht noch einmal.'),
       choices: [{ text: 'Der letzte Kampf', meta: 'Ein Kampf, den man nicht gewinnen kann', red: true, action: () => {
         if (g === 'wagen' && !G.flags.a2_wagen_frei) { G.flags.a2_wagen_frei = true; G.survivors += 12; }   // Ylva hat die zwölf losgeschnitten
         G.a2.schreinStart = G.survivors;
         startFight({ title: 'Am Wurzelschrein', enemies: ['hrimnirs_garde', 'hrimnirs_garde'], rewards: 'none', scripted: 'schrein', onWin: () => { addChronik(`Tag ${G.day} · Wurzelschrein: Das Eis bricht. Acht Schlitten Kohle liegen im Schreinsee.`); a2Next('ws', 4); } }); } }] });
-    // Übergabe in vier Bildern (s 4–7), dann Echo (8)
-    const bilder = [
-      ['key_uebergabe_1', 'Karis Hand auf Ylvas Brust. Seine Finger zittern nicht mehr.'],
-      ['key_uebergabe_2', 'Das Glühen wandert. Für einen Moment leuchten beide.'],
-      ['key_uebergabe_3', 'Kari lächelt. Er sieht nicht Ylva an, sondern über ihre Schulter. Dort steht die dunkle Scheibe mit dem hellen Rand, die Sonne, die nicht wärmt.'],
-      ['key_uebergabe_4', 'Stille. Ylva kniet im Schnee. Die Nebelwand bleibt stehen. Dann weicht sie zurück, einen Schritt.']];
-    if (s === 4 && !G.flags.a2_ws_bolzen) return { sequenz: SEQ_BOLZEN(), ende: () => { G.flags.a2_ws_bolzen = true; saveGame(); renderScene(); } };
-    if (s >= 4 && s <= 7) { const [b, t] = bilder[s - 4];
+    // Bolzen und Übergabe in einem Stück (s 4–7, alte Spielstände steigen beim passenden Bild ein), dann Echo (8)
+    if (s >= 4 && s <= 7) {
       if (typeof windOn === 'function' && SOUND_ON) windOn();   // Keine Musik. Nur Wind.
-      return { bg: b, portrait: s < 6 ? 'kaelen' : 'ylva', kicker: 'DIE ÜBERGABE', title: ['I', 'II', 'III', 'IV'][s - 4],
-        html: `<p class="uebergabe">${t}</p>${s === 6 ? Q('Kari', 'Sag deinem Bruder Pelle, er soll sich an ‚Sommer‘ erinnern.') + SZ('Pause.') + Q('Kari', 'Ich glaube, ich hätte ihn gemocht.') : ''}`,
-        choices: [{ text: '…', red: true, action: () => { if (s === 4) { a2Tote('Kari', 'Träger des Urd-Keims. Er gab den Funken weiter, am Wurzelschrein, für einen Jungen, der ein Wort vergessen hatte.'); addChronik(`Tag ${G.day} · Wurzelschrein: Kari gibt den Funken an Ylva weiter. Er stirbt im Schnee.`); } a2Next('ws'); } }] }; }
+      return seqUebergabe(s > 4 ? s - 3 : G.flags.a2_ws_bolzen ? 1 : 0, () => { G.flags.a2_ws_bolzen = true;
+        if (s === 4) { a2Tote('Kari', 'Träger des Urd-Keims. Er gab den Funken weiter, am Wurzelschrein, für einen Jungen, der ein Wort vergessen hatte.'); addChronik(`Tag ${G.day} · Wurzelschrein: Kari gibt den Funken an Ylva weiter. Er stirbt im Schnee.`); }
+        a2Next('ws', 8); }); }
     const echo = { astrid: 'Nicht gegen den Schlag. Mit ihm. Sie hatte recht, die alte Schildkuh.', halfdan: 'Er hat mich ganz oben aufgeschrieben. Sieh nach, ob er Platz für dich gelassen hat.',
       bror: 'Ich habe ihm von einem Sommer erzählt. Du musst ihn jetzt finden. Ich habe ihn versprochen.', runa: 'Sie hat mir die Zahl nicht gesagt. Jetzt weiß ich sie. Ich glaube, sie hat mir noch etwas nicht gesagt.',
       freja: G.flags.span ? 'Ich schulde jemandem einen Span. Den bringst jetzt du.' : 'Ich schulde jemandem ein Ruder. Das bringst jetzt du.', andvari: 'Ich frage mich immer noch, was in dem Satz stand.' }[G.flags.a2_letzte_nacht]
@@ -674,7 +650,7 @@ Object.assign(SCENES, {
     ] }),
   zs_a2_webstuhl: () => ({ bg: 'zs_a2_webstuhl', portrait: 'verdandi', kicker: 'ZWISCHENSPIEL · VERDANDI', title: 'Die Warnung',
     html: `${ZS_INTRO('Währenddessen, in der Herz-Kuppel. Verdandi schickt die ersten Automaten aus. Dann öffnet sie eine Schublade. Darin liegt ihre Warnung an die Zwerge, vierzig Jahre alt, mit Andvaris Siegel: <em>erhalten</em>.')}
-      ${Q('Verdandi', 'Er wusste es und hat nichts gesagt. Ich wusste es und habe die Schleuse trotzdem geöffnet. Dreitausend ertranken, während jeder auf den anderen wartete. Vermerk: keiner.')}`,
+      ${Q('Verdandi', 'Er wusste es und hat nichts gesagt. Ein Jahr lang hat jeder auf den anderen gewartet. Dann hat es gebrannt, und ich habe gerechnet und die Schleuse geöffnet. Dreitausend. Vermerk: keiner.')}`,
     choices: [{ text: 'Weiter', red: true, action: () => a2Move(9, 'a2_hoehle') }] }),
   zs_a2_zelt: () => ({ bg: 'zs_a2_zelt', portrait: 'ylva', kicker: 'ZWISCHENSPIEL · YLVA', title: 'Der Haftbefehl',
     html: `${ZS_INTRO('Nacht im Jägerlager, eine Tagesreise vor dem Schrein. Unter Egils Sachen findet Ylva ein Leder mit Hrimnirs Siegel. Es ist ein Haftbefehl. Gegen sie.')}
