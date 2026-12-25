@@ -4,8 +4,8 @@
 // Dazu entweder  ende: fn   oder   wahl: [{ text, meta, antwort, act, ziel }]: act wirkt sofort, bleibt = Antwort ohne Ende der Wahl. nach = Funktion statt ziel. ziel ist die nächste Szene (wird vor der Antwort gespeichert, Neuladen bringt nichts doppelt).
 // Texte wörtlich aus docs/story/texte_fuer_bau/. Vor Änderungen: docs/story/das_bleibt.md
 let SEQ = null;
-const SEQ_BILDER = new Set(['seq_rat', 'seq_pelle_kessel', 'seq_holzfiguren', 'seq_viggo_erkennt', 'seq_viggo_keim', 'seq_fackelnacht']);
-// Noch zu malen (Malauftrag 19): seq_schneehuhn (A), seq_bror_kind (D), seq_bror_schild (B), seq_astrid_blick (C), seq_schrein (J), seq_bolzen (M)
+const SEQ_BILDER = new Set(['seq_rat', 'seq_pelle_kessel', 'seq_holzfiguren', 'seq_viggo_erkennt', 'seq_viggo_keim', 'seq_fackelnacht', 'seq_bror_schild', 'seq_astrid_blick']);
+// Noch zu malen (Malauftrag 20, Bild 1–4): seq_bolzen (M), seq_schrein (J), seq_bror_kind (D), seq_schneehuhn (A)
 function sequenzSpielen(sc) {
   if (SEQ) clearTimeout(SEQ.timer);
   C = null; closeOverlay('ov-info'); const s = stage(); s.className = s.className.replace(/\b(town-view|gespraech|imgfirst|peek|zwischenspiel|entscheidung|p[123])\b/g, ' ');
@@ -90,10 +90,10 @@ function seqEnde() {
 // ---------- 1 · Torvald am Tor, der Südhang, die Lawine (E-57) ----------
 Object.assign(SCENES, {
   skjoldvik_tor: () => ({ sequenz: [
-    { bild: 'skjoldvik_tor', f: '55% 45%', links: 'Torvald', lines: [['Torvald', '„Hrimnirs Krieger. Ihr Volk erfriert.“'], ['Torvald', '„Sie wollen den Keim, die Wärme in dir.“']] },
-    { bild: 'skjoldvik_tor', f: '64% 62%', z: 1.55, links: 'Torvald', lines: [['Torvald', '„Der Speer tut, was du willst. Der Funke, was er will.“'], ['Torvald', '„Entscheide dich bald. Halb kannst du beides nicht.“']] },
-    { bild: 'skjoldvik_tor', f: '62% 34%', z: 1.45, links: 'Torvald', lines: [['Kari', '„Du hast gesagt, du bist dann bei mir.“'], ['Torvald', '„Ich habe auch gesagt, du bist dann groß.“']] },
-    { bild: seqBildOder('seq_schneehuhn', 'skjoldvik_tor'), f: '50% 30%', z: 1.2, links: 'Torvald', lines: [['Torvald', '„Sieh mal, hinter dir. Ein Schneehuhn.“'], ['', 'Kari dreht sich um. Da macht Torvald das Tor zu.']] }
+    { bild: 'skjoldvik_tor', f: '55% 24%', links: 'Torvald', lines: [['Torvald', '„Hrimnirs Krieger. Ihr Volk erfriert.“'], ['Torvald', '„Sie wollen den Keim, die Wärme in dir.“']] },
+    { bild: 'skjoldvik_tor', f: '62% 42%', z: 1.2, links: 'Torvald', lines: [['Torvald', '„Der Speer tut, was du willst. Der Funke, was er will.“'], ['Torvald', '„Entscheide dich bald. Halb kannst du beides nicht.“']] },
+    { bild: 'skjoldvik_tor', f: '62% 26%', z: 1.12, links: 'Torvald', lines: [['Kari', '„Du hast gesagt, du bist dann bei mir.“'], ['Torvald', '„Ich habe auch gesagt, du bist dann groß.“']] },
+    { bild: seqBildOder('seq_schneehuhn', 'skjoldvik_tor'), f: '50% 18%', links: 'Torvald', lines: [['Torvald', '„Sieh mal, hinter dir. Ein Schneehuhn.“'], ['', 'Kari dreht sich um. Da macht Torvald das Tor zu.']] }
   ], ende: () => go('skjoldvik_ylva') }),
   skjoldvik_ylva: () => ({ sequenz: [
     { bild: 'skj_suedhang', f: '50% 40%', lines: [['Jon', '„Kari! Die da oben zielt auf unser Rind!“'], ['Jon', '„Trifft sie es, kommen wir hier nicht weg!“']] }
@@ -130,7 +130,7 @@ Object.assign(SCENES, {
   ] }),
   kluft_frei: () => ({ sequenz: [
     { bild: 'kl_verschuettet', f: '22% 50%', z: 1.9, links: 'Bror', lines: [['Kari', '„Komm mit uns. Hier schickt dich keiner fort.“']] },
-    { bild: seqBildOder('seq_bror_schild', 'kluft'), f: '45% 60%', links: 'Bror', lines: [['', 'Hrimnirs Leute schießen auf die Schlitten.'], ['Bror', '„Hinter mich. Ich bin breit genug.“']] }
+    { ...seqBild2('seq_bror_schild', { f: '45% 4%' }, 'kluft', { f: '45% 60%' }), links: 'Bror', lines: [['', 'Hrimnirs Leute schießen auf die Schlitten.'], ['Bror', '„Hinter mich. Ich bin breit genug.“']] }
   ], ende: () => brorDabei() })
 });
 
@@ -163,7 +163,7 @@ Object.assign(SCENES, {
   spiegelsee_verdandi: () => ({ sequenz: [
     { bild: 'sp_verdandi', f: '40% 40%', links: 'Verdandi', lines: [['Verdandi', '„Gib mir den Keim. Er wärmt fünfhundert Leute.“'], ['Kari', '„Nein. Wir pflanzen ihn. Dann ist überall Frühling.“']] },
     { bild: 'sp_zeitluege', f: '40% 40%', links: 'Verdandi', lines: [['Verdandi', '„Wenn er angeht, dauert es hundert Jahre.“'], ['Nils', '„Ich bin neun. Dann bin ich hundertneun.“']] },
-    { bild: seqBildOder('seq_astrid_blick', 'sp_zeitluege'), f: '45% 25%', z: 1.35, lines: [['Kari', '„Astrid? Hast du das gewusst?“'], ['Astrid', '„Ja. Torvald auch. Keiner hier erlebt ihn.“']] }
+    { ...seqBild2('seq_astrid_blick', { f: '55% 22%', z: 1.08 }, 'sp_zeitluege', { f: '45% 25%', z: 1.35 }), lines: [['Kari', '„Astrid? Hast du das gewusst?“'], ['Astrid', '„Ja. Torvald auch. Keiner hier erlebt ihn.“']] }
   ], frage: _zlFrage, wahl: _zlWahl() }),
   spiegelsee_wahrheit: () => SCENES.spiegelsee_verdandi(),   // alte Spielstände mitten in der Szene
   spiegelsee_antwort: () => ({ sequenz: [{ bild: 'sp_zeitluege', f: '45% 25%', z: 1.35, lines: [] }], frage: _zlFrage, wahl: _zlWahl() }),

@@ -1649,3 +1649,6 @@ body { box-sizing: border-box; padding-left: var(--sl); padding-right: var(--sr)
 #stage .summary div { background: rgba(12,9,7,.6) !important; border-color: rgba(200,170,110,.4) !important; color: #ece2cd !important; } #stage .summary div b { color: #ffcf7a !important; }
 .laufblatt .summary { grid-template-columns: repeat(5, 1fr); } @media (max-width: 760px) { .laufblatt .summary div { padding: .3em .3em; font-size: .88em; } }
 @media (min-height: 600px) { #stage .choice .meta, #stage .btn .meta { font-size: max(13px, .9em) !important; } }
+/* Porträts, die schon Nahaufnahmen sind, im kleinen Schild nicht noch einmal vergrößern (sonst Schnitt unter der Nase, Torvald 25.12.2026) */
+.pin-gesicht img:is([src*="/bror."], [src*="/eyvind."], [src*="/toke."], [src*="/loki."]) { transform: scale(1.12); }
+.pin-gesicht img:is([src*="/kaelen."], [src*="/soren."]) { transform: scale(1.3); }

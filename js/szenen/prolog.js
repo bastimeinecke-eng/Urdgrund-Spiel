@@ -7,7 +7,7 @@ const PROLOG = [
   // Intro (Entwickler, 22.12.2026: „recht spontan, da Torvald zu sehen“): Die Kamera kommt näher, von der Welt ins Tal ins Haus. Winter 28.
   { bg: 'spiegelsee', bild: 'prolog_eismeer', f: '50% 52%', ruhe: 1500, lines: [{ w: 'e', t: 'Seit achtundzwanzig Jahren ist Winter.' }] },
   { bg: 'skjoldvik', bild: 'skjoldvik', f: '45% 50%', lines: [{ w: 'e', t: 'Nur ein kleines Tal ist warm geblieben.' }, { w: 'e', t: 'Dort lebt ein Junge namens Kari.' }] },
-  { bg: 'skjoldvik', bild: 'prolog_nacht', f: '19% 62%', lines: [{ w: 'e', t: 'Torvald zieht ihn groß. Kari ist jetzt sieben.' }] },
+  { bg: 'skjoldvik', bild: 'prolog_nacht', f: '28% 92%', lines: [{ w: 'e', t: 'Torvald zieht ihn groß. Kari ist jetzt sieben.' }] },
   { bg: 'keim', bild: 'prolog_herd', f: '45% 14%', lines: [{ w: 'k', n: 'Kari', t: '„Torvald? Warum leuchtet das da in mir?“' }, { w: 't', n: 'Torvald', t: '„Komm her. Ich erzähle es dir.“' }] },
   { bg: 'raid', bild: 'prolog1', f: '50% 40%', lines: [{ w: 't', t: '„Früher hat ein riesiger Baum die Welt gewärmt.“' }, { w: 't', t: '„Aber dann ist er verbrannt, und es wurde kalt.“' }] },
   { bg: 'keim', bild: 'prolog2', f: '32% 45%', lines: [{ w: 't', t: '„Nur ein Samen ist übrig geblieben, der Keim.“' }, { w: 't', t: '„Ein Fremder hat ihn aus dem Feuer geholt.“' }] },
