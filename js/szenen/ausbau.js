@@ -384,7 +384,7 @@ SCENES.p2_sturm = () => { const ch = [];
   ch.push({ text: 'Durch den Sturm zur Höhle', meta: 'Pflichtkampf', red: true, action: () => startFight({ title: 'Die Sucher im Sturm', feld: 'sturm', enemies: ['laeuterer', 'laeuterer', 'schildwaechter'], rewards: 'normal', hpBonus: 0.8,
     handShrink: true, survive: 4, surviveText: 'Die Karawane erreicht die Höhle.', heatHunt: true, firstMiss: !!G.flags.a2_gedaempft,
     onWin: () => { G.flags.p2 = 'kampf'; go('a2_hoehle'); } }) });
-  return { bg: 'a2_moor', portrait: 'runa', kicker: `PFLICHTKAMPF · TAG ${G.day}`, title: 'Die Sucher im Sturm',
+  return { bg: 'kampf_sturm_fern', portrait: 'runa', kicker: `PFLICHTKAMPF · TAG ${G.day}`, title: 'Die Sucher im Sturm',
     html: `${SZA('Im Sturm gehen Lampen. Sie bewegen sich gegen den Wind.')}${Q('Runa', 'Die suchen nicht uns. Die suchen Wärme. Also dich. Zur Höhle sind es vier Stunden, wenn wir laufen. Wenn wir gehen, brauche ich nicht zu rechnen.')}
       <p class="note boss-note">Sonderregel: Jede Runde zieht Kari eine Karte weniger. Nach vier Runden ist die Höhle erreicht. Jeder Punkt Hitze über 5 macht die Angriffe der Automaten stärker.${G.flags.a2_gedaempft ? ' Weil der Keim gedämpft brennt, geht ihr erster Angriff jeder Runde ins Leere.' : ''}</p>`,
     choices: ch }; };

@@ -294,7 +294,7 @@ Object.assign(SCENES, {
   }),
   a2_geiselhalle: () => { G.visited.a2_geisel = true; addKnowledge('torvald_bruder');
     return { bg: 'a2_geiselhalle', portrait: 'halfdan', kicker: 'ASEN-WACHT · GEISEL-HALLE', title: 'Die Geisel-Halle',
-      html: `${SZ('Über dem Eingang steht eine Inschrift in Asen-Runen.')}${Q(G.companions.includes('runa') ? 'Runa' : 'Kari', '„Unsere Gäste werden gebeten, nicht abzureisen.“')}${G.companions.includes('odr') ? Q('Odd', 'Haben sie sich dran gehalten?') : ''}
+      html: `${SZ('Über dem Eingang steht eine Inschrift in Asen-Runen.')}${Q(G.companions.includes('runa') ? 'Runa' : 'Kari', '‚Unsere Gäste werden gebeten, nicht abzureisen.‘')}${G.companions.includes('odr') ? Q('Odd', 'Haben sie sich dran gehalten?') : ''}
         ${SZ('Namen in jeder Nische. Volk, Jahr, Preis. Kinder, als Pfand genommen.')}${Q('Kari', (G.knowledge.asen_geiseln ? 'Den Namen kenne ich von einem Stein. ' : '') + 'Viggo, Sohn des Ulf. Torvald war Sohn des Ulf.')}
         ${Q('Astrid', 'Er hatte einen Bruder. Jedes Jahr am Tag der Saat hat er ein Feuer gemacht. Ich habe gefragt, für wen. Er sagte: Es ist kalt.')}
         ${Q('Jon', 'Er hat sein Leben lang festgehalten, was man ihm nehmen wollte. Den Speer. Dich. Jetzt weißt du, warum.')}
@@ -380,7 +380,7 @@ Object.assign(SCENES, {
         { text: 'Es lassen', meta: G.flags.a2_leder ? '' : 'Ballast „Namenlos“', action: () => { if (!G.flags.a2_leder) addBallast('namenlos', 'Fensalir-Moore'); a2Next('mo', 4); } } // [Story] Autoren prüfen: Fundort in der Chronik
       ] });
     // s === 4: Sturm zieht auf → Verdandi-Zwischenspiel → Höhle
-    return Object.assign(head, { portrait: 'astrid', title: 'Der Sturm',
+    return Object.assign(head, { bg: 'kampf_sturm_fern', portrait: 'astrid', title: 'Der Sturm',
       html: `<p class="regie">Am Ende des Moors kippt der Himmel.</p>${Q('Astrid', 'Es gibt eine Höhle, eine Tagesreise, wenn wir jetzt laufen. Hrimnirs Jäger kennen sie auch. Dem Sturm ist das gleich.')}`,
       choices: [{ text: 'Zur Basalthöhle', meta: '1 Tag Marsch im Sturm', red: true, action: () => go('zs_a2_webstuhl') }] });
   },
@@ -583,7 +583,7 @@ Object.assign(SCENES, {
       choices: [a2Weiter('ws', 'Die Falle')] });
     if (s === 1) return Object.assign(head, { portrait: 'hrimnir', title: 'Die Falle',
       html: `<p class="regie">Hrimnir wartet, der Herr von Niflheim. Bei ihm steht Ylva, die er aufgezogen hat.</p><p>${g === 'astrid' ? 'Astrid ist an einen Eidpfahl gebunden.' : g === 'halfdan' ? 'Jon ist an einen Eidpfahl gebunden.' : 'An den Eidpfählen stehen zwölf Menschen aus den hinteren Schlitten.'} Hinter der Garde steht einer im guten Pelz, das Gesicht vermummt.</p>
-        ${Q('Hrimnir', 'Dein Speicherwart hat mir gesagt, wie man dich holt: „Nehmt ihm einen, dessen Namen er kennt.“' + (g === 'wagen' ? ' Er hat sich geirrt. Du kennst nicht einmal ihre Namen. Du bist trotzdem da.' : ' Er kennt dich gut, für einen, der dich verkauft.'))}
+        ${Q('Hrimnir', 'Dein Speicherwart hat mir gesagt, wie man dich holt: ‚Nehmt ihm einen, dessen Namen er kennt.‘' + (g === 'wagen' ? ' Er hat sich geirrt. Du kennst nicht einmal ihre Namen. Du bist trotzdem da.' : ' Er kennt dich gut, für einen, der dich verkauft.'))}
         ${G.flags.a2_plan === 'alle' ? Q('Hrimnir', 'Deine Leute rüsten seit gestern. Hoffnung sieht man von jedem Hügel.') : ''}
         ${g === 'astrid' ? Q('Astrid', 'Hör nicht auf ihn. Ich habe vierzig Jahre länger gelebt, als ich verdient habe.') : g === 'halfdan' ? Q('Jon', 'Mein Leder ist in meiner Tasche, Junge. Wenn das hier schiefgeht, nimm es. Da stehen Namen drauf, die sonst niemand mehr kennt.') : ''}`,
       choices: [a2Weiter('ws', 'Die Forderung')] });

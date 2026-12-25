@@ -24,7 +24,7 @@ const FIGUR_MASSE = {
 // Gegner ohne eigenes Bild (Werte aus der Gegner-Chronik)
 Object.assign(FIGUR_MASSE, { leitwolf: { m: 1.50, a: 1.5 }, laeuterin: { m: 3.20, a: 0.7 }, aschenwanderer: { m: 1.55, a: 0.62 },
   messingwaechter: { m: 2.50, a: 0.72 }, einherjar: { m: 3.20, a: 0.7 }, nebelgaenger: { m: 1.65, a: 0.6 }, kampfhund: { m: 0.90, a: 1.4 }, kesselhund: { m: 0.85, a: 1.4 },
-  hrimnirs_jaeger: { m: 1.72, a: 0.6 }, nachhut_jaeger: { m: 1.72, a: 0.6 }, messing_brille: { m: 1.50, a: 0.65 }, pluenderer_hauptmann: { m: 3.70, a: 0.6 }, hrimnirs_garde: { m: 2.60, a: 0.55 } });
+  hrimnirs_jaeger: { m: 1.72, a: 0.6 }, nachhut_jaeger: { m: 1.72, a: 0.6 }, messing_brille: { m: 1.50, a: 0.65 }, pluenderer_hauptmann: { m: 3.70, a: 0.6 }, hrimnirs_garde: { m: 2.60, a: 0.55 }, eisgaenger: { m: 1.55, a: 0.62 }, hallvard: { m: 1.62, a: 0.56 } });
 const SPRITE_MASSE = { raider: { m: 1.80, a: 0.62 }, schuetze: { m: 1.80, a: 0.62 }, wolf: { m: 1.10, a: 1.45 }, bear: { m: 2.70, a: 0.80 }, automat: { m: 2.20, a: 0.65 }, waechter: { m: 2.40, a: 0.70 } };
 // m2: Höhe ab Phase 2 (Boss richtet sich auf, Brown-2)
 function figurMass(key, sprite, phase) {

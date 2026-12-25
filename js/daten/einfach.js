@@ -296,7 +296,7 @@ function einfacheMarke(t) {
   if (/Moral/.test(t)) return /[−-]\s*\d/.test(t) ? 'Das nehmen dir manche übel' : 'Das tut den Leuten gut';
   if (/^\+?[^,]*Kranke/.test(t) && /\d/.test(t)) return /[−-]\s*\d/.test(t) ? 'Weniger Leute husten' : 'Einige werden krank';
   return t.replace(/\+\s*(\d+) Tage? Marsch/, (_, n) => '−' + vorrat(+n)).replace(/(\d+) Tage? Vorräte/, (_, n) => vorrat(+n)).replace(/Vorräte ([+−])\s*(\d+)/, (_, v, n) => v + vorrat(+n))
-    .replace(/^\+(\d+) Tage?$/, (_, n) => '−' + vorrat(+n)).replace(/^\d+ Tage? hier$/, '').replace('Auszehrung endet', '');
+    .replace(/^\+(\d+) Tage?$/, (_, n) => '−' + vorrat(+n)).replace(/^\d+ Tage? hier$/, '').replace(/Auszehrung endet(, )?/, '');
 }
 
 // ---------- Begriffe ----------

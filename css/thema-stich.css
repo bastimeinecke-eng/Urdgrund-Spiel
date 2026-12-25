@@ -1676,3 +1676,5 @@ body { box-sizing: border-box; padding-left: var(--sl); padding-right: var(--sr)
 /* Testmodus (T-57) */
 .title-ver { cursor: default; padding: 12px 0 12px 24px; margin: -12px 0; } .btn.dev-knopf { margin-top: .5em; display: inline-flex; gap: .9em; align-items: baseline; } .dev-knopf b { color: inherit; }
 #ov-test a { color: #ffc27d; }
+/* Zwischenspiele in Akt II: ganz oben ausrichten, sonst schneidet die Leiste Köpfe an (Tester, 25.12.2026) */
+#stage .layer[data-bg="zs_a2_drill"] img.bg-img, #stage .layer[data-bg="zs_a2_geisel"] img.bg-img, #stage .layer[data-bg="zs_a2_zelt"] img.bg-img, #stage .layer[data-bg="zs_a2_webstuhl"] img.bg-img { object-position: 50% 0; }

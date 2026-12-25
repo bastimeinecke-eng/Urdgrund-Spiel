@@ -193,7 +193,7 @@ function renderScene() {
   if (!sc.mapScene && !sc.prolog) { G.lastBg = detail && IMG_OK[detail] ? detail : sc.bg; if (sc.pins) G.lastStationBg = sc.bg; }
   const bgKey = sc.bgHTML ? '' : sc.bg + (detail ? '|' + detail : '');
   // Gespräch wie in Banner Saga (Entwickler, 21.12.2026): Sprecher groß im Bild, A links, B rechts, C hinten in der Mitte.
-  const schluessel = /^key_/.test(sc.img || sc.bg || '') || MOMENT_BILD.has(detail);   // Schlüsselbilder zeigen den Moment selbst: scharf, ohne Sprecherfigur davor (23.12.2026)
+  const schluessel = /^key_/.test(sc.img || sc.bg || '') || MOMENT_BILD.has(detail) || /^zs_a2_/.test(sc.bg || '') && MOMENT_BILD.has(sc.bg);   // Schlüsselbilder zeigen den Moment selbst: scharf, ohne Sprecherfigur davor (23.12.2026)
   const personen = (town || sc.mapScene || sc.prolog || schluessel) ? [] : gespraechPersonen((ans || '') + sc.html);
   s.classList.toggle('gespraech', personen.length > 0);
   s.classList.toggle('schluessel', schluessel);
@@ -582,7 +582,7 @@ function gespraechPersonen(html) {
     const who = m[1].trim(), id = typeof SPRECHER !== 'undefined' ? SPRECHER[who] : null;
     if (!id || seen.has(who) || who === 'Kari' || id === 'kaelen') continue;   // Bühne v2: Kari steht nie im Bild, der Spieler ist Kari
     seen.add(who); out.push({ who, id });
-    if (out.length === 3) break;
+    if (out.length === 6) break;   // Auf der Bühne stehen ohnehin höchstens zwei. Bei 3 fehlte, wer als Vierter sprach (Jon in der Geisel-Halle)
   }
   return out;
 }
@@ -651,7 +651,7 @@ function lohnMarken(meta) {
     const rel = /Relikt\s+„([^“]+)“/.exec(t), kar = /Karte\s+„([^“]+)“/.exec(t);
     if (rel) return `<span class="lohn l-relikt" role="button" tabindex="0" data-relikt="${rel[1]}" onclick="lohnInfo(event,this)">◆ ${rel[1]}</span>`;
     if (kar) return `<span class="lohn l-karte" role="button" tabindex="0" data-karte="${kar[1]}" onclick="lohnInfo(event,this)">▭ ${kar[1]}</span>`;
-    const neg = (/[−-]\s*\d/.test(t) && !/\+/.test(t)) || /\+\s*\d+ Tage? Marsch/.test(t);
+    const neg = (/[−-]\s*\d/.test(t) && !/\+/.test(t)) || /\+\s*\d+ Tage? (Marsch|auf dem)/.test(t);
     if (t.length > 30) return `<span class="lohn-text">${mitZeichen(t)}</span>`;   // lange Beschreibungen bleiben Fließtext
     return `<span class="lohn ${neg ? 'l-minus' : /\+/.test(t) ? 'l-plus' : ''}">${mitZeichen(t)}</span>`;
   }).join('');

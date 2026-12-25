@@ -130,7 +130,7 @@ function preloadScenes() {
     ['a2_aquaedukt', 'a2_asenwacht', 'a2_geiselhalle', 'a2_saftkammer', 'a2_wachturm', 'a2_vigridr', 'a2_marsch', 'a2_moor', 'a2_hoehle', 'a2_kliff', 'a2_kliff_kamm', 'a2_kliff_mauer', 'a2_kliff_halle', 'a2_lager_voelker', 'key_wurzelschrein', 'key_uebergabe_1', 'key_uebergabe_2', 'key_uebergabe_3', 'key_uebergabe_4'],
     ['reise_terrassen', 'reise_eismeer', 'reise_hochpfad', 'reise_muehlenstrasse', 'reise_garten', 'reise_asenstrasse', 'reise_schwertreihen', 'reise_torfstich', 'reise_walstrand', 'key_a2_rohr', 'zs_a2_rohr']).filter(k => !first.includes(k));
   // Kampffiguren früh laden, damit im ersten Kampf keine Silhouette aufblitzt
-  ['kaelen', 'torvald', 'pluenderer', 'fackel', 'schuetze', 'hundemeister', 'frostwolf', 'baer', 'laeuterer', 'sonde', 'schildwaechter', 'klingenautomat', 'schleusenwaechter', 'schmiedeautomat', 'ketill', 'hrimnirs_garde', 'hrimnirs_jaeger', 'laeuterin', 'pluenderer_hauptmann', 'aschenwanderer', 'einherjar', 'messingwaechter', 'messing_brille', 'nebelgaenger', 'leitwolf', 'kampfhund', 'kesselhund']
+  ['kaelen', 'hallvard', 'torvald', 'pluenderer', 'fackel', 'schuetze', 'hundemeister', 'frostwolf', 'baer', 'laeuterer', 'sonde', 'schildwaechter', 'klingenautomat', 'schleusenwaechter', 'schmiedeautomat', 'ketill', 'hrimnirs_garde', 'hrimnirs_jaeger', 'laeuterin', 'pluenderer_hauptmann', 'aschenwanderer', 'einherjar', 'messingwaechter', 'messing_brille', 'nebelgaenger', 'leitwolf', 'kampfhund', 'kesselhund']
     .forEach(k => { const im = new Image(); im.onload = () => { if (typeof FIG !== 'undefined' && !FIG[k]) FIG[k] = 'png'; }; im.src = `assets/gegner/${k}.png`; });
   const load = k => new Promise(res => { const im = new Image(); im.onload = () => { IMG_OK[k] = true; res(); }; im.onerror = res; im.src = `assets/szenen/${k}.jpg`; });
   first.forEach(load);
@@ -185,7 +185,7 @@ const BLICK_LINKS = new Set(['soren', 'ketill', 'gunnar', 'ragna', 'torvald', 'a
 const FREI_RECHTS = new Set(['soren', 'ragna', 'freja']), FREI_VORN = new Set(['toke', 'bjarni', 'thorgest_ulla']);
 function blickSpiegeln(id, platz) { return FREI_VORN.has(id) ? false : platz === 'links' ? !FREI_RECHTS.has(id) : platz === 'rechts' ? FREI_RECHTS.has(id) : false; }
 // Bilder, auf denen die Sprecher schon zu sehen sind: scharf zeigen, keine Figur davorstellen
-const MOMENT_BILD = new Set(['feuer_loeffel', 'feuer_torvald', 'skjoldvik_tor', 'skjoldvik_knoten', 'sp_nacht', 'sp_gunnar', 'sp_zeitluege', 'zs_loki', 'zs_egil', 'zs_rabe', 'zs_friedhof', 'zs_quotenbuch']);
+const MOMENT_BILD = new Set(['feuer_loeffel', 'feuer_torvald', 'skjoldvik_tor', 'skjoldvik_knoten', 'sp_nacht', 'sp_gunnar', 'sp_zeitluege', 'zs_loki', 'zs_egil', 'zs_rabe', 'zs_friedhof', 'zs_quotenbuch', 'zs_a2_drill', 'zs_a2_webstuhl', 'zs_a2_zelt', 'zs_a2_geisel', 'zs_a2_rohr']);
 function figurFrei(id, platz) {
   return `<img class="frei${blickSpiegeln(id, platz) ? ' gespiegelt' : ''}" src="assets/portraits/frei/${id}.webp" alt="" onerror="this.outerHTML=portraitHTML('${id}')">`;
 }

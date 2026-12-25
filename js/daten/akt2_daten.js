@@ -110,7 +110,7 @@ Object.assign(ENEMIES, {
     phase2: { at: 0.5, mut: 0, heal: 15, text: 'Er trinkt aus einer Phiole. Der Saft schließt die Wunden. Jetzt liest er jeden Zug.',
       pattern: [{ t: 'atk', v: 7, hits: 2, n: 'Saftrausch', rd: 1 }, { t: 'blk', v: 12, n: 'Galdr-Wall', rd: 1 }, { t: 'atk', v: 15, n: 'Runenstoß', rd: 1 }] } },
   // Viggos Männer auf dem Eis. Sie sind nicht das Ziel: Hält der Alte an, endet der Kampf, egal wer noch steht.
-  eisgaenger: { name: 'Eisgänger', sprite: 'raider', hp: 24, herkunft: 'Sie gehen dort, wo der Alte geht. Keinen Schritt daneben.',
+  eisgaenger: { name: 'Eisgänger', sprite: 'raider', bild: 'aschenwanderer', hp: 24, herkunft: 'Sie gehen dort, wo der Alte geht. Keinen Schritt daneben.',
     pattern: [{ t: 'atk', v: 7, n: 'Eispickel' }, { t: 'atk', v: 4, hits: 2, n: 'Hakenstöße', fr: 1 }, { t: 'blk', v: 8, n: 'Hinter den Alten' }] },
   hrimnirs_garde: { name: 'Hrimnirs Garde', sprite: 'raider', hp: 999, trait: 'unbesiegbar',
     traitText: 'Es sind zu viele. Du kannst sie aufhalten, nicht besiegen.',
