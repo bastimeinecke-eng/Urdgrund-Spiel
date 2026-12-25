@@ -14,7 +14,21 @@ async function offPruefen() {
   offZeichnen();
 }
 function offOffen() { const alt = new Map(OFF.stand ? OFF.stand.dateien.map(d => [d[0], d[2]]) : []); return OFF.liste.dateien.filter(d => alt.get(d[0]) !== d[2]); }
-function offHTML() {
+// Als App verknüpfen (Entwickler, 25.12.2026: „ein Button für die App, dass ich die gleich verknüpfe“). Android: Chrome fragt direkt. iPhone: Das darf nur der Nutzer selbst, darum die Schritte.
+let APP_FRAGE = null;
+const offIos = () => /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && /Mac/.test(navigator.userAgent));
+const offAlsApp = () => matchMedia('(display-mode: standalone)').matches || !!navigator.standalone || (matchMedia('(display-mode: fullscreen)').matches && !document.fullscreenElement);
+addEventListener('beforeinstallprompt', e => { e.preventDefault(); APP_FRAGE = e; offZeichnen(); });
+addEventListener('appinstalled', () => { APP_FRAGE = null; OFF.app = true; offZeichnen(); toast('Urdgrund liegt jetzt bei deinen Apps. Öffne es von dort.'); });
+async function appVerknuepfen() {
+  if (APP_FRAGE) { const f = APP_FRAGE; APP_FRAGE = null; f.prompt(); try { await f.userChoice; } catch (e) {} return; }
+  openInfo('Als App aufs Handy', offIos()
+    ? '<p><b>1.</b> Unten oder oben auf „Teilen“ tippen (Viereck mit Pfeil nach oben). Fehlt es, die Seite zuerst in Safari öffnen.<br><b>2.</b> „Zum Home-Bildschirm“ wählen, dann „Hinzufügen“.<br><b>3.</b> Urdgrund über das neue Symbol öffnen und <b>dort</b> „Offline speichern“ tippen.</p>'
+    : '<p><b>1.</b> Oben rechts im Browser auf das Menü ⋮ tippen.<br><b>2.</b> „App installieren“ oder „Zum Startbildschirm“ wählen.<br><b>3.</b> Urdgrund über das neue Symbol öffnen und „Offline speichern“ tippen.</p>', 'Verstanden', () => {});
+}
+function appKnopf() { return !offMoeglich() || OFF.app || offAlsApp() || !matchMedia('(pointer: coarse)').matches ? '' : '<button class="btn off-k" onclick="appVerknuepfen()">Als App aufs Handy</button> '; }
+function offHTML() { return appKnopf() + offStandHTML(); }
+function offStandHTML() {
   if (OFF.lauf || OFF.text) return `<span class="off-stand">${OFF.text}</span>`;
   if (OFF.stand && (!OFF.liste || OFF.liste.version === OFF.stand.version)) return '<span class="off-stand">✓ Offline gespeichert. Läuft auch im Flugmodus.</span>';
   if (!OFF.liste) return '';
