@@ -27,7 +27,8 @@ const REGIE = {
     {"b": "", "ein": "schwarz", "dunkel": 300, "text": "Zwölf Winter später.", "dauer": 1700}, 
     {"b": "skj_tempel", "k": [50, 45, 1.25], "stoss": true, "wer": "Torvald", "seite": "l", "text": "„Den Speer höher, Kari. Noch einmal.“", "dauer": 2600}]},
   "01_tor": {"shots": [
-    {"b": "skjoldvik_tor", "k": [50, 47, 1], "ein": "schwarz", "still": 1000, "wer": "Torvald", "seite": "l", "text": "„Hrimnirs Krieger. Ihr Volk erfriert.“"}, 
+    {"b": "seq_tor_total", "k": [50, 48, 1], "ein": "schwarz", "still": 1900}, 
+    {"b": "skjoldvik_tor", "k": [50, 47, 1], "wer": "Torvald", "seite": "l", "text": "„Hrimnirs Krieger. Ihr Volk erfriert.“"}, 
     {"b": "seq_tor_nah", "k": [50, 45, 1], "wer": "Torvald", "seite": "l", "text": "„Sie wollen den Keim, die Wärme in dir.“"}, 
     {"b": "skjoldvik_tor", "k": [58, 38, 1.6], "wer": "Torvald", "seite": "l", "text": "„Der Speer tut, was du willst. Der Funke, was er will.“"}, 
     {"b": "seq_tor_nah", "k": [30, 36, 1.9], "wer": "Torvald", "seite": "l", "text": "„Entscheide dich bald. Halb kannst du beides nicht.“"}, 
@@ -101,7 +102,7 @@ const REGIE = {
     {"b": "sp_verdandi", "k": [74, 78, 1.7], "still": 400, "wer": "Kari", "text": "„Nein. Wir pflanzen ihn. Dann ist überall Frühling.“"}, 
     {"b": "sp_zeitluege", "k": [27, 38, 1.5], "still": 600, "wer": "Verdandi", "seite": "l", "text": "„Wenn er angeht, dauert es hundert Jahre.“"}, 
     {"b": "sp_zeitluege", "k": [76, 64, 1.7], "still": 1700}, 
-    {"b": "seq_nils_halm", "k": [50, 62, 1.5], "still": 1100, "wer": "Nils", "text": "„Hundert Jahre? Das schreibe ich auf. Lesen muss es dann ein anderer.“"}, 
+    {"b": "seq_nils_staunt", "k": [52, 65, 2], "still": 1100, "wer": "Nils", "text": "„Hundert Jahre? Das schreibe ich auf. Lesen muss es dann ein anderer.“"}, 
     {"b": "seq_astrid_blick_auf", "k": [25, 34, 1.8], "still": 400, "wer": "Kari", "seite": "l", "text": "„Astrid? Hast du das gewusst?“"}, 
     {"b": "seq_astrid_blick_auf", "k": [25, 34, 1.8], "zu": [76, 34, 1.8], "zeit": 2600, "still": 1500}, 
     {"b": "seq_astrid_blick", "k": [76, 34, 1.8], "ein": "ueber", "weich": 700, "still": 900, "wer": "Astrid", "text": "„Ja.“", "dauer": 1700}, 
@@ -153,12 +154,12 @@ const REGIE = {
     {"b": "seq_viggo_erkennt", "k": [50, 41, 1], "wer": "Viggo", "text": "„Ich bin Viggo, Torvalds Bruder.“"}, 
     {"b": "seq_viggo_erkennt", "k": [66, 24, 2], "still": 300, "wer": "Viggo", "text": "„Und dein Vater.“", "dauer": 2300}, 
     {"b": "seq_kari_hoert", "k": [40, 31, 1.6], "still": 2200, "wer": "Viggo", "text": "„Ich wollte tot sein. Es war einfacher, als dein Vater zu sein.“", "dauer": 4400}, 
-    {"b": "raid", "k": [55, 48, 1.1], "stoss": true, "wer": "Kari", "seite": "l", "text": "„Torvald ist tot.“"}, 
-    {"b": "raid", "k": [66, 42, 1.75], "wer": "Kari", "seite": "l", "text": "„Du hast ihn am Tor getötet.“"}, 
+    {"b": "raid", "k": [50, 45, 1], "stoss": true, "wer": "Kari", "seite": "l", "text": "„Torvald ist tot.“"}, 
+    {"b": "raid", "k": [74, 47, 1.6], "wer": "Kari", "seite": "l", "text": "„Du hast ihn am Tor getötet.“"}, 
     {"b": "seq_viggo_haende", "k": [54, 66, 2], "still": 500, "text": "Viggo sieht auf seine Hände."}, 
     {"b": "seq_viggo_haende", "k": [50, 48, 1.1], "wer": "Viggo", "text": "„Der Saft vom Weltenbaum nimmt mir die Gesichter.“", "dauer": 3900}, 
     {"b": "seq_viggo_haende", "k": [48, 42, 2], "wer": "Viggo", "text": "„Ich habe ihn nicht erkannt.“"}, 
-    {"b": "raid", "k": [40, 38, 1.8], "ein": "ueber", "wer": "Viggo", "text": "„Er mich schon.“", "nach": 700}]},
+    {"b": "raid", "k": [28, 45, 2], "ein": "ueber", "wer": "Viggo", "text": "„Er mich schon.“", "nach": 700}]},
   "11b_zweig": {"shots": [
     {"b": "seq_viggo_erkennt", "k": [70, 26, 1.8], "ein": "schwarz", "wer": "Viggo", "text": "„Loki sagt, du trägst das Letzte, was der Baum hergibt.“", "dauer": 3700}, 
     {"b": "seq_viggo_keim", "k": [72, 24, 1.9], "wer": "Viggo", "text": "„Schlaf nicht neben mir ein, Junge.“", "dauer": 2900}, 
@@ -194,15 +195,15 @@ const REGIE = {
     {"b": "seq_fackelnacht", "k": [25, 33, 2.05], "wer": "Astrid", "seite": "l", "text": "„Ich habe sie aufgehoben. Ich lasse nichts liegen.“"}, 
     {"b": "seq_freya_boote", "k": [78, 28, 1.8], "ein": "ueber", "wer": "Freya", "text": "„Dein Schildbuckel hat im Feuer geblitzt. Ich dachte vierzehn Jahre lang, Torvald hätte es befohlen.“"}, 
     {"b": "a2_kliff_halle", "k": [72, 46, 1.8], "wer": "Freya", "text": "„Und ihr habt beide geschwiegen.“"}, 
-    {"b": "seq_astrid_halle", "k": [32, 29, 1.7], "wer": "Astrid", "seite": "l", "text": "„Ja. Er schwieg, damit der Rat hält und der Junge sicher ist. Ich schwieg, weil es ging.“"}, 
+    {"b": "seq_astrid_mauer", "k": [34, 44, 1.7], "wer": "Astrid", "seite": "l", "text": "„Ja. Er schwieg, damit der Rat hält und der Junge sicher ist. Ich schwieg, weil es ging.“"}, 
     {"b": "seq_astrid_halle", "k": [79, 34, 1.9], "still": 300, "wer": "Kari", "text": "„Dann hat es meinetwegen gebrannt. {gerannt}“"}, 
     {"b": "a2_kliff_halle", "k": [50, 50, 1], "still": 400, "text": "Hände liegen an Messern."}], "wahl": {"frage": "Alle sehen Kari an.", "optionen": [
     {"b": "wahl_astrid_schuetzen", "k": [50, 44, 1.5], "text": "Astrid schützen", "folge": [
-    {"b": "wahl_astrid_schuetzen", "k": [53, 45, 1.6], "still": 500, "wer": "Kari", "text": "„Sie hat vierzig Jahre auf der Mauer gestanden. Ich brauche sie.“"}, 
+    {"b": "seq_astrid_mauer", "k": [50, 48, 1], "still": 500, "wer": "Kari", "text": "„Sie hat vierzig Jahre auf der Mauer gestanden. Ich brauche sie.“"}, 
     {"b": "wahl_astrid_schuetzen", "k": [50, 47, 1], "still": 500, "text": "Kari schützt Astrid. Die Küstenleute murren.", "nach": 900}]}, 
     {"b": "wahl_freya_richtet", "k": [53, 44, 1.5], "text": "Freya richten lassen", "folge": [
     {"b": "wahl_freya_richtet", "k": [53, 45, 1.6], "wirkung": "Freya nimmt Astrids Schildbuckel", "still": 2600}, 
-    {"b": "folge_schildbuckel", "k": [50, 45, 1], "ein": "schwarz", "still": 900, "text": "Freya wirft Astrids Schildbuckel ins Meer. Mehr nicht.", "nach": 900}]}]}},
+    {"b": "folge_schildbuckel", "k": [44, 43, 1.05], "ein": "schwarz", "still": 900, "text": "Freya wirft Astrids Schildbuckel ins Meer. Mehr nicht.", "nach": 900}]}]}},
   "13_falle": {"shots": [
     {"b": "key_wurzelschrein", "k": [38, 54, 1.2], "ein": "schwarz", "still": 900, "text": "Kari geht allein vor. Alle sehen nur auf ihn."}, 
     {"b": "key_wurzelschrein", "k": [76, 64, 1.8], "text": "Bei den Geiseln stehen nur noch zwei Wachen."}, 
@@ -221,10 +222,10 @@ const REGIE = {
     {"b": "key_uebergabe_1", "k": [52, 74, 1.8], "text": "Seine Finger zittern nicht mehr.", "dauer": 2500}, 
     {"b": "key_uebergabe_2", "k": [50, 41, 1], "text": "Das Glühen wandert.", "dauer": 2200}, 
     {"b": "key_uebergabe_2", "k": [52, 78, 1.75], "text": "Für einen Moment leuchten beide.", "dauer": 2700}, 
-    {"b": "key_uebergabe_3", "k": [22, 26, 1.7], "text": "Kari lächelt. Er sieht nicht Ylva an, sondern über ihre Schulter.", "dauer": 3900}, 
-    {"b": "key_uebergabe_3", "k": [72, 34, 1.5], "text": "Dort steht die dunkle Scheibe mit dem hellen Rand, die Sonne, die nicht wärmt.", "dauer": 4300}, 
-    {"b": "key_uebergabe_1", "k": [64, 27, 1.6], "wer": "Kari", "seite": "l", "text": "„Sag deinem Bruder Pelle, er soll sich an ‚Sommer‘ erinnern.“", "dauer": 3700}, 
-    {"b": "key_uebergabe_3", "k": [50, 41, 1], "still": 2400, "wer": "Kari", "seite": "l", "text": "„Ich glaube, ich hätte ihn gemocht.“", "dauer": 2900}, 
+    {"b": "key_uebergabe_3", "k": [32, 37, 1.25], "text": "Kari lächelt. Er sieht nicht Ylva an, sondern über ihre Schulter.", "dauer": 3900}, 
+    {"b": "key_uebergabe_3", "k": [66, 20, 1.9], "text": "Dort steht die dunkle Scheibe mit dem hellen Rand, die Sonne, die nicht wärmt.", "dauer": 4300}, 
+    {"b": "seq_pelle_sommer", "k": [50, 39, 1.2], "wer": "Kari", "seite": "l", "text": "„Sag deinem Bruder Pelle, er soll sich an ‚Sommer‘ erinnern.“", "dauer": 3700}, 
+    {"b": "key_uebergabe_3", "k": [46, 41, 1.05], "still": 2400, "wer": "Kari", "seite": "l", "text": "„Ich glaube, ich hätte ihn gemocht.“", "dauer": 2900}, 
     {"b": "key_uebergabe_4", "k": [38, 38, 1.5], "ein": "schwarz", "dunkel": 1200, "text": "Stille. Ylva kniet im Schnee.", "dauer": 2600}, 
     {"b": "key_uebergabe_4", "k": [50, 41, 1], "text": "Die Nebelwand bleibt stehen. Dann weicht sie zurück, einen Schritt.", "dauer": 4000, "nach": 900}]}
 };

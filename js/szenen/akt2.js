@@ -258,7 +258,7 @@ Object.assign(SCENES, {
     if (s === 7) return seqLetzterZug(() => startFight({ title: 'Der letzte Zug', enemies: ['hallvard'], scripted: 'senken', rewards: 'none',
         onWin: () => { G.flags.a2_duell = 'gesenkt'; addKnowledge('hallvard_vater');
           addChronik(`Tag ${G.day} · Schwerterfeld: Auf dem Eis senkt Kari den Speer vor Viggo, Sohn des Ulf. Torvalds Bruder. Sein Vater.`); a2Next('vg', 8); } }));
-    if (s === 8) return Object.assign(head, { bg: 'key_vigridr_duell', portrait: 'kaelen', title: 'Derselbe Speer',
+    if (s === 8) return Object.assign(head, { bg: 'seq_viggo_senkt', portrait: 'kaelen', title: 'Derselbe Speer',
       html: `<p class="regie">Am Tor senkte Torvald den Speer, als er Viggos Gesicht sah. Jetzt senkt ihn Kari. Derselbe Speer, dieselbe Geste. Viggo dreht sich um und schlägt den ersten seiner eigenen Männer nieder.</p><p>Der andere flieht über das Eis. Am Ufer sieht Ylva zu.</p>
         ${Q('Viggo', 'Bei allen toten Göttern. Du hast das Gesicht deiner Mutter.')}
         ${G.flags.a2_einherjar ? Q('Kari', 'Der Tote in der Gruft trug deinen Ring.') + Q('Viggo', 'Ich habe ihn einem Sterbenden gegeben, damit niemand nach mir sucht.') : ''}
