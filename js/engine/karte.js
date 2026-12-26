@@ -24,7 +24,7 @@ function cardHTML(inst, size, opts) {
   const o = opts || {}, mittel = size === 'lg', c = zeigKarte(cardDef(inst));
   const k = c.cost === null ? null : o.kampf ? cardCost(c) : c.cost;
   const name = (!mittel && o.kampf && c.kurz) || c.name, L = name.length + (c.isUp ? 1 : 0), z = kurzwert(c, o.kampf), x = c.text(c), xl = ohneMarken(x).length;
-  return `<div class="uk ${mittel ? 'um' : ''} s-${karteRahmen(c)} t-${c.type} ${k === null ? 'ohne' : ''} ${o.off ? 'off' : ''} ${c.rune ? 'rune' : ''}" data-id="${inst.id}" data-up="${inst.up ? 1 : ''}" data-rune="${inst.rune ? 1 : ''}" data-mensch="${inst.mensch || ''}">
+  return `<div class="uk ${mittel ? 'um' : ''} s-${karteRahmen(c)} f-${c.faction} t-${c.type} ${k === null ? 'ohne' : ''} ${o.off ? 'off' : ''} ${c.rune ? 'rune' : ''}" data-id="${inst.id}" data-up="${inst.up ? 1 : ''}" data-rune="${inst.rune ? 1 : ''}" data-mensch="${inst.mensch || ''}">
     ${k === null ? '' : `<div class="uk-k ${k < c.cost ? 'frei' : k > c.cost ? 'teuer' : ''}"><b>${k}</b></div>`}
     <div class="uk-t ${L > 17 ? 'mini' : L > 14 ? 'sehr' : L > 9 ? 'lang' : ''}"><b>${name}${c.isUp ? '<span class="plus">+</span>' : ''}</b></div>
     <div class="uk-b">${cardArt(c, mittel)}</div>

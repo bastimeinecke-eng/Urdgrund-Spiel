@@ -62,7 +62,10 @@ function flushFx() {
       playGhost(ev.inst); sfx('card'); if (ev.key) { keyFlash(); sfx('chime'); } }
     if (ev.type === 'geblockt') { spawnPop(PLAYER_X + 5, FUSS - 17, 'geblockt', 'treffer grau'); heroMove('schild'); }
     if (ev.type === 'overheat') { spawnPop(PLAYER_X, 18, 'Überhitzung!'); sparks(PLAYER_X, 36, 16); sfx('fire'); }
-    if (ev.type === 'raub') spawnPop(70, 18, 'Vorräte geklaut!');
+    if (ev.type === 'raub') spawnPop(70, 18, typeof inBrising === 'function' ? inBrising('Vorräte geklaut!') : 'Vorräte geklaut!');
+    if (ev.type === 'verpufft') { spawnPop(24, 24, 'Verpufft!'); reifErklaeren(); }
+    if (ev.type === 'welle') spawnPop(66, 20, 'Verstärkung!');
+    if (ev.type === 'raserei') { spawnPop(24, 24, 'RASEREI!'); document.body.classList.add('raserei-an'); }
     if (ev.type === 'rohr') { spawnPop(50, 30, 'Ein Rohr platzt!', 'status s-frost'); sfx('fire'); }
     if (ev.type === 'duo') { sparks(PLAYER_X, 34, 18); sfx('chime'); bigShake(); duoEinwurf(ev.k); }
     if (ev.type === 'laden') ladeFunke(ev.k);
@@ -375,7 +378,7 @@ function renderCombat() {
         ${incoming ? `<span class="tag ${net ? 'vul' : 'blk'}">${net ? '−' + net + (C.sleds && C.sleds.some(h => h > 0) ? ' droht den Schlitten' : ' droht') : 'geblockt'}</span>` : ''}
         ${einfach() && C.heat >= overheatAt() && !C.klasse && !C.powers.brennendes_herz ? `<span class="tag vul brennt" onclick="explain('hitze')">−${2 + (C.ueberhitzt || 0)} verbrennt</span>` : ''}
         ${C.stoneBlock ? chip('stn', 'stn', C.stoneBlock + ' bleibt', "explain('steinblock')", 'Fester Block ' + C.stoneBlock) : ''}
-        ${C.heat || C.klasse === 'ylva' || kann('hitze') && C.hand.some(c => cardDef(c).faction === 'funke') ? `<span class="tag st heat" title="Hitze ${C.heat}" aria-label="Hitze ${C.heat}" onclick="explain('hitze')">${ico('heat')}${pips(C.heat, heatMax(), einfach() ? overheatAt() - 1 : 0)}</span>` : ''}
+        ${C.heat || C.klasse === 'ylva' || kann('hitze') && C.hand.some(c => cardDef(c).faction === 'funke') ? `<span class="tag st heat" title="Hitze ${C.heat}" aria-label="Hitze ${C.heat}" onclick="explain('hitze')">${ico('heat')}${heatMax() > 20 ? `<b class="hitze-n${typeof glutTot === 'function' && glutTot() ? ' aus' : ''}">${typeof glutTot === 'function' && glutTot() ? 'Reif' : C.heat}</b>` : pips(C.heat, heatMax(), einfach() ? overheatAt() - 1 : 0)}</span>` : ''}
         ${!einfach() && ((G.companions.includes('bror') && C.klasse !== 'bror') || C.stone) ? `<span class="tag st stn" title="Starre ${C.stone} von ${C.petrifyAt || PETRIFY_AT}" aria-label="Starre ${C.stone} von ${C.petrifyAt || PETRIFY_AT}" onclick="explain('stein')">${ico('stein')}${pips(C.stone, C.petrifyAt || PETRIFY_AT)}</span>` : ''}
         ${klassenTags()}${volkTags()}${C.petrified ? chip('pet', 'pet', '', "explain('stein')", 'Versteinert') : ''}${C.petrifyNext ? chip('pet soon', 'pet', '!', "explain('stein')", 'Im nächsten Zug versteinert') : ''}
         ${einfach() && C.wunden && G.deck.some(c => ['k_alles', 'k_weh'].includes(c.id)) ? chip('vul', 'wunde', C.wunden, "explain('wunde')", 'Wunden ' + C.wunden) : ''}
@@ -488,7 +491,7 @@ function enemyAt(x, y) {
 function whyNot(i) { const c = cardDef(C.hand[i]); if (C.hand[i].fest !== undefined) return `Eingesponnen: Triff ${C.enemies[C.hand[i].fest].name}, dann ist die Karte frei.`; if (kariAn() && !kannZahlen(c)) return c.zahlt.h ? `Dafür brauchst du ${c.zahlt.h} Hitze.` : 'Dafür hast du zu wenig LP.'; return c.unplayable ? 'Ballast – nicht spielbar.' : (C.petrified && c.type === 'Angriff' ? 'Versteinert: keine Angriffe.' : 'Zu wenig Energie.'); }
 function hoverCard() {}
 function tapCard(i) {
-  if (!C || AUTO) return;
+  if (!C || AUTO || document.getElementById('demo')) return;   // in der Vorführung führt nur „Weiter“
   if (SEL !== i) { SEL = i; renderCombat(); G.tut = G.tut || {}; if (!G.tut.halten && !C.lern) { G.tut.halten = true; toast('Noch einmal tippen spielt die Karte. Gedrückt halten zeigt sie groß und erklärt sie.'); } return; }
   SEL = null; HOVER = null;
   if (!canPlay(i)) { renderCombat(); toast(whyNot(i)); return; }   // erst zeichnen, sonst ersetzt die Kampfzeile den Hinweis

@@ -20,7 +20,8 @@ function einfachPool() {
   return p;
 }
 // Boss: eine seltene aus dem Standard und je eine aus Trotz und Glut
-function seltenePool() { return ['', 'trotz', 'hitze'].map(k => { const L = k39(k, true).filter(id => !G.deck.concat(G.schlitten || []).some(c => c.id === id)), M = L.length ? L : k39(k, true); return M[Math.floor(rnd() * M.length)]; }); }
+// Umbau 1.4: am Ende von Akt I zwei seltene Glut-Karten oder eine von Bror, ab Akt II Zorn
+function seltenePool() { return (kann('trotz') ? ['', 'trotz', 'trotz'] : kann('stein') && G.companions.includes('bror') ? ['hitze', 'hitze', 'stein'] : ['hitze', 'hitze', '']).map((k, i, alle) => { if (!i) alle.da = []; const L = k39(k, true).filter(id => !alle.da.includes(id) && !G.deck.concat(G.schlitten || []).some(c => c.id === id)), M0 = k39(k, true).filter(id => !alle.da.includes(id)), M = L.length ? L : M0.length ? M0 : k39(k, true), x = M[Math.floor(rnd() * M.length)]; alle.da.push(x); return x; }); }
 
 // ---------- Lernweg: je Etappe eine Idee. Vorher taucht sie nirgends auf ----------
 // (Bis 24.12.2026) Etappe 1 hat nichts Neues: erst Angriff, Block und Funke sicher beherrschen (Entwickler, 23.12.2026: „bin am Anfang, aber hab jetzt schon ein komplexes Deck“)
@@ -35,8 +36,8 @@ const LERNWEG = {
   // karten = Beispiele im Fenster. Geschenkt wird bei Glut und Trotz nichts: Jede Karte wählst du nach einem Kampf selbst.
   3: { k: 'trotz', wer: 'astrid', titel: 'Zorn · Aufstehen, noch mal', kurz: 'Zorn', name: 'Zorn-Karten', karten: ['k_zhieb', 'k_blut', 'k_anlauf'],
     text: ['Zorn-Karten <b>zahlst du mit deinem Leben</b>. Dafür schlagen sie härter zu und halten mehr aus.', '<b>1 Zorn = 1 Schaden mehr</b> bei jedem Angriff, bis der Kampf vorbei ist.'] },
-  4: { k: 'hitze', wer: 'halfdan', titel: 'Glut · Der Keim in dir', kurz: 'Glut', name: 'Glut-Karten', karten: ['funkenmesser', 'glutstoss', 'k_entf'],
-    text: ['<b>Sammle Hitze</b>: Jede Flamme macht deine Glut-Karten stärker. Oder <b>gib sie aus</b>, für Karten, Energie oder einen großen Schlag.', 'Fünf Flammen sind gut. Endet dein Zug mit der <b>sechsten</b>, verbrennst du dich: −2 LP.'] }
+  4: { k: 'hitze', wer: 'halfdan', titel: 'Glut · Der Keim in dir', kurz: 'Glut', name: 'Glut-Karten', karten: ['funkenmesser', 'glutstoss', 'k_stich'],
+    text: ['<b>Hitze ist knapp.</b> Manche Karten erzeugen sie, die starken musst du damit bezahlen.', '<b>Behalten</b> macht deine Glut-Karten stärker. <b>Ausgeben</b> knallt. Beides zugleich geht nicht.'] }
 };
 const BUILDS39 = ['trotz', 'hitze'], hatBuild = () => BUILDS39.some(kann);   // Karis Builds. Stein kommt von Bror und ist kein eigener Build
 const kann = k => !einfach() || !G.kann || !!G.kann[k];
@@ -70,11 +71,10 @@ const VORFUEHRUNG = {
     { hand: [], sagt: () => `Dazu ${C.stoneBlock} fester Block. Und jetzt warten wir einen Zug.`, knopf: 'Nächster Zug', tu: () => { C.block = 0; C.turn++; } },
     { hand: [], sagt: () => `Dein Schildwall ist weg. Mein Stein liegt noch da: <b>${C.stoneBlock}</b>. Er bleibt, bis ihn jemand wegschlägt.`, knopf: 'Verstanden' }],
   hitze: [
-    { hand: ['glutstoss'], sagt: () => 'Ein Glutstoß. Noch bist du kalt.', tu: () => { C.zuletzt = ''; C.heat = 0; const v = C.enemies[0].hp; playCard(0, 0); C.demoZahl = v - C.enemies[0].hp; } },
-    { hand: ['funkenmesser', 'k_gschild'], sagt: () => `${C.demoZahl} Schaden und eine Flamme. Jetzt noch zwei Karten, die wärmen.`, tu: () => { C.zuletzt = ''; playCard(1, 0); C.zuletzt = ''; playCard(0, 0); C.hand = []; } },
-    { hand: ['glutstoss'], sagt: () => `${C.heat} Flammen. Derselbe Stoß noch einmal.`, tu: () => { C.zuletzt = ''; const v = C.enemies[0].hp; playCard(0, 0); C.demoZahl = v - C.enemies[0].hp; } },
-    { hand: ['k_entf'], sagt: () => `<b>${C.demoZahl} Schaden</b>, jede Flamme zählt mit. Du kannst sie behalten. Oder alle auf einmal ausgeben.`, tu: () => { C.zuletzt = ''; const v = C.enemies[0].hp; playCard(0, 0); C.demoZahl = v - C.enemies[0].hp; } },
-    { hand: [], sagt: () => `<b>${C.demoZahl} Schaden</b>, und du bist wieder kalt. Fünf Flammen sind gut. Bei der sechsten verbrennst du dich.`, knopf: 'Verstanden' }],
+    { hand: ['funkenmesser'], sagt: () => 'Ein Funkenmesser. Es wärmt dich.', tu: () => { C.zuletzt = ''; C.heat = 1; playCard(0, 0); } },
+    { hand: ['glutstoss'], sagt: () => `${C.heat} Hitze. Solange du sie behältst, schlagen deine Glut-Karten härter.`, tu: () => { C.zuletzt = ''; const v = C.enemies[0].hp; playCard(0, 0); C.demoZahl = v - C.enemies[0].hp; } },
+    { hand: ['k_stich'], sagt: () => `<b>${C.demoZahl} Schaden</b>, und die Hitze ist noch da. Oder du gibst sie aus.`, tu: () => { C.zuletzt = ''; const v = C.enemies[0].hp; playCard(0, 0); C.demoZahl = v - C.enemies[0].hp; } },
+    { hand: [], sagt: () => `<b>${C.demoZahl} Schaden</b> für keine Energie. Aber jetzt bist du kalt. Überleg dir, wann es sich lohnt.`, knopf: 'Verstanden' }],
   trotz: [
     { hand: ['k_blut'], sagt: () => 'Das hier kostet keine Energie. Es kostet dich.', tu: () => { C.wunden = 0; C.zuletzt = ''; G.hp = Math.max(G.hp, 12); playCard(0, 0); } },
     { hand: ['k_anlauf'], sagt: () => `2 LP weg, dafür <b>Zorn ${C.mut}</b>. Und jetzt mit Anlauf.`, tu: () => { C.zuletzt = ''; const v = C.enemies[0].hp; playCard(0, 0); C.demoZahl = v - C.enemies[0].hp; } },
@@ -108,7 +108,7 @@ function lernZeigen() {
   // Üben ist ein Angebot, kein Zwang (Entwickler, 23.12.2026). Danach steht dasselbe Fenster wieder da.
   if (VORFUEHRUNG[L.k]) knoepfe.unshift({ text: `${G.flags['demo_' + L.k] ? 'Noch einmal mit' : 'Mit'} ${LEHRER[L.wer]} üben`, cls: 'ueben', action: () => { closeOverlay('ov-lern'); vorfuehren(L.k, L.wer, () => { G.flags['demo_' + L.k] = true; saveGame(); renderScene(); }); } });
   overlay('ov-lern', L.titel, `<div class="lern"><img class="lern-wer" src="assets/portraits/${wer}.jpg" alt="">${L.karten.length ? `<div class="lern-karten${L.karten.length > 2 ? ' drei' : ''}">${L.karten.map(id => cardHTML({ id, up: false }, 'lg')).join('')}</div>` : ''}<div class="lern-text">${L.text.map(x => `<p>${mitZeichen(x)}</p>`).join('')}
-    <p class="lern-frei">${!BUILDS39.includes(L.k) ? 'Beide Karten sind jetzt in deinem Deck.' : `<b>Freigeschaltet:</b> ${L.name} kannst du ab jetzt nach Kämpfen wählen. Zwei oder drei, die zusammenpassen, sind besser als eine starke.`}</p></div></div>`, knoepfe, true);
+    <p class="lern-frei">${!BUILDS39.includes(L.k) ? 'Beide Karten sind jetzt in deinem Deck. Dafür liegen zwei einfache im Gepäck.' : `<b>Freigeschaltet:</b> ${L.name} kannst du ab jetzt nach Kämpfen wählen. Zwei oder drei, die zusammenpassen, sind besser als eine starke.`}</p></div></div>`, knoepfe, true);
 }
 // Der Funke bricht zum ersten Mal im Kampf hervor: Zug 2 am Südtor. Er liegt gratis auf der Hand und bleibt danach zweimal im Deck.
 function funkeErwacht() {
@@ -175,7 +175,7 @@ const EK = {
   steinspitze: { stone: 2, steckStone: 2, up: { stone: 3, steckStone: 3 }, text: c => `${c.stone} festen Block. Steckt der Speer: +${c.steckStone}.` },
   // Aus der Geschichte
   saatlied: { type: 'Fertigkeit', power: null, exhaust: true, heal: 3, up: { heal: 5 }, text: c => `Heile ${c.heal} LP. Einmalig.` },
-  grauhuf: { draw: 2, block: 1 },
+  get grauhuf() { return typeof v14 === 'function' && v14() ? { draw: 1, block: 2, up: { draw: 2 } } : { draw: 2, block: 1 }; },
   schlupfloch: { seidr: null, text: c => `${c.dmg} Schaden, ${c.block} Block.` },   // Der Preis kommt in der Geschichte (Loki fordert ihn am Nebel-Kamm), nicht als Fluch im Deck
   // Akt II und III: Texte mit festen Zahlen
   saatfeuer: { text: () => 'Immer wenn deine Hitze sinkt: 2 Block.' },
@@ -230,7 +230,7 @@ Object.assign(EG_MUSTER, {
   see_waage: [{ t: 'atk', v: 4, n: 'Abzählen' }, { t: 'atk', v: 2, hits: 2, n: 'Nachzählen' }, { t: 'blk', v: 6, n: 'Buch zu' }] });
 function seeBoss() { const k = Object.keys(SEE_BOSS); if (!SEE_BOSS[G.flags.see_boss]) { G.flags.see_boss = k[Math.floor(rnd() * k.length)]; if (!G.volk && typeof saveGame === 'function' && typeof document !== 'undefined') saveGame(); } return G.flags.see_boss; }
 function seeKampf(mehr) { const id = seeBoss(), b = SEE_BOSS[id];
-  startFight(Object.assign({ title: 'Ausbruch am Spiegel-See', enemies: [id], isBoss: true, rewards: 'none', hpBonus: b.hp * (G.hard ? 1.08 : 1) * (G.flags.runa_trust ? .88 : 1), dmgBonus: b.dmg * (G.hard ? 1.06 : 1) }, mehr)); }
+  startFight(Object.assign({ title: 'Ausbruch am Spiegel-See', enemies: [id], isBoss: true, rewards: 'none', hpBonus: b.hp * (v14() ? 1.06 : 1) * (G.hard ? 1.08 : 1) * (G.flags.runa_trust ? .88 : 1), dmgBonus: b.dmg * (G.hard ? 1.06 : 1) * (v14() ? 1.14 : 1) }, mehr)); }
 // Ab Vindheimr weiß man, wer am See wartet
 const bossHinweis = () => einfach() && !G.flags.akt2 && (G.station || 0) >= 3 && (G.station || 0) < 5 ? `<p class="boss-hinweis"><b>Endgegner am Spiegel-See: ${ENEMIES[seeBoss()].name}.</b> ${SEE_BOSS[seeBoss()].satz}</p>` : '';
 // Aufschlag für Elites und Bosse, gemessen mit tests/akt1_balance.js
@@ -275,23 +275,26 @@ const ER_TEXT = {
 const reliktText = id => einfach() && ER_TEXT[id] || RELICS[id].text;
 
 // ---------- Karawane: eine Währung. Ein Tag kostet einen Vorrat, also steht überall nur noch der Vorrat (Entwickler, 23.12.2026) ----------
-const vorrat = n => `${n} ${Math.abs(n) === 1 ? 'Vorrat' : 'Vorräte'}`;
+const vorrat = n => typeof v14 === 'function' && v14() ? `${n} Brising` : `${n} ${Math.abs(n) === 1 ? 'Vorrat' : 'Vorräte'}`;
 // Eigene Zeichen für die drei Zahlen der Geschichte (Entwickler, 23.12.2026): Brot = Vorräte, Köpfe = Menschen, Herz = LP
 const ZEICHEN = {
   vorrat: ['Vorräte', '<path d="M2 14.5C2 9 6.5 5.5 12 5.5s10 3.5 10 9c0 2.6-1.4 4-3.6 4H5.6C3.4 18.5 2 17.1 2 14.5z"/><path class="loch" d="M7.2 9.2l1.8 4.4M11.2 8l1.8 4.6M15.2 8.8l1.6 4"/>'],
   mensch: ['Menschen', '<circle cx="6.4" cy="8.6" r="2.7"/><path d="M1.4 19.8c0-4.2 2-7 5-7s5 2.8 5 7z"/><circle cx="17.6" cy="8.6" r="2.7"/><path d="M12.6 19.8c0-4.2 2-7 5-7s5 2.8 5 7z"/><circle class="rand" cx="12" cy="6.6" r="3.4"/><path class="rand" d="M5.8 21.5c0-5.4 2.5-9.4 6.2-9.4s6.2 4 6.2 9.4z"/>'],
   lp: ['LP', '<path d="M12 21.2C5.4 16.4 2 12.8 2 8.6 2 5.4 4.4 3.2 7.2 3.2c2 0 3.8 1.1 4.8 2.9 1-1.8 2.8-2.9 4.8-2.9 2.8 0 5.2 2.2 5.2 5.4 0 4.2-3.4 7.8-10 12.6z"/>']
 };
-const zeichen = k => `<svg class="zeichen z-${k}" viewBox="0 0 24 24" role="img" aria-label="${ZEICHEN[k][0]}">${ZEICHEN[k][1]}</svg>`;
+// Brising: ein gelochter Barren, Geld seit dem Umbau 1.4
+const BRISING_ZEICHEN = ['Brising', '<path d="M5.500 7h13l3 11h-19z"/><path class="loch" d="M8 11h8M7 14.500h10"/>'];
+const zeichen = k => k === 'vorrat' && typeof v14 === 'function' && v14() ? `<svg class="zeichen z-vorrat z-brising" viewBox="0 0 24 24" role="img" aria-label="Brising">${BRISING_ZEICHEN[1]}</svg>` : `<svg class="zeichen z-${k}" viewBox="0 0 24 24" role="img" aria-label="${ZEICHEN[k][0]}">${ZEICHEN[k][1]}</svg>`;
 // „−4 Vorräte“ → „−4 [Brot]“. Nur für HTML, nicht für Knöpfe mit reinem Text.
 function mitZeichen(t) {
   if (!einfach()) return t;
-  return String(t).replace(/([+−]?\d+) (?:Vorräte|Vorrat)(?![a-zäöüß])/g, `<span class="wert">$1${zeichen('vorrat')}</span>`).replace(/([+−]?\d+) (?:Menschen|Mensch)(?![a-zäöüß])/g, `<span class="wert">$1${zeichen('mensch')}</span>`)
+  return String(t).replace(/([+−]?\d+) (?:Vorräte|Vorrat|Brising)(?![a-zäöüß-])/g, `<span class="wert">$1${zeichen('vorrat')}</span>`).replace(/([+−]?\d+) (?:Menschen|Mensch)(?![a-zäöüß])/g, `<span class="wert">$1${zeichen('mensch')}</span>`)
     .replace(/([+−]?\d+) Max-LP/g, (_, n) => `<span class="wert">${n[0] === '+' ? n : 'max. ' + n}${zeichen('lp')}${n[0] === '+' ? ' für immer' : ''}</span>`).replace(/([+−]\d+) LP/g, `<span class="wert">$1${zeichen('lp')}</span>`);
 }
 // Macht aus alten Marken („+3 Tage Vorräte“, „+1 Tag Marsch“, „Moral +3“, „Kranke −3“) die einfache Fassung. '' = weglassen
 function einfacheMarke(t) {
   if (!einfach()) return t;
+  if (typeof v14 === 'function' && v14() && /Moral|Schlitten (friert|taut)/.test(t)) return '';
   if (/Moral/.test(t) && typeof schlittenAn === 'function' && schlittenAn()) return '';   // hat in der Geschichte keine sichtbare Wirkung mehr (S-35)
   if (/Moral/.test(t)) return /[−-]\s*\d/.test(t) ? 'Das nehmen dir manche übel' : 'Das tut den Leuten gut';
   if (/^\+?[^,]*Kranke/.test(t) && /\d/.test(t)) return /[−-]\s*\d/.test(t) ? 'Weniger Leute husten' : 'Einige werden krank';
@@ -304,12 +307,12 @@ const EW = {
   Einmalig: 'Einmalig: Nach dem Spielen ist die Karte für diesen Kampf weg.',
   Werfen: 'Werfen: Der Speer bleibt im Gegner stecken. Deine Angriffe auf ihn machen +2 Schaden.',
   Herausreißen: 'Herausreißen: Zieht den Speer heraus. +2 Schaden je Zug, den er steckte, und 3 Block.',
-  Hitze: 'Hitze: Jede Flamme macht deine Glut-Karten stärker, oder du gibst sie aus. Endet dein Zug bei 6 oder mehr, verbrennst du dich: −2 LP, im selben Kampf jedes Mal 1 mehr. Danach fällt sie auf 3.',
+  Hitze: 'Hitze: Damit bezahlst du starke Glut-Karten. Was du nicht ausgibst, bleibt. Manche Karten werden stärker, je mehr du hast.',
   Zahle: 'Zahle: Du gibst Hitze oder LP aus. Hast du nicht genug, kannst du die Karte nicht spielen.',
   Glühend: 'Glühend: Ab Hitze 3 wirkt dieser Teil der Karte.',
-  Wunde: 'Wunde: Jedes Mal, wenn du im Kampf LP verlierst, zählt das als eine Wunde, egal wie viele LP.',
+  Wunde: 'Wunde: Zählt, wie oft du in diesem Kampf LP verloren hast.',
   Behalten: 'Behalten: Die Karte bleibt am Zugende auf der Hand.',
-  Zorn: 'Zorn: Jeder Angriff macht so viel mehr Schaden, den ganzen Kampf lang.',
+  Zorn: 'Zorn: Jeder Angriff macht so viel mehr Schaden, den ganzen Kampf lang. Hast du zu Beginn deines Zuges 6 oder mehr, verliert Kari diesen Zug lang die Kontrolle: anderthalbfacher Schaden, kein Block, und seine Angriffe treffen irgendwen. Danach ist der Zorn weg.',
   Saga: 'Saga: Einmal spielen, wirkt bis zum Ende des Kampfes.',
   'Fester Block': 'Fester Block: Normaler Block ist im nächsten Zug weg, fester bleibt, bis ihn jemand wegschlägt. Höchstens 12.',
   Verwundbar: 'Verwundbar: Jeder Angriff auf das Ziel macht +1 Schaden. Sinkt jede Runde um 1.',

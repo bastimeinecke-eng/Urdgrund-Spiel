@@ -3,8 +3,9 @@
 // [Story] Alle Namen sind Arbeitstitel.
 CARDS.rechnung = { id: 'rechnung', name: 'Rechnung', bild: 'zweite_rechnung', cost: 1, type: 'Ballast', faction: 'reise', rarity: 'ballast', exhaust: true, endInHand: 1, text: () => 'Einmalig. Am Zugende auf der Hand: 1 Schaden.', fl: 'Zahlbar sofort. Er wartet gern.' };
 // Was der Gegner Besonderes tut, in einem Satz (Tippen auf den Gegner). [Story] Arbeitstexte
+const inBr = s => typeof inBrising === 'function' ? inBrising(s) : s;
 const AKTION_SATZ = {
-  pluenderer: 'Er klaut 2 Vorräte und flieht damit. Besiegst du ihn vorher, sind sie wieder da.',
+  get pluenderer() { return inBr('Er klaut 2 Vorräte und flieht damit. Besiegst du ihn vorher, bekommst du sie wieder.'); },
   kesselhund: 'Er schnappt eine Karte aus deiner Ablage. Besiegst du ihn, springt sie auf deine Hand.',
   hundemeister: 'Er pfeift einen Hund herbei. Fällt er, läuft der Hund davon.',
   frostwolf: 'Er heult: Jedes Tier bekommt Zorn +1.',
@@ -12,7 +13,7 @@ const AKTION_SATZ = {
   sonde: 'Sie spinnt eine Karte auf deiner nächsten Hand ein. Triff die Sonde, dann ist die Karte frei.'
 };
 // Ansage über dem Gegner
-const aktionAnsage = (it, e) => it.t === 'flieh' && e && !e.beute ? 'Flieht' : ({ klau: 'Klaut 2 Vorräte', flieh: 'Flieht mit der Beute!', schnapp: 'Schnappt eine Karte', pfiff: 'Ruft einen Hund', heul: 'Heult · Tiere Zorn +1', oelen: 'Repariert 6', laeutern: 'Löscht Glut und Zorn', spinn: 'Spinnt eine Karte ein', schneid: `Schneidet ${aktW('schnitt')} Karten ab`, rechnung: 'Schreibt Rechnung' })[it.t];
+const aktionAnsage = (it, e) => it.t === 'flieh' && e && !e.beute ? 'Flieht' : ({ klau: inBr('Klaut 2 Vorräte'), flieh: 'Flieht mit der Beute!', schnapp: 'Schnappt eine Karte', pfiff: 'Ruft einen Hund', heul: 'Heult · Tiere Zorn +1', oelen: 'Repariert 6', laeutern: 'Löscht Glut und Zorn', spinn: 'Spinnt eine Karte ein', schneid: `Schneidet ${aktW('schnitt')} Karten ab`, rechnung: 'Schreibt Rechnung' })[it.t];
 const TIERE = ['kesselhund', 'spaeherhund', 'frostwolf'];
 // Werte: Ausgewogen und Erzählung | Gnadenlos
 const AKTW = { pump: [14, 24], ruf: [6, 10], schnitt: [2, 3], hand: [2, 4], quittung: [[11, 22], [17, 30]] }, aktW = k => AKTW[k][G.hard ? 1 : 0];

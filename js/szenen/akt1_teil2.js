@@ -80,7 +80,7 @@ Object.assign(SCENES, {
       ask('„Und die Asen?“', 'q_o3', 0, () => { addKnowledge('nornen_asen'); setNote('odr', '„Wir haben das Schicksal gewoben, und die Asen haben uns gesagt, wie es auszusehen hat. Dann fielen sie, und wir webten weiter. Ohne Auftraggeber.“ Seine Eule dreht den Kopf. „Verdandi glaubt, der Auftraggeber sei jetzt sie.“'); })
     ];
     if (G.knowledge.zwergen_rune) ch.push(ask('Die Rune an der Kluft beschreiben', 'q_o4', 0, () => setNote('odr', '„Der Amboss im Kreis, das sind die Schleusenmeister von Zwergenhall. Wenn einer überlebt hat, dann am Krater, wo warme Luft aus dem Fels kommt.“ Er wird still. „Ich hätte ihm etwas zu sagen. Ich weiß seit vierzig Jahren nicht, was.“')));
-    if (!G.companions.includes('odr')) ch.push({ text: 'Odd in die Karawane aufnehmen', meta: 'Gefährte · seine Karte kommt in dein Deck', echo: true,
+    if (!G.companions.includes('odr')) ch.push({ text: 'Odd in die Karawane aufnehmen', meta: v14() ? 'Zieht mit euch' : 'Gefährte · seine Karte kommt in dein Deck', echo: true,
       action: () => {
         G.companions.push('odr'); G.factions.push('nornen'); gainCard('gef_odr', false, { where: 'Windheim' }); // [Story] Autoren prüfen: Fundort in der Chronik
         addChronik('Windheim: Odd schließt sich mit seiner Uhrwerk-Eule an.'); setNote('odr', 'Odd schnallt seinen Werkzeugkasten auf einen Karren. <em>„Endlich wieder Arbeit an lebendigem Holz.“</em>'); } });
@@ -162,7 +162,7 @@ Object.assign(SCENES, {
   nebelkamm_rand: () => ({ bg: 'nebelkamm', portrait: 'keim', kicker: 'NEBEL-KAMM · NEBELRAND', title: 'Die weiße Wand',
     html: `<p>Zehn Schritte vor dir beginnt der Weiße Webnebel. Er ist nicht kalt, nicht wirklich. Er ist <em>leer</em>. Wer lange hineinsieht, hört Namen – geflüstert, wie bei einer Totenwache. Der Keim in deiner Brust schlägt schneller.</p>`,
     choices: [
-      { text: 'Die Hand hineinhalten', meta: 'Eine starke Karte wählen · −3 LP', disabled: G.flags.nebelrand, action: () => { G.flags.nebelrand = true; zehrt(3, 3); openReward(true, () => { go('nebelkamm_hub'); setNote('nebel', 'Als du die Hand zurückziehst, sind die Fingerspitzen weiß. Aber in deinem Kopf ist ein neues Muster, klar wie Eis.'); }); } },
+      { text: 'Die Hand hineinhalten', meta: 'Eine starke Karte wählen · −3 LP', disabled: G.flags.nebelrand, action: () => { G.flags.nebelrand = true; zehrt(3, 3); openReward(v14() ? 'selten' : true, () => { go('nebelkamm_hub'); setNote('nebel', 'Als du die Hand zurückziehst, sind die Fingerspitzen weiß. Aber in deinem Kopf ist ein neues Muster, klar wie Eis.'); }, 'DAS MUSTER IM NEBEL'); } },
       { text: 'Den Namen lauschen', meta: 'Moral −2 · Wissen', disabled: G.flags.nebelrand, action: () => { G.flags.nebelrand = true; changeMorale(-2); addKnowledge('webnebel_namen'); go('nebelkamm_hub'); setNote('nebel', 'Unter den Namen ist einer, den du kennst. <em>Torvald.</em> Dann ein zweiter: der deiner Mutter. Der Nebel vergisst niemanden. Er nimmt sie nur mit.'); } },
       back(null, 'nebelkamm_hub')
     ] }),

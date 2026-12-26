@@ -125,7 +125,7 @@ const SCHLITTEN = {
 };
 const steigt = k => isStory() ? 0 : Math.min(2, (G.flags && G.flags[k]) || 0);   // Testrunde 1.3 (Carsten, Tobias): Immer dieselbe billige Lösung war keine Wahl. Jedes Mal kostet sie 1 mehr, höchstens 2 mehr. Erzählung bleibt mild
 const tauPreis = () => 2 + steigt('tau_n'), warmPreis = () => 2 + steigt('warm_n');   // [Wert] Spieldesigner
-function schlittenAn() { return !!G && einfach() && !!G.caravanActive && !G.winter && !G.volk && !G.tross; }   // S-57: Mit dem neuen Tross ruhen die alten Schlitten
+function schlittenAn() { return !!G && einfach() && !!G.caravanActive && !G.winter && !G.volk && !G.tross && !G.v14; }   // S-57: Mit dem neuen Tross ruhen die alten Schlitten
 function karawane() {
   if (!G.kar) { G.kar = { heil: 0, kueche: 0, kinder: 0, speicher: 0 }; if (!G.winter) G.sick = 0; }   // auch für alte Spielstände: alle warm, die Kranken gibt es nicht mehr als Zahl
   if ((G.companions || []).includes('odr') && G.kar.werkstatt === undefined) G.kar.werkstatt = 0;
@@ -145,7 +145,7 @@ function friert(id, wo) {
 function tautAuf(id) { if (!id || karawane()[id] !== 1) return; G.kar[id] = 0; if (typeof zeigSchlitten === 'function') zeigSchlitten(id, 0); }
 // Schaden ohne Wahl (Niederlage im Kampf): zuerst trifft es einen warmen
 function einerFriert(wo) { const L = schlittenListe(0), M = L.length ? L : schlittenListe(1).filter(kannFrieren), id = M[Math.floor(Math.random() * M.length)]; friert(id, wo); return id; }
-const marschKosten = tage => Math.max(1, tage - (schlittenHilft('kueche') ? 1 : 0));
+let marschKosten = tage => Math.max(1, tage - (schlittenHilft('kueche') ? 1 : 0));
 function addBallast(id, wo) { gainCard(id, false, { where: wo }); }
 
 // ---------- Etappen ----------

@@ -40,19 +40,11 @@ function combatStart(cfg) {
   const story = isStory() ? STORY_BALANCE.hp * (cfg.isElite || cfg.isBoss ? STORY_BALANCE.pruefung : 1) : 1;
   // Aufschlag für Elites und Bosse außerhalb der Erzählung. Akt-II-Bosse erkennt man an der Akt-II-Karawane.
   const akt2 = cfg.akt2 || cfg.enemies.some(k => AKT2_GEGNER.includes(k));
-  const pr = einfach() ? (cfg.isBoss ? KLEIN_PRUEFUNG[akt2 ? 'boss2' : 'boss1'] : cfg.isElite ? KLEIN_PRUEFUNG[akt2 || (G.station || 0) >= 5 ? 'elite2' : 'elite'] : (s => ({ hp: KLEIN_WEG.hp[s], dmg: KLEIN_WEG.dmg[s] }))(akt2 || (G.station || 0) >= 5 ? 0 : G.station || 0)) : isStory() ? { hp: 1, dmg: 1 } : cfg.isBoss ? PRUEFUNG[(G.winter ? 'winter' : 'boss') + (akt2 ? 2 : 1)] : cfg.isElite ? PRUEFUNG.elite : { hp: 1, dmg: 1 };
+  const pr = typeof staerke14 === 'function' && staerke14(cfg) || (einfach() ? (cfg.isBoss ? KLEIN_PRUEFUNG[akt2 ? 'boss2' : 'boss1'] : cfg.isElite ? KLEIN_PRUEFUNG[akt2 || (G.station || 0) >= 5 ? 'elite2' : 'elite'] : (s => ({ hp: KLEIN_WEG.hp[s], dmg: KLEIN_WEG.dmg[s] }))(akt2 || (G.station || 0) >= 5 ? 0 : G.station || 0)) : isStory() ? { hp: 1, dmg: 1 } : cfg.isBoss ? PRUEFUNG[(G.winter ? 'winter' : 'boss') + (akt2 ? 2 : 1)] : cfg.isElite ? PRUEFUNG.elite : { hp: 1, dmg: 1 });
   const hpMult = (einfach() ? 1 : BALANCE.hp) * story * (G.hard ? (cfg.isBoss ? PRUEFUNG.hartBoss.hp : PRUEFUNG.hart.hp) : 1) * pr.hp * (ws >= 1 && cfg.isElite ? 1.15 : 1) * (ws >= 1 && cfg.isBoss ? 1.1 : 1);
   const dmgMult = (isStory() ? STORY_BALANCE.dmg : 1) * (G.hard ? (cfg.isBoss ? PRUEFUNG.hartBoss.dmg : PRUEFUNG.hart.dmg) : 1) * pr.dmg * (cfg.dmgBonus || 1) * (einfach() ? 1 : BALANCE.dmg) * (ws >= 2 ? 1.1 : 1);
   const extra = cfg.hpBonus || 1;
-  C = {
-    cfg, title: cfg.title, hpStart: G.hp, isTraining: !!cfg.isTraining, isElite: !!cfg.isElite, isBoss: !!cfg.isBoss,
-    turn: 0, energy: 0, maxEnergy: 3, block: 0, stoneBlock: 0, stone: 0, petrified: false, petrifyNext: false,
-    speer: null, heat: 0, oath: 0, speerFree: false, played: 0, drawMalus: 0, sliceNext: 0, readNext: 0,
-    mut: 0, ruhe: 0, weak: 0, vuln: 0, frost: 0, powers: {}, mods: {}, skillsThisTurn: 0, attacksPlayed: 0, cardsTotal: 0,
-    talisman: false, maxHit: 0, keyFlash: null,
-    firstAtkBonus: hasRelic('torvalds_speer') ? klein(6) : 0,
-    draw: shuffleArr(G.deck.map(c => ({ id: c.id, up: c.up, rune: c.rune, mensch: c.mensch }))), hand: [], discard: [], exhaust: [],
-    enemies: cfg.enemies.map((key, i) => {
+  const bau = (key, i) => {
       const t = einfach() ? kleinerGegner(key) : ENEMIES[key];
       const each = cfg.hpEach ? (cfg.hpEach[i] || 1) : 1;
       const hp = Math.max(klein(12), Math.round(t.hp * hpMult * extra * each));
@@ -64,7 +56,16 @@ function combatStart(cfg) {
         pIdx: cfg.startOffset ? (cfg.startOffset[i] || 0) : 0,
         phase2: t.phase2 ? { at: t.phase2.at, text: t.phase2.text, mut: t.phase2.mut || 0, heal: t.phase2.heal || 0, pattern: t.phase2.pattern.map(scale) } : null,
         pattern: t.pattern.map(scale) };
-    }),
+    };
+  C = {
+    cfg, title: cfg.title, hpStart: G.hp, isTraining: !!cfg.isTraining, isElite: !!cfg.isElite, isBoss: !!cfg.isBoss,
+    turn: 0, energy: 0, maxEnergy: 3, block: 0, stoneBlock: 0, stone: 0, petrified: false, petrifyNext: false,
+    speer: null, heat: 0, oath: 0, speerFree: false, played: 0, drawMalus: 0, sliceNext: 0, readNext: 0,
+    mut: 0, ruhe: 0, weak: 0, vuln: 0, frost: 0, powers: {}, mods: {}, skillsThisTurn: 0, attacksPlayed: 0, cardsTotal: 0,
+    talisman: false, maxHit: 0, keyFlash: null,
+    firstAtkBonus: hasRelic('torvalds_speer') ? klein(6) : 0,
+    draw: shuffleArr(G.deck.map(c => ({ id: c.id, up: c.up, rune: c.rune, mensch: c.mensch }))), hand: [], discard: [], exhaust: [],
+    enemies: cfg.enemies.map(bau), wellen: (cfg.wellen || []).map(w => w.map(bau)),   // Wellen: Fällt der letzte Gegner, kommt die nächste Gruppe (Umbau 1.4)
     target: 0, res: { astrid: 0, bror: 0, odr: 0, runa: 0, freja: 0 }, duoDone: {}, log: [], over: false, won: false, lost: false, pending: null,
     stats: { dmgTaken: 0, gerissen: 0, overheats: 0, cardsPlayed: 0, turns: 0, duos: 0, leer: 0 }
   };
@@ -130,6 +131,7 @@ function kartenBlock(c) { return Math.max(0, (c.block || 0) - (C.speer && c.bloc
 function zeigKarte(c) { return C && !C.over && C.speer && c.block && blockMalus() ? Object.assign({}, c, { block: Math.max(0, c.block - SPEER_BLOCK_MALUS), gebremst: true }) : c; }
 function addHeat(h) {
   const before = C.heat;
+  if (h > 0 && typeof glutTot === 'function' && glutTot()) { if (C.cfg && C.cfg.reif) { clog('Die Glut verpufft am Reif.'); KAMPF_HOOKS.fx({ type: 'verpufft' }); } return; }
   if (h > 0 && C.cfg && C.cfg.gedaempft) h *= 2;   // Gedämpft: am Aquädukt zählt jede Hitze doppelt
   C.heat = Math.max(0, Math.min(heatMax(), C.heat + h)); if (h > 0) brisingSchmilzt();
   if (C.heat < before && power('saatfeuer')) gainBlock(klein(6) * power('saatfeuer'));
@@ -147,8 +149,9 @@ function applyEnemyStatus(e, k, n) {
 }
 function hotAt() { return C && C.klasse === 'ylva' ? 3 : (hasRelic('surts_glut') ? 3 : 4) - (einfach() ? 1 : 0); }
 // Geschichte: eine Stufe mehr Luft, verbrennen erst ab 6 (Entwickler, 24.12.2026)
-const heatMax = () => HEAT_MAX + (einfach() ? HITZE_PLUS : 0);
-function overheatAt() { return OVERHEAT_AT + (einfach() ? HITZE_PLUS : 0) + (hasRelic('runas_rechenstab') ? 1 : 0) - (G.flags && G.flags.a2_hitzegrenze ? 1 : 0); }
+const ohneUeberhitzen = () => typeof kariAn === 'function' && kariAn() && !(C && C.klasse === 'ylva');   // Umbau 1.4
+const heatMax = () => ohneUeberhitzen() ? 99 : HEAT_MAX + (einfach() ? HITZE_PLUS : 0);
+function overheatAt() { return ohneUeberhitzen() ? 999 : OVERHEAT_AT + (einfach() ? HITZE_PLUS : 0) + (hasRelic('runas_rechenstab') ? 1 : 0) - (G.flags && G.flags.a2_hitzegrenze ? 1 : 0); }
 // Akt II · Finale am Wurzelschrein: ein Kampf, den man nicht gewinnen kann (siehe akt2.js)
 function isSchrein() { return C && C.cfg && C.cfg.scripted === 'schrein'; }
 function isSenken() { return C && C.cfg && C.cfg.scripted === 'senken'; }
@@ -533,7 +536,7 @@ function playCard(idx, targetIdx) {
   activeCompanions().forEach(k => { if (!C.duoDone[k] && COMPANIONS[k].charges(c) && C.res[k] < RES_MAX) { C.res[k]++; KAMPF_HOOKS.fx({ type: 'laden', k }); } });
   relicHook('play', c);
 
-  clog(`${c.kurz || c.name}${c.isUp ? '+' : ''} gespielt.`);
+  clog(`${c.name}${c.isUp ? '+' : ''} gespielt.`);
   checkWin();
   KAMPF_HOOKS.changed();
   return true;
@@ -768,6 +771,9 @@ function endTurn() {
 }
 
 function checkWin() {
+  if (C && !C.over && C.wellen && C.wellen.length && C.enemies.every(e => e.hp <= 0)) {
+    C.enemies = C.wellen.shift(); C.target = 0; clog('Es kommen noch mehr.'); KAMPF_HOOKS.fx({ type: 'welle' }); return KAMPF_HOOKS.changed();
+  }
   if (C && !C.over && C.enemies.every(e => e.hp <= 0)) {
     C.over = true; C.won = true;
     if (G.stats && C.maxHit > (G.stats.maxHit || 0)) G.stats.maxHit = C.maxHit;

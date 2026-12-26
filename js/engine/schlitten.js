@@ -36,7 +36,8 @@ function folgeKasten() {
   return d;
 }
 // Wartet, bis kein Fenster mehr offen ist; im Kampf erscheint nichts
-function folgeZeigen(tun, n) {
+function folgeZeigen(tun, n) { if (document.querySelector('.cine.regie')) return;   // in einer Sequenz steht die Folge am Ende, nicht vorher
+ 
   if (!G || (typeof C !== 'undefined' && C && !C.over) || (n || 0) > 240) return;
   if (document.querySelector('#stage .overlay, #coach')) return setTimeout(() => folgeZeigen(tun, (n || 0) + 1), 250);
   tun(folgeKasten());

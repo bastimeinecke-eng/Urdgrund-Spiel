@@ -97,7 +97,7 @@ function unterwegsStand() {
 }
 // Vor Trotz (3) und Glut (4) zeigt eine Szene am Feuer die Idee, danach kommt das Fenster „Neuer Build“ (E-34)
 // Welche Idee vor welcher Etappe kommt: Glut gleich nach dem Südtor, Trotz vor der zweiten Etappe, Bror an der Kluft, Stoß und Schild danach.
-const LERN_ETAPPE = [[0, 4], [1, 3], [2, 2], [2, 1]], offeneIdee = i => LERN_ETAPPE.filter(e => e[0] <= i).map(e => e[1]).find(k => G.kann && !G.kann[LERNWEG[k].k]);   // alte Spielstände holen Verpasstes nach
+const LERN_ETAPPE = [[0, 4], [2, 2], [2, 1]], offeneIdee = i => G.v14 && G.flags.akt2 ? null : LERN_ETAPPE.filter(e => e[0] <= i).map(e => e[1]).find(k => G.kann && !G.kann[LERNWEG[k].k]);   // alte Spielstände holen Verpasstes nach
 const LERN_SZENE = { 3: 'feuer_torvald', 4: 'feuer_loeffel' };
 function startRoute(i) { const k = einfach() && offeneIdee(i);
   if (k && LERN_SZENE[k] && !G.flags['lernszene' + k]) { G.flags.lernEtappe = i; G.note = {}; G.answer = null; return go(LERN_SZENE[k]); }
@@ -241,7 +241,7 @@ const ROUTE_FIGHTS = {
   hundelager: { title: 'Das Hundelager', enemies: ['hundemeister', 'kesselhund', 'hundemeister'], waechst: [0], elite: true, portrait: 'astrid', jagd: 'Das kalte Lager stürmen (Elite)', hpBonus: 0.85,
     html: `<p>Ein Lager zwischen zwei Felsen. Drei Feuer, alle kalt. Zwei Hundeführer sind geblieben, weil ihre Hunde nicht weiterwollten. Fällt ein Führer, kämpfen seine Hunde noch kurz und laufen dann weg.</p>`,
     reliktId: 'hundepfeife', onWin: () => { G.flags.kessellied_fragment = true; addChronik(`Tag ${G.day} · Hundelager: Ein Hundeführer summt im Sterben zwei Takte vom Kessellied.`); } },
-  baer: { reliktId: 'baerenzahn', title: 'Fjordarm · Frost-Bär', enemies: ['baer'], elite: true, portrait: 'astrid',
+  baer: { hpBonus: .85, reliktId: 'baerenzahn', title: 'Fjordarm · Frost-Bär', enemies: ['baer'], elite: true, portrait: 'astrid',
     html: `<p>Riesige Prankenabdrücke führen zu einem eingefrorenen Wrack am Fjordarm. Darin: Fässer – und ein <strong>Frost-Bär</strong>, der sie bewacht. Er ist abgemagert. Er wird nicht zurückweichen.</p>` }
 };
 
@@ -478,7 +478,7 @@ Object.assign(SCENES, {
     // 3. Wahl: Karte groß, Tippen lässt einen Weg aufleuchten, dann „Aufbrechen“. 4. Unterwegs: nur der gewählte Weg,
     //    die Karawane wandert von Station zu Station.
     const rat = r.p === null ? ratSprecher(r.i) : [];
-    if (r.p === null && r.schritt === undefined) { r.schritt = einfach() ? 'rat' : 'lager'; r.ratStep = 0; }
+    if (r.p === null && r.schritt === undefined) { r.schritt = v14() ? 'wahl' : einfach() ? 'rat' : 'lager'; r.ratStep = 0; }
     if (r.schritt === 'lager') return wegLager(r, A, B, legs, rat);
     if (r.reise) return wegReisebild(r, A, B, legs);
     if (r.schritt === 'rat') { while ((r.ratStep || 0) < legs.length && !rat[r.ratStep || 0]) r.ratStep = (r.ratStep || 0) + 1; if ((r.ratStep || 0) >= legs.length) r.schritt = 'wahl'; }
@@ -501,7 +501,7 @@ Object.assign(SCENES, {
       const pts = [SA].concat(path.nodes.map((_, j) => pos(j)), [SB]);
       svg += `<path ${act && r.einblenden ? 'class="weg-einblenden" pathLength="1000"' : ''} d="${kurve(pts)}" fill="none" stroke="${hell ? '#e0632c' : '#e9d2a0'}" stroke-width="${hell ? 3.4 : 2.2}" stroke-dasharray="${hell ? '' : '7 6'}" stroke-linecap="round" vector-effect="non-scaling-stroke" opacity="${blass ? .22 : .95}"/>`;
       const art = WEG_ART[path.art];
-      pins.push(Object.assign(E ? etappeName(E, k) : { x: 17, y: row(k) + (k === 0 ? -9 : 9) }, { cls: 'wegname' + (blass ? ' faded' : '') + (hell ? ' hell' : ''), label: `${art.ico ? art.ico + ' ' : ''}${path.name} · ${mitZeichen(vorrat(marschKosten(path.days)))}`,
+      pins.push(Object.assign(E ? etappeName(E, k) : { x: 17, y: row(k) + (k === 0 ? -9 : 9) }, { cls: 'wegname' + (blass ? ' faded' : '') + (hell ? ' hell' : ''), label: `${art.ico ? art.ico + ' ' : ''}${path.name}${v14() ? '' : ` · ${mitZeichen(vorrat(marschKosten(path.days)))}`}`,
         action: () => { if (r.p === null) { r.schritt = 'wahl'; r.sel = k; go('weg'); } } }));
       path.nodes.forEach((nd, j) => { const T = NODE_TYPES[nd.t];
         pins.push({ x: pos(j).x, y: pos(j).y, icon: T.icon, cls: 'node t' + (nd.t === '?' ? 'q' : nd.t) + (blass ? ' faded' : '') + (act && j === r.n ? ' next' : ''),
@@ -550,7 +550,7 @@ Object.assign(SCENES, {
         legs.forEach((path, k) => { const art = WEG_ART[path.art];
           // Entwickler 22.12.2026: nur Tage und ein kurzer Satz, wer rät und wie viele Stationen ist egal
           const R1 = rat[k] && SPRECHER[rat[k].wer];
-          ch.push({ text: `<span class="wegkopf">${R1 ? `<img src="assets/portraits/${R1}.jpg" alt="${rat[k].wer} rät dazu">` : ''}<span class="wegname-t">${path.name}<small>${art.txt || ''}</small></span><span class="wegpreis">${mitZeichen(vorrat(marschKosten(path.days)))}</span></span>`, meta: path.text, cls: 'wegwahl',
+          ch.push({ text: `<span class="wegkopf">${R1 ? `<img src="assets/portraits/${R1}.jpg" alt="${rat[k].wer} rät dazu">` : ''}<span class="wegname-t">${path.name}<small>${path.lohn || art.txt || ''}</small></span><span class="wegpreis">${v14() ? path.nodes.map(n => NODE_TYPES[n.t].icon).join(' ') : mitZeichen(vorrat(marschKosten(path.days)))}</span></span>`, meta: v14() ? wegSatz14[path.art] || '' : path.text, cls: 'wegwahl',
             done: false, red: true, action: () => aufbrechen(k) }); });
       }
     } else {
@@ -649,6 +649,7 @@ function openShop(key, who, intro, onClose) {
   const salbeK = W ? 4 : billiger(OP.salbe != null ? OP.salbe : 2), trankK = W ? 4 : OP.trank != null ? OP.trank : 2, reliktK = (W ? (A2 ? 14 : 11) : OP.relikt != null ? OP.relikt + (einfach() ? 2 : 0) : einfach() ? 6 : 4) + extra - rab, essenK = W ? (A2 ? 8 : 6) : billiger(3);
   const priceOf = id => billiger(((A2 ? { common: 5, uncommon: 8, rare: 13 } : W ? { common: 4, uncommon: 6, rare: 10 } : einfach() ? { common: 2, uncommon: 4, rare: 7 } : { common: 2, uncommon: 3, rare: 4 })[stufe(id)] || 2) + extra + (OP.karte || 0));
   const can = n => G.supplies >= n;
+  if (v14() && !W) return laden14(key, who, sh, intro, onClose);
   const rmCost = (G.removeCost || 3) + (OP.entfernen || 0);
   window._ansehen = i => { const p = sh.picks[i]; if (!can(priceOf(p.id)) || sh.bought[i]) return; karteGross({ id: p.id, up: p.up, rune: p.rune }, { okText: `Tauschen (${priceOf(p.id)} Vorräte)`, ok: () => window._buy(i) }); };
   window._buy = i => { const p = sh.picks[i]; const cost = priceOf(p.id); if (!can(cost) || sh.bought[i]) return; G.supplies -= cost; sh.bought[i] = true; gainCard(p.id, !!p.up, { rune: p.rune, wahl: true, chronik: `${who}: ${CARDS[p.id].name} gegen Vorräte getauscht.` }); saveGame(); const neu = G.deck[G.deck.length - 1]; tauschWahl(neu, () => openShop(key, who, intro, onClose)); };

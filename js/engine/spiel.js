@@ -66,8 +66,8 @@ function topbarHTML(extra) {
   return `<div id="topbar"${(G.relics || []).length > 3 || extra ? ' class="knapp"' : ''}>
     <div class="stats">
       <span class="stat hp" onclick="toast('LP: deine Lebenskraft. Die zweite Zahl ist dein Maximum (Max-LP). Eine Rast heilt dich.')">${einfach() ? zeichen('lp') : 'LP '}<b>${G.hp}/${maxHpEff()}</b></span>
-      ${c ? `<span class="stat sup${warn(G.supplies <= 3)}" onclick="toast('Vorräte: Jeder Weg und jeder Aufenthalt kostet welche. Sind sie leer, verhungert jemand.')">${zeichen('vorrat')}<b>${G.supplies}</b></span>
-      ${G.tross ? trossKnopf() : schlittenAn() ? schlittenLeiste() : ''}${G.tross || schlittenAn() && !G.flags.akt2 ? '' : `<span class="stat ppl" onclick="toast('Menschen: So viele leben noch in deiner Karawane.')">${zeichen('mensch')}<b>${G.survivors}</b></span>`}` : G.winter ? `<span class="stat sup" onclick="toast('Vorräte: Damit kaufst du beim Händler Karten, Relikte und Essen.')">Vorräte <b>${G.supplies}</b></span>` : ''}
+      ${c ? `<span class="stat sup${warn(!v14() && G.supplies <= 3)}" onclick="toast(v14() ? 'Brising: das Geld der alten Welt. Du bekommst es im Kampf und gibst es beim Händler aus.' : 'Vorräte: Jeder Weg und jeder Aufenthalt kostet welche.')">${zeichen('vorrat')}<b>${G.supplies}</b></span>
+      ${G.tross ? trossKnopf() : schlittenAn() ? schlittenLeiste() : ''}${v14() ? treckKnopf() : G.tross || schlittenAn() && !G.flags.akt2 ? '' : `<span class="stat ppl" onclick="toast('Menschen: So viele leben noch in deiner Karawane.')">${zeichen('mensch')}<b>${G.survivors}</b></span>`}` : G.winter ? `<span class="stat sup" onclick="toast('Vorräte: Damit kaufst du beim Händler Karten, Relikte und Essen.')">Vorräte <b>${G.supplies}</b></span>` : ''}
     </div>
     ${reliktLeiste()}<div class="loc">${G.winter ? `Akt ${G.winter.floor >= AKT2_AB ? 'II' : 'I'} · Etappe ${G.winter.floor % AKT2_AB + 1}` : (einfach() ? '' : `Tag ${G.day}`)}</div>
     <div class="btns">${extra || ''}
@@ -354,7 +354,10 @@ function sceneTutorial(sc, town, reveal) {
 // ---------- Titel ----------
 function fsCan() { const d = document.documentElement; return !!(document.fullscreenEnabled || document.webkitFullscreenEnabled) && !!(d.requestFullscreen || d.webkitRequestFullscreen); }
 // Schon als App vom Startbildschirm geöffnet: Dann ist es bereits Vollbild
-function fsApp() { return !!navigator.standalone || ['fullscreen', 'standalone'].some(m => matchMedia(`(display-mode: ${m})`).matches) && !fsOn(); }
+const FS_APP = !!navigator.standalone || ['fullscreen', 'standalone'].some(m => matchMedia(`(display-mode: ${m})`).matches) && !document.fullscreenElement;   // einmal beim Öffnen, denn Vollbild meldet sich später genauso
+function fsApp() { return FS_APP; }
+// Manche Android-Handys lassen auch der App oben und unten leere Systemstreifen (Foto des Entwicklers, 25.12.2026). Dann beim ersten Tipp echtes Vollbild holen
+const fsStreifen = () => innerWidth > innerHeight && innerHeight < Math.min(screen.width, screen.height) * .97;
 const FS_ZEICHEN = '<svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 7V3h4M13 3h4v4M17 13v4h-4M7 17H3v-4"/></svg>';
 // Kann der Browser kein Vollbild (iPhone, Link in WhatsApp geöffnet), sagt der Knopf, wie es trotzdem geht (Entwickler, 24.12.2026)
 function fsTippen() {
@@ -370,7 +373,7 @@ function fsHilfe() {
 // Apple-Geräte nie von selbst: Auf dem iPad verschluckte der wiederholte Versuch jeden Tipp (Test Vater, 24.12.2026). Dort nur über den Knopf.
 const APPLE = /iPhone|iPod|iPad/.test(navigator.userAgent) || (/Mac/.test(navigator.platform || '') && navigator.maxTouchPoints > 1);
 let FS_FEHL = 0;   // springt es zweimal nicht an, lassen wir es
-function fsStart() { if (!APPLE && fsCan() && !fsOn() && !fsApp() && matchMedia('(pointer: coarse)').matches) { FS_WUNSCH = true; fsAn(); } }
+function fsStart() { if (!APPLE && fsCan() && !fsOn() && (!fsApp() || fsStreifen()) && matchMedia('(pointer: coarse)').matches) { FS_WUNSCH = true; fsAn(); } }
 function fsOn() { return !!(document.fullscreenElement || document.webkitFullscreenElement); }
 // PC-Ansicht (#pc): Knopf zurück in den Handy-Simulator, in der Leiste und auf dem Titel.
 // Merkt sich pro Szene, welche Absätze schon zu sehen waren (kurze Prüfsummen im Spielstand).
@@ -414,7 +417,7 @@ function toggleFs() {
 }
 function showTitle() {
   C = null; G = null;
-  const s = stage();
+  const s = stage(); s.className = '';   // aus einem Ort zurück zum Titel: sonst blieb das Titelbild schwarz
   const save = loadSave();
   s.innerHTML = `<div class="layer title-bg">${bgFor('skjoldvik')}</div><div class="title-vignette"></div><canvas id="fx"></canvas>
     ${fsApp() ? '' : `<button class="btn small fsbtn" onclick="fsTippen()" data-fs>${fsOn() ? 'Fenster' : 'Vollbild'}</button>`}
@@ -438,11 +441,11 @@ function showTitle() {
         </div>
         <p class="note">Winterlauf: jedes Mal ein neuer Weg durch denselben Winter, ohne deine Geschichte zu berühren.</p>
       </details>
-      <div class="title-ver" onclick="devTipp()">Version 1.3 · Akt I neu, Akt II folgt</div>
+      <div class="title-ver" onclick="devTipp()">Version 1.4 Test · neue Karten und Wege, Story folgt</div>
     </div>`;
   startFx();
 }
-function startNew() { G = newGame('story'); if (typeof logbuch === 'function') logbuch('neues_spiel'); playProlog(); }   // Laufbeginn sofort notieren, nicht erst nach dem ersten Kampf (T-41)
+function startNew() { G = neu14(newGame('story')); if (typeof logbuch === 'function') logbuch('neues_spiel'); playProlog(); }   // Laufbeginn sofort notieren, nicht erst nach dem ersten Kampf (T-41)
 function continueWinter() { G = loadWinter(); if (!G) return openWinterMenu(); renderScene(); }
 function continueGame() { G = loadSave(); if (!G) return startNew(); if (G.scene === 'prolog') return playProlog(); renderScene(); }
 
@@ -465,7 +468,7 @@ function kampfBeginnen(cfg) {
   if (G && G.flags) G.flags.kampfNr = (G.flags.kampfNr || 0) + 1;   // Hinweise nur in den ersten Kämpfen
   FIGHT = cfg; G.log.fights += cfg.isTraining ? 0 : 1;
   combatStart({ title: cfg.title, feld: cfg.feld, enemies: cfg.enemies, isTraining: cfg.isTraining, isElite: cfg.isElite, isBoss: cfg.isBoss, hpBonus: cfg.hpBonus, dmgBonus: cfg.dmgBonus, akt2: cfg.akt2, hpEach: cfg.hpEach, scripted: cfg.scripted, gedaempft: cfg.gedaempft, funke: cfg.funke,
-    survive: cfg.survive, surviveText: cfg.surviveText, sleds: cfg.sleds, halten: cfg.halten, niederhalten: cfg.niederhalten, waechst: cfg.waechst, namen: cfg.namen });   // diese Sonderregeln standen auf dem Bildschirm, kamen aber nie im Kampf an (gefunden 23.12.2026)
+    survive: cfg.survive, surviveText: cfg.surviveText, sleds: cfg.sleds, halten: cfg.halten, niederhalten: cfg.niederhalten, waechst: cfg.waechst, namen: cfg.namen, wellen: cfg.wellen, glut: cfg.glut, reif: cfg.reif, heatGoal: cfg.heatGoal });   // diese Sonderregeln standen auf dem Bildschirm, kamen aber nie im Kampf an (gefunden 23.12.2026)
   C.hpStart = G.hp;
   if (cfg.lern && !G.tutOff) lernkampfSetup(); else if (G.uebung && !cfg.isTraining) uebungSetup();
   renderCombat();
@@ -497,7 +500,7 @@ function afterCombat() {
   if (C.won) {
     if (G.niederlagen) delete G.niederlagen[cfg.title];
     G.log.hpLost += Math.max(0, (C.hpStart || G.hp) - G.hp); G.log.overheats += C.stats.overheats;
-    if (einfach() && C.powers.k_lohn && C.gezahlt) { G.hp = Math.min(maxHpEff(), G.hp + C.gezahlt); toast(`Wird schon wieder: +${C.gezahlt} LP`); }
+    if (einfach() && C.powers.k_lohn && C.gezahlt) { const n = Math.min(C.powers.k_lohn, C.gezahlt); G.hp = Math.min(maxHpEff(), G.hp + n); toast(`Wird schon wieder: +${n} LP`); }
     if (typeof trossSieg === 'function') { const h = trossSieg(); if (h) toast(`Krankenlager: +${h} LP`); }
     C = null;
     if (!cfg.isTraining) (G.relics || []).forEach(id => RELICS[id] && RELICS[id].win && RELICS[id].win());
@@ -505,10 +508,11 @@ function afterCombat() {
     saveGame();
     const rew = cfg.rewards || 'normal';
     if (rew === 'none') return cfg.onWin();
+    if (v14() && ['normal', 'jagd'].includes(rew)) { G.siege = (G.siege || 0) + 1; return lohnZeigen(LOHN[rew], 'SIEG', () => cfg.onWin()); }   // Umbau 1.4: Karten nur von Eliten und Händlern
     // Jeder Kampf gibt eine Kartenwahl, seit nichts mehr geschenkt wird (24.12.2026, vorher S-38: nur jeder zweite)
     if (einfach()) G.siege = (G.siege || 0) + 1;
     const fertig = () => wahlFehlt() ? openReward('normal', () => cfg.onWin(), 'NOCH EINE KARTE') : cfg.onWin();   // höchstens eine Wahl dazu, auch bei alten Spielständen
-    return openReward(['elite', 'boss'].includes(rew) ? rew : false, rew === 'boss' ? () => cfg.onWin() : fertig);
+    return openReward(['elite', 'boss', 'selten'].includes(rew) ? rew : false, rew === 'boss' ? () => cfg.onWin() : fertig, rew === 'elite' && !cfg.isElite ? 'SIEG' : rew === 'selten' ? 'EINE SELTENE KARTE' : undefined);
   }
   // Niederlage
   if (cfg.isTraining) { C = null; return (cfg.onLose || cfg.onWin)(); }
@@ -649,8 +653,8 @@ function lohnMarken(meta) {
   return String(meta).split(' · ').map(t => typeof einfacheMarke === 'function' ? einfacheMarke(t) : t).filter(Boolean).map(t => {
     if (/^(Das tut den|Das nehmen dir|Weniger Leute|Einige werden)/.test(t)) return `<span class="lohn-text">${t}</span>`;
     const rel = /Relikt\s+„([^“]+)“/.exec(t), kar = /Karte\s+„([^“]+)“/.exec(t);
-    if (rel) return `<span class="lohn l-relikt" role="button" tabindex="0" data-relikt="${rel[1]}" onclick="lohnInfo(event,this)">◆ ${rel[1]}</span>`;
-    if (kar) return `<span class="lohn l-karte" role="button" tabindex="0" data-karte="${kar[1]}" onclick="lohnInfo(event,this)">▭ ${kar[1]}</span>`;
+    if (rel) return `<span class="lohn l-relikt"><i class="l-auf" role="button" tabindex="0" aria-label="${rel[1]} ansehen" data-relikt="${rel[1]}" onclick="lohnInfo(event,this)">◆</i> ${rel[1]}</span>`;
+    if (kar) return `<span class="lohn l-karte"><i class="l-auf" role="button" tabindex="0" aria-label="${kar[1]} ansehen" data-karte="${kar[1]}" onclick="lohnInfo(event,this)">▭</i> ${kar[1]}</span>`;
     const neg = (/[−-]\s*\d/.test(t) && !/\+/.test(t)) || /\+\s*\d+ Tage? (Marsch|auf dem)/.test(t);
     if (t.length > 30) return `<span class="lohn-text">${mitZeichen(t)}</span>`;   // lange Beschreibungen bleiben Fließtext
     return `<span class="lohn ${neg ? 'l-minus' : /\+/.test(t) ? 'l-plus' : ''}">${mitZeichen(t)}</span>`;

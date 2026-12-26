@@ -8,7 +8,7 @@ const SZ = t => `<p class="regie">${t}</p>`;
 function a2Step(k) { return (G.a2 && G.a2[k]) || 0; }
 // Nächte, die ohne Marsch vergehen (Höhle, Lager): ein Tag und ein Tag Vorräte
 const A2_NACHT = { hh: [2, 4, 5], lg: [1, 2, 3] };
-function a2Nacht() { G.day += 1; if (G.supplies > 0) G.supplies -= 1; else { changeMorale(-2); G.sick += 1; } }
+function a2Nacht() { G.day += 1; if (v14()) return; if (G.supplies > 0) G.supplies -= 1; else { changeMorale(-2); G.sick += 1; } }
 function a2Next(k, n) { G.a2 = G.a2 || {}; const neu = n === undefined ? a2Step(k) + 1 : n; if ((A2_NACHT[k] || []).includes(neu) && neu > a2Step(k)) a2Nacht();
   G.a2[k] = neu; G.note = {}; G.answer = null; saveGame(); renderScene(); }
 function a2Weiter(k, text, meta) { return { text: text || 'Weiter', meta, red: true, action: () => a2Next(k) }; }
@@ -98,7 +98,7 @@ Object.assign(EVENTS, {
     html: `<p>Ein Rabe aus Brising und Federn landet auf dem vordersten Schlitten. Er trägt keinen Brief. Er sieht dich nur an, lange, als würde er dich auswendig lernen. Dann fliegt er nach Norden, zu Hrimnirs Feuern.</p>`,
     choices: [
       { text: 'Ihn fliegen lassen', meta: 'Moral +1', action: () => { changeMorale(1); nodeDone(); } },
-      { text: 'Ihn vom Himmel holen', meta: 'Eine seltene Karte wählen · Hrimnir verliert ein Auge', action: () => { G.flags.a2_rabe = true; openReward('boss', () => nodeDone(), 'Was der Rabe trug'); } }
+      { text: 'Ihn vom Himmel holen', meta: 'Eine seltene Karte wählen · Hrimnir verliert ein Auge', action: () => { G.flags.a2_rabe = true; openReward(v14() ? 'selten' : 'boss', () => nodeDone(), 'Was der Rabe trug'); } }
     ] }) }
 });
 UNKNOWN_POOL.push('u_a2_kind', 'u_a2_schlitten', 'u_a2_eidstein', 'u_a2_rabe');
@@ -112,7 +112,7 @@ function openRemove(done) {
 
 Object.assign(ROUTE_SHOPS, {
   a2_ueberlaeufer: { title: 'Die Überläuferin', portrait: 'runa', who: 'Nornen-Überläuferin',
-    html: `<p>Eine Norne mit einem Bündel auf dem Rücken holt euch in der Rinne ein. Sie hat die Herz-Kuppel verlassen, nachdem Verdandi die Riegel schloss. „Ich tausche“, sagt sie. „Ich habe Dinge, die da drin niemand mehr braucht.“</p>`,
+    html: `<p>Eine Norne mit einem Bündel auf dem Rücken holt euch ein. Sie hat die Herz-Kuppel verlassen, nachdem Verdandi die Riegel schloss. „Ich tausche“, sagt sie. „Ich habe Dinge, die da drin niemand mehr braucht.“</p>`,
     intro: 'Brising, Pilzmehl, ein paar Karten aus dem Archiv.' },
   a2_torfhaendler: { title: 'Der Torfstecher', portrait: 'halfdan', who: 'Torfstecher der Moore',
     html: `<p>In einer Hütte aus Torfsoden sitzt ein alter Mann, der nie fortgegangen ist. „Das Moor lässt mich in Ruhe“, sagt er. „Ich habe keinen Namen mehr, den es rufen könnte.“</p>`,
@@ -273,7 +273,7 @@ Object.assign(SCENES, {
         html: `<p>Die Spur im Schnee endet im Weiß.</p>${Q('Bror', 'Wer zum Sterben geht, nimmt keine drei Schwerter mit.')}`,
         choices: [{ text: 'Weiter', red: true, action: () => a2Next('vg', 10) }] }); }
     // s === 10: Übergang
-    const ch = [{ text: 'Den Umweg um die Brücke', meta: '+2 Tage auf dem nächsten Weg', action: () => { startRoute(8); G.route.extra = 2; renderScene(); } }];
+    const ch = [{ text: 'Den Umweg um die Brücke', meta: '+2 Tage auf dem nächsten Weg', action: () => { startRoute(8); if (G.route) { G.route.extra = 2; renderScene(); } else G.umwegNach = 2; } }];
     if (G.flags.saved_bror) ch.unshift({ text: 'Bror trägt die Schlitten über das Eis', meta: 'Moral +5 · kein Umweg', red: true, action: () => { changeMorale(5); G.flags.a2_bror_eis = true; addChronik(`Tag ${G.day} · Schwerterfeld: Bror trägt die Schlitten einzeln über den gefrorenen Fluss.`); startRoute(8); } });
     return Object.assign(head, { portrait: G.flags.saved_bror ? 'bror' : 'astrid', title: 'Über den Fluss',
       html: `<p>Die Lücke bleibt. Ihr müsst über den Fluss.</p>`,
@@ -402,7 +402,7 @@ Object.assign(SCENES, {
         ${G.companions.includes('runa') ? SZ('Runa hält ihren Brisingstab an seine Brust.') + Q('Ylva', 'Was rechnest du da, Norne?') + Q('Runa', 'Wie lange er hat. Ich sage es nie. Das ist das Einzige, worin ich gut bin.') : ''}
         ${Q(PJ, 'Ich bin zwölf. Nächstes Jahr auch, sagt Ylva. Mit dreizehn wird man gewogen. Mein Freund Ari ist erst zehn.')}`,
       choices: [
-        { text: 'Die Wärmeblase über die fünf Schritt reichen lassen', meta: `Kari −1 Max-LP · ${name ? 'Pelle' : 'Der Junge'} schläft zum ersten Mal ohne Husten`, echo: true, action: () => { G.flags.a2_nacht1_warm = true; maxHpLoss(2); setNote('hh', '<p>Ylva sieht es. Sie sagt nichts.</p>'); } },
+        { text: 'Die Wärmeblase über die fünf Schritt reichen lassen', meta: `Kari −1 Max-LP · ${name ? 'Pelle' : 'Der Junge'} schläft zum ersten Mal ohne Husten`, echo: true, action: () => { G.flags.a2_nacht1_warm = true; maxHpLoss(2); a2Nacht(); G.a2.hh = 2; saveGame(); setNote('hh', '<p>Ylva sieht es. Sie sagt nichts.</p>'); } },
         { text: 'Sie eng halten', action: () => { a2Nacht(); G.a2.hh = 2; saveGame(); setNote('hh', `<p>${name ? 'Pelle' : 'Der Junge'} hustet die halbe Nacht. Ylva sieht dich an, als hätte sie nichts anderes erwartet.</p>`); } }
       ] });
     if (s === 2) return Object.assign(head, { bg: 'key_hoehle_nacht2', portrait: 'maren', title: 'Zweite Nacht · Pelle vergisst',
@@ -662,7 +662,7 @@ Object.assign(SCENES, {
 // ---------- Akt II direkt beginnen (für alle, die Akt I nicht gespielt haben) ----------
 // Typischer Stand am Ende von Akt I: mittlere Entscheidungen, ein gewachsenes Deck.
 function startAkt2Direkt(mode) {
-  G = newGame(mode || selectedMode || 'taktik');
+  G = neu14(newGame(mode || selectedMode || 'taktik'));
   Object.assign(G, { day: 32, km: 380, station: 5, survivors: 78, sick: 4, morale: 55, supplies: 10, aufenthaltVon: 5,   // Aufenthalt am See (30–32) gilt als verbucht
     caravanActive: true, hp: 24, maxHp: 26, kann: undefined, scene: 'a2_titel', tutOff: true });
   G.companions = ['astrid', 'bror', 'odr']; G.factions = ['vanen', 'funke', 'jotunn', 'nornen'];

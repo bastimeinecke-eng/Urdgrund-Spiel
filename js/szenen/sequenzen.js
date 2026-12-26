@@ -13,15 +13,15 @@ Object.assign(SCENES, {
       act: () => { G.flags.ylva = 'geschossen'; loseSurvivors(8, 'Der letzte Schlitten bleibt am Südhang unter der Lawine'); friert('heil', 'Südhang'); } }
   ] }),
   skjoldvik_flucht: () => { const r = regie('03_flucht'), S = r.sequenz;
-    if (G.flags.ylva !== 'verschont') { S[0].text = 'Astrid löst die Lawine aus, trotz des Schlittens.'; S[1].text = 'Sie begräbt acht von uns. Nur Jon lebt.'; S[1].k = [30, 42, 1.8]; }   // im rechten Bildteil zieht der gerettete Zug
+    if (G.flags.ylva !== 'verschont') { S[0].text = 'Astrid löst die Lawine aus, trotz des Schlittens.'; S[1].text = 'Sie begräbt acht von uns. Nur Jon lebt.'; S[1].b = ''; S[1].ein = 'schwarz'; S[1].dunkel = 300; delete S[1].k; }   // im rechten Bildteil zieht der gerettete Zug
     return { ...r, ende: () => { if (!G.flags.zk) { G.flags.zk = true; addChronik('Tag 1: Ein Stoßtrupp aus Niflheim überfällt Grünfjord. Torvald fällt am Tor. Astrid löst eine Lawine aus und deckt die Flucht.'); } zielKarte(() => startRoute(0)); } }; }
 });
 
 // ---------- 2 · Bror (E-57) ----------
 Object.assign(SCENES, {
   kluft_arrival: () => regie('04_bror', { werte: { n: half(8) }, optionen: [
-    { meta: `Ein Schlitten friert durch · ${half(8)} Leute erfrieren`, ziel: 'kluft_frei',
-      act: los => { waehleSchlitten('Welcher Schlitten wartet im Sturm?', 'friert', id => { G.flags.bror_preis = 'menschen'; loseSurvivors(half(8), 'Bror wird an der Kluft freigegraben, der Sturm fordert seinen Preis'); friert(id, 'Kluft-Brücke'); los(); }); return 'wartet'; } },
+    { meta: v14() ? `−4 LP · ${half(8)} Leute erfrieren` : `Ein Schlitten friert durch · ${half(8)} Leute erfrieren`, ziel: 'kluft_frei',
+      act: los => { if (v14()) G.hp = Math.max(1, G.hp - 4); waehleSchlitten('Welcher Schlitten wartet im Sturm?', 'friert', id => { G.flags.bror_preis = 'menschen'; loseSurvivors(half(8), 'Bror wird an der Kluft freigegraben, der Sturm fordert seinen Preis'); friert(id, 'Kluft-Brücke'); los(); }); return 'wartet'; } },
     { meta: '−2 Max-LP', ziel: 'kluft_frei',
       act: () => { G.flags.bror_preis = 'waerme'; G.maxHp = Math.max(10, G.maxHp - 2); G.hp = Math.min(G.hp, maxHpEff()); } }
   ], mehr: [
@@ -39,7 +39,7 @@ const _zeitLuege = nurWahl => {
   const mehr = [haltung('zweifelnd', '„Wer hierbleiben will, darf bleiben.“', 'Jeder entscheidet selbst', { text: '„Wer hierbleiben will, darf bleiben.“',
     folge: [{ b: 'folge_sie_gehen', k: [70, 60, 1.6], still: 700, text: 'Einer packt sofort. Er hatte wohl schon gepackt.' }, { b: 'folge_sie_gehen', k: [70, 60, 1.6], wirkung: 'Jeder entscheidet selbst', still: 2600 }] })];
   if (G.knowledge.gesetz_der_brache && !G.flags.astrid_rede) mehr.unshift({ text: 'Astrid mit ihnen reden lassen', meta: 'Deutlich mehr kommen mit', act: () => { G.flags.astrid_rede = true; }, bleibt: true,
-    folge: [{ b: 'seq_astrid_blick_auf', k: [76, 34, 1.8], wer: 'Astrid', text: '„Ich habe zu lange geschwiegen. Fragt mich, was ihr wollt.“' }, { b: 'seq_astrid_blick_auf', k: [76, 34, 1.8], wirkung: 'Deutlich mehr kommen mit', still: 2200 }] });
+    folge: [{ b: 'seq_astrid_blick_auf', k: [76, 34, 1.7], wer: 'Astrid', text: '„Ich habe zu lange geschwiegen. Fragt mich, was ihr wollt.“' }, { b: 'seq_astrid_blick_auf', k: [76, 34, 1.7], wirkung: 'Deutlich mehr kommen mit', still: 2200 }] });
   const r = regie('07_zeitluege', { optionen: [haltung('ehrlich', '„Dann machen wir es für die Kinder.“', 'Einige mehr kommen mit'), haltung('wuetend', '„Torvald hätte es mir sagen müssen!“', 'Einige mehr bleiben hier')], mehr });
   if (nurWahl) r.sequenz = r.sequenz.slice(-3);
   return r;
@@ -47,7 +47,7 @@ const _zeitLuege = nurWahl => {
 const _zlNacht = nurGunnar => {
   const s = G.flags.gunnar_saecke, gunnar = s === 'blossgestellt' ? '„Du hast mich vor allen als Dieb hingestellt. Hier kennt mich keiner.“' : s === 'schuldet' ? '„Zwei Säcke schulde ich dir, also hör zu.“' : '„Ich bleibe auch. Hier ist es warm.“';
   let S = regie('08_nacht_am_see', { werte: { n: ueberlaeufer(), gunnar } }).sequenz;
-  if (G.flags.astrid_rede) { const i = S.findIndex(e => /^Die anderen/.test(e.text)); S.splice(i + 1, 0, { ...S[i], text: 'Einige bleiben doch bei euch, weil Astrid endlich geredet hat.' }); }
+  if (G.flags.astrid_rede) { const i = S.findIndex(e => /^Die anderen/.test(e.text)); S.splice(i + 1, 0, { ...S[i], k: [66, 46, 1.7], text: 'Einige bleiben doch bei euch, weil Astrid endlich geredet hat.' }); }
   if (G.flags.apfel) S.push({ b: 'sp_gunnar', k: [58, 45, 1.2], wer: 'Kari', seite: 'l', text: '„Iss den Apfel, Gunnar. Das ist der Notfall.“' });
   if (nurGunnar) S = S.slice(S.findIndex(e => e.b === 'sp_gunnar'));
   return S;
@@ -83,7 +83,7 @@ SCENES.a2_nacht1 = () => G.leg && G.leg.step === 'night' ? _nacht1Alt() : { ...r
 // ---------- 6 · Akt II (E-59): Viggo, der Zweig, die Fackel, die Falle, die Übergabe. Aufgerufen aus akt2.js ----------
 // Duell unterbrochen: Auf Viggos Händen folgt der eine Knopf in den letzten Zug
 const seqViggo = () => ({ ...regie('11_viggo'), ende: () => a2Next('vg', 7) });
-const seqLetzterZug = nach => ({ sequenz: [{ b: 'seq_viggo_haende', k: [48, 42, 2], ein: 'schwarz', still: 400 }], frage: ['Viggo', '„Ich habe ihn nicht erkannt. Er mich schon.“'], wahl: [{ text: 'Der letzte Zug', meta: 'Auf der Hand liegt nur noch eine Karte', act: () => {}, nach }] });
+const seqLetzterZug = nach => ({ sequenz: [{ b: 'seq_viggo_haende', k: [48, 42, 1.7], ein: 'schwarz', still: 400 }], frage: ['Viggo', '„Ich habe ihn nicht erkannt. Er mich schon.“'], wahl: [{ text: 'Der letzte Zug', meta: 'Auf der Hand liegt nur noch eine Karte', act: () => {}, nach }] });
 // Die Nacht danach. Neu geladen nach der Wahl zeigt akt2.js nur noch die Spur, die Wirkung kommt also nie doppelt.
 const seqZweig = () => {
   const reif = () => maxHpLoss(4, 'Schwerterfeld: Reif in Karis Brust, nach Viggos Galdr'), nach = () => a2Next('vg', 10), S = `Tag ${G.day} · Schwerterfeld: `;

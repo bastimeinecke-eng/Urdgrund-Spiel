@@ -134,7 +134,7 @@ const SCENES = {
       ${Q('Torvald', 'Hrimnirs Hunde. Astrid. Südhang. Nimm ihn mit.')}`,
     choices: [{ text: 'Mit Astrid den Fluchtweg freikämpfen', red: true,
       action: () => { if (!G.deck.some(c => c.id === 'gef_astrid')) gainCard('gef_astrid', false, { still: true });   // Astrid kämpft mit: ihre Karte kommt ins Deck
-        startFight({ title: 'Durchbruch am Südtor', funke: true, enemies: ['pluenderer', 'fackel'],
+        startFight({ title: 'Durchbruch am Südtor', funke: true, rewards: v14() ? 'elite' : undefined, enemies: ['pluenderer', 'fackel'],
         onWin: () => { G.caravanActive = true; if (G.hp < maxHpEff()) { G.hp = maxHpEff(); toast('Astrid zieht dir den Verband fest: LP voll'); } if (G.flags.funke_erwacht) return go('skjoldvik_tor'); G.flags.funke_erwacht = true; ersetze(['urdfunke']); ersetze(['urdfunke']); go('skjoldvik_ylva'); } }); } }]
   }),
 
@@ -158,7 +158,7 @@ const SCENES = {
         addChronik('Etappe 1: Totenwache für Torvald. Jeder nennt einen Namen. Kari trägt jetzt seinen Speer.');
         G.leg.banterAt = 1; G.leg.banterHTML = `<div class="banter"><div class="kicker">DAS SAAT-LIED</div><p><em>Leg das Korn in kalte Erde,<br>leg den Namen in den Stein.<br>Was wir säen, wird nicht unser,<br>doch es wird nicht einsam sein.</em></p><p>Daheim haben die Kinder dazu gehüpft. Heute hüpft keiner. Jon buchstabiert Torvald für Nils und macht nach jedem Buchstaben eine Pause.</p></div>`;
         legDone(); } },
-      { text: 'Weiterziehen – die Toten können warten', meta: 'Spart einen Vorrat', action: () => { changeMorale(-4); G.flags.totenwache = false; nachtSatz('Keiner sagt etwas, aber Nils schreibt Torvalds Namen allein im Dunkeln.'); legDone(); } }
+      { text: 'Weiterziehen – die Toten können warten', meta: v14() ? 'Spart 1 Vorräte' : 'Spart einen Vorrat', action: () => { changeMorale(-4); G.flags.totenwache = false; nachtSatz('Keiner sagt etwas, aber Nils schreibt Torvalds Namen allein im Dunkeln.'); legDone(); } }
     ]
   }),
 
@@ -170,7 +170,7 @@ const SCENES = {
       { x: 22, y: 63, label: 'Bootsschuppen · Soren', done: !!G.flags.soren && !(G.knowledge.soren_kohle && (!G.flags.gunnar_saecke || G.flags.gunnar_saecke === 'gefunden')),  action: () => go('hrafnvik_soren') },
       { x: 80, y: 55, label: 'Nebelsteg · Der Fremde', done: G.visited.loki, action: () => go('hrafnvik_loki') },
       { x: 54, y: 68, label: 'Steg · Tauschhändlerin', done: false, action: () => G.flags.soren === 'angeklagt' ? toast('Händlerin: „Ihr habt Soren in Ketten gelegt, also behaltet euer Zeug.“') : openShop() },
-      { x: 74, y: 74, label: G.flags.trade_h ? 'Trockengestelle ✓' : 'Trockengestelle · Vorräte', done: G.flags.trade_h, action: () => {
+      { x: 74, y: 74, label: G.flags.trade_h ? 'Trockengestelle ✓' : v14() ? 'Trockengestelle · Fisch' : 'Trockengestelle · Vorräte', done: G.flags.trade_h, action: () => {
         if (G.flags.soren === 'angeklagt') return toast('Händlerin: „Ihr habt Soren in Ketten gelegt, also behaltet euer Zeug.“');
         if (G.flags.trade_h) return toast('Hier gibt es nichts mehr zu tauschen.');
         G.flags.trade_h = true; G.supplies += 8; G.lastQ = 'Gerste und Werkzeug gegen Trockenfisch'; setNote('hrafn', 'Trockenfisch und Robbenfett wechseln den Besitzer, Gerste und Nägel aus Grünfjord gehen in die andere Richtung. ' + EFF('+8 Tage Vorräte')); } }

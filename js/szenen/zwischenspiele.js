@@ -76,7 +76,7 @@ Object.assign(SCENES, {
         { text: 'Liegen lassen, wie befohlen', meta: 'Der Hauptmann nickt', action: () => { G.flags.ylva_kind = false; antwortDann('Ylva zieht dem Mädchen die Decke bis ans Kinn und reitet weiter.', () => zsWeiter(4)); } }
       ] };
     return { bg: 'ne_rand', img: 'zs_loki', portrait: 'loki', kicker: `ZWISCHENSPIEL · YLVA · TAG ${G.day}`, title: 'Ein zweites Angebot',
-      html: ZS_INTRO('Am Nebel-Kamm, eine Nacht hinter der Karawane. Die Vanen haben ihre Kranken getragen, alle. Ylva steht lange vor den Spuren. Als sie sich umdreht, sitzt jemand an ihrem Feuer.') +
+      html: ZS_INTRO('Am Nebel-Kamm, eine Nacht hinter der Karawane. ' + (typeof v14 === 'function' && v14() && G.treck && G.treck.weg.length ? 'Zwischen den Spuren der Vanen liegt eine gefaltete Decke.' : 'Die Vanen haben ihre Kranken getragen, alle.') + ' Ylva steht lange vor den Spuren. Als sie sich umdreht, sitzt jemand an ihrem Feuer.') +
         `${Q('Loki', 'Ein Pfad durch den Nebel. Zwei Tage schneller, und du bist vor ihm am See. Der Preis kommt später. Ich hätte gern auch mal etwas, das früher kommt.')}
          ${G.flags.took_loki ? Q('Loki', 'Er hat übrigens ja gesagt. Ihr seid euch ähnlicher, als ihr denkt.') : ''}`,
       choices: [

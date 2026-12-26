@@ -27,3 +27,4 @@
 .rg-text p i, .rg-frage i { font-style: normal; color: #dcae62; }
 .cine.regie .seq-wahl .seq-k { flex: 0 1 auto; padding: .5em 1.3em !important; } .cine.regie .seq-wahl .seq-k b { font: 400 max(16px, 5.4cqh)/1.2 var(--body); } .cine.regie .seq-wahl .seq-k .meta, .cine.regie .seq-wahl .seq-k .meta * { font-size: max(13px, 3.6cqh) !important; }
 .cine.regie .cine-skip { font: 400 14px var(--body); padding: 0 1em; background: rgba(12,9,7,.6); }
+body:has(.cine.regie) .toast { display: none; }   /* Meldungen verraten sonst die Folge, sie steht am Ende der Sequenz */

@@ -172,7 +172,7 @@ const GT_TEXTE = {
   robbenspeer: { bg: 'reise_eismeer', tut: c => `Du triffst für ${c.dmg} Schaden und gibst dem Gegner ${c.frost} Frost.`,
     z: [gtFrost],
     st: 'Am Atemloch wartet man damit so still, dass sich einmal eine Möwe auf den Fischer setzte.' },
-  tranlampe: { bg: 'hr_nebelsteg', tut: c => `Du bekommst ${c.block} Block und wirst um ${c.heat} heißer.`,
+  tranlampe: { bg: 'skj_heilstube', tut: c => `Du bekommst ${c.block} Block und wirst um ${c.heat} heißer.`,
     z: [['Passt zu', () => `Funkenschild und Glutstoß. Ab ${gtHeiss()} Hitze glühst du, und beide werden stärker.`]],
     st: 'Wer unter der Lampe schläft, wacht mit schwarzer Nase auf und frühstückt allein.' },
   // --- KLASSEN ---

@@ -100,7 +100,7 @@ const HANDBUCH = [
     <li><b>⚖ wird nicht vergessen</b> heißt: Diese Entscheidung hat später Folgen.</li>
     <li><b>Unterstrichene Wörter</b> kannst du antippen, dann werden sie erklärt.</li>
     <li><b>Weiter ›</b> blättert lange Texte um.</li></ul>
-    <p>Die drei Säulen des Spiels: <b>Geschichte</b> (Entscheidungen), <b>Karawane</b> (Vorräte, Menschen) und <b>Kämpfe</b> (Karten).</p>` },
+    <p>Die drei Säulen des Spiels: <b>Geschichte</b> (Entscheidungen), <b>Treck</b> (Brising, Menschen) und <b>Kämpfe</b> (Karten).</p>` },
   { id: 'kampf', t: 'Kampf', html: `
     <p>Kämpfe laufen in <b>Zügen</b>. In deinem Zug spielst du Karten, dann handeln die Gegner.</p>
     <ul><li><b>Energie</b> (Kugel links unten): 3 pro Zug. Jede Karte kostet so viel, wie oben links auf ihr steht.</li>
@@ -110,35 +110,34 @@ const HANDBUCH = [
     <li><b>Zug beenden:</b> Übrige Karten gehen auf die Ablage, du ziehst 5 neue. Ist der Stapel leer, wird die Ablage gemischt.</li></ul>
     <p><b>Besondere Werte</b> (antippen im Kampf zeigt sie auch):</p>
     <ul><li><b>Stoß und Schild:</b> Angriff direkt nach Block oder Block direkt nach Angriff bekommt +2. Karten, die gerade mehr bekommen, leuchten.</li>
-    <li><b>Wunde:</b> Jedes Mal, wenn du im Kampf LP verlierst. Zorn-Karten <b>zahlen</b> selbst mit LP, auch das ist eine Wunde.</li>
-    <li><b>Hitze:</b> Glut-Karten heizen auf. Jede Hitze macht sie stärker, oder du <b>zahlst</b> damit für Karten, Energie und große Schläge. Fünf sind gut. Endet dein Zug bei 6 oder mehr, verbrennst du dich: −2 LP, im selben Kampf jedes Mal 1 mehr. In Akt II gilt dazu: <b>Brising glüht mit.</b> Ab Hitze 3 haben Wächter und Automaten keinen Block und nehmen +1 Schaden, schlagen aber mit +1 zu.</li>
+    <li><b>Wunde:</b> zählt, wie oft du in diesem Kampf LP verloren hast. Zorn-Karten kosten manchmal LP, auch das zählt.</li>
+    <li><b>Hitze:</b> Glut-Karten heizen auf. Mit Hitze <b>zahlst</b> du für starke Karten. Was du nicht ausgibst, bleibt für den nächsten Zug. Manche Karten werden stärker, je mehr du gerade hast.</li>
     <li><b>Fester Block:</b> verfällt nicht. Du trägst höchstens 12.</li>
     <li><b>Verwundbar:</b> Jeder Angriff auf das Ziel macht +1 Schaden.</li>
     <li><b>Frost:</b> Am Zugende verliert das Ziel so viel LP, wie es Frost hat. Block hilft nicht. Danach sinkt Frost um 1.</li>
-    <li><b>Zorn</b> gibt jedem Angriff mehr Schaden, <b>Abwehr</b> gibt jeder Block-Karte mehr Block.</li>
+    <li><b>Zorn</b> gibt jedem Angriff mehr Schaden. Beginnt dein Zug mit 6 oder mehr Zorn, verliert Kari diesen Zug lang die Kontrolle: anderthalbfacher Schaden, kein Block, und seine Angriffe treffen irgendwen, danach ist der Zorn weg. <b>Abwehr</b> gibt jeder Block-Karte mehr Block.</li>
     <li><b>Gefährten</b> kämpfen als Karte mit: Jeder hat genau eine, und sie trägt sein Gesicht. Stirbt er, ist sie weg.</li></ul>
-    <p><b>Niederlage:</b> Du hast einen zweiten Versuch mit vollem Leben. Aber einer deiner Schlitten friert durch. Danach gilt: <b>Erzählung</b> – ihr flieht und zahlt einen hohen Preis. <b>Ausgewogen</b> – der Lauf ist verloren. <b>Gnadenlos</b> – schon die erste Niederlage beendet den Lauf.</p>` },
+    <p><b>Niederlage:</b> Du hast einen zweiten Versuch mit vollem Leben. Danach gilt: <b>Erzählung</b> – ihr flieht und zahlt einen hohen Preis. <b>Ausgewogen</b> – der Lauf ist verloren. <b>Gnadenlos</b> – schon die erste Niederlage beendet den Lauf.</p>` },
   { id: 'karawane', t: 'Karawane & Heilen', html: `
-    <p>Nach dem Überfall führst du die Überlebenden. Oben in der Leiste stehen deine LP, die Vorräte und die Schlitten:</p>
+    <p>Nach dem Überfall führst du die Überlebenden. Oben in der Leiste stehen deine LP und dein Brising:</p>
     <ul><li><b>LP:</b> Karis Leben, wichtig für Kämpfe.</li>
-    <li><b>Vorräte:</b> Essen für alle. Jeder Weg und jeder Aufenthalt kostet welche. Bei 0 verhungert jemand, und die Karte „Hunger“ kommt in dein Deck.</li>
-    <li><b>Schlitten:</b> Jeder warme Schlitten hilft dir. Friert er durch, hilft er nicht mehr. Friert er noch einmal, ist er verloren. Auftauen kostet an der Rast 2 Vorräte, jedes Mal etwas mehr. Tippe oben auf die Schlitten, um alle zu sehen.</li></ul>
+    <li><b>Brising:</b> das einzige Geld. Du bekommst es in Kämpfen, für die Jagd und aus Funden. Beim Händler kaufst du damit Karten, Relikte und Salbe.</li>
+    <li><b>Der Treck:</b> Manchmal reicht die Wärme nicht für alle. Du entscheidest, wer zurückbleibt. Was daraus folgt, siehst du erst danach.</li></ul>
     <p><b>So heilst du Kari:</b></p>
     <ul><li><b>Rast</b> an Rast-Orten (Schild „Rasten“ in Orten, ♨ auf der Karte): heilt LP. Statt zu heilen kannst du auch eine Karte abgeben oder verbessern.</li>
     <li><b>Verbessern:</b> Macht eine Karte für immer stärker. Das gibt es für den langen Weg und wenn du bei einem neuen Build bei deinem alten bleibst.</li>
-    <li><b>Salbe</b> beim Händler: +4 LP für 2 Vorräte.</li>
+    <li><b>Salbe</b> beim Händler: +5 LP für 3 Brising.</li>
     <li><b>Warme Quellen</b> und manche Ereignisse unterwegs.</li>
     <li>Nach dem Übungskampf mit Torvald bist du wieder ganz gesund.</li></ul>
-    <p><b>Die Nacht:</b> Jede Etappe endet mit einer Frage: Hält Kari alle warm und zahlt LP, oder schläft ein Schlitten außen und friert durch?</p>` },
+    <p><b>Die Nacht</b> heilt am Ende jeder Etappe ein paar LP.</p>` },
   { id: 'karte', t: 'Karte & Wege', html: `
-    <p>Zwischen zwei Orten wählst du auf der Weltkarte einen von zwei Wegen. Der schnelle Weg hat wenige Stationen, der lange mehr Beute und mehr Gefahr.</p>
-    <ul><li><b>⚔ Kampf:</b> normale Gegner, Belohnung: Karte und Beute.</li>
-    <li><b>☠ Elite:</b> schwerer Kampf, bessere Belohnung.</li>
-    <li><b>✦ Ereignis:</b> eine Geschichte mit Entscheidung.</li>
-    <li><b>? Unbekannt:</b> Überraschung – Ereignis, Fund, Händler oder Kampf.</li>
-    <li><b>⚖ Händler:</b> mit Vorräten bezahlen.</li>
-    <li><b>♨ Rast:</b> heilen.</li></ul>
-    <p>Tipp: Vergleiche, was der Weg kostet, mit deinen Vorräten oben.</p>` },
+    <p>Zwischen zwei Orten wählst du einen von zwei Wegen. Der harte hat zwei Eliten, der sichere eine Elite und einen Händler.</p>
+    <ul><li><b>⚔ Kampf:</b> gibt Brising.</li>
+    <li><b>☠ Elite:</b> schwerer Kampf, gibt eine Karte und Brising.</li>
+    <li><b>? Unbekannt:</b> Ereignis, Kampf, Fund oder Händler.</li>
+    <li><b>▣ Truhe:</b> ein Relikt.</li>
+    <li><b>⚖ Händler:</b> Karten, Relikte und Salbe für Brising.</li>
+    <li><b>➹ Jagd:</b> freiwilliger Kampf am Ende des Weges für mehr Brising.</li></ul>` },
   { id: 'karten', t: 'Karten', html: `
     <ul><li><b>Farbstrich oben:</b> rot = Angriff, blau = Block, grün = Fertigkeit, grau = Ballast.</li>
     <li><b>Runensiegel unten rechts:</b> die Rune zeigt das Volk (ᚠ Vanen, ᚲ Funke, ᚦ Jotunn, ᛈ Nornen, ᛚ Loki, ᛞ Zwerge), das Material die Seltenheit (schwarz, rot, Gold).</li>
@@ -148,11 +147,11 @@ const HANDBUCH = [
     <li>Ein kleines Deck mit guten Karten ist oft stärker als ein großes.</li></ul>` },
   { id: 'charaktere', t: 'Charaktere', html: `
     <p>In der Geschichte spielst du Kari. Im <b>Winterlauf</b> wählst du:</p>
-    <ul><li><b>Kari:</b> Speer werfen, stecken lassen, herausreißen. Ab Hitze 4 glüht er. Oder er zahlt mit LP („Eigene Wärme“).</li>
+    <ul><li><b>Kari:</b> In Akt I Glut (Hitze sammeln und ausgeben), in Akt II Zorn (jeder Angriff wird stärker, ab 6 verliert er die Kontrolle).</li>
     <li><b>Ylva:</b> Bolzen kosten nichts und sind danach weg. Frost trifft am Zugende. Verbrennen wirft Karten für diesen Kampf weg und macht heiß. Zielen lädt einen großen Schuss auf. Sie glüht ab Hitze 3 und überhitzt bei 5 (−7 LP).</li>
     <li><b>Runa:</b> Drei Fäden hängen am Webstuhl und wirken am Zugende. Schneiden löst sie sofort und stärker aus. Skuld wächst, bis sie über 24 reißt (−10 LP).</li>
     <li><b>Bror:</b> In <b>Berg</b> bleibt Block liegen, in <b>Lawine</b> zählt aller Schaden doppelt. Ein Wechsel pro Zug. Geduld 9 weckt Ymir: ein Zug mit dreifachem Schaden.</li></ul>
-    <p><b>Stärker werden:</b> Alle fangen mit wenig LP an. Elites und Bosse geben für immer 2 oder 3 Leben dazu.</p>` },
+    <p><b>Stärker werden:</b> Alle fangen mit wenig LP an. Mehr Leben gibt es beim Händler und in manchen Ereignissen.</p>` },
   { id: 'begriffe', t: 'Begriffe', html: '' },
   { id: 'optionen', t: 'Einstellungen', html: '' }
 ];
@@ -265,27 +264,27 @@ const TUTORIAL = {
     { sel: '.endturn', t: 'Zug beenden', x: 'Fertig? Zug beenden. Du ziehst 5 neue Karten. Mehr brauchst du jetzt nicht.' }
   ],
   karawane: [
-    { sel: '.stat.sup', t: 'Die Karawane', x: 'Ab jetzt führst du die Karawane nach Osten. Jeder Weg kostet <b>Vorräte</b>. Daneben stehen deine <b>Schlitten</b>: Jeder warme hilft dir. Tippe sie an, dann siehst du, wobei.' }
+    { sel: '.stat.sup', t: 'Die Karawane', x: 'Ab jetzt führst du die Karawane nach Osten. Oben steht dein <b>Brising</b>. Es ist das einzige Geld. Du bekommst es in Kämpfen und gibst es beim Händler aus.' }
   ],
   weg: [
-    { t: 'Die Weltkarte', x: 'Zwischen zwei Orten wählst du einen von <b>zwei Wegen</b>. Der schnelle hat wenige Stationen, der lange mehr Beute und mehr Gefahr.' },
-    { sel: '.pin.node', t: 'Stationen', x: '<b>⚔</b> Kampf · <b>☠</b> Elite (schwer, gute Beute) · <b>✦</b> Ereignis · <b>?</b> Unbekannt · <b>⚖</b> Händler · <b>♨</b> Rast.' },
-    { sel: '#choices', t: 'Weg wählen', x: 'Hier siehst du, wie viele <b>Vorräte</b> jeder Weg kostet. Oben steht, was ihr habt.' }
+    { t: 'Zwei Wege', x: 'Der harte Weg hat <b>zwei Eliten</b>, der sichere <b>eine Elite und einen Händler</b>. Karten bekommst du nur von Eliten und Händlern.' },
+    { sel: '.pin.node', t: 'Stationen', x: '<b>⚔</b> Kampf · <b>☠</b> Elite (schwer, gibt eine Karte) · <b>?</b> Unbekannt · <b>▣</b> Truhe · <b>⚖</b> Händler.' },
+    { sel: '#choices', t: 'Weg wählen', x: 'Tippe einen Weg an, dann geht es los.' }
   ],
   nacht: [
     { sel: '#choices', t: 'Die Nacht', x: 'Jede Etappe endet mit dieser Frage. Tippe an, wer außen schläft: Der Schlitten friert durch und hilft dir nicht mehr, bis du ihn auftaust. Oder Kari hält alle warm und zahlt LP.' }
   ],
   tageslicht: [
-    { sel: '.daylight', t: 'Tageslicht', x: 'Pro Tag schaffst du <b>zwei Orte</b>. Willst du mehr sehen, bleibst du einen Tag länger – das kostet 1 Tag Vorräte. Gespräche an einem Ort sind frei.' }
+    { sel: '.daylight', t: 'Tageslicht', x: 'Pro Tag schaffst du <b>zwei Orte</b>. Willst du mehr sehen, bleibst du einen Tag länger. Gespräche an einem Ort sind frei.' }
   ],
   rast: [
     { sel: '#ov-rest .panel', t: 'Rast', x: 'Wähle eins: <b>Heilen</b>, eine Karte <b>entfernen</b> (macht dein Deck stärker) oder – mit Odd – eine Karte <b>verbessern</b>.' }
   ],
   belohnung: [
-    { sel: '.reward-row', t: 'Eine neue Karte', x: 'Nach einem Sieg wählst du eine Karte oder überspringst. Weniger, aber gute Karten sind oft stärker. <b>Blauer Rand</b> = ungewöhnlich, <b>Gold</b> = selten.' }
+    { sel: '.reward-row', t: 'Eine neue Karte', x: 'Nach einer Elite wählst du eine Karte oder überspringst. Weniger, aber gute Karten sind oft stärker. <b>Blauer Rand</b> = ungewöhnlich, <b>Gold</b> = selten.' }
   ],
   handel: [
-    { sel: '#ov-shop .panel', t: 'Händler', x: 'Bezahlt wird mit <b>Vorräten</b>. Kaufe Karten oder Salbe zum Heilen.' }
+    { sel: '#ov-shop .panel', t: 'Händler', x: 'Bezahlt wird mit <b>Brising</b>: Karten, Relikte, Salbe.' }
   ]
 };
 

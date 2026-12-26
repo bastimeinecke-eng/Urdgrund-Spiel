@@ -17,7 +17,7 @@ function offOffen() { const alt = new Map(OFF.stand ? OFF.stand.dateien.map(d =>
 // Als App verknüpfen (Entwickler, 25.12.2026: „ein Button für die App, dass ich die gleich verknüpfe“). Android: Chrome fragt direkt. iPhone: Das darf nur der Nutzer selbst, darum die Schritte.
 let APP_FRAGE = null;
 const offIos = () => /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && /Mac/.test(navigator.userAgent));
-const offAlsApp = () => matchMedia('(display-mode: standalone)').matches || !!navigator.standalone || (matchMedia('(display-mode: fullscreen)').matches && !document.fullscreenElement);
+const offAlsApp = () => fsApp();
 addEventListener('beforeinstallprompt', e => { e.preventDefault(); APP_FRAGE = e; offZeichnen(); });
 addEventListener('appinstalled', () => { APP_FRAGE = null; OFF.app = true; offZeichnen(); toast('Urdgrund liegt jetzt bei deinen Apps. Öffne es von dort.'); });
 async function appVerknuepfen() {

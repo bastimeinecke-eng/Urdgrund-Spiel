@@ -1,7 +1,7 @@
 // Lauf-Logbuch: hält echte Läufe auf DIESEM Gerät fest (Kämpfe, Kartenwahl, Boss-Relikte).
 // Verschickt wird nur mit Zustimmung (tester.js). Der Spieler kann die Datei im Handbuch → Einstellungen herunterladen
 // und zum Auswerten weitergeben: node tests/logbuch_auswerten.js <datei.json>
-const LOGBUCH_KEY = 'urdgrund_logbuch_v1', LOGBUCH_MAX = 4000, SPIEL_VERSION = '1.3';
+const LOGBUCH_KEY = 'urdgrund_logbuch_v1', LOGBUCH_MAX = 4000, SPIEL_VERSION = '1.4';
 
 function logbuchLaden() { try { const l = JSON.parse(localStorage.getItem(LOGBUCH_KEY) || '[]'); return Array.isArray(l) ? l : []; } catch (e) { return []; } }
 function logbuchSpeichern(l) {

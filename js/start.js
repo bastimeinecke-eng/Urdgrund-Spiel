@@ -14,6 +14,11 @@
   });
   let rt; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => { if (C) renderCombat(); else if (typeof trossWieder === 'function' && trossWieder()) { /* Karawanenbild bleibt offen */ } else if (document.querySelector('#stage .cine')) {}   // Film läuft: regie.js passt das Bild selbst an
   else if (G) renderScene(); else showTitle(); }, 120); });
+  // Neben der Bühne (Kameraloch, breite Handys) läuft das Szenenbild unscharf und dunkel weiter, statt schwarz zu bleiben (Entwickler, 25.12.2026)
+  const amb = $('ambiente'), st = $('stage'); let ambBild = '';
+  const ambNeu = () => { const b = [...st.querySelectorAll(':scope > .layer img, :scope > .combat-layer img')].filter(i => /assets\/szenen\//.test(i.src)).pop(), u = b ? b.src : '';
+    if (u && u !== ambBild) { ambBild = u; amb.style.backgroundImage = `url("${u}")`; } };
+  if (amb) new MutationObserver(ambNeu).observe(st, { childList: true });
   preloadScenes();
   showTitle();
   if (typeof offPruefen === "function") offPruefen();

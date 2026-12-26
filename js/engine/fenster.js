@@ -40,13 +40,13 @@ function wahlSchema() {
 }
 // In Akt I gibt es bis zum Boss mindestens zehn Kartenwahlen, auch auf dem kurzen Weg (Entwickler, 24.12.2026: „ob die Anzahl der Karten ausreicht“). Wer zurückliegt, wählt nach einem Kampf zweimal.
 const WAHL_SOLL = [1, 2, 5, 7, 9];
-function wahlFehlt() { const s = G.station || 0; return einfach() && G.kann && !G.flags.akt2 && s < 5 && hatBuild() && (G.flags.wahlen39 || 0) < WAHL_SOLL[s]; }
+function wahlFehlt() { if (v14()) return false; const s = G.station || 0; return einfach() && G.kann && !G.flags.akt2 && s < 5 && hatBuild() && (G.flags.wahlen39 || 0) < WAHL_SOLL[s]; }
 function rollRewards(kind) {
   if (kind === true) kind = 'elite';
   const pool = rewardPool();
   const base = kind === 'boss' ? { rare: 100, unc: 0 } : kind === 'elite' ? { rare: 10, unc: 40 } : kind === 'shop' ? { rare: 9, unc: 37 } : { rare: 3, unc: 37 };
   const picks = [];
-  if (einfach() && kind === 'boss') { const P = seltenePool().map(id => ({ id, up: false })); P.forEach(p => typeof metaSee === 'function' && metaSee(p.id)); return P; }
+  if (einfach() && (kind === 'boss' || kind === 'selten')) { const P = seltenePool().map(id => ({ id, up: false })); P.forEach(p => typeof metaSee === 'function' && metaSee(p.id)); return P; }
   // Geschichte (S-44): Zwei von drei Karten gehören zu dem Build, von dem du am meisten hast, die dritte ist abwechselnd der andere Build oder frei.
   // Gewöhnliche sind schlicht, ungewöhnliche bauen auf (ab der Rabenbucht 45 %), seltene gibt es beim Boss, beim Händler und ab Akt II.
   if (einfach()) {
@@ -95,6 +95,7 @@ function randomPotion() { const ks = Object.keys(POTIONS).filter(k => !POTIONS[k
 // Beute nach dem Sieg: Elite garantiert ein Relikt, Tränke mit steigender Chance
 function rollLoot(kind) {
   const loot = [];
+  if (v14()) { const n = LOHN[kind] || 0; if (n) { brisingDazu(n); loot.push({ t: 'Brising', name: `+${n}`, text: `du hast ${G.supplies}`, cls: 'l-relic' }); } return loot; }   // Relikte nur aus Truhen und vom Endgegner
   const kampf = typeof FIGHT !== 'undefined' && FIGHT || {};   // Relikte verdient man nur im Kampf (Entwickler, 23.12.2026): Elites und Kämpfe mit relikt: true
   if (kind === 'elite' || einfach() && kampf.relikt) { const r = einfach() && RELICS[kampf.reliktId] && !G.relics.includes(kampf.reliktId) ? kampf.reliktId : randomRelic(rollRelicTier()) || randomRelic(['common', 'uncommon', 'rare']); if (r && gainRelic(r)) loot.push({ t: 'Relikt', name: RELICS[r].name, text: reliktText(r), cls: 'l-relic', bild: r }); }
   if (kind !== 'boss' && !einfach()) {   // Tränke gibt es nur noch im Winterlauf
@@ -128,9 +129,9 @@ function openReward(kind, done, title) {
         [{ text: 'Keines nehmen', action: () => window._br(null) }], true);
     }
   }
-  if (kind === 'elite' || kind === 'boss') { const nb = einfach() ? 2 : NARBE; G.maxHp += nb; G.hp += nb; }
+  if (!v14() && (kind === 'elite' || kind === 'boss')) { const nb = einfach() ? 2 : NARBE; G.maxHp += nb; G.hp += nb; }
   const loot = rollLoot(kind);
-  if (kind === 'elite' || kind === 'boss') loot.unshift({ t: 'Narbe', name: `+${einfach() ? 2 : NARBE} Max-LP`, text: 'Was dich nicht umbringt.', cls: 'l-relic' });
+  if (!v14() && (kind === 'elite' || kind === 'boss')) loot.unshift({ t: 'Narbe', name: `+${einfach() ? 2 : NARBE} Max-LP`, text: 'Was dich nicht umbringt.', cls: 'l-relic' });
   const picks = rollRewards(kind);
   if (einfach() && kind !== 'boss') G.flags.wahlen39 = (G.flags.wahlen39 || 0) + 1;
   const beste = einfach() ? besteKarte(picks.map(p => p.id)) : null;
@@ -201,7 +202,7 @@ function openRest(opt) {
       fertig([i]); }) }
   ];
   if (einfach()) btns.push({ text: 'Ballast ablegen', disabled: !hatBallast(), action: () => ballastAblegen(() => { closeOverlay('ov-rest'); saveGame(); opt.onDone(); }) });
-  if (einfach()) btns.push({ text: 'Deck neu packen', disabled: !(G.schlitten || []).length, action: () => { closeOverlay('ov-rest'); packen({ zurueck: () => openRest(opt), done: opt.onDone }); } });
+  if (einfach()) btns.push({ text: 'Deck neu packen', disabled: !(G.schlitten || []).length, action: () => { closeOverlay('ov-rest'); packen({ zurueck: () => openRest(opt), done: v14() ? () => { opt.gepackt = true; openRest(opt); } : opt.onDone }); } });   // seit 1.4 kostet Packen die Rast nicht mehr
   else btns.push({ text: 'Eine Karte abgeben', disabled: G.deck.length <= 5, action: () => pickCard('Welche Karte gibst du ab?', darfWeg, i => { const c = G.deck.splice(i, 1)[0]; if (c.mensch) addChronik(`Tag ${G.day}: Die Karawane lässt ${c.mensch} los.`); else kartenEreignis(c.id, 'weg'); closeOverlay('ov-rest'); saveGame(); opt.onDone(); }) });
   const restHelp = !(G.tut && G.tut.rast) && !G.tutOff; G.tut = G.tut || {}; G.tut.rast = true;
   if (einfach()) {   // Drei Kacheln mit Zeichen statt Textknöpfen (Entwickler, 24.12.2026)

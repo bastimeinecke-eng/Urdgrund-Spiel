@@ -303,7 +303,7 @@ SCENES.p1_grauhuf = () => ({ bg: 'marsch', portrait: 'astrid', kicker: `PFLICHTK
     enemies: isStory() ? ['spaeherhund', 'spaeherhund'] : ['spaeherhund', 'spaeherhund', 'hundemeister'], survive: isStory() ? 4 : 5, surviveText: 'Der führerlose Schlitten erreicht den Wald.',
     sleds: { hp: [8, 8, 8], names: ['der vorderste Nachzüglerschlitten', 'der mittlere Nachzüglerschlitten', 'der hinterste Nachzüglerschlitten'] },
     onWin: () => { const v = (G.kampf && G.kampf.verlust) || 0; G.flags.p1 = true;
-      if (v) { loseSurvivors(2 * v, 'Hrimnirs Späherhunde holen Nachzügler'); G.supplies = Math.max(0, G.supplies - v); einerFriert('Hrimnirs Späherhunde'); }   // die Nachzügler kommen auf einem deiner Schlitten unter
+      if (v) { loseSurvivors(2 * v, 'Hrimnirs Späherhunde holen Nachzügler'); if (!v14()) G.supplies = Math.max(0, G.supplies - v); einerFriert('Hrimnirs Späherhunde'); }   // die Nachzügler kommen auf einem deiner Schlitten unter
       changeMorale(3 - v); addChronik(v ? `Tag ${G.day} · ${v} Nachzüglerschlitten blieben bei den Hunden.` : `Tag ${G.day} · Die Hunde bekamen niemanden.`);
       go('p1_danach'); } }) }] });
 SCENES.p1_danach = () => ({ bg: 'marsch', portrait: 'eyvind', kicker: 'NACH DEM KAMPF', title: 'Das Pferd wartet',
@@ -401,7 +401,7 @@ SCENES.c2_plan = () => ({ bg: 'a2_kliff_kamm', portrait: 'astrid', kicker: `COUP
     ${G.companions.includes('runa') ? Q('Runa', 'Zwölf Schlitten aus Brising auf Küsteneis. Salz macht es mürbe. Ich rechne das Gewicht.') : ''}`,
   choices: [
     { text: 'Die Landseite', meta: 'kürzer, lauter · der Alarm beginnt bei 1', echo: true, action: () => { G.flags.a2_kliff_weg = 'land'; go('c2_ring'); } },
-    { text: 'Die Eisseite', meta: 'länger, leiser · in Phase 3 reicht Hitze 9', echo: true, action: () => { G.flags.a2_kliff_weg = 'eis'; go('c2_ring'); } }] });
+    { text: 'Die Eisseite', meta: v14() ? 'länger, leiser' : 'länger, leiser · in Phase 3 reicht Hitze 9', echo: true, action: () => { G.flags.a2_kliff_weg = 'eis'; go('c2_ring'); } }] });
 SCENES.c2_ring = () => ({ bg: 'a2_kliff', portrait: 'kaelen', kicker: 'PHASE 1 · NACHT', title: 'Durch den Ring',
   html: `${SZA('Schleichen ist nichts für einen Jungen mit einem Feuer in der Brust. Jeder Schritt im Schnee zischt.')}
     <p class="note boss-note">Sonderregel: Spielt Kari mehr als drei Karten in einem Zug oder hat er mehr als 6 Hitze, steigt der Alarm. Bei 3 kommt der Hauptmann früher. Nach fünf Runden ist Kari an der Barrikade.</p>`,
