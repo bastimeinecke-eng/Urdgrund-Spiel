@@ -60,19 +60,14 @@ Object.assign(ROUTE_SHOPS, {   // [Story] Arbeitstexte
 function reiseWuerfeln() {
   const misch = L => { const a = L.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
   const nr = {}, frisch = L => { const a = misch(L).sort((x, y) => (nr[x] || 0) - (nr[y] || 0)); a.slice(0, 2).forEach(x => nr[x] = (nr[x] || 0) + 1); return a; };   // was schon dran war, kommt zuletzt (A/B-Test: dieselben Gegner zweimal langweilen)
-  const R = {}; let ev = misch(UNKNOWN_POOL.filter(id => !/^u_a2_/.test(id) && !['u_woelfe', 'u_hinterhalt', 'u_wanderer'].includes(id))), ev2 = misch(UNKNOWN_POOL.filter(id => /^u_a2_/.test(id))), ladenZuletzt = false;
-  const frage = (i, laden, k) => { const z = rnd(), akt2 = i >= 5;
-    if (z < .12) return { t: '?', als: 'kampf', id: k };
-    if (z < .18 && !laden && !ladenZuletzt) return { t: '?', als: 'haendler', id: REISE_LADEN[i] };
-    if (z < .28) return { t: '?', als: 'fund' };
-    const P = akt2 && ev2.length ? ev2 : ev, id = P.shift(); if (id) P.push(id); return { t: '?', ev: id }; };
+  const R = {};
+  const frage = () => ({ t: '?' });   // Fragezeichen wie vor 1.4: die Geschichte wählt resolveUnknown in route.js. Neue Regeln dafür später (Entwickler, 26.12.2026)
   Object.keys(REISE_KAMPF).map(Number).forEach(i => {
     const K = frisch(REISE_KAMPF[i]), E = frisch(REISE_ELITE[i]), truhe = TRUHEN14.includes(i) ? [{ t: 'truhe' }] : [], andvari = i === 4 ? [{ t: '?', fix: 'kraterspalt' }] : null;
     const bonus = rnd() < .5 ? 'besser' : 'selten', rast = rnd() < .5;   // jede Etappe lockt anders (Neuling: „fünfmal dieselbe Wahl“)
-    const hart = [{ t: 'kampf', id: K[0] }].concat(andvari || [frage(i, false, K[2])], { t: 'elite', id: E[0] }, truhe, REISE14.normal > 1 ? { t: 'kampf', id: K[1] } : [], { t: 'elite', id: E[1] });
-    const sicher = [{ t: 'kampf', id: K[1] }].concat(andvari || [frage(i, true, K[2])], { t: 'haendler', id: REISE_LADEN[i] }, truhe, { t: 'elite', id: E[0] });   // ein Kampf weniger als früher: Der sichere Weg ist kürzer
+    const hart = [{ t: 'kampf', id: K[0] }].concat(andvari || [frage()], { t: 'elite', id: E[0] }, truhe, REISE14.normal > 1 ? { t: 'kampf', id: K[1] } : [], { t: 'elite', id: E[1] });
+    const sicher = [{ t: 'kampf', id: K[1] }].concat(andvari || [frage()], { t: 'haendler', id: REISE_LADEN[i] }, truhe, { t: 'elite', id: E[0] });   // ein Kampf weniger als früher: Der sichere Weg ist kürzer
     if (rast) sicher.splice(sicher.length - 1, 0, { t: 'rast', id: 'quelle14' });
-    ladenZuletzt = hart.concat(sicher).some(n => n.als === 'haendler');
     const oben = rnd() < .5, H = { art: 'hart', nodes: hart, bonus }, S = { art: 'sicher', nodes: sicher, rast }; R[i] = oben ? [H, S] : [S, H];
   });
   return R;
