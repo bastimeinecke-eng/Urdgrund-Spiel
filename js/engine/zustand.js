@@ -96,7 +96,7 @@ function kartenEreignis(id, art, wo, standard) {
   if (!t && sachlich) t = wo ? sachlich.replace(/\.$/, ` (${wo}).`) : sachlich;
   if (t) addChronik(t);
 }
-function saveGame() { if (G && (G.volk || G.probelauf)) return; try { localStorage.setItem(G && G.winter ? 'urdgrund_winter_v2' : SAVE_KEY, JSON.stringify(G)); } catch (e) {} }
+function saveGame() { if (G && (G.volk && !G.figur || G.probelauf)) return; try { localStorage.setItem(G && G.winter ? 'urdgrund_winter_v2' : SAVE_KEY, JSON.stringify(G)); } catch (e) {} }
 function loadWinter() { try { const r = localStorage.getItem('urdgrund_winter_v2'); const g = r ? migrateSave(JSON.parse(r)) : null; return g && g.winter && !g.winter.closed && (g.winter.floors || []).length === WINTER_FLOORS ? g : null; } catch (e) { return null; } }
 function winterVeraltet() { try { const g = JSON.parse(localStorage.getItem('urdgrund_winter_v2') || 'null'); return !!(g && g.winter && !g.winter.closed && !loadWinter()); } catch (e) { return false; } }   // laufender Winterlauf aus einer älteren Version
 function loadSave() { try { const r = localStorage.getItem(SAVE_KEY); return r ? migrateSave(JSON.parse(r)) : null; } catch (e) { return null; } }
@@ -227,7 +227,7 @@ function finishLeg(legIdx, extraDays) {
 function restAt() { G.auszehrung = 0; G.sick = Math.max(0, G.sick - 4); }
 
 function defectors() {   // E-45: Karis Haltung am Spiegel-See verschiebt die Zahl leicht
-  const haltung = { ehrlich: -5, wuetend: 5 }[G.flags.zeitluege_haltung] || 0;
+  const haltung = G.flags.see14 ? 0 : { ehrlich: -5, wuetend: 5 }[G.flags.zeitluege_haltung] || 0;
   return Math.max(5, Math.min(40, Math.round((100 - G.morale) * 0.6)) + haltung - (G.knowledge.gesetz_der_brache && G.flags.astrid_rede ? 10 : 0));
 }
 

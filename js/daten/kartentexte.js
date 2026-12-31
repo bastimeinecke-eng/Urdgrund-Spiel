@@ -57,7 +57,7 @@ const KARTEN_HERKUNFT = {
   ahnengeduld: 'Die Knienden in ihrer Halle, auf den Knien seit 350 v. R.',
   lawine: 'Astrid sprengte sie bei der Flucht aus Grünfjord.',
   berg_ohne_zeit: 'Brors Großvater: ein Kniender mit Moos auf den Schultern.',
-  ymirs_knochen: 'Aus Ymirs Leib bauten die Asen die Welt. Hier liegen seine Knochen.',
+  ymirs_knochen: 'Aus Ymirs Leib bauten die Götter die Welt. Hier liegen seine Knochen.',
   schicksalsfaden: 'Vom Webstuhl in der Herz-Kuppel, vor dem die blinde Skuld sitzt.',
   esseglut: 'Aus einer Esse von Zwergenhall, die das Eiswasser nicht löschte.',
   astrid_mauer: 'Fünf Meter hoch, vierhundert lang, vierzig Winter gehalten.',

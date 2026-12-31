@@ -310,7 +310,7 @@ Object.assign(CARDS, {
 });
 // Relikte der Klassen (nur im Testlauf). kl: welche Klasse sie finden kann
 Object.assign(RELICS, {
-  gydas_kanne: { name: 'Gydas Kanne', tier: 'uncommon', kl: 'kari', text: 'Immer wenn dich eine Karte oder die Hitze LP kostet: 5 Block.' },
+  gydas_kanne: { name: 'Gydas Kanne', tier: 'uncommon', kl: 'kari', text: 'Einmal je Zug, wenn dich eine Karte LP kostet: 4 Block.' },
   gleipnir: { name: 'Gleipnir', tier: 'boss', text: '+1 Energie in jedem Zug. An der Rast kannst du keine Karten mehr verbessern.', turn: () => { C.energy += 1; } },
   drei_wurzeln: { name: 'Faser der drei Wurzeln', tier: 'boss', text: 'In jedem Zug ziehst du 1 Karte mehr.', turn: () => drawCards(1) },
   gjallarhorn: { name: 'Splitter vom Gjallarhorn', tier: 'boss', text: 'Kämpfe gegen Elites und Bosse beginnen mit 20 Block und Zorn 2.', start: () => { if (C.isElite || C.isBoss) C.mut += 2; }, turn: first => { if (first && (C.isElite || C.isBoss)) C.block += 20; } },
@@ -336,7 +336,7 @@ function deckMarke(deck, klasse) { const z = {}; deck.forEach(x => { if (CARDS[x
 
 // ---------- Belohnungen für alle Klassen (Spiel und Tests) ----------
 // Relikte, die einer Klasse nichts bringen, werden ihr nicht angeboten
-const NUTZLOS = { ylva: ['frostsplitter', 'basaltring', 'nornenwaage', 'surts_glut', 'brors_kiesel', 'schildbuckel'], runa: ['frostsplitter', 'basaltring', 'idunns_kern', 'nornenwaage', 'surts_glut', 'flintstein', 'brors_kiesel', 'kesselring'],
+const NUTZLOS = { ylva: ['nebelstein', 'frostsplitter', 'basaltring', 'nornenwaage', 'surts_glut', 'brors_kiesel', 'schildbuckel'], runa: ['frostsplitter', 'basaltring', 'idunns_kern', 'nornenwaage', 'surts_glut', 'flintstein', 'brors_kiesel', 'kesselring'],
   bror: ['frostsplitter', 'nornenwaage', 'surts_glut', 'flintstein', 'brors_kiesel', 'kesselring'], kari: [] };
 const reliktPasst = (id, k) => { const r = RELICS[id]; return (!r.kl || r.kl === k) && !(NUTZLOS[k] || []).includes(id); };
 // Karten der anderen Klassen (Kari findet in der Geschichte nur seine eigenen und die alten Nornen- und Jotunn-Karten)

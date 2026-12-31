@@ -1,5 +1,6 @@
 // Fenster über der Bühne: Belohnung, Rast, Deck, Chronik, Stapel, Info, Weltkarte
 function overlay(id, title, body, buttons, noClose) {
+  if (typeof goetter === 'function' && v14()) { title = goetter(title); body = goetter(body); }
   closeOverlay(id);
   const ov = document.createElement('div'); ov.className = 'overlay'; ov.id = id;
   if (!noClose) ov.addEventListener('click', e => { if (e.target === ov) closeOverlay(id); });   // UX-31: Tippen außerhalb schließt
@@ -41,6 +42,8 @@ function wahlSchema() {
 // In Akt I gibt es bis zum Boss mindestens zehn Kartenwahlen, auch auf dem kurzen Weg (Entwickler, 24.12.2026: „ob die Anzahl der Karten ausreicht“). Wer zurückliegt, wählt nach einem Kampf zweimal.
 const WAHL_SOLL = [1, 2, 5, 7, 9];
 function wahlFehlt() { if (v14()) return false; const s = G.station || 0; return einfach() && G.kann && !G.flags.akt2 && s < 5 && hatBuild() && (G.flags.wahlen39 || 0) < WAHL_SOLL[s]; }
+// Anteil schlichter Karten bei Eliten und Händlern je Akt (S-79, Entwickler, 28.12.2026). Vorher 0: Funkenmesser, Heißes Eis und fünf weitere Glut-Karten kamen nie vor. Vorbild Slay the Spire: 50 % (slaythespire.wiki.gg). Dafür sind die Eliten in reise.js etwas härter
+const ANGEBOT14 = { schlicht: { 1: .4, 2: 0 } };   // [Wert] Test: WERTE="ANGEBOT14.schlicht[1]=.5" node tests/umbau_akt1.js …
 function rollRewards(kind) {
   if (kind === true) kind = 'elite';
   const pool = rewardPool();
@@ -50,11 +53,11 @@ function rollRewards(kind) {
   // Geschichte (S-44): Zwei von drei Karten gehören zu dem Build, von dem du am meisten hast, die dritte ist abwechselnd der andere Build oder frei.
   // Gewöhnliche sind schlicht, ungewöhnliche bauen auf (ab der Rabenbucht 45 %), seltene gibt es beim Boss, beim Händler und ab Akt II.
   if (einfach()) {
-    const spaet = aktJetzt() > 1, unc = kind === 'elite' || kind === 'shop' ? 1 : spaet || (G.station || 0) >= 1 ? .45 : 0, rar = kind === 'shop' ? .25 : spaet ? (kind === 'elite' ? .12 : .04) : 0, b = meinBuild();
+    const spaet = aktJetzt() > 1, rar = kind === 'shop' ? .25 : spaet ? (kind === 'elite' ? .12 : .04) : 0, sch = ANGEBOT14.schlicht[aktJetzt()] || 0, unc = kind === 'elite' || kind === 'shop' ? 1 - rar - sch : spaet || (G.station || 0) >= 1 ? .45 : 0, b = meinBuild();
     const schema = kind === 'shop' ? [b, rnd() < .5 ? b : ''] : hatBuild() ? wahlSchema() : ['', '', ''], da = id => G.deck.filter(c => c.id === id).length;
     schema.forEach(g0 => { const z = rnd(), will = z < rar ? 'rare' : z < rar + unc ? 'uncommon' : 'common';
       const ok = (g, r) => k39(g, r === 'rare').filter(id => stufe(id) === r && !picks.some(p => p.id === id) && !(CARDS[id].type === 'Kraft' && da(id)) && da(id) < (r === 'common' ? 4 : 2) && (hatBuild() || !FACHWORT.includes(id)));
-      const g = g0 || '', L = [[g, will], [g, 'uncommon'], [g, 'common'], ['', will], ['', 'common'], ['', 'uncommon']].map(x => ok(...x)).find(l => l.length); if (!L) return;
+      const g = g0 || '', L = [[g, will], ...(sch && will === 'common' ? [[b, will]] : []), [g, 'uncommon'], [g, 'common'], ['', will], ['', 'common'], ['', 'uncommon']].map(x => ok(...x)).find(l => l.length); if (!L) return;
       const M = L.filter(id => !(G.letzteWahl || []).includes(id)), T = M.length && will !== 'common' ? M : L, id = T[Math.floor(rnd() * T.length)];
       picks.push({ id, up: spaet && !!CARDS[id].up && rnd() < .3 }); });
     if (kind !== 'shop') G.letzteWahl = picks.map(p => p.id);
@@ -81,7 +84,7 @@ function rollRewards(kind) {
 }
 function randomRelic(tiers) {
   if (einfach() && (G.station || 0) < 5 && !tiers.includes('boss')) { const p = AKT1_RELIKTE.filter(k => !G.relics.includes(k) && (!RELIKT_IDEE[k] || kann(RELIKT_IDEE[k])) && (k !== 'odrs_eule' || G.companions.includes('odr'))); return p.length ? p[Math.floor(rnd() * p.length)] : null; }
-  const pool = Object.keys(RELICS).filter(k => { const r = RELICS[k]; return !r.story && !(einfach() && k === 'surts_glut') && (!einfach() || (G.station || 0) >= 5 || AKT1_RELIKTE.includes(k)) && !(einfach() && RELIKT_IDEE[k] && !kann(RELIKT_IDEE[k])) && reliktPasst(k, G.klasse || 'kari') && tiers.includes(r.tier) && !G.relics.includes(k) && !(G.winter && typeof metaLocked === 'function' && metaLocked('r:' + k)); });
+  const pool = Object.keys(RELICS).filter(k => { const r = RELICS[k]; return !r.story && !(k === 'basaltring' && einfach() && !G.deck.some(c => CARDS[c.id] && /festen Block/.test(cardDef(c).text(cardDef(c))))) && !(einfach() && (k === 'surts_glut' || k === 'kesselring')) && (!einfach() || (G.station || 0) >= 5 || AKT1_RELIKTE.includes(k)) && !(einfach() && RELIKT_IDEE[k] && !kann(RELIKT_IDEE[k])) && reliktPasst(k, G.klasse || 'kari') && tiers.includes(r.tier) && !G.relics.includes(k) && !(G.winter && typeof metaLocked === 'function' && metaLocked('r:' + k)); });
   return pool.length ? pool[Math.floor(rnd() * pool.length)] : null;
 }
 // Boss-Relikte der Geschichte: Eins gibt +1 Energie und hat einen Nachteil, die anderen sind anders stark. Zwei Energie-Relikte gibt es nie, dauerhaft sind höchstens 4 Energie möglich (Entwickler, 24.12.2026)
@@ -141,8 +144,8 @@ function openReward(kind, done, title) {
   const el = document.createElement('div'); el.className = 'reward-screen'; el.id = 'ov-reward';
   el.innerHTML = `<h2>${title || (kind === 'elite' ? 'ELITE BEZWUNGEN' : kind === 'boss' ? 'BOSS BEZWUNGEN' : 'SIEG')}</h2>
     ${loot.length ? `<div class="loot">${loot.map(l => `<span class="loot-item ${l.cls}${l.bild ? ' mit-bild' : ''}" title="${l.text}">${l.bild ? reliktMedaillon(l.bild) : ''}<b>${l.t}:</b> ${l.name}<i>${l.text}</i></span>`).join('')}</div>` : ''}
-    <div class="sub">Wähle eine Karte für dein Deck</div>
-    <div class="reward-row">${picks.map(p => { const c = CARDS[p.id], r = stufe(p.id); return `<button class="pick reward-card r-${r} ${c.key ? 'is-key' : ''} ${p.rune ? 'is-rune' : ''}" data-id="${p.id}" data-rune="${p.rune ? 1 : ''}"><span class="halo"></span>${cardHTML({ id: p.id, up: p.up, rune: p.rune }, 'lg')}<span class="rlabel">${p.rune ? 'RUNENFASSUNG · ' : ''}${einfach() ? BUILD_NAME[buildVon(p.id)] || 'GRUNDKARTE' : c.key ? 'SCHLÜSSELKARTE' : RL[r] || ''}</span>${einfach() && p.id === beste ? ratChip(kartenRat(p.id)) : ''}</button>`; }).join('')}${schleifKnopf}</div>`;
+    <div class="sub">Wähle eine Karte für dein Deck</div>${sortenZeile()}
+    <div class="reward-row">${picks.map(p => { const c = CARDS[p.id], r = stufe(p.id); return `<button class="pick reward-card r-${r} ${c.key ? 'is-key' : ''} ${p.rune ? 'is-rune' : ''}" data-id="${p.id}" data-rune="${p.rune ? 1 : ''}"><span class="halo"></span>${cardHTML({ id: p.id, up: p.up, rune: p.rune }, 'lg')}<span class="rlabel">${p.rune ? 'RUNENFASSUNG · ' : ''}${einfach() ? (sorteVon(p.id) === 'Wunden' ? 'WUNDEN' : BUILD_NAME[buildVon(p.id)]) || 'GRUNDKARTE' : c.key ? 'SCHLÜSSELKARTE' : RL[r] || ''}</span>${sortenMarke(p.id)}${einfach() && p.id === beste ? ratChip(kartenRat(p.id)) : ''}</button>`; }).join('')}${schleifKnopf}</div>`;
   stage().appendChild(el);
   if (picks.some(p => stufe(p.id) === 'rare')) { el.classList.add('has-rare'); setTimeout(() => sfx('chime'), 300); }
   let busy = false;
@@ -211,6 +214,7 @@ function openRest(opt) {
     // Auftauen kostet Vorräte, nicht die Rast (S-35)
     window._tau = id => { const p = tauPreis(); if (G.supplies < p) return; G.supplies -= p; G.flags.tau_n = (G.flags.tau_n || 0) + 1; tautAuf(id); saveGame(); renderScene(); openRest(opt); };
     const kalt = schlittenAn() ? schlittenListe(1) : [];
+    if (typeof rast14 === 'function' && v14()) return rast14(T, btns, voll);
     overlay('ov-rest', 'Rast am Lagerfeuer · Wähle eins', `${bossHinweis() || nextBanter()}<div class="rast-wahl">${T.map(([z, t, u], i) => `<button class="rast-k${i === 0 && !voll ? ' an' : ''}" ${btns[i].disabled ? 'disabled' : ''} onclick="window._rast(${i})">${RAST_ZEICHEN[z]}<b>${t}</b><small>${u}</small></button>`).join('')}</div>${kalt.length ? `<div class="tau-reihe">${kalt.map(id => `<button class="tau" ${G.supplies < tauPreis() ? 'disabled' : ''} onclick="window._tau('${id}')"><img src="assets/portraits/${SCHLITTEN[id].bild}.jpg" alt=""><span><b>${SCHLITTEN[id].name} auftauen</b><small>${mitZeichen('−' + vorrat(tauPreis()))} · ${mitZeichen(SCHLITTEN[id].nutzen)}</small></span></button>`).join('')}</div>` : ''}`, [], true);
     return;
   }
@@ -266,7 +270,7 @@ function openDeck(tab) {
     .sort((a, b) => (order[CARDS[a.c.id].type] ?? 5) - (order[CARDS[b.c.id].type] ?? 5) || CARDS[a.c.id].cost - CARDS[b.c.id].cost || (CARDS[a.c.id].name > CARDS[b.c.id].name ? 1 : -1));
   const have = new Set(G.deck.map(c => CARDS[c.id].type));
   const tabs = TYPES.filter(t => t === 'Alle' || have.has(t)).map(t => `<button class="btn small ${t === DECK_TAB ? 'red' : ''}" onclick="openDeck('${t}')">${typName(t)}</button>`).join('');
-  overlay('ov-deck', einfach() ? `Deck · ${deckAnzahl()} von ${deckPlatz()}${G.deck.length > deckAnzahl() ? ` · dazu ${G.deck.length - deckAnzahl()} Ballast` : ''}` : `Deck (${G.deck.length})`, `<div class="deck-tabs">${tabs}</div><div class="cardgrid deckgrid">${list.map(g => { const c = g.c, bal = CARDS[c.id].type === 'Ballast'; return `<button class="pick ${bal ? 'is-ballast' : ''}" onclick="zoomCard('${c.id}',${c.up ? 1 : 0},${c.rune ? 1 : 0},'${c.mensch || ''}')">${cardHTML(c, 'md')}${g.n > 1 ? `<span class="stackn">×${g.n}</span>` : ''}${bal ? `<span class="balnote">${einfach() ? 'Ballast' : 'Bei Rast verbrennen'}</span>` : ''}</button>`; }).join('')}</div>
+  overlay('ov-deck', einfach() ? `Deck · ${deckAnzahl() > deckPlatz() ? `${deckAnzahl()} Karten, Platz für ${deckPlatz()}` : `${deckAnzahl()} von ${deckPlatz()}`}${G.deck.length > deckAnzahl() ? ` · dazu ${G.deck.length - deckAnzahl()} Ballast` : ''}` : `Deck (${G.deck.length})`, `<div class="deck-tabs">${tabs}</div><div class="cardgrid deckgrid">${list.map(g => { const c = g.c, bal = CARDS[c.id].type === 'Ballast'; return `<button class="pick ${bal ? 'is-ballast' : ''}" onclick="zoomCard('${c.id}',${c.up ? 1 : 0},${c.rune ? 1 : 0},'${c.mensch || ''}')">${cardHTML(c, 'md')}${g.n > 1 ? `<span class="stackn">×${g.n}</span>` : ''}${bal ? `<span class="balnote">${einfach() ? 'Ballast' : 'Bei Rast verbrennen'}</span>` : ''}</button>`; }).join('')}</div>
     ${einfach() && (G.schlitten || []).length ? `<p class="t" style="margin:.6em 0 .2em">Im Gepäck · ${G.schlitten.length}</p><div class="cardgrid deckgrid blass">${stapel(G.schlitten).map(g => `<button class="pick" onclick="zoomCard('${g.c.id}',${g.c.up ? 1 : 0},0,'')">${cardHTML(g.c, 'md')}${g.n > 1 ? `<span class="stackn">×${g.n}</span>` : ''}</button>`).join('')}</div>` : ''}
     ${G.relics.length ? `<p class="t" style="color:var(--gold);margin:.6em 0 .2em">Relikte</p><div class="relic-list">${G.relics.map(r => `<span class="relic-chip mit-bild">${reliktMedaillon(r)}<span><b>${RELICS[r].name}</b> ${reliktText(r)}</span></span>`).join('')}</div>` : ''}
     ${G.potions.length && !einfach() ? `<p class="t" style="color:var(--gold);margin:.6em 0 .2em">Tränke (${G.potions.length}/${POTION_SLOTS})</p><div class="relic-list">${G.potions.map(p => `<span class="relic-chip"><b>${POTIONS[p].icon} ${POTIONS[p].name}</b> ${POTIONS[p].text}</span>`).join('')}</div>` : ''}
@@ -361,13 +365,3 @@ function merkeNamen() {
     const n = w.textContent.trim().split(/[ ,·]/)[0]; if (!G.kennt[n] && RINDE.some(f => f.name === n)) G.kennt[n] = G.day; });
 }
 
-// Einmal das große Bild, bevor die Reise beginnt: Hier sind wir, dort müssen wir hin (Entwickler, 24.12.2026). [Story] Satz nach Astrid in marsch1, im Story-Chat prüfen
-function zielKarte(fn) {
-  if (!einfach() || G.flags.zielkarte) return fn();
-  G.flags.zielkarte = true;
-  const o = overlay('ov-ziel', '', `<div class="ziel-karte"><img src="${MAP_IMAGE_SRC}" alt="Weltkarte von Urdgrund">
-    <svg viewBox="0 0 1376 768" preserveAspectRatio="none"><path pathLength="100" d="M 280 548 Q 440 560 420 402 Q 440 290 535 290 Q 650 300 720 352 Q 860 390 960 430 Q 1060 380 1195 395"/></svg>
-    <b class="zk-hier">Hier seid ihr<small>Grünfjord</small></b><b class="zk-dort">Dorthin müsst ihr<small>Der Stumpf des Weltenbaums</small></b>
-    <p>Der Keim in dir muss nach Osten, zum Stumpf des Weltenbaums. Dann wird Frühling.<small>${G.survivors} Leute kommen mit. Sie brauchen dich.</small></p></div>`, [{ text: 'Aufbrechen', red: true, action: () => { closeOverlay('ov-ziel'); fn(); } }], true);
-  o.classList.add('ziel');
-}

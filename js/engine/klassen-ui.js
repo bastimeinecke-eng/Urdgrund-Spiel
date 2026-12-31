@@ -7,6 +7,7 @@ const spielerKlasse = () => (G && (G.volk || G.klasse)) || 'kari';
 function heldenFigur() {
   const b = KLASSE_BILD[spielerKlasse()];
   if (!b) return `<div class="spr ${FIG.kaelen === 'png' || FIG.kaelen === 'jpg' ? 'hat-bild' : ''}">${SPRITES.kaelen}${figurImg('kaelen')}</div><i class="ember"></i>`;
+  if (b === 'ylva') return '<div class="ylva-kniet"><img src="assets/gegner/ylva.png" alt="Ylva"></div>';   // eigene Kampffigur aus seq_ylva_schuss freigestellt (31.12.2026): kniet auf dem Boden und zielt zum Gegner
   return `<div class="spr hat-bild klassen-held b-${b} ${C.haltung ? 'h-' + C.haltung : ''}"><img src="assets/portraits/frei/${b}.webp" alt="${KLASSEN[b].name}"></div>`;
 }
 

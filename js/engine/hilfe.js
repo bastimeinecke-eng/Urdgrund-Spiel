@@ -17,13 +17,13 @@ const LEXIKON = {
   nornen: { name: 'Nornen', w: ['Nornen', 'Norne'], kurz: 'Ein Volk von Rechnern und Uhrmachern am Spiegel-See. Sie entscheiden nach Zahlen, wer leben darf.',
     lang: 'Früher hüteten die Nornen Urds Brunnen unter dem Weltenbaum und sahen das Schicksal voraus. Seit der Baum verbrannt ist, sind sie blind und rechnen stattdessen. Heute leben rund zweitausend von ihnen am Spiegel-See, aber nur fünfhundert passen in die warme Herz-Kuppel: eins von vier. Im Kampf: Uhrwerk-Karten, Vorschau und Kontrolle.' },
   jotunn: { name: 'Jotunn', w: ['Jotunn', 'Riesen', 'Riese'], kurz: 'Riesen aus Stein. Sie knien an den Wurzeln des toten Baums und warten auf das Ende.',
-    lang: 'Die Jotunn glauben, dass die Welt aus dem Körper ihres Ahnen Ymir gebaut ist und dass er ihn am Ende zurücknimmt. Sie hassen die Asen und misstrauen den Zwergen. Bror ist ein junger Jotunn. Im Kampf: fester Block, der nicht verfällt, aber zu viel Starre lässt dich versteinern.' },
+    lang: 'Die Jotunn glauben, dass die Welt aus dem Körper ihres Ahnen Ymir gebaut ist und dass er ihn am Ende zurücknimmt. Sie hassen die Götter und misstrauen den Zwergen. Bror ist ein junger Jotunn. Im Kampf: fester Block, der nicht verfällt, aber zu viel Starre lässt dich versteinern.' },
   niflheim: { name: 'Niflheim', w: ['Niflheims', 'Niflheim'], kurz: 'Das große Bergbauvolk im Norden. Es hat seine Herren gestürzt und wählt seitdem selbst. Jetzt verheizt es seine Städte, um die Kinder zu wärmen.',
     lang: 'Mit rund neuntausend Menschen ist Niflheim das größte Volk. Kriegsherr Hrimnir überfällt Grünfjord, weil seine Kessel nur noch einen Winter reichen. Bevor sie dort ein Haus verheizen, nehmen sie Abschied davon wie von einem Toten.' },
-  asen: { name: 'Asen', w: ['Asen'], kurz: 'Die alten Götter. Sie sind tot, aber ihre Taten wirken nach.',
-    lang: 'Die Asen herrschten von Asgard aus, nahmen Geiseln aus jedem Volk und ließen sich von den Zwergen Waffen schmieden, für eine letzte Schlacht gegen Surtr und die Riesen. Die Schlacht fand nie statt. Tot sind die Asen trotzdem. Viele Völker hassen sie bis heute.' },
+  asen: { name: 'Die Götter', w: ['Asen', 'die Götter', 'der Götter', 'den Göttern'], kurz: 'Die Asen, die alten Götter. Sie sind tot, aber ihre Taten wirken nach.',
+    lang: 'Die Götter herrschten von Asgard aus, nahmen Geiseln aus jedem Volk und ließen sich von den Zwergen Waffen schmieden, für eine letzte Schlacht gegen die Riesen. Die Schlacht fand nie statt. Tot sind die Götter trotzdem. Viele Völker hassen sie bis heute.' },
   ragnarok: { name: 'Ragnarök', w: ['Ragnarök'], kurz: 'Das Ende der Götter vor vierzig Jahren.',
-    lang: 'Die alten Lieder versprachen eine Schlacht, die Asen gegen Surtr und die Riesen, und danach einen neuen Frühling. Die Schlacht fiel aus. Der Weltenbaum brannte trotzdem. Der Frühling kam nie, seitdem friert die Welt.' },
+    lang: 'Die alten Lieder versprachen eine Schlacht, die Götter gegen die Riesen, und danach einen neuen Frühling. Die Schlacht fiel aus. Der Weltenbaum brannte trotzdem. Der Frühling kam nie, seitdem friert die Welt.' },
   baum: { name: 'Weltenbaum', w: ['Yggdrasil', 'Weltenbaum', 'Wurzelstumpf'], kurz: 'Yggdrasil, der Baum, der alle Welten trug. Er verbrannte in Ragnarök.',
     lang: 'Sein Wurzelstumpf liegt tausend Kilometer im Osten. Dorthin muss der Keim, damit ein neuer Baum wachsen kann – das ist das Ziel der ganzen Reise.' },
   brache: { name: 'Gesetz der Brache', w: ['Gesetz der Brache'], kurz: 'Grünfjords Regel seit dem ersten Winter: niemand hinein, nichts hinaus.',
@@ -33,25 +33,26 @@ const LEXIKON = {
   spiegelsee: { name: 'Spiegel-See', w: ['Spiegel-Sees', 'Spiegel-See'], kurz: 'Der zugefrorene Kratersee der Nornen. Hier endet Akt I.',
     lang: 'Der See liegt vierzig Meter unter seiner alten Uferlinie. Die weiße Linie an den Wänden zeigt, wie hoch einst das heilige Wasser stand. Die warme Quelle im Norden nennen die Nornen Urds Brunnen. Darunter liegen die ertrunkenen Hallen der Zwerge.' },
   zwerge: { name: 'Zwerge', w: ['Zwergenhall', 'Zwerge', 'Zwergen'], kurz: 'Die Schmiede der alten Welt. Ihre Städte liegen ertrunken unter dem Hochland.',
-    lang: 'Einst lebten über hunderttausend Zwerge unter dem Hochland. Die Nornen fluteten ihre Schmieden im „Großen Dämpfer“. Die übrigen zerstreuten sich in die Minen von Niflheim oder verhungerten in den ersten Wintern. Dass dort unten noch einer lebt, ist nur ein Gerücht.' },
+    lang: 'Einst lebten über hunderttausend Zwerge unter dem Hochland. Die Nornen fluteten ihre Schmieden in einer einzigen Nacht. Die übrigen zerstreuten sich in die Minen von Niflheim oder verhungerten in den ersten Wintern. Dass dort unten noch einer lebt, ist nur ein Gerücht.' },
   brising: { name: 'Brising', w: ['Brising'], kurz: 'Das Metall der Zwerge. Es hält Wärme länger als jedes andere. Seit vierzig Jahren gießt es keiner mehr.',
     lang: 'Rohre, Uhrwerke, Automaten: Was von der alten Welt noch läuft, ist meist daraus. Bronze kann fast dasselbe, aber Bronze friert fest. Wie man Brising macht, wussten nur die Zwerge. Jedes Stück ist älter als der Winter, und jedes Jahr werden es weniger. In Karis Nähe wird es warm. Warum, musst du selbst herausfinden.' },
-  daempfer: { name: 'Großer Dämpfer', w: ['Großen Dämpfer', 'Großer Dämpfer'], kurz: 'Die Nacht, in der die Nornen die Zwergenstädte fluteten.',
-    lang: 'Die Schmieden liefen heiß, weil die Asen Waffen bestellt hatten. Verdandi war sicher, dass ihre Hitze den Weltenbaum umbringt. Sie ließ die Schleusen öffnen. Dreitausend Zwerge ertranken. So sagen es die Nornen.' },
+  daempfer: { name: 'Die Flut von Zwergenhall', w: ['Großen Dämpfer', 'Großer Dämpfer'], kurz: 'Die Nacht, in der die Nornen die Zwergenstädte fluteten.',
+    lang: 'Die Schmieden liefen heiß, weil die Götter Waffen bestellt hatten. Verdandi war sicher, dass ihre Hitze den Weltenbaum umbringt. Sie ließ die Schleusen öffnen. Dreitausend Zwerge ertranken. So sagen es die Nornen.' },
   seidr: { name: 'Seidr', w: ['Seidr'], kurz: 'Alte Schattenmagie. Mächtig, aber sie fordert immer einen Preis.',
     lang: 'Loki handelt damit. Seidr-Karten kosten wenig, bringen aber Ballast ins Deck oder fordern später etwas ein.' },
   hrimnir: { name: 'Hrimnir', w: ['Hrimnirs', 'Hrimnir'], kurz: 'Kriegsherr aus Niflheim. Er will den Keim für seine Kessel.',
     lang: 'Ein Bär von einem Mann mit grauem Bart. Er befahl, den Träger lebend zu fangen und keine Schlitten mit Kindern anzuzünden.' },
-  surtr: { name: 'Surtr', w: ['Surtr'], kurz: 'Der letzte Feuerriese, weit im Süden hinter dem Meer. Vor ihm hatten die Asen am meisten Angst.',
-    lang: 'Surtr hütet die Vulkaninseln von Muspelheim. Die alten Lieder sagen, er werde kommen und die Welt verbrennen. Also rüsteten die Asen gegen ihn. Gefragt hat ihn keiner.' },
-  vigridr: { name: 'Schwerterfeld', w: ['Schwerterfeld'], kurz: 'Das Niemandsland im Osten. Hier sollte die letzte Schlacht stattfinden: die Asen gegen Surtr und die Riesen. Sie fiel aus.' },
+  vigridr: { name: 'Schwerterfeld', w: ['Schwerterfeld'], kurz: 'Das Niemandsland im Osten. Hier sollte die letzte Schlacht stattfinden: die Götter gegen die Riesen. Sie fiel aus.' },
   waermeblase: { name: 'Wärmeblase', w: ['Wärmeblase'], kurz: 'Die warme Zone um Kari. Nachts entscheidest du, wie weit sie reicht.',
     lang: 'Weit: Alle schlafen warm, aber es kostet Kari LP. Eng: Kari schont sich, aber ein Schlitten schläft außen und friert durch.' },
   auszehrung: { name: 'Auszehrung', w: ['Auszehrung'], kurz: 'Vorübergehend weniger Max-LP, weil Kari sich verausgabt hat. Endet bei einer Rast.' },
   verdandi: { name: 'Verdandi', w: ['Verdandi'], kurz: 'Die blinde Hohepriesterin der Nornen. Sie rechnet, wer leben darf.' },
-  loki: { name: 'Loki', w: ['Loki'], kurz: 'Ein gebrochener Riese, einst Gefährte der Asen. Er bietet Abkürzungen an – gegen einen Preis.' }
+  loki: { name: 'Loki', w: ['Loki'], kurz: 'Ein gebrochener Riese, einst Gefährte der Götter. Er bietet Abkürzungen an – gegen einen Preis.' }
 };
 
+// Nach dem Spiegel-See weiß Kari mehr (T-73): Zusatz zur Brache und ein neuer Eintrag. Sonst verrät das Handbuch die Wendung
+{ const b = LEXIKON.brache, alt = b.lang, spaet = () => typeof G !== 'undefined' && G && G.station >= 6; Object.defineProperty(b, 'lang', { get: () => alt + (spaet() ? ' Die Regel galt auch für Kari. Wer von außen kam, hätte vom Keim erfahren. Darum schwieg das ganze Dorf, vierzig Winter lang.' : '') });
+  Object.defineProperty(LEXIKON, 'verdandibaum', { enumerable: true, get: () => spaet() ? { name: 'Verdandis Baum', w: ['Verdandis Baum'], kurz: 'Am Spiegel-See steht ein Baum aus Brising. Er hat Rohre statt Wurzeln.', lang: 'Er wärmt genau so viele, wie Verdandi ausgerechnet hat.' } : { name: '', w: [] } }); }
 function annotateTerms(root) {
   if (!root) return;
   const used = new Set();
@@ -115,7 +116,7 @@ const HANDBUCH = [
     <li><b>Fester Block:</b> verfällt nicht. Du trägst höchstens 12.</li>
     <li><b>Verwundbar:</b> Jeder Angriff auf das Ziel macht +1 Schaden.</li>
     <li><b>Frost:</b> Am Zugende verliert das Ziel so viel LP, wie es Frost hat. Block hilft nicht. Danach sinkt Frost um 1.</li>
-    <li><b>Zorn</b> gibt jedem Angriff mehr Schaden. Beginnt dein Zug mit 6 oder mehr Zorn, verliert Kari diesen Zug lang die Kontrolle: anderthalbfacher Schaden, kein Block, und seine Angriffe treffen irgendwen, danach ist der Zorn weg. <b>Abwehr</b> gibt jeder Block-Karte mehr Block.</li>
+    <li><b>Zorn</b> gibt jedem Angriff mehr Schaden. Ab 4 Zorn erscheint der Knopf <b>Loslassen</b>: diesen Zug doppelter Schaden, aber dein Block fällt weg, und danach ist der Zorn weg. <b>Abwehr</b> gibt jeder Block-Karte mehr Block.</li>
     <li><b>Gefährten</b> kämpfen als Karte mit: Jeder hat genau eine, und sie trägt sein Gesicht. Stirbt er, ist sie weg.</li></ul>
     <p><b>Niederlage:</b> Du hast einen zweiten Versuch mit vollem Leben. Danach gilt: <b>Erzählung</b> – ihr flieht und zahlt einen hohen Preis. <b>Ausgewogen</b> – der Lauf ist verloren. <b>Gnadenlos</b> – schon die erste Niederlage beendet den Lauf.</p>` },
   { id: 'karawane', t: 'Karawane & Heilen', html: `
@@ -147,7 +148,7 @@ const HANDBUCH = [
     <li>Ein kleines Deck mit guten Karten ist oft stärker als ein großes.</li></ul>` },
   { id: 'charaktere', t: 'Charaktere', html: `
     <p>In der Geschichte spielst du Kari. Im <b>Winterlauf</b> wählst du:</p>
-    <ul><li><b>Kari:</b> In Akt I Glut (Hitze sammeln und ausgeben), in Akt II Zorn (jeder Angriff wird stärker, ab 6 verliert er die Kontrolle).</li>
+    <ul><li><b>Kari:</b> In Akt I Glut (Hitze sammeln und ausgeben), in Akt II Zorn (jeder Angriff wird stärker, ab 4 kann er loslassen).</li>
     <li><b>Ylva:</b> Bolzen kosten nichts und sind danach weg. Frost trifft am Zugende. Verbrennen wirft Karten für diesen Kampf weg und macht heiß. Zielen lädt einen großen Schuss auf. Sie glüht ab Hitze 3 und überhitzt bei 5 (−7 LP).</li>
     <li><b>Runa:</b> Drei Fäden hängen am Webstuhl und wirken am Zugende. Schneiden löst sie sofort und stärker aus. Skuld wächst, bis sie über 24 reißt (−10 LP).</li>
     <li><b>Bror:</b> In <b>Berg</b> bleibt Block liegen, in <b>Lawine</b> zählt aller Schaden doppelt. Ein Wechsel pro Zug. Geduld 9 weckt Ymir: ein Zug mit dreifachem Schaden.</li></ul>
@@ -185,7 +186,7 @@ function openHandbuch(tab) {
   const list = HANDBUCH.map(h => `<button class="btn small ${h.id === tab ? 'red' : ''}" onclick="openHandbuch('${h.id}')">${h.t}</button>`).join('');
   const sec = HANDBUCH.find(h => h.id === tab);
   const body = tab === 'optionen' ? optionenHTML() : tab === 'begriffe'
-    ? Object.values(LEXIKON).map(t => `<details class="lexitem"><summary><b>${t.name}</b> – ${t.kurz}</summary>${t.lang ? `<p>${t.lang}</p>` : ''}</details>`).join('')
+    ? Object.values(LEXIKON).filter(t => t.name).map(t => `<details class="lexitem"><summary><b>${t.name}</b> – ${t.kurz}</summary>${t.lang ? `<p>${t.lang}</p>` : ''}</details>`).join('')
     : sec.html;
   closeOverlay('ov-help');
   overlay('ov-help', 'Handbuch', `<div class="helptabs">${list}</div><div class="helpbody">${body}</div>

@@ -37,6 +37,7 @@ function openTestmodus() {
       : `<p>1. <a href="${DEV_SCHLUESSEL_SEITE}" target="_blank" rel="noopener">Schlüssel bei GitHub anlegen</a>: bei „Repository access“ <b>Only select repositories → Urdgrund</b> wählen, unten <b>Generate token</b>, kopieren.</p>
       <p><label>2. Hier einfügen: <input id="dev-schluessel" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" style="font:inherit;width:11em;padding:.35em .5em"></label> <button class="btn small red" onclick="window._devPruef()">Prüfen und speichern</button></p>
       <p class="note" id="dev-meldung" role="status">Er darf nur Protokolle schreiben, keinen Code ändern, und bleibt auf diesem Gerät.</p>`}
+    ${typeof karma === 'function' && G && G.flags && G.v14 ? `<h3 style="margin-top:.8em">Karma (sieht nur der Testmodus)</h3><p class="note">Wärme ${karma()[0]} · Namen ${karma()[1]} · Bund ${karma()[2]} · Ende heute: ${endeAusTaten()}<br>${tatenListe().map(t => `${t.name.replace(' *', '')}: ${t.wahl}`).join(' · ')}</p>` : ''}
     <p><button class="btn small" onclick="window._devAus()">Testmodus ausschalten</button></p>`, []);
 }
 

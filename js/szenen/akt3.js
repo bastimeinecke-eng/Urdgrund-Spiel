@@ -116,7 +116,7 @@ Object.assign(SCENES, {
       startFight({ title: 'Die Nachhut', rewards: 'normal', enemies: alle.map(() => 'nachhut_jaeger'), namen: alle, akt2: true, niederhalten: true,
         sleds: { hp: [isStory() ? 72 : 36], names: ['Maren'], titel: 'Maren', pflicht: true },
         onWin: () => { const n = (G.kampf && G.kampf.nieder) || 0; G.flags.a3_nachhut = n >= 3 ? 'verschont' : 'getoetet';
-          addChronik(n >= 3 ? `Tag ${G.day} · Nachhut: ${n === alle.length ? 'Alle' : `${n} von ${alle.length}`} legen die Armbrust in den Schnee und gehen nach vorn, in den dritten Ring.` : `Tag ${G.day} · Nachhut: ${alle.slice(0, -1).join(', ')} und ${alle[alle.length - 1]}. Ylva zieht die Toten in den Schnee.`);
+          addChronik(n >= 3 ? `Tag ${G.day} · Nachhut: ${n === alle.length ? 'Alle' : `${n} von ${alle.length}`} legen die Armbrust in den Schnee und gehen nach vorn, ${v14() ? 'zu ihren Familien' : 'in den dritten Ring'}.` : `Tag ${G.day} · Nachhut: ${alle.slice(0, -1).join(', ')} und ${alle[alle.length - 1]}. Ylva zieht die Toten in den Schnee.`);
           go('a3_nachhut_danach'); } }); } }] }),
   a3_nachhut_danach: () => ({ bg: 'a3_kesselzug', portrait: 'maren', kicker: `NACH DEM KAMPF · TAG ${G.day}`, title: 'Die Nachhut',
     html: `${G.flags.a3_nachhut === 'verschont' ? SZ('Sie gehen nach vorn in den dritten Ring, ohne Armbrust.') : SZ('Ylva zieht die Toten in den Schnee. Maren hilft ihr wortlos.')}

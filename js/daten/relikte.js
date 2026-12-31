@@ -16,14 +16,14 @@ const RELICS = {
     start: () => heal(klein(3)) },
   // Akt III (b3): Ylva trägt Karis Echo. Jeder Kampf beginnt mit „Kari fragen“ auf der Hand; die Karte holt eine Karte aus Karis letztem Deck (G.kariDeck).
   karis_echo: { name: 'Karis Echo', tier: 'start', story: true, text: 'Jeder Kampf beginnt mit „Kari fragen“ auf der Hand.',
-    start: () => { C.hand.push({ id: 'kari_fragen', up: false }); },
+    start: () => { C.hand.push({ id: 'kari_fragen', up: (G.flags.a2_wellen || 0) >= 2 }); },
     play: c => {
       if (c.id !== 'kari_fragen') return;
       const quelle = (G.kariDeck && G.kariDeck.length ? G.kariDeck : G.deck)
         .filter(k => CARDS[k.id] && k.id !== 'kari_fragen' && CARDS[k.id].type !== 'Ballast' && CARDS[k.id].cost !== null && !CARDS[k.id].unplayable);
       for (let n = 0; n < (c.echoN || 1) && quelle.length && C.hand.length < HAND_MAX; n++) {
         const k = quelle[Math.floor(rnd() * quelle.length)];
-        C.hand.push({ id: k.id, up: !!k.up }); clog(`Kari fragen: „${CARDS[k.id].name}“ kommt auf die Hand.`);
+        C.hand.push({ id: k.id, up: !!k.up }); clog(`Kari fragen: „${cardDef(k).name}“ kommt auf die Hand.`);
       }
     } },
 

@@ -45,6 +45,8 @@ function sfx(kind) {
       g.gain.setValueAtTime(0.0001, s); g.gain.exponentialRampToValueAtTime(.18, s + .02); g.gain.exponentialRampToValueAtTime(0.0001, s + 1.2);
       o.connect(g); g.connect(ac.destination); o.start(s); o.stop(s + 1.3);
     });
+  } else if (kind === 'horn') {   // das Horn auf der Nordmauer (E-78)
+    [98, 147, 196].forEach((fq, i) => { const o = ac.createOscillator(), f = ac.createBiquadFilter(); o.type = 'sawtooth'; f.type = 'lowpass'; f.frequency.value = 520; o.frequency.setValueAtTime(fq * .94, t); o.frequency.linearRampToValueAtTime(fq, t + .25); o.connect(f); env(ac, f, .3, [.3, .16, .07][i], 1.5); o.start(); o.stop(t + 1.9); });
   } else if (kind === 'page') {
     const n = ac.createBufferSource(); n.buffer = noiseBuf(ac, .12);
     const f = ac.createBiquadFilter(); f.type = 'highpass'; f.frequency.value = 2500; n.connect(f);

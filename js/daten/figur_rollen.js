@@ -5,7 +5,7 @@ const FIGUR_ROLLE = {
   gunnar: 'Ältester', ragna: 'Schlittenführerin', eyvind: 'Jons Enkel', bjarni: 'Torvalds Speerlehrling',
   ivar: 'Ingas Mann', inga: 'Magd vom Speicherhof', soren: 'Händler, „Salzhand“', freja: 'Kapitänin der Küste',
   bror: 'Junger Jotunn', odr: 'Mühlenmeister von Windheim', runa: 'Rechnerin der Nornen', verdandi: 'Norne der Gegenwart',
-  andvari: 'Letzter Zwergenschmied', loki: 'Gefesselter Gott', ylva: 'Hrimnirs Bannerträgerin', hrimnir: 'Herr der Kälte-Waage',
+  andvari: 'Letzter Zwergenschmied', loki: 'Gefesselter Gott', ylva: 'Hrimnirs Bannerträgerin', hrimnir: 'Herr von Niflheim',
   ketill: 'Hrimnirs Waffenmeister', maren: 'Heilerin, Hrimnirs Tochter', toke: 'Hustender Junge', sten: 'Sohn des Fährmanns',
   ari: 'Kesselkind', hauk: 'Freyas Bruder', skuld: 'Seherin am Webstuhl', svala: 'Sängerin der Knienden'
 };

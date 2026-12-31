@@ -9,12 +9,12 @@ Object.assign(SCENES, {
   skjoldvik_ylva: () => regie('02_suedhang', { optionen: [
     { meta: '−3 LP · alle kommen mit', ziel: 'skjoldvik_flucht',
       act: () => { G.hp = Math.max(1, G.hp - klein(8)); G.flags.ylva = 'verschont'; addChronik('Südhang: Kari stellt sich vor den letzten Schlitten. Die Bannerträgerin senkt die Armbrust. Niemand weiß, warum.'); G.note = {}; } },
-    { meta: 'Die Heilstube friert durch', ziel: 'skjoldvik_flucht',
+    { meta: v14() ? 'Acht Menschen sterben' : 'Die Heilstube friert durch', ziel: 'skjoldvik_flucht',
       act: () => { G.flags.ylva = 'geschossen'; loseSurvivors(8, 'Der letzte Schlitten bleibt am Südhang unter der Lawine'); friert('heil', 'Südhang'); } }
   ] }),
   skjoldvik_flucht: () => { const r = regie('03_flucht'), S = r.sequenz;
     if (G.flags.ylva !== 'verschont') { S[0].text = 'Astrid löst die Lawine aus, trotz des Schlittens.'; S[1].text = 'Sie begräbt acht von uns. Nur Jon lebt.'; S[1].b = ''; S[1].ein = 'schwarz'; S[1].dunkel = 300; delete S[1].k; }   // im rechten Bildteil zieht der gerettete Zug
-    return { ...r, ende: () => { if (!G.flags.zk) { G.flags.zk = true; addChronik('Tag 1: Ein Stoßtrupp aus Niflheim überfällt Grünfjord. Torvald fällt am Tor. Astrid löst eine Lawine aus und deckt die Flucht.'); } zielKarte(() => startRoute(0)); } }; }
+    return { ...r, ende: () => { if (!G.flags.zk) { G.flags.zk = true; addChronik('Tag 1: Ein Stoßtrupp aus Niflheim überfällt Grünfjord. Torvald fällt am Tor. Astrid löst eine Lawine aus und deckt die Flucht.'); } startRoute(0); } }; }
 });
 
 // ---------- 2 · Bror (E-57) ----------
@@ -44,11 +44,12 @@ const _zeitLuege = nurWahl => {
   if (nurWahl) r.sequenz = r.sequenz.slice(-3);
   return r;
 };
+const APFEL14 = [{ b: 'sp_gunnar', k: [58, 45, 1.2], text: 'Gunnar holt ihn aus der Tasche und sieht ihn an. Dann steckt er ihn wieder ein.' }, { b: 'sp_gunnar', k: [58, 45, 1.2], wer: 'Gunnar', text: '„Noch nicht.“' }];
 const _zlNacht = nurGunnar => {
   const s = G.flags.gunnar_saecke, gunnar = s === 'blossgestellt' ? '„Du hast mich vor allen als Dieb hingestellt. Hier kennt mich keiner.“' : s === 'schuldet' ? '„Zwei Säcke schulde ich dir, also hör zu.“' : '„Ich bleibe auch. Hier ist es warm.“';
   let S = regie('08_nacht_am_see', { werte: { n: ueberlaeufer(), gunnar } }).sequenz;
   if (G.flags.astrid_rede) { const i = S.findIndex(e => /^Die anderen/.test(e.text)); S.splice(i + 1, 0, { ...S[i], k: [66, 46, 1.7], text: 'Einige bleiben doch bei euch, weil Astrid endlich geredet hat.' }); }
-  if (G.flags.apfel) S.push({ b: 'sp_gunnar', k: [58, 45, 1.2], wer: 'Kari', seite: 'l', text: '„Iss den Apfel, Gunnar. Das ist der Notfall.“' });
+  if (G.flags.apfel) S.push({ b: 'sp_gunnar', k: [58, 45, 1.2], wer: 'Kari', seite: 'l', text: '„Iss den Apfel, Gunnar. Das ist der Notfall.“' }, ...APFEL14);
   if (nurGunnar) S = S.slice(S.findIndex(e => e.b === 'sp_gunnar'));
   return S;
 };
@@ -83,30 +84,31 @@ SCENES.a2_nacht1 = () => G.leg && G.leg.step === 'night' ? _nacht1Alt() : { ...r
 // ---------- 6 · Akt II (E-59): Viggo, der Zweig, die Fackel, die Falle, die Übergabe. Aufgerufen aus akt2.js ----------
 // Duell unterbrochen: Auf Viggos Händen folgt der eine Knopf in den letzten Zug
 const seqViggo = () => ({ ...regie('11_viggo'), ende: () => a2Next('vg', 7) });
-const seqLetzterZug = nach => ({ sequenz: [{ b: 'seq_viggo_haende', k: [48, 42, 1.7], ein: 'schwarz', still: 400 }], frage: ['Viggo', '„Ich habe ihn nicht erkannt. Er mich schon.“'], wahl: [{ text: 'Der letzte Zug', meta: 'Auf der Hand liegt nur noch eine Karte', act: () => {}, nach }] });
+const seqLetzterZug = nach => ({ sequenz: [{ b: 'seq_viggo_haende', k: [48, 42, 1.7], ein: 'schwarz', still: 400 }], frage: 'Auf der Hand liegt nur noch eine Karte.', wahl: [{ text: 'Der letzte Zug', act: () => {}, nach }] });
 // Die Nacht danach. Neu geladen nach der Wahl zeigt akt2.js nur noch die Spur, die Wirkung kommt also nie doppelt.
 const seqZweig = () => {
   const reif = () => maxHpLoss(4, 'Schwerterfeld: Reif in Karis Brust, nach Viggos Galdr'), nach = () => a2Next('vg', 10), S = `Tag ${G.day} · Schwerterfeld: `;
-  const r = regie('11b_zweig', { frage: 'Neben dir liegt ein grüner Zweig, Runen in der Rinde.', optionen: [
-    { meta: 'Kari trägt ihn am Speer · Max-LP −1 (Reif)', nach, act: () => { G.flags.a2_zweig = 'zweig'; reif(); addChronik(S + 'Viggo geht hinaus. Kari behält den grünen Zweig.'); } },
-    { meta: 'Moral +4 · Max-LP −1 (Reif)', nach, act: () => { G.flags.a2_zweig = 'spur'; changeMorale(4); reif(); addChronik(S + 'Kari legt den Zweig in Viggos Spur. Runa hat die Runen vorher abgeschrieben.'); } }
+  const r = regie('11b_zweig', { frage: 'Es ist das Einzige, was du von ihm hast. Was machst du damit?', optionen: [
+    { meta: v14() ? 'Max-LP −1 (Reif)' : 'Kari trägt ihn am Speer · Max-LP −1 (Reif)', nach, act: () => { G.flags.a2_zweig = 'zweig'; reif(); addChronik(S + 'Viggo geht hinaus. Kari behält den grünen Zweig.'); } },
+    { meta: 'Max-LP −1 (Reif)', nach, act: () => { G.flags.a2_zweig = 'spur'; changeMorale(4); reif(); addChronik(S + 'Kari legt den Zweig in Viggos Spur. Runa hat die Runen vorher abgeschrieben.'); } }
   ], mehr: [{ text: 'Jon bitten, den Namen aufzuschreiben', meta: 'Chronik · Max-LP −1 (Reif)', nach, act: () => { G.flags.a2_zweig = 'name'; G.flags.namen = true; reif(); addChronik(S + 'Viggo, Sohn des Ulf, ging hinaus.'); },
     folge: [{ b: 'key_hallvard_spur', k: [60, 59, 1], still: 700, text: 'Viggo, Sohn des Ulf, ging hinaus.' }, { b: 'key_hallvard_spur', k: [60, 59, 1], wirkung: 'Chronik · Max-LP −1 (Reif)', still: 2600 }] }] });
   if (G.flags.a2_nacht_viggo) r.sequenz = r.sequenz.slice(r.sequenz.findIndex(e => e.b === 'key_hallvard_spur'));   // alte Spielstände: die Nacht ist schon erzählt
+  if (v14()) return { sequenz: r.sequenz.concat({ b: 'wahl_zweig_behalten', k: [50, 41, 1], ein: 'ueber', still: 700, text: 'Kari steckt den Zweig in sein Bündel, neben den Span der Seefrau.' }), ende: () => { G.flags.a2_zweig = 'zweig'; addChronik(S + 'Viggo geht hinaus. Kari behält den grünen Zweig.'); nach(); } };   // T-75: keine Wahl mehr, kein Reif
   return r;
 };
 const seqFackel = ab => {
-  const nach = () => a2Next('fr', 2), S = `Tag ${G.day} · Kliff: `, gerannt = 'Und er ist gerannt.' + (G.knowledge.torvald_bruder ? ' Seinen Bruder hatte ihm auch keiner herausgetragen.' : '');
-  const r = regie('12_fackel', { werte: { gerannt }, optionen: [
+  const nach = () => a2Next('fr', 2), S = `Tag ${G.day} · Kliff: `;
+  const r = regie('12_fackel', { optionen: [
     { nach, act: () => { G.flags.a2_astrid = 'geschuetzt'; addChronik(S + 'Kari schützt Astrid. Die Küstenleute murren.'); } },
     { meta: 'Freya nimmt Astrids Schildbuckel', nach, act: () => { G.flags.a2_astrid = 'freja'; addChronik(S + 'Freya wirft Astrids Schildbuckel ins Meer. Mehr nicht.'); } }
-  ], mehr: [{ text: 'Astrid vor allen verurteilen', meta: 'Moral −4 · Astrid geht ans Ende der Karawane', nach, act: () => { G.flags.a2_astrid = 'verurteilt'; changeMorale(-4); addChronik(S + 'Kari spricht das Urteil, das Torvald nie sprach. Astrid geht ans Ende der Karawane.'); },
-    folge: [{ b: 'seq_astrid_halle', k: [32, 29, 1.7], still: 700, text: 'Kari spricht das Urteil, das Torvald nie sprach.' }, { b: 'seq_astrid_halle', k: [50, 43, 1], wirkung: 'Moral −4 · Astrid geht ans Ende der Karawane', still: 2800 }] }] });
+  ], mehr: [{ text: 'Astrid vor allen verurteilen', meta: 'Astrid geht ans Ende der Karawane', nach, act: () => { G.flags.a2_astrid = 'verurteilt'; changeMorale(-4); addChronik(S + 'Kari spricht das Urteil, das Torvald nie sprach. Astrid geht ans Ende der Karawane.'); },
+    folge: [{ b: 'seq_astrid_halle', k: [32, 29, 1.7], still: 700, text: 'Kari spricht das Urteil, das Torvald nie sprach.' }, { b: 'seq_astrid_halle', k: [50, 43, 1], wirkung: 'Astrid geht ans Ende der Karawane', still: 2800 }] }] });
   if (ab === 1) r.sequenz = r.sequenz.slice(r.sequenz.findIndex(e => /^„Das Kind war mein Bruder/.test(e.text)));   // alte Spielstände mitten in der Szene
   return r;
 };
 const seqFalle = (g, ende) => {
-  const S = regie('13_falle', { werte: { trifft: G.flags.ylva === 'verschont' ? 'Diesmal trifft sie.' : 'Sie trifft beide Male.' } }).sequenz;
+  const S = regie('13_falle').sequenz.slice(0, 7);   // alte Läufe: die Befreiung vor dem Kampf, Egil steht dort auf der Seite danach
   if (g === 'wagen') S.forEach(e => { if (e.b === 'key_wurzelschrein') e.b = 'key_wurzelschrein_wagen'; });
   return { sequenz: S, ende };
 };

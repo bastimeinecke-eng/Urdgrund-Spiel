@@ -6,13 +6,13 @@
 const SPRECHER = { 'Kari': 'kaelen', 'Astrid': 'astrid', 'Jon': 'halfdan', 'Torvald': 'torvald', 'Soren': 'soren', 'Loki': 'loki', 'Runa': 'runa',
   'Verdandi': 'verdandi', 'Bror': 'bror', 'Odd': 'odr', 'Andvari': 'andvari', 'Ylva': 'ylva', 'Pelle': 'toke', 'Hrimnir': 'hrimnir', 'Egil': 'ketill',
   'Maren': 'maren', 'Freya': 'freja', 'Gunnar': 'gunnar', 'Dagny': 'ragna', 'Nils': 'eyvind', 'Leif': 'bjarni',
-  'Die Frau am Eisrand': 'freja', 'Fahrerin': 'ragna', 'Hauptmann': 'ketill', 'Schleusenmeister': 'andvari' };   // Freya ohne Namen in Akt I (Autorenrunde 22.12.2026)
+  'Die Frau am Eisrand': 'freja', 'Fahrerin': 'ragna', 'Egil': 'ketill', 'Hauptmann': 'ketill', 'Schleusenmeister': 'andvari' };   // Freya ohne Namen in Akt I (Autorenrunde 22.12.2026)
 const Q = (who, text) => { const id = SPRECHER[who];
   return `<div class="quote${id ? ' mit-bild' : ''}">${id ? `<span class="qbild">${portraitHTML(id)}</span>` : ''}<span class="who">${who}</span>„${text}“</div>`; };
 const EFF = t => { t = typeof G !== 'undefined' && G ? (/^(Moral|Kranke)/.test(t) && !G.winter ? '' : einfacheMarke(t)) : t; return t ? `<span class="effect">${typeof G !== 'undefined' && G ? mitZeichen(t) : t}</span>` : ''; };
 // Nachfragen: Die Antwort erscheint oben in der Szene, mit der gestellten Frage darüber.
 const note = () => '';
-const setNote = (key, html) => { G.note[key] = html; G.answer = { scene: G.scene, q: G.lastQ || '', html }; renderScene(); };
+const setNote = (key, html) => { if (typeof note14 === 'function') html = note14(html); G.note[key] = html; G.answer = { scene: G.scene, q: G.lastQ || '', html }; renderScene(); };
 const back = (text, scene) => ({ kind: 'back', text: text || 'Noch etwas anderes …', action: () => { G.note = {}; G.answer = null; go(scene); } });
 const ask = (text, key, done, fn) => ({ kind: 'ask', text, done: !!G.visited[key], action: () => { G.visited[key] = true; fn(); } });
 
@@ -92,7 +92,7 @@ const SCENES = {
   skjoldvik_speicher: () => {
     G.visited.speicher_hub = true;
     return { bg: 'skjoldvik', portrait: 'gunnar', kicker: 'GRÜNFJORD · KORNSPEICHER', title: 'Am Kornspeicher',
-      html: `<p>Zwei Alte streiten über Salz. Eine Fahrerin erklärt ihrem Pferd, warum sie schlechte Laune hat, und daneben kritzelt ein Junge auf Birkenrinde. Vor der verriegelten Tür steht <strong>Gunnar</strong>, der Speicherwart, im besten Pelz des Dorfes. Auf dem Schild über ihm: <em>„Für den Notfall. Den Notfall stellt der Speicherwart fest.“</em></p>
+      html: `<p>Zwei Alte, Inga und Ivar, streiten über Salz. Eine Fahrerin erklärt ihrem Pferd, warum sie schlechte Laune hat, und daneben kritzelt ein Junge auf Birkenrinde. Vor der verriegelten Tür steht <strong>Gunnar</strong>, der Speicherwart, im besten Pelz des Dorfes. Auf dem Schild über ihm: <em>„Für den Notfall. Den Notfall stellt der Speicherwart fest.“</em></p>
         ${Q('Gunnar', 'Ich denke an die Familien, Kari. Einer muss an morgen denken. Der Speicher bleibt zu.')}`,
       choices: [
         ask('„Was ist für dich ein Notfall, Gunnar?“', 'q_g1', 0, () => setNote('speicher', 'Gunnar lächelt, wie man ein Kind anlächelt. „Wenn es so weit ist, wirst du es merken. Und dann wirst du froh sein, dass einer von uns vorgesorgt hat.“')),
@@ -241,7 +241,7 @@ const SCENES = {
   kluft_ragna: () => {
     if (!G.flags.ragna_tot) { G.flags.ragna_tot = true; addChronik(`Tag ${G.day} · Kluft-Brücke: Die Fahrerin des ersten Schlittens fiel. Ihr Pferd blieb.`); if (typeof gainCard === 'function') gainCard('grauhuf', false, { where: 'Kluft-Brücke, Tod der Fahrerin' }); }
     return { bg: 'kluft', portrait: 'ragna', kicker: 'KLUFT-BRÜCKE · NACH DEM GEFECHT', title: 'Der erste Schlitten',
-      html: `<p>Erst als es still wird, merkt ihr es. Die Fahrerin sitzt noch auf dem Bock, die Zügel in der Hand, einen Bolzen im Hals. Ihr Mund ist offen, mitten im Fluch, und das Pferd wartet auf das nächste Wort. ${EFF('Neue Karte: Das Pferd')}</p>
+      html: `<p>Erst als es still wird, merkt ihr es. Die Fahrerin sitzt noch auf dem Bock, die Zügel in der Hand, einen Pfeil im Hals. Ihr Mund ist offen, mitten im Fluch, und das Pferd wartet auf das nächste Wort. ${EFF('Neue Karte: Das Pferd')}</p>
         <p class="regie">Nils hält die Kohle schon in der Hand. Jon sieht weg.</p>
         ${Q('Nils', 'Sie hat gesagt, wenn sie fällt, kriegt das Pferd ihren Mantel. Alle schreib ich auf, und sie hab ich nie gefragt, wie sie heißt. Weiß es einer?')}`,
       choices: [
@@ -252,9 +252,9 @@ const SCENES = {
 
   kluft_ambush: () => {
     const falle = G.flags.kluft === 'falle', direkt = G.flags.kluft === 'direkt';
-    return { bg: 'kluft', portrait: falle ? 'kaelen' : 'astrid', kicker: 'KLUFT-BRÜCKE · HINTERHALT', title: falle ? 'Die Falle schnappt zu' : 'Bolzen aus dem Schneetreiben',
+    return { bg: 'kluft', portrait: falle ? 'kaelen' : 'astrid', kicker: 'KLUFT-BRÜCKE · HINTERHALT', title: falle ? 'Die Falle schnappt zu' : 'Pfeile aus dem Schneetreiben',
       html: falle ? `<p>Dank Sorens Route liegt ihr zuerst im Fels. Der Hundemeister läuft mit seinen Kesselhunden geradewegs in eine Steinlawine. Nur der Schütze bleibt.</p>`
-        : `<p>${G.flags.saved_bror ? 'Kaum stemmt sich Bror aus dem Geröll, ' : 'Kaum rollt der letzte Schlitten von den Planken, '}pfeifen Bolzen aus den Felsen. ${direkt ? 'Sie warten schon, weil du den kurzen Weg genommen hast.' : G.flags.kluft === 'umweg' ? 'Eure Spur haben sie am Gletscher verloren, also warten sie an der Brücke.' : ''}</p>`,
+        : `<p>${G.flags.saved_bror ? 'Kaum stemmt sich Bror aus dem Geröll, ' : 'Der erste Schlitten steht vor den Planken, da '}pfeifen Pfeile aus den Felsen. ${direkt && G.flags.soren !== 'gestaendnis' ? 'Sie warten schon, weil du den kurzen Weg genommen hast.' : G.flags.kluft === 'umweg' ? 'Eure Spur haben sie am Gletscher verloren, also warten sie an der Brücke.' : ''}</p>`,
       choices: [{ text: 'Kämpfen', red: true, action: () => startFight({ title: 'Gefecht an der Kluft-Brücke', relikt: true,
         enemies: falle ? ['schuetze'] : ['schuetze', 'hundemeister'], hpBonus: direkt ? 1.1 : 1,
         onWin: () => go('kluft_ragna') }) }] };

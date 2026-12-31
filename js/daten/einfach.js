@@ -216,10 +216,10 @@ const EG_LP = { torvald: 13, pluenderer: 17, fackel: 13, see_ofen: 42, see_kling
 // ---------- Drei Endgegner für Akt I, einer kommt zufällig (S-45, Entwickler, 24.12.2026) ----------
 // Jeder wird mit der Zeit gefährlicher: Ofen gut für Zorn, Waage gut für Glut, Klinge dazwischen. Angekündigt ab Vindheimr, damit man an der Rast umpacken kann. Messung: tests/s39/gegner.js
 // Namen und Sätze: E-56, freigegeben 24.12.2026
-const SEE_BOSS = {
-  see_ofen: { hp: 1.48, dmg: 1.385, satz: 'Er heizt Verdandis Kuppel. Er pumpt eine Runde lang, dann schlägt er doppelt zu. Triff ihn vorher hart, dann verpufft es.' },
-  see_klinge: { hp: 1.28, dmg: 1.23, satz: 'Sie schneidet ab, was Verdandi zu viel ist. Sie schneidet Karten aus deinem Stapel, und je mehr du auf der Hand behältst, desto öfter trifft sie.' },
-  see_waage: { hp: 1.28, dmg: 1.23, satz: 'Er schlägt so hart zu wie dein härtester Treffer in diesem Zug. Und er schreibt dir Rechnungen.' } };
+const SEE_BOSS = {   // [Wert] 27.12.2026 milder: Seit S-70 ruft er nur einmal Hilfe, schlägt dafür aber voll zu. Ein planloses Deck starb in Runde 3
+  see_ofen: { hp: 1.12, dmg: 1.02, satz: 'Er heizt Verdandis Kuppel. Er pumpt eine Runde lang, dann schlägt er doppelt zu. Triff ihn vorher hart, dann verpufft es.' },
+  see_klinge: { hp: 1, dmg: .97, satz: 'Sie schneidet ab, was Verdandi zu viel ist. Sie schneidet Karten aus deinem Stapel, und je mehr du auf der Hand behältst, desto öfter trifft sie.' },
+  see_waage: { hp: .98, dmg: .92, satz: 'Er schlägt so hart zu wie dein härtester Treffer in diesem Zug. Und er schreibt dir Rechnungen.' } };
 Object.assign(ENEMIES, {
   see_ofen: { name: 'Der Heizer', sprite: 'automat', bild: 'schmiedeautomat', hp: 126, trait: 'heizt', traitText: 'Pumpt er, trifft er danach doppelt. Triff ihn hart genug, dann verpufft es. Jede vierte Runde Zorn +2.', pattern: [] },
   see_klinge: { name: 'Die Fadenschere', sprite: 'automat', bild: 'klingenautomat', hp: 180, trait: 'schaerft', traitText: 'Ein Schnitt mehr für jede Karte, die du auf der Hand behältst (höchstens 7). Jede vierte Runde Zorn +1.', pattern: [] },
@@ -230,7 +230,7 @@ Object.assign(EG_MUSTER, {
   see_waage: [{ t: 'atk', v: 4, n: 'Abzählen' }, { t: 'atk', v: 2, hits: 2, n: 'Nachzählen' }, { t: 'blk', v: 6, n: 'Buch zu' }] });
 function seeBoss() { const k = Object.keys(SEE_BOSS); if (!SEE_BOSS[G.flags.see_boss]) { G.flags.see_boss = k[Math.floor(rnd() * k.length)]; if (!G.volk && typeof saveGame === 'function' && typeof document !== 'undefined') saveGame(); } return G.flags.see_boss; }
 function seeKampf(mehr) { const id = seeBoss(), b = SEE_BOSS[id];
-  startFight(Object.assign({ title: 'Ausbruch am Spiegel-See', enemies: [id], isBoss: true, rewards: 'none', hpBonus: b.hp * (v14() ? 1.06 : 1) * (G.hard ? 1.08 : 1) * (G.flags.runa_trust ? .88 : 1), dmgBonus: b.dmg * (G.hard ? 1.06 : 1) * (v14() ? 1.14 : 1) }, mehr)); }
+  startFight(Object.assign({ title: 'Ausbruch am Spiegel-See', enemies: [id], isBoss: true, rewards: 'none', hpBonus: b.hp * (v14() ? 1.06 : 1) * (G.hard ? 1.08 : 1) * (G.flags.runa_trust && !G.flags.see14 ? .88 : 1), dmgBonus: b.dmg * (G.hard ? 1.06 : 1) * (v14() ? 1.14 : 1) }, mehr)); }
 // Ab Vindheimr weiß man, wer am See wartet
 const bossHinweis = () => einfach() && !G.flags.akt2 && (G.station || 0) >= 3 && (G.station || 0) < 5 ? `<p class="boss-hinweis"><b>Endgegner am Spiegel-See: ${ENEMIES[seeBoss()].name}.</b> ${SEE_BOSS[seeBoss()].satz}</p>` : '';
 // Aufschlag für Elites und Bosse, gemessen mit tests/akt1_balance.js
@@ -312,7 +312,7 @@ const EW = {
   Glühend: 'Glühend: Ab Hitze 3 wirkt dieser Teil der Karte.',
   Wunde: 'Wunde: Zählt, wie oft du in diesem Kampf LP verloren hast.',
   Behalten: 'Behalten: Die Karte bleibt am Zugende auf der Hand.',
-  Zorn: 'Zorn: Jeder Angriff macht so viel mehr Schaden, den ganzen Kampf lang. Hast du zu Beginn deines Zuges 6 oder mehr, verliert Kari diesen Zug lang die Kontrolle: anderthalbfacher Schaden, kein Block, und seine Angriffe treffen irgendwen. Danach ist der Zorn weg.',
+  Zorn: 'Zorn: Jeder Angriff macht so viel mehr Schaden, den ganzen Kampf lang. Ab 4 darfst du loslassen: diesen Zug doppelter Schaden, aber dein Block fällt weg. Danach ist der Zorn weg.',
   Saga: 'Saga: Einmal spielen, wirkt bis zum Ende des Kampfes.',
   'Fester Block': 'Fester Block: Normaler Block ist im nächsten Zug weg, fester bleibt, bis ihn jemand wegschlägt. Höchstens 12.',
   Verwundbar: 'Verwundbar: Jeder Angriff auf das Ziel macht +1 Schaden. Sinkt jede Runde um 1.',

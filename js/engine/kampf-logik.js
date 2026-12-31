@@ -155,7 +155,7 @@ function overheatAt() { return ohneUeberhitzen() ? 999 : OVERHEAT_AT + (einfach(
 // Akt II · Finale am Wurzelschrein: ein Kampf, den man nicht gewinnen kann (siehe akt2.js)
 function isSchrein() { return C && C.cfg && C.cfg.scripted === 'schrein'; }
 function isSenken() { return C && C.cfg && C.cfg.scripted === 'senken'; }
-function schreinFloor() { if (isSchrein() && G.hp < 1) G.hp = 1; }
+function schreinFloor() { if (isSchrein() && G.hp < 1) { G.hp = 1; if (C.cfg.stand) C.gefallen = true; } }   // stand: Karis letzter Stand (stand14.js), er fällt, und der Pfeil kommt
 
 // ---------- Zugbeginn ----------
 function startTurn(first) {
@@ -300,8 +300,10 @@ function dmgCalc(base, target, isAttackCard) {
   if (isAttackCard && C.weak > 0) d = einfach() ? d - 1 : d * 0.75;
   if (target && (target.vuln > 0 || brisingGlueht(target))) d = einfach() ? d + 1 : d * 1.25;
   if (isAttackCard && target && target.trait === 'schuppen') d = Math.max(Math.min(1, d), d - klein(3));
+  if (isAttackCard && target && target.trait === 'reifpanzer') d = Math.min(REIFPANZER, d);   // Gegenstück zu Schuppen: viele kleine Schläge statt eines großen
   return Math.max(0, Math.round(d));
 }
+const REIFPANZER = 6;   // [Wert]
 // Vorschau für die Anzeige (ohne Zustand zu ändern)
 function hotNow() { return C.heat >= hotAt(); }
 // Im Sturm („heatHunt“) gilt schon eine eigene Hitze-Regel, dort glüht nichts zusätzlich.
@@ -371,7 +373,7 @@ function hitEnemy(e, d, noRelic, durch) {
   }
   KAMPF_HOOKS.fx({ type: 'hit', i: e.i, v: d });
   if (e.hp > 0) checkPhase(e);
-  if (e.hp <= 0) { clog(`${e.name} fällt.`); if (C.speer && C.speer.i === e.i) speerZurueck(false); if (e.frost > 0 && power('ansteckend')) livingEnemies().forEach(x => applyEnemyStatus(x, 'frost', e.frost)); if (!noRelic) relicHook('kill', e); }
+  if (e.hp <= 0) { clog(`${e.name} ${/^Die .*n$/.test(e.name) ? "fallen" : "fällt"}.`); if (C.speer && C.speer.i === e.i) speerZurueck(false); if (e.frost > 0 && power('ansteckend')) livingEnemies().forEach(x => applyEnemyStatus(x, 'frost', e.frost)); if (!noRelic) relicHook('kill', e); }
 }
 function checkPhase(e) {
   if (C.amEnde) { e.phaseWarte = true; return; }   // Frost und Fäden am Zugende: Die angezeigte Absicht gilt noch, die neue Phase kommt danach
@@ -409,7 +411,7 @@ function playCard(idx, targetIdx) {
   if (c.special === 'dazwischen') {
     C.discard = C.discard.concat(C.hand.filter(x => x.id !== 'dazwischenwerfen')); C.hand = [];
     G.hp = 1; C.block = 999; C.dazwischen = true;
-    clog('Kari wirft sich vor Pelles Schlitten. Der Bolzen trifft ihn statt den Jungen.'); KAMPF_HOOKS.fx({ type: 'selfdmg', v: 0 });
+    clog('Kari wirft sich vor Pelles Schlitten. Der Pfeil trifft ihn statt den Jungen.'); KAMPF_HOOKS.fx({ type: 'selfdmg', v: 0 });
     KAMPF_HOOKS.changed(); return true;
   }
   if (c.special === 'speer_senken') {
@@ -480,7 +482,7 @@ function playCard(idx, targetIdx) {
     for (let k = 0; k < hits; k++) {
       const zl = k === 0 ? zielBonus(c) : 0;   // Ylva: „Zielen“ gilt für den ersten Treffer
       if (aoe) livingEnemies().forEach(e => hitEnemy(e, dmgCalc(base + zl, e, c.type === 'Angriff'), false, c.durchBlock));
-      else { const t = getTarget(); if (t) hitEnemy(t, dmgCalc(base + zl, t, c.type === 'Angriff'), false, c.durchBlock); }
+      else { const t = getTarget(); if (t && (!c.nurZiel || t === target)) hitEnemy(t, dmgCalc(base + zl, t, c.type === 'Angriff'), false, c.durchBlock); }
       if (c.type === 'Angriff') C.firstAtkBonus = 0;
     }
     if (zielBonus(c)) { C.zielen = 0; if (power('jaegerin')) drawCards(power('jaegerin')); }
@@ -645,7 +647,7 @@ function damagePlayer(d, src, pierce, von) {
     if (C.sleds[j] <= 0) { clog(`${C.sledNames[j]} ist verloren.`); G.kampf.verlust++; if (C.cfg.sleds.pflicht) return combatDefeat(); }
     KAMPF_HOOKS.fx({ type: 'raub' }); return;
   }
-  if (rem > 0 && isSchrein()) {
+  if (rem > 0 && isSchrein() && !C.cfg.stand) {
     // Im Finale trifft jeder nicht geblockte Schlag die Schlitten, nicht Kari
     const tote = Math.max(1, Math.round(rem / (einfach() ? 1.3 : 4))); loseSurvivors(tote, 'Hrimnirs Männer fallen über die Schlitten am Schrein her');
     C.schreinTote = (C.schreinTote || 0) + tote; clog(`${src}: ${tote} Menschen an den Schlitten sterben.`); KAMPF_HOOKS.fx({ type: 'raub' }); return;
@@ -670,7 +672,7 @@ function endTurn() {
     const e = getTarget(), rest = C.block + C.stoneBlock - incomingDamage();
     if (e && e.hp > 0 && rest >= e.hp) { e.hp = 0; e.nieder = true; G.kampf.nieder = (G.kampf.nieder || 0) + 1; clog(`${e.name} legt die Armbrust in den Schnee.`); KAMPF_HOOKS.fx({ type: 'status', i: e.i, k: 'nieder', v: 1 }); checkWin(); if (C.over) return; }
   }
-  if (sc.halten && C.turn <= sc.halten.rounds && C.block + (einfach() ? C.stoneBlock : 0) < sc.halten.block) { C.haltenFail++; G.kampf.halten++; clog('Der Schildwall wankt: ein Name wird aus dem Buch gestrichen.'); }
+  if (sc.halten && C.turn <= sc.halten.rounds && C.block + (einfach() ? C.stoneBlock : 0) < sc.halten.block) { C.haltenFail++; G.kampf.halten++; clog(typeof def34 === 'function' && def34() ? 'Der Kreis reißt an einer Stelle.' : 'Der Schildwall wankt: ein Name wird aus dem Buch gestrichen.'); }
   if (sc.alarm && C.heat > 6) { C.alarm++; G.kampf.alarm = C.alarm; clog(`Zu heiß: Alarm ${C.alarm}.`); }
   if (sc.heatGoal && C.heat > 6) { const d = klein(2) * (C.heat - 6); G.hp = Math.max(1, G.hp - d); C.stats.dmgTaken += d; clog(`Das Feuer frisst an Kari: −${d} LP.`); }
   if (sc.heatGoal && C.heat >= sc.heatGoal) { C.goalRounds = (C.goalRounds || 0) + 1; clog(`Die Hitze hält (${C.goalRounds}/1). Das Eis knackt.`); if (C.goalRounds >= 1) { C.over = true; C.won = true; clog('Das Eis reißt in einem Stern aus Licht.'); return KAMPF_HOOKS.changed(); } }
@@ -682,7 +684,8 @@ function endTurn() {
   C.hand.forEach(inst => {
     const c = cardDef(inst);
     if (c.endInHand) { G.hp -= c.endInHand; C.stats.dmgTaken += c.endInHand; clog(`${c.name}: −${c.endInHand} LP.`); if (typeof kariAn === 'function' && kariAn()) wunde(); }
-    if (c.ethereal) { C.exhaust.push(inst); clog(`${c.name} verfliegt.`); }
+    if (c.ethereal && !livingEnemies().length) keep.push(inst);   // kein Ziel da (freies Wasser): Pfeile bleiben
+    else if (c.ethereal) { C.exhaust.push(inst); clog(`${c.name} verfliegt.`); }
     else if (c.retain || inst === bleibt) keep.push(inst);
     else C.discard.push(inst);
   });
@@ -750,7 +753,7 @@ function endTurn() {
       if (it.fa) { C.drawMalus += it.fa; KAMPF_HOOKS.fx({ type: 'pstatus', k: 'faden', v: it.fa }); }
       if (it.rd) C.readNext += it.rd;
     }
-    e.halb = false; e.pIdx++; e.acts++;
+    e.halb = false; if (e.ankunft) e.ankunft = false; else e.pIdx++; e.acts++;   // eine neue Reihe setzt nur aus, ihr erster Schlag fällt nicht weg
     if (e.phaseWarte && e.hp > 0) { e.phaseWarte = false; C.amEnde = false; checkPhase(e); C.amEnde = true; }
     if (e.vuln > 0) e.vuln--;
     if (e.weak > 0) e.weak--;
@@ -772,7 +775,8 @@ function endTurn() {
 
 function checkWin() {
   if (C && !C.over && C.wellen && C.wellen.length && C.enemies.every(e => e.hp <= 0)) {
-    C.enemies = C.wellen.shift(); C.target = 0; clog('Es kommen noch mehr.'); KAMPF_HOOKS.fx({ type: 'welle' }); return KAMPF_HOOKS.changed();
+    C.enemies = C.wellen.shift(); C.target = 0; if (C.cfg && (C.cfg.isBoss || C.cfg.a34) && !C.cfg.stand) { const k34 = typeof def34 === 'function' && def34(); if (!(k34 && k34.bereit && C.wellen.length >= k34.bereit)) C.enemies.forEach(e => { e.skip = e.ankunft = true; }); }   // Die neue Reihe kommt erst an, sonst schlägt sie ohne Antwort zu
+    clog('Es kommen noch mehr.'); KAMPF_HOOKS.fx({ type: 'welle' }); return KAMPF_HOOKS.changed();
   }
   if (C && !C.over && C.enemies.every(e => e.hp <= 0)) {
     C.over = true; C.won = true;
@@ -786,15 +790,15 @@ function combatDefeat() { C.over = true; C.lost = true; clog('Niederlage.'); KAM
 // Zug 1: normale Hand, ungeblockte Schläge treffen die Schlitten. Zug 2: Die Wärmeblase schrumpft (−5 Max-LP je Zug).
 // Zug 3: Die ganze Hand wird „Dazwischenwerfen“. Zug 4: nur noch „Funkengabe“. Mit Lokis Pfad fällt Zug 2 weg.
 function schreinTurn() {
-  const loki = G.flags.a2_loki_pfad === true, t = C.turn;
-  const phase = loki ? (t >= 3 ? 4 : t >= 2 ? 3 : 1) : Math.min(4, t);
-  if (C.schreinPhase !== phase) KAMPF_HOOKS.fx({ type: 'phase', text: ['', 'Die Nebelwand rückt einen Schritt vor. Hrimnirs Männer greifen die Schlitten an.', 'Kari legt seine Wärme unter das Eis. Acht Kohleschlitten der Garde sinken.', (loki ? 'Das Eis bricht, acht Kohleschlitten sinken. ' : '') + 'Ein Bolzen fliegt auf Pelles Schlitten.', 'Stille.'][phase] });
+  const stand = !!C.cfg.stand, loki = stand || G.flags.a2_loki_pfad === true, t = C.turn;
+  const phase = stand ? (!C.gefallen ? 1 : C.dazwischen ? 4 : 3) : loki ? (t >= 3 ? 4 : t >= 2 ? 3 : 1) : Math.min(4, t);
+  if (C.schreinPhase !== phase && !(stand && phase > 1)) KAMPF_HOOKS.fx({ type: 'phase', text: ['', 'Die Nebelwand rückt einen Schritt vor. Hrimnirs Männer greifen die Schlitten an.', 'Kari legt seine Wärme unter das Eis. Acht Kohleschlitten der Garde sinken.', (loki ? 'Das Eis bricht, acht Kohleschlitten sinken. ' : '') + 'Ein Pfeil fliegt auf Pelles Schlitten.', 'Stille.'][phase] });
   C.schreinPhase = phase;
-  if (phase >= 2) { G.maxHp = Math.max(klein(20), G.maxHp - klein(5)); G.hp = Math.max(1, Math.min(G.hp, maxHpEff())); clog('Der Nebel drückt die Wärmeblase zusammen: −5 Max-LP.'); }
+  if (phase >= 2 && !stand) { G.maxHp = Math.max(klein(20), G.maxHp - klein(5)); G.hp = Math.max(1, Math.min(G.hp, maxHpEff())); clog('Der Nebel drückt die Wärmeblase zusammen: −5 Max-LP.'); }
   if (phase === 3 && !C.dazwischen) {
     C.discard = C.discard.concat(C.hand); C.hand = Array.from({ length: 5 }, () => ({ id: 'dazwischenwerfen', up: false }));
-    C.enemies.forEach(e => { e.pattern = [{ t: 'atk', v: 30, n: 'Ein Bolzen auf Pelles Schlitten' }]; e.pIdx = 0; });
-    clog('Ein Bolzen fliegt auf den Schlitten, in dem Pelle sitzt.'); return true;
+    C.enemies.forEach(e => { e.pattern = [{ t: 'atk', v: 30, n: 'Ein Pfeil auf Pelle' }]; e.pIdx = 0; });
+    clog('Ein Pfeil fliegt auf Pelle zu.'); return true;
   }
   if (phase >= 4 || (phase === 3 && C.dazwischen)) {
     C.discard = C.discard.concat(C.hand); C.hand = [{ id: 'funkengabe', up: false }]; C.energy = 0;

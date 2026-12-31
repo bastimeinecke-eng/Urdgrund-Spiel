@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8"><title>Urdgrund – Der Film</title>
+<meta name="claude:search" content="Bildergeschichte in vier Akten, die wie ein stiller Film von selbst läuft: gezeichnete Bilder in Braun, langsame Kamera, kurze Sätze unten, eigene Musik. An den Entscheidungen hält sie an, und man wählt selbst, wie es weitergeht. Man tippt vor und zurück, springt in Kapitel und merkt sich Stellen mit einer Notiz.">
+<meta name="robots" content="noindex"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya:ital,wght@0,400;0,500;0,700;1,400&family=IM+Fell+English+SC&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#14100d;--ink:#f6ead2;--leise:#c9b795;--glut:#e8743c;--titel:'IM Fell English SC',Georgia,serif}
+*{box-sizing:border-box;min-width:0}html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:17px/1.4 Alegreya,Georgia,serif;overflow:hidden;overscroll-behavior:none}
+button,textarea{font:inherit;color:inherit}button{cursor:pointer;background:none;border:0;padding:0;-webkit-tap-highlight-color:transparent}:focus-visible{outline:2px solid var(--glut);outline-offset:2px}
+[hidden]{display:none!important}
+#b{position:fixed;left:0;top:0;width:100vw;height:100vh;height:100dvh;overflow:hidden;background:var(--bg);container-type:size;user-select:none;-webkit-user-select:none}
+#b.quer{width:100vh;width:100dvh;height:100vw;transform-origin:0 0;transform:translateX(100vw) rotate(90deg)}
+.lage{position:absolute;inset:0;overflow:hidden;opacity:0;transition:opacity .9s ease}.lage.an{opacity:1}
+.lage img{position:absolute;left:0;top:0;max-width:none;transform-origin:0 0;will-change:transform}
+.lage .fehlt{position:absolute;inset:12% 14% 42%;display:grid;place-content:center;text-align:center;font-style:italic;color:var(--leise);font-size:clamp(15px,5cqh,24px);text-wrap:balance}
+#dunkel{position:absolute;inset:0;background:#0e0a08;opacity:0;transition:opacity .6s;pointer-events:none}.tafel #dunkel{opacity:.62}.tafel .fehlt{visibility:hidden}
+#text{position:absolute;left:0;right:0;bottom:0;padding:16cqh max(8cqw,64px) max(5cqh,18px);text-align:center;background:linear-gradient(transparent,rgba(12,8,6,.78) 45%,rgba(12,8,6,.92));pointer-events:none}
+#text.oben{bottom:auto;top:0;padding:max(58px,15cqh) max(8cqw,64px) 14cqh;background:linear-gradient(rgba(12,8,6,.92),rgba(12,8,6,.78) 55%,transparent)}
+#text p{margin:0 auto;max-width:46em;font-size:clamp(17px,6.1cqh,31px);line-height:1.25;text-wrap:balance}
+#wer{display:block;color:var(--glut);font-size:clamp(14px,4.4cqh,21px);font-weight:700;line-height:1.3}#wer i{font-weight:400;color:var(--leise)}
+#text.neu p,#text.neu #wer{animation:auf .35s ease-out}@keyframes auf{from{opacity:0}}
+#tafel{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:3cqh;text-align:center;padding:0 10cqw;pointer-events:none;opacity:0;transition:opacity .5s}.tafel #tafel{opacity:1}
+#tafel h2{margin:0;font:400 clamp(34px,15cqh,84px)/1.05 var(--titel);text-wrap:balance}#tafel .k{color:var(--leise);font-size:clamp(15px,5cqh,24px)}
+#tafel .f{font-size:clamp(18px,6.4cqh,32px);line-height:1.25;max-width:32em;text-wrap:balance;margin:0}#tafel .g{margin:0;font-size:clamp(18px,6.4cqh,32px);font-weight:700;line-height:1.25;color:#1a100a;background:var(--glut);padding:.35em .8em;border-radius:4px;opacity:0;transition:opacity .5s}#tafel .g.an{opacity:1}
+.tipp{position:absolute;top:0;bottom:0;width:50%;touch-action:manipulation}#zur{left:0;width:34%}#vor{right:0;width:66%}
+#leiste{position:absolute;top:0;left:0;right:0;display:flex;gap:6px;align-items:center;padding:8px max(10px,env(safe-area-inset-right)) 22px max(10px,env(safe-area-inset-left));background:linear-gradient(rgba(12,8,6,.72),transparent);transition:opacity .5s}
+#b.still #leiste{opacity:0;pointer-events:none}
+#leiste button{height:44px;min-width:44px;padding:0 12px;border-radius:4px;font-size:16px;font-weight:700;white-space:nowrap;text-shadow:0 1px 3px #000}#leiste svg{width:22px;height:22px;display:block;margin:auto;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+#ort{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:15px;text-align:center;text-shadow:0 0 4px #000,0 1px 3px #000}#leiste #merk{background:var(--glut);color:#1a100a;text-shadow:none}
+#lauf{position:absolute;left:0;right:0;bottom:0;height:3px;background:rgba(246,234,210,.16);pointer-events:none}#lauf i{display:block;height:100%;width:0;background:var(--glut)}
+#halt{position:absolute;left:50%;top:40%;transform:translate(-50%,-50%);width:76px;height:76px;border-radius:50%;background:rgba(12,8,6,.78);display:grid;place-items:center}#halt svg{width:34px;height:34px;fill:var(--ink);margin-left:5px}
+.blatt{position:absolute;inset:0;background:#100c09;overflow:auto;padding:max(14px,3cqh) max(22px,5cqw);user-select:text;-webkit-user-select:text;overscroll-behavior:contain}
+.blatt h2{margin:0 0 .4em;font:400 28px/1.1 var(--titel)}.kopf{display:flex;justify-content:space-between;align-items:start;gap:12px}
+.kn{min-height:46px;padding:8px 18px;border-radius:4px;background:#3a2c20;font-weight:700;line-height:1.2}.kn.v{background:var(--glut);color:#1a100a}.kn[aria-pressed=true]{background:var(--ink);color:#1a100a}.reihe{display:flex;flex-wrap:wrap;gap:10px;margin:10px 0}
+#start{background:none;display:flex;flex-direction:column;justify-content:flex-end;padding-bottom:max(16px,5cqh)}#start::before{content:'';position:absolute;inset:0;background:linear-gradient(rgba(14,10,8,.1) 20%,rgba(14,10,8,.88) 72%)}#start>*{position:relative}
+#start h1{margin:0;font:400 clamp(40px,17cqh,84px)/1 var(--titel)}#start p{margin:.3em 0 .5em;max-width:36em}#start label{display:flex;align-items:center;gap:10px;min-height:44px;color:var(--leise)}#start input{width:22px;height:22px;accent-color:var(--glut)}
+.akte{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:18px}.akte h3{margin:0 0 4px;font:400 21px/1.2 var(--titel);color:var(--glut)}.akte button{display:block;width:100%;min-height:42px;text-align:left;padding:6px 0;line-height:1.2}.akte button.hier{font-weight:700;color:var(--glut)}
+textarea{width:100%;min-height:62px;font-size:17px;background:#2a2018;border:1px solid #6d5640;border-radius:4px;padding:8px 10px;resize:vertical;display:block}
+#liste ol{list-style:none;margin:0;padding:0}#liste li{display:flex;gap:12px;justify-content:space-between;align-items:center;padding:10px 0;border-top:1px solid #3a2c20}#liste li b{color:var(--glut)}#liste li small{display:block;color:var(--leise);font-size:15px}#liste li button{min-height:44px;padding:0 10px;flex:none;color:var(--leise)}
+#wahl{position:absolute;inset:0;display:grid;align-content:center;justify-items:center;gap:max(10px,3cqh);padding:52px 7cqw max(14px,4cqh);overflow:auto;background:rgba(12,8,6,.66);animation:auf .5s}#wahl p{margin:0;font-size:clamp(19px,7cqh,34px);line-height:1.2;text-align:center;text-wrap:balance;max-width:30em}
+#opt{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;width:min(100%,900px)}#opt.viele{grid-template-columns:1fr 1fr}#opt button{min-height:62px;padding:10px 16px;border-radius:4px;background:#efe0c2;color:#1a100a;font-weight:700;font-size:clamp(17px,5.2cqh,24px);line-height:1.15;text-wrap:balance}#opt small{display:block;font-weight:400;font-size:clamp(14px,3.9cqh,18px);margin-top:3px;color:#4d3823}#opt button.war{box-shadow:inset 0 0 0 3px var(--glut)}
+#zurueck{min-height:44px;color:var(--ink);padding:0 14px}
+#fragen ol{padding-left:1.3em;margin:.2em 0 1em}#fragen li{padding:4px 0}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+</style></head><body>
+<div id="b">
+  <div id="bilder"></div><div id="dunkel"></div>
+  <div id="text"><span id="wer"></span><p id="satz"></p></div>
+  <div id="tafel"></div>
+  <button class="tipp" id="zur" aria-label="Zurück"></button><button class="tipp" id="vor" aria-label="Weiter"></button>
+  <button id="halt" hidden aria-label="Weiterlaufen"><svg viewBox="0 0 24 24"><path d="M6 3l15 9-15 9z"/></svg></button>
+  <div id="wahl" hidden><p id="frage"></p><div id="opt"></div><button id="zurueck">Zurück</button></div>
+  <div id="leiste" hidden>
+    <button id="kap">Kapitel</button>
+    <button id="pause" aria-label="Pause"><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg></button>
+    <button id="ton" aria-label="Ton an oder aus"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/><path id="welle" d="M16.5 9a4 4 0 010 6M19 6.5a8 8 0 010 11"/></svg></button>
+    <button id="dreh" aria-label="Bild drehen"><svg viewBox="0 0 24 24"><path d="M20 11a8 8 0 10-2.3 6.6M20 5v6h-6"/></svg></button>
+    <span id="ort"></span>
+    <button id="merk">Merken</button>
+  </div>
+  <div id="lauf"><i></i></div>
+  <section class="blatt" id="start"><h1>Urdgrund</h1><p id="sagt">Eine Geschichte in Bildern. Sie läuft von selbst: rechts tippen geht weiter, links zurück. An den Entscheidungen wählst du.</p>
+    <div class="reihe"><button class="kn v" id="los" disabled>Lädt …</button><button class="kn" id="vorn" hidden>Von vorn</button><button class="kn" id="skap">Kapitel</button><button class="kn" id="sliste">Meine Liste</button></div>
+    <label><input type="checkbox" id="mehr"> Auch die freiwilligen Gespräche zeigen (etwa 40 Minuten mehr)</label></section>
+  <section class="blatt" id="kapitel" hidden><div class="kopf"><h2>Kapitel</h2><button class="kn zu">Schließen</button></div><div class="akte" id="akte"></div><div class="reihe"><button class="kn" id="kliste">Meine Liste</button></div></section>
+  <section class="blatt" id="merkblatt" hidden><div class="kopf"><h2>Was fällt dir auf?</h2><button class="kn zu">Abbrechen</button></div><p id="stelle" style="margin:0;color:var(--leise)"></p>
+    <div class="reihe" id="art"><button class="kn" aria-pressed="false">Bild</button><button class="kn" aria-pressed="false">Text</button><button class="kn" aria-pressed="false">Verstehe ich nicht</button></div>
+    <textarea id="notiz" aria-label="Notiz" placeholder="Ein Satz dazu, wenn du magst"></textarea><div class="reihe"><button class="kn v" id="sichern">Merken und weiter</button></div></section>
+  <section class="blatt" id="liste" hidden><div class="kopf"><h2>Meine Liste</h2><button class="kn zu">Schließen</button></div><div class="reihe" id="kopierzeile"><button class="kn v" id="kopieren">Liste kopieren</button></div><textarea id="roh" hidden readonly aria-label="Liste als Text"></textarea><ol id="punkte"></ol></section>
+  <section class="blatt" id="fragen" hidden><h2>Zum Schluss fünf Fragen</h2><ol id="fuenf"></ol><div class="reihe"><button class="kn v" id="fertig">Weiter zu meiner Liste</button></div></section>
+</div>
+<script>
+{
+const $=i=>document.getElementById(i),B=$('b'),AKT=['','Akt I','Akt II','Akt III','Akt IV'];
+let letzte=1;const lies=(k,d)=>{try{const v=localStorage.getItem('film15_'+k);return v===null?d:JSON.parse(v)}catch(e){return d}},merke=(k,v)=>{try{localStorage.setItem('film15_'+k,JSON.stringify(v))}catch(e){}};
+let D=[],L=[],i=0,laeuft=false,uhr=0,uhr2=0,leisteUhr=0,seit=0,rest=0,lage=null,lageLauf=-1,quer=false,tonAn=lies('ton',true),liste=lies('liste',[]),mehr=lies('mehr',false),wahlen=lies('wahlen',{}),auto=lies('auto',{}),antwort=lies('antwort',{}),F=[],offen=false,art='',lief=false;
+const cache=new Map(),datei=n=>'b/'+n+'.webp';
+const hol=n=>{let p=cache.get(n);if(!p){const im=new Image();p={im,fertig:false};p.da=new Promise(r=>{im.onload=()=>{p.fertig=true;r()};im.onerror=()=>{cache.delete(n);r()}});im.src=datei(n);cache.set(n,p)}return p};
+const vorladen=()=>{let k=0,l=D[i].lauf;for(let j=i;j<D.length&&k<7;j++)if(D[j].da&&D[j].lauf!==l){l=D[j].lauf;hol(D[j].bild);k++}while(cache.size>40)cache.delete(cache.keys().next().value)};
+// Kamera: je Bildauftritt eine einzige langsame Fahrt vom ganzen Bild auf die Sprechenden zu
+const mass=()=>[B.clientWidth,B.clientHeight];
+const stand=(f,t,im)=>{const[W,H]=mass(),q=im&&im.naturalWidth?im.naturalWidth/im.naturalHeight:16/9,bw=Math.max(W,H*q),bh=bw/q,z=f[2]*(1+.045*t);
+  const c=(v,min)=>Math.min(0,Math.max(min,v));return`translate(${c(W/2-f[0]/100*bw*z,W-bw*z).toFixed(1)}px,${c(H*.46-f[1]/100*bh*z,H-bh*z).toFixed(1)}px) scale(${z.toFixed(4)})`};
+const anteil=j=>{const r=L[D[j].lauf];let a=0;for(let k=r.von;k<j;k++)a+=D[k].sekunden;return a/r.sek};
+const fahre=(neu)=>{if(!lage||!lage.im)return;const r=L[D[i].lauf],im=lage.im,[W,H]=mass();im.style.width=Math.max(W,H*(im.naturalWidth/im.naturalHeight||16/9))+'px';
+  if(neu){im.style.transition='none';im.style.transform=stand(r.f,anteil(i),im);im.offsetWidth}
+  const ziel=i<r.bis?anteil(i+1):1;im.style.transition=`transform ${Math.max(.6,rest/1000+(i<r.bis?0:.9))}s linear`;im.style.transform=stand(r.f,ziel,im)};
+const halteBild=()=>{if(lage&&lage.im){const t=getComputedStyle(lage.im).transform;lage.im.style.transition='none';lage.im.style.transform=t}};
+const zeigBild=async x=>{if(lageLauf===x.lauf)return false;const el=document.createElement('div');el.className='lage';let im=null;
+  if(x.da){const p=hol(x.bild);if(!p.fertig)await p.da;im=p.im.cloneNode();im.alt='';if(x.nacht)im.style.filter='brightness(.5)';el.append(im)}
+  else el.style.background='#000';
+  return{el,im}};
+// Entscheidungen: Was vor der ersten offenen Wahl liegt, steht in D. Eine Wahl hängt ihre Folge und alles bis zur nächsten an.
+const FEST={a3_nachhut:'verschont',gunnar_saecke:'schuldet',a3_menge:'stehen',a3_gunnar:'geduldet',a3_runa:'nah',a4_steg:'steg',see_flucht:'nacht',viggo_spur:'selbst'};
+const bau=bis=>{const G={a3_nachhut:'verschont'};D=[];L=[];let zu=true;const w=k=>k==='loki_schuld'?(G.took_loki==='ja'||G.ylva_loki==='ja'?'ja':'nein'):k==='kleine_lebt'?(G.a2_sturm==='umgekehrt'?'ja':'nein'):k==='a2_zweig'?'nein':k==='gespraech_striche'||k==='gespraech_baecker'?(mehr?'ja':'nein'):G[k]===undefined?'nein':G[k];
+  const gilt=b=>!b||b.split('&').every(t=>{const[k,v]=t.split('='),x=w(k);return v[0]==='!'?x!==v.slice(1):v.split('|').includes(x)});
+  const dazu=(f,x)=>D.push({...x,akt:f.akt,kapitel:f.kap,film:f.id,ende:f.ende,bild:x.b,da:!!x.b,sekunden:x.sek||4});
+  const einer=f=>{if(!gilt(f.nur))return;for(const x of f.s){if(!gilt(x.wenn))continue;if(x.art!=='wahl'){dazu(f,x);continue}
+    const O=x.o.map((o,k)=>[o,k]).filter(([o])=>gilt(o.wenn)&&(o.wert!=='entlarvt'||G.a3_mantel==='taschen'||G.gunnar_saecke==='schuldet'));dazu(f,{...x,O});
+    let k=wahlen[x.flagge];if(k===undefined||!O.some(o=>o[1]===k)){if(k!==undefined){delete wahlen[x.flagge]}if(bis>x.nr||(auto[x.flagge]!==undefined&&!(bis<=x.nr))){k=auto[x.flagge];if(!O.some(o=>o[1]===k))k=(O.find(o=>o[0].wert===FEST[x.flagge])||O[0])[1];auto[x.flagge]=k}else{zu=false;return}}
+    const o=x.o[k];G[x.flagge]=o.wert;if(/^Eine Decke/.test(o.text))G.ylva_decke='ja';(o.folge||[]).forEach(q=>dazu(f,q))}};
+  const nebenEnde=F.find(f=>f.ende&&bis>=f.s[0].nr&&bis<=f.s[f.s.length-1].nr);
+  for(const f of F){if(!zu)break;if(f.ende||f.frei&&!mehr)continue;einer(f)}
+  if(nebenEnde){D=[];einer(nebenEnde)}
+  let l=-1,v=null;D.forEach((x,k)=>{const q=x.b+'|'+x.k+'|'+(x.nacht||'');if(q!==v||D[k-1].art==='titel'){l++;v=q}x.lauf=l;const r=L[l]||(L[l]={von:k,bis:k,sek:0,f:x.k});r.bis=k;r.sek+=x.sekunden});merke('auto',auto)};
+const frage=x=>{offen=x.art==='wahl';$('wahl').hidden=!offen;if(!offen)return;$('halt').hidden=true;$('frage').textContent=x.text;const O=$('opt');O.textContent='';O.classList.toggle('viele',x.O.length===4);
+  x.O.forEach(([o,k])=>{const b=document.createElement('button');b.textContent=o.text;if(o.meta){const m=document.createElement('small');m.textContent=o.meta;b.append(m)}if(wahlen[x.flagge]===k)b.className='war';
+    b.onclick=()=>{if(!offen)return;offen=false;if(wahlen[x.flagge]!==k){const s=new Set();let da=false;F.forEach(f=>f.s.forEach(y=>{if(y.nr===x.nr)da=true;if(da&&y.art==='wahl')s.add(y.flagge)}));s.forEach(f=>{delete wahlen[f];delete auto[f]})}
+      wahlen[x.flagge]=k;merke('wahlen',wahlen);bau();$('wahl').hidden=true;laeuft=true;leise();const j=D.findIndex(y=>y.nr===x.nr);zeig(j+1)};O.append(b)})};
+const FRAGEN=['Warum ist Winter?','Warum gibt Kari den Keim Ylva?','Warum bringt sie ihn erst zu ihrem Volk?','Was ist mit Runa passiert und warum?','Was hast du gar nicht verstanden?'];
+const malFragen=()=>{const O=$('fuenf');O.textContent='';FRAGEN.forEach((f,k)=>{const li=document.createElement('li'),l=document.createElement('label'),t=document.createElement('textarea');l.textContent=f;t.id='f'+k;l.htmlFor=t.id;t.value=antwort[k]||'';t.oninput=()=>{antwort[k]=t.value.trim();merke('antwort',antwort)};li.append(l,t);O.append(li)})};
+let gang=0;
+const zeig=async(j)=>{clearTimeout(uhr);clearTimeout(uhr2);i=Math.max(0,Math.min(D.length-1,j));const x=D[i],g=++gang;merke('nr',x.nr);
+  if(x.art==='wahl')aus(false);const n=await zeigBild(x);if(g!==gang)return;frage(x);
+  rest=x.sekunden*1000;
+  if(n){const alt=lage;$('bilder').append(n.el);lage=n;lageLauf=x.lauf;fahre(true);n.el.offsetWidth;n.el.classList.add('an');if(alt)setTimeout(()=>alt.el.remove(),1000)}else fahre(false);
+  const tafel=x.art==='titel'||x.art==='kampf';B.classList.toggle('tafel',tafel);$('text').hidden=tafel||!x.text||x.art==='wahl';
+  if(tafel){const T=$('tafel');T.textContent='';const s=(t,c,v)=>{const e=document.createElement(t);if(c)e.className=c;e.textContent=v;T.append(e);return e};
+    if(x.art==='titel'){s('span','k',AKT[x.akt]);s('h2','',x.text)}else{s('span','k','Hier wird im Spiel gekämpft');s('h2','',x.text)}
+    if(x.art==='titel')klang()}
+  else{$('wer').textContent=x.wer||'';
+    if(x.regie){const r=document.createElement('i');r.textContent=(x.wer?' ':'')+'('+x.regie+')';$('wer').append(r)}
+    $('satz').textContent=x.text;const t=$('text');t.classList.toggle('oben',!!x.oben);t.classList.remove('neu');t.offsetWidth;t.classList.add('neu')}
+  $('ort').textContent=`${AKT[x.akt]} · ${x.kapitel} · ${x.nr}`;$('lauf').firstChild.style.width=x.nr/letzte*100+'%';vorladen();
+  musik(x.mu);if(laeuft)weiterlaufen();else halteBild()};
+const weiterlaufen=()=>{if(offen)return;seit=Date.now();clearTimeout(uhr);uhr=setTimeout(()=>{if(i<D.length-1)zeig(i+1);else ende()},rest)};
+const an=()=>{if(offen){$('halt').hidden=true;return}if(lief&&!laeuft){laeuft=true;$('halt').hidden=true;musik(D[i].mu);fahre(false);weiterlaufen();leise()}};
+const aus=(zeichen)=>{if(AC&&laeuft)musik(['nichts',0,1]);if(laeuft){laeuft=false;clearTimeout(uhr);rest=Math.max(600,rest-(Date.now()-seit));halteBild()}$('halt').hidden=!zeichen;B.classList.remove('still');clearTimeout(leisteUhr)};
+const leise=()=>{B.classList.remove('still');clearTimeout(leisteUhr);leisteUhr=setTimeout(()=>{if(laeuft)B.classList.add('still')},3500)};
+const ende=()=>{aus(false);if(D[i].ende)return auf('kapitel');merke('nr',1);malFragen();auf('fragen')};
+// Blätter
+const blaetter=['start','kapitel','merkblatt','liste','fragen'];
+const auf=n=>{aus(false);B.classList.toggle('quer',quer&&n!=='merkblatt'&&n!=='liste');blaetter.forEach(b=>$(b).hidden=b!==n);$('leiste').hidden=true;if(n==='kapitel')malKapitel();if(n==='liste')malListe()};
+const zu=()=>{blaetter.forEach(b=>$(b).hidden=true);if(!lief){$('start').hidden=false;return}$('leiste').hidden=false;B.classList.toggle('quer',quer);if(lage)fahre(true);an()};
+document.querySelectorAll('.zu').forEach(k=>k.onclick=()=>zu());
+const los=nr=>{bau(nr);lief=true;lageLauf=-1;tonStart();if(innerHeight>innerWidth&&!quer)drehe(true);blaetter.forEach(b=>$(b).hidden=true);$('leiste').hidden=false;$('halt').hidden=true;laeuft=true;const j=D.findIndex(x=>x.nr>=nr);zeig(j<0?0:j);leise();try{navigator.wakeLock&&navigator.wakeLock.request('screen').catch(()=>{})}catch(e){}};
+const malKapitel=()=>{const A=$('akte');A.textContent='';for(let a=1;a<5;a++){const d=document.createElement('div'),h=document.createElement('h3');h.textContent=AKT[a];d.append(h);F.filter(f=>f.akt===a&&(mehr||!f.frei)).flatMap(f=>f.s.filter(s=>s.art==='titel').map(s=>({...s,akt:a,kapitel:f.kap}))).forEach(x=>{const k=document.createElement('button');k.textContent=x.text;if(lief&&D[i].akt===a&&D[i].kapitel===x.kapitel)k.className='hier';k.onclick=()=>los(x.nr);d.append(k)});A.append(d)}};
+// Merken
+$('merk').onclick=()=>{auf('merkblatt');const x=D[i];$('stelle').textContent=`Nr. ${x.nr} · ${x.wer?x.wer+': ':''}${x.text}`;art='';$('notiz').value=lies('entwurf',{}).nr===x.nr?lies('entwurf',{}).t:'';[...$('art').children].forEach(k=>k.setAttribute('aria-pressed','false'))};
+$('notiz').oninput=()=>merke('entwurf',{nr:D[i].nr,t:$('notiz').value});
+[...$('art').children].forEach(k=>k.onclick=()=>{art=k.textContent;[...$('art').children].forEach(o=>o.setAttribute('aria-pressed',String(o===k)))});
+$('sichern').onclick=()=>{const x=D[i];liste.push({nr:x.nr,akt:x.akt,kapitel:x.kapitel,bild:x.bild,film:x.film,wer:x.wer||'',text:x.text,art:art||'Notiz',notiz:$('notiz').value.trim()});liste.sort((a,b)=>a.nr-b.nr);merke('liste',liste);merke('entwurf',{});$('notiz').blur();zu()};
+const alsText=()=>'Merkliste Urdgrund – Der Film (1.5)\n'+liste.map(m=>`Nr. ${m.nr} · ${m.film} · ${AKT[m.akt]}, ${m.kapitel} · ${m.bild} · ${m.art}${m.notiz?': '+m.notiz:''}\n   „${m.text}“`).join('\n')
+  +'\n\nEntscheidungen\n'+F.flatMap(f=>f.s).filter(s=>s.art==='wahl'&&wahlen[s.flagge]!==undefined).map(s=>`${s.text} → ${(s.o[wahlen[s.flagge]]||{}).text}`).join('\n')
+  +(FRAGEN.some((f,k)=>antwort[k])?'\n\nFragen\n'+FRAGEN.map((f,k)=>`${f} ${antwort[k]||'–'}`).join('\n'):'');
+const malListe=()=>{const P=$('punkte');P.textContent='';$('kopierzeile').hidden=!liste.length&&!Object.keys(wahlen).length;$('roh').hidden=true;$('kopieren').textContent='Liste kopieren';
+  if(!liste.length){P.textContent='Noch keine Stelle gemerkt. Tippe beim Schauen oben rechts auf „Merken“.';return}
+  liste.forEach(m=>{const li=document.createElement('li'),d=document.createElement('div'),b=document.createElement('b'),s=document.createElement('small'),k=document.createElement('button');b.textContent=`Nr. ${m.nr} · ${m.art}`;d.append(b,m.notiz?' '+m.notiz:'');s.textContent=`${AKT[m.akt]}, ${m.kapitel}: ${m.text}`;d.append(s);k.textContent='Löschen';k.onclick=()=>{liste=liste.filter(o=>o!==m);merke('liste',liste);malListe()};li.append(d,k);P.append(li)})};
+$('kopieren').onclick=async()=>{const t=alsText();try{await navigator.clipboard.writeText(t);$('kopieren').textContent='Kopiert'}catch(e){const r=$('roh');r.hidden=false;r.value=t;r.focus();r.select();$('kopieren').textContent='Text unten markieren und kopieren'}};
+// Bedienung
+$('vor').onclick=()=>{if(offen)return;if(!laeuft){laeuft=true;$('halt').hidden=true}leise();if(i<D.length-1)zeig(i+1);else if(!offen)ende()};$('zur').onclick=()=>{leise();if(!laeuft){laeuft=true;$('halt').hidden=true}zeig(i-1)};
+$('halt').onclick=an;$('pause').onclick=()=>offen?0:laeuft?aus(true):an();$('kap').onclick=()=>auf('kapitel');$('skap').onclick=()=>auf('kapitel');$('sliste').onclick=$('kliste').onclick=()=>auf('liste');
+$('mehr').checked=mehr;$('mehr').onchange=()=>{mehr=$('mehr').checked;merke('mehr',mehr);bau();startText()};$('fertig').onclick=()=>auf('liste');$('zurueck').onclick=()=>$('zur').onclick();
+addEventListener('keydown',e=>{if(!lief||e.target.tagName==='TEXTAREA'||$('leiste').hidden)return;if(e.key==='ArrowRight')$('vor').onclick();else if(e.key==='ArrowLeft')$('zur').onclick();else if(e.key===' '){e.preventDefault();$('pause').onclick()}});
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&laeuft)aus(true)});
+const drehe=q=>{quer=q;B.classList.toggle('quer',q);if(lage)fahre(true);if(!laeuft)halteBild()};$('dreh').onclick=()=>{drehe(!quer);leise()};
+addEventListener('resize',()=>{if(quer&&innerWidth>innerHeight)drehe(false);else if(lage){fahre(true);if(!laeuft)halteBild()}});
+// Ton: leiser Wind wie im Spiel, beim Kapitel zwei leise Glockentöne
+let AC=null,wind=null;const tonStart=()=>{$('welle').style.display=tonAn?'':'none';if(!tonAn){if(wind)wind.gain.setTargetAtTime(0,AC.currentTime,.3);return}
+  try{if(!AC){AC=new(window.AudioContext||window.webkitAudioContext)();const b=AC.createBuffer(1,AC.sampleRate*4,AC.sampleRate),d=b.getChannelData(0);for(let k=0;k<d.length;k++)d[k]=Math.random()*2-1;const n=AC.createBufferSource();n.buffer=b;n.loop=true;const f=AC.createBiquadFilter();f.type='bandpass';f.frequency.value=420;f.Q.value=.7;const o=AC.createOscillator(),h=AC.createGain();o.frequency.value=.08;h.gain.value=220;o.connect(h);h.connect(f.frequency);o.start();wind=AC.createGain();wind.gain.value=0;n.connect(f);f.connect(wind);wind.connect(AC.destination);n.start()}
+    AC.resume();wind.gain.setTargetAtTime(.045,AC.currentTime,1.2)}catch(e){}};
+// Musik: zwei Spuren, sanfte Übergabe; Themen liegen als Schleifen in ton/
+const MU={};const musik=async m=>{const[th,l,bl]=m||['stille',0,3];const ziel=tonAn?1:0;if(!AC)return;const z=AC.currentTime,sch=(p,v,s)=>{p.cancelScheduledValues(z);p.setTargetAtTime(v,z,Math.max(.03,s/3))};
+  if(wind)sch(wind.gain,ziel*(th==='nichts'?0:th==='stille'?.045:.02),bl);
+  for(const k in MU)if(k!==th)sch(MU[k].g.gain,0,bl);
+  if(th==='stille'||th==='nichts'){return}
+  let s=MU[th];if(!s){s=MU[th]={g:AC.createGain()};s.g.gain.value=0;if(!MISCH){MISCH=AC.createDynamicsCompressor();MISCH.threshold.value=-14;MISCH.ratio.value=6;MISCH.connect(AC.destination)}s.g.connect(MISCH);try{const d=await(await fetch(`ton/${th}.mp3`)).arrayBuffer();const b=await AC.decodeAudioData(d);s.q=AC.createBufferSource();s.q.buffer=b;s.q.loop=true;s.q.loopStart=.1;s.q.loopEnd=Math.min(b.duration,.1+(DAUER[th]||b.duration));s.q.connect(s.g);s.q.start()}catch(e){delete MU[th];return}
+    if(!D[i]||!D[i].mu||D[i].mu[0]!==th)return}
+  const n=AC.currentTime;s.g.gain.cancelScheduledValues(n);s.g.gain.setTargetAtTime(ziel*l*2,n,Math.max(.03,bl/3))};
+let MISCH=null;const DAUER={reise:67.2,heim:49.92,freude:46.08,angst:56,kampf:44.16,trauer:68.4,finale:68.4};
+const klang=()=>{if(!tonAn||!AC)return;[330,495].forEach((q,k)=>{const o=AC.createOscillator(),g=AC.createGain(),s=AC.currentTime+k*.25;o.frequency.value=q;g.gain.setValueAtTime(.0001,s);g.gain.exponentialRampToValueAtTime(.06,s+.04);g.gain.exponentialRampToValueAtTime(.0001,s+2.4);o.connect(g);g.connect(AC.destination);o.start(s);o.stop(s+2.5)})};
+$('ton').onclick=()=>{tonAn=!tonAn;merke('ton',tonAn);tonStart();musik(D[i]&&D[i].mu);leise()};
+const startText=()=>{const nr=lies('nr',1),x=D.find(y=>y.nr===nr),mitten=x&&nr>1;$('los').textContent=mitten?`Weiter: ${AKT[x.akt]}, ${x.kapitel}`:'Akt I ansehen';$('los').onclick=()=>los(mitten?nr:1);$('vorn').hidden=!mitten;$('vorn').onclick=()=>los(1);$('los').disabled=false};
+const boot=async alt=>{try{const r=await fetch('film.json');F=await r.json();letzte=Math.max(...F.filter(f=>!f.ende).flatMap(f=>f.s.map(s=>s.nr)));bau(lies('nr',1))}catch(e){$('sagt').textContent='Die Geschichte lässt sich gerade nicht laden. Bitte die Seite neu öffnen.';$('los').textContent='Nicht geladen';return}
+  startText();$('ton').firstElementChild;$('welle').style.display=tonAn?'':'none';const p=hol('prolog_eismeer');await p.da;if(!lief){const el=document.createElement('div');el.className='lage an';const im=p.im.cloneNode();el.append(im);$('bilder').append(el);lage={el,im};im.style.width=Math.max(...[B.clientWidth,B.clientHeight*16/9])+'px';im.style.transform=stand([50,45,1],0,im)}
+  if(alt&&alt.lief){los(alt.nr);if(alt.quer!==quer)drehe(alt.quer)}};
+window.claude?.hot?.snapshot?.(()=>({lief,quer,nr:D[i]?.nr}));
+window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data);
+}
+</script></body></html>

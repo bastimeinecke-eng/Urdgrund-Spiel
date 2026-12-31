@@ -1,7 +1,7 @@
 // Zwischensequenzen als Schnittfolge (A-33, A-35; Entwickler, 25.12.2026: „Mechanik gefällt mir“, „bau die Sequenzen direkt ein“).
 // Die Bilder, Kameras und Sätze stehen in js/daten/regie_plan.js (erzeugt aus werkzeuge/gemini/regie/szenen.js, Format dort in LIESMICH.md). Hier nur der Abspieler.
 // Eine Szene liefert { sequenz: [Einstellungen], … } und dazu  ende: fn  oder  wahl: [Optionen], frage.
-// Einstellung: { b: Bild, k: [x%, y%, Vergrößerung], ein: 'hart' | 'ueber' | 'schwarz', still: ms vor dem Text, wer, seite: 'l' | 'r', text, dauer, nach, zu: Kamera-Ziel, zeit, stoss, wirkung }
+// Einstellung: { b: Bild, k: [x%, y%, Vergrößerung], ein: 'hart' | 'ueber' | 'schwarz', still: ms vor dem Text, wer, seite: 'l' | 'r', text, dauer, nach, zu: Kamera-Ziel, zeit, stoss, wirkung, nacht: abgedunkelt, ton: Klang }
 // Option: { text, meta, b, k, folge: [Einstellungen], act, ziel | nach, disabled, bleibt }. Zwei Optionen mit Bild (b) = geteilter Schirm, weitere stehen als schmaler Knopf unter der Frage. Ohne Bilder = Knöpfe auf dem letzten Bild.
 // Regeln: Tippen = weiter. Überspringen führt immer zur Wahl, nie daran vorbei. act und ziel werden gespeichert, bevor die Folge läuft: Neuladen bringt nichts doppelt.
 let SEQ = null;
@@ -22,13 +22,13 @@ function sequenzSpielen(sc) {
   const lade = n => { const i = new Image(); i.alt = ''; i.dataset.n = n; i.onload = () => i.k && lage(i, i.k, ...i.xy); i.src = `assets/szenen/${n}.jpg`; return Promise.race([gesprungen, i.decode().catch(() => console.error('Bild fehlt: ' + n)), new Promise(r => setTimeout(r, 6000))]).then(() => i); };   // schlechtes Netz: nach 6 Sekunden geht es ohne Bild weiter
   const blende = (e, von, bis, ms) => { const a = e.animate([{ opacity: von }, { opacity: bis }], { duration: ruhig ? 1 : ms, fill: 'forwards', easing: 'ease' }); return a.finished.catch(() => {}); };
   const hell = () => Z.getAnimations().forEach(a => a.cancel()), still = () => R.classList.remove('an');
-  const sagen = e => { T.className = 'rg-text ' + (!e.b ? 'm' : e.seite || (e.wer ? 'r' : 'l')); T.innerHTML = (e.wer ? `<span class="cine-wer">${e.wer}</span>` : '') + `<p>${e.text}</p>`; R.classList.add('an'); };
+  const sagen = e => { T.className = 'rg-text ' + (!e.b ? 'm' : e.seite || (e.wer ? 'r' : 'l')) + (e.oben ? ' oben' : ''); R.classList.toggle('text-oben', !!e.oben); T.innerHTML = (e.wer ? `<span class="cine-wer">${e.wer}</span>` : '') + `<p>${e.text}</p>`; R.classList.add('an'); };
   const dauer = t => 2300 + t.replace(/<[^>]+>/g, '').length * 50;
   async function bild(e) {
     R.classList.toggle('leer', !e.b); const alt = vorn; fahrt = null;
     if (e.ein === 'schwarz') { await blende(Z, getComputedStyle(Z).opacity, 1, 450); await ok(e.dunkel || 500, false); }
     if (!e.b) { B.innerHTML = ''; vorn = null; hell(); return; }
-    const i = await lade(e.b); pruefe(); lage(i, e.k); B.append(i); vorn = i;
+    const i = await lade(e.b); pruefe(); if (e.nacht) i.classList.add('nacht'); if (e.ton && typeof sfx === 'function') sfx(e.ton); lage(i, e.k); B.append(i); vorn = i;
     if (e.ein === 'ueber' && alt) await blende(i, 0, 1, e.weich || 900);
     if (alt) alt.remove(); if (e.ein === 'schwarz') blende(Z, 1, 0, 600).then(() => { if (vorn === i) hell(); }); else hell();
     if (e.stoss && !ruhig) B.animate([{ transform: 'translate(0,0)' }, { transform: 'translate(-7px,5px)' }, { transform: 'translate(6px,-4px)' }, { transform: 'translate(-3px,2px)' }, { transform: 'translate(0,0)' }], { duration: 340 });

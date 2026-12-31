@@ -16,7 +16,7 @@
 .rg-h::after { content: ''; position: absolute; inset: 0; background: linear-gradient(0deg, rgba(8,6,4,.94), rgba(8,6,4,.62) 32%, transparent 58%), linear-gradient(180deg, rgba(8,6,4,.85), transparent 26%); }
 .rg-t { position: absolute; z-index: 2; bottom: 7%; width: 40%; text-align: left; text-shadow: 0 2px 5px #000; } .rg-h.l .rg-t { left: max(4%, calc(var(--sl, 0px) + 8px)); } .rg-h.r .rg-t { right: max(4%, calc(var(--sr, 0px) + 8px)); text-align: right; }
 .cine.regie .rg-t b { display: block; font: 400 var(--rg-f)/1.2 var(--body); color: #f6ead2; text-wrap: balance; } .cine.regie .rg-t .meta { display: block; margin-top: .35em; font-size: max(13px, 4.2cqh); color: #e4cfa4; } .rg-h.ja .meta { opacity: 0; transition: opacity .4s; } .rg-h:disabled:not(.ja):not(.nein) { filter: grayscale(1) brightness(.6); }
-.rg-frage { position: absolute; top: 4%; left: 14%; right: 14%; text-align: center; z-index: 4; pointer-events: none; font: 400 max(15px, 5.2cqh)/1.25 var(--body); color: #f6ead2; opacity: 0; transition: opacity .8s; text-shadow: 0 0 8px #000, 0 0 3px #000; text-wrap: balance; } .rg-frage i { font-style: normal; color: #dcae62; }
+.rg-frage { position: absolute; top: 4%; left: 14%; right: 14%; text-align: center; z-index: 4; pointer-events: none; font: 400 max(15px, 5.2cqh)/1.25 var(--body); color: #f6ead2; opacity: 0; transition: opacity .8s; text-shadow: 0 0 8px #000, 0 0 3px #000; text-wrap: balance; padding: .4em 1.6em .9em; background: radial-gradient(ellipse 52% 60% at 50% 42%, #000b 35%, #0000 100%); } .rg-frage i { font-style: normal; color: #dcae62; }
 .rg-rest { position: absolute; bottom: max(3%, env(safe-area-inset-bottom, 0px)); left: 0; right: 0; z-index: 4; display: flex; justify-content: center; gap: .6em; opacity: 0; transition: opacity .8s; pointer-events: none; } .rg-rest .rg-mehr { pointer-events: auto; }
 .rg-wahl.auf .rg-frage, .rg-wahl.auf .rg-rest { opacity: 1; transition-delay: .9s; } .rg-wahl.weg .rg-frage, .rg-wahl.weg .rg-rest { opacity: 0; transition-delay: 0s; }
 .cine.regie .rg-mehr { flex: 0 1 auto; min-height: 44px; max-width: 46%; padding: .3em .9em !important; text-align: center; border: 1px solid rgba(228,207,164,.45) !important; background: rgba(12,9,7,.86) !important; } .cine.regie .rg-mehr b { font: 400 max(14px, 4.4cqh)/1.2 var(--body); } .cine.regie .rg-mehr .meta { font-size: max(12px, 3.6cqh); }
@@ -28,3 +28,9 @@
 .cine.regie .seq-wahl .seq-k { flex: 0 1 auto; padding: .5em 1.3em !important; } .cine.regie .seq-wahl .seq-k b { font: 400 max(16px, 5.4cqh)/1.2 var(--body); } .cine.regie .seq-wahl .seq-k .meta, .cine.regie .seq-wahl .seq-k .meta * { font-size: max(13px, 3.6cqh) !important; }
 .cine.regie .cine-skip { font: 400 14px var(--body); padding: 0 1em; background: rgba(12,9,7,.6); }
 body:has(.cine.regie) .toast { display: none; }   /* Meldungen verraten sonst die Folge, sie steht am Ende der Sequenz */
+/* Text oben (Bilder mit wichtigem Vordergrund, Kamera-Listen) */
+.rg-text.oben { bottom: auto; top: 6%; } .cine.regie.text-oben .rg-schatten { background: linear-gradient(180deg, rgba(8,6,4,.92), rgba(8,6,4,.62) 27%, transparent 46%); }
+.cine.regie.mit-wahl.text-oben .rg-text { top: auto; }
+
+/* Tagbild als Abend (E-78) */
+.regie .rg-bilder img.nacht { filter: brightness(.42) contrast(1.15) saturate(.9); }

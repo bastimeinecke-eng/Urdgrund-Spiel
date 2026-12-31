@@ -7,7 +7,7 @@
 const DECK_PLATZ = { 1: 16, 2: 16, 3: 16, 4: 16 };
 const BUILD_HELD = { trotz: { id: 'astrid', name: 'Astrid', build: 'Zorn' }, stein: { id: 'bror', name: 'Bror', build: 'Brors Karten' }, hitze: { id: 'halfdan', name: 'Jon', build: 'Glut' } };
 const aktJetzt = () => G.flags.akt3 || String(G.scene || '').startsWith('a3') ? 3 : G.flags.akt2 || (G.station || 0) >= 5 ? 2 : 1;
-const deckPlatz = () => einfach() ? DECK_PLATZ[aktJetzt()] : 999;
+const deckPlatz = () => G.figur === 'ylva' && G.volk ? 999 : einfach() ? DECK_PLATZ[aktJetzt()] : 999;
 const zaehlt = c => CARDS[c.id] && CARDS[c.id].type !== 'Ballast';   // Ballast nimmt keinen Platz weg und lässt sich nicht wegpacken
 const deckAnzahl = d => (d || G.deck).filter(zaehlt).length;
 const istPerson = id => /^gef_/.test(id);

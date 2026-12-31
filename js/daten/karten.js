@@ -92,7 +92,7 @@ const CARDS = {
   funkenschild: { name: 'Funkenschild', cost: 1, type: 'Block', faction: 'funke', rarity: 'common',
     block: 7, heat: 1, hotBlock: 13, up: { block: 10, hotBlock: 15 }, text: c => `${c.block} Block. Glühend: +${c.hotBlock} Block. Hitze +${c.heat}.` },
   kohlenatem: { name: 'Kohlenatem', cost: 0, type: 'Fertigkeit', faction: 'funke', rarity: 'common',
-    heat: 2, draw: 1, up: { draw: 2 }, text: c => `Hitze +${c.heat}. Ziehe ${c.draw}.`, fl: 'Soren schwor, es sei nur Torf.' },
+    heat: 2, draw: 1, up: { draw: 2 }, text: c => `Hitze +${c.heat}. Ziehe ${c.draw}.`, fl: 'Der Händler schwor, es sei nur Torf.' },
   funkenmesser: { name: 'Funkenmesser', cost: 0, type: 'Angriff', faction: 'funke', rarity: 'common',
     dmg: 5, heat: 1, up: { dmg: 7 }, text: c => `${c.dmg} Schaden. Hitze +${c.heat}.` },
   funkenflug: { name: 'Funkenflug', cost: 1, type: 'Angriff', faction: 'funke', rarity: 'common',
@@ -246,8 +246,8 @@ const CARDS = {
     draw: 3, up: { draw: 4 }, text: c => `Ziehe ${c.draw}. Einmalig.`, fl: 'Die erste Seite ist seine Warnung.' },
   // Akt III · Karis Echo (b3 „Ylvas Spielweise“): einmal pro Kampf „Kari fragen“. Liegt nie im Deck, das Relikt „Karis Echo“ legt sie auf die Hand.
   // Wirkung im Relikt (js/daten/relikte.js, play-Hook), damit kampf-logik.js unberührt bleibt. [Story] Flavor: Satz des Echos am Ende von Akt II.
-  kari_fragen: { name: 'Kari fragen', cost: 0, type: 'Fertigkeit', faction: 'reise', rarity: 'story', special: 'kari_fragen', exhaust: true, retain: true, echoN: 1,
-    text: c => `Lege ${c.echoN} zufällige Karte aus Karis Deck auf die Hand. Einmalig. Behalten.`, fl: 'Hüte es besser als ich.' },
+  kari_fragen: { name: 'Kari fragen', cost: 0, type: 'Fertigkeit', faction: 'reise', rarity: 'story', special: 'kari_fragen', exhaust: true, retain: true, echoN: 1, up: { echoN: 2 },
+    text: c => `Lege ${c.echoN} zufällige Karte${c.echoN > 1 ? 'n' : ''} aus Karis Deck auf die Hand. Einmalig. Behalten.`, fl: 'Hüte es besser als ich.' },
 
   // ================= Ballast und Flüche =================
   hunger: { name: 'Hunger', cost: null, type: 'Ballast', faction: 'reise', rarity: 'ballast', unplayable: true,

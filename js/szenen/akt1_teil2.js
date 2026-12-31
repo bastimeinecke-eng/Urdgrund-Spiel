@@ -50,9 +50,9 @@ Object.assign(SCENES, {
       choices: [back(null, 'kluft_hub')] }; },
 
   kluft_schlucht: () => ({ bg: 'kluft', portrait: 'astrid', kicker: 'KLUFT-BRÜCKE · ABSTIEG', title: 'In die Eisschlucht',
-    html: `<p>Ein Pfad aus alten Eisenkrampen führt hinab in die Schlucht. Unten, im blauen Dämmer, liegt ein gefrorenes Reifrind – Fleisch für Tage. Aber von unten kommt auch ein Heulen.</p>`,
+    html: `<p>Ein Pfad aus alten Eisenkrampen führt hinab in die Schlucht. Unten, im blauen Dämmer, liegt ein gefrorenes Reifrind – Fleisch für Tage. Aber jemand war schneller. Am Einstieg stehen Wölfe, und sie kommen euch entgegen.</p>`,
     choices: [
-      { text: 'Hinabsteigen', meta: 'Kampf · +4 Vorräte · Karte', red: true, disabled: G.flags.schlucht, action: () => startFight({ title: 'Frostwölfe in der Eisschlucht', enemies: ['frostwolf', 'frostwolf'],
+      { text: 'Den Einstieg freikämpfen', meta: 'Kampf · +4 Vorräte · Karte', red: true, disabled: G.flags.schlucht, action: () => startFight({ title: 'Frostwölfe in der Eisschlucht', enemies: ['frostwolf', 'frostwolf'],
         onWin: () => { G.flags.schlucht = true; G.supplies += 4; go('kluft_hub'); setNote('kluft', 'Ihr zieht das Reifrind in Stücken herauf. ' + EFF('+4 Tage Vorräte')); } }) },
       back('Lieber nicht', 'kluft_hub')
     ] }),
@@ -141,7 +141,7 @@ Object.assign(SCENES, {
 
   nebelkamm_kuppel: () => { addKnowledge('geister_kuppeln');
     return { bg: 'nebelkamm', portrait: 'runa', kicker: 'NEBEL-KAMM · GEISTER-KUPPEL', title: 'Die Kuppel der Übrigen', feld: 'links',   // die Toten an den Tischen bleiben frei
-      html: `<p>Unter dem gesprungenen Glas sitzen sie noch an den Tischen: Familien in Nornen-Wolle, mit Reif überzogen. Die Kuppel wurde aufgegeben, als ihre Heizrohre in die Herz-Kuppel umgeleitet wurden. Niemand hat sie geholt. An der Tür ein Zettel: <em>„Ihr wurdet nicht ausgewählt. Danke für euren Dienst.“</em></p>
+      html: `<p>An der Tür hängt ein Zettel: <em>„Ihr wurdet nicht ausgewählt. Danke für euren Dienst.“</em></p>
         ${G.knowledge.quote_eins_von_vier ? '<p>Eins von vier. Hier sind die anderen drei.</p>' : ''}`,
       choices: [back(null, 'nebelkamm_hub')] }; },
 
@@ -183,7 +183,7 @@ Object.assign(SCENES, {
   nida_halle: () => { G.visited.nida_halle = true; addKnowledge('nida_groesse');
     return { bg: 'nida', portrait: 'keim', kicker: 'ZWERGENHALL · TORHALLE', title: 'Die Halle der tausend Säulen',
       html: `<p>Jede Säule ist ein Haus, zwanzig Stockwerke hoch: Bäckerei, Schule, Gildenhaus der Glasbläser. Über einer Brücke hängt ein Kinderschuh. Jons Großvater hat nicht übertrieben.</p>
-        ${G.flags.saved_bror ? Q('Bror', 'Sie haben in Ymirs Knochen gewohnt, und sie haben es schön gemacht. Ich wusste nicht, dass Maden das können. Die Alten auch nicht.') : ''}`,
+        ${G.flags.saved_bror ? Q('Bror', 'Sie haben in seinen Knochen gewohnt, und sie haben es schön gemacht. Ich wusste nicht, dass Maden das können. Die Alten auch nicht.') : ''}`,
       choices: [back(null, 'nida_hub')] }; },
 
   nida_archiv: () => { addKnowledge('asen_auftrag'); addKnowledge('kuehlvertrag');
@@ -194,7 +194,7 @@ Object.assign(SCENES, {
       choices: [back(null, 'nida_hub')] }; },
 
   nida_esse: () => ({ bg: 'nida', portrait: 'kaelen', kicker: 'ZWERGENHALL · BROKKRS ESSE', title: 'Brokkrs Esse',
-    html: `<p>Die große Esse ist kalt, aber in ihrem Schlund glimmt noch etwas – eine Glut, die seit vierzig Jahren brennt. Vor ihr stehen zwei Gestalten aus Brising, mit Algen überzogen: ein Schleusenwächter und ein Schmiedeautomat. Sie bewachen die Esse immer noch. Niemand hat ihnen gesagt, dass alle tot sind.</p>`,
+    html: G.flags.esse_offen ? (setTimeout(() => { if (G && G.scene === 'nida_esse' && G.flags.esse_offen && !document.getElementById('ov-zw')) pickZwerge(() => go('nida_hub')); }, 60), '') : `<p>Die große Esse ist kalt, aber in ihrem Schlund glimmt noch etwas – eine Glut, die seit vierzig Jahren brennt. Vor ihr stehen zwei Gestalten aus Brising, mit Algen überzogen: ein Schleusenwächter und ein Schmiedeautomat. Sie bewachen die Esse immer noch.</p>`,
     choices: [
       { text: 'Die Wächter bezwingen', meta: 'Kampf · Zwergenkarten werden verfügbar', red: true, disabled: G.flags.esse, action: () => startFight({ title: 'Brokkrs Esse', enemies: ['schleusenwaechter', 'schmiedeautomat'], rewards: 'none',
         onWin: () => { G.flags.esse = true; if (!G.factions.includes('zwerge')) G.factions.push('zwerge'); addChronik('Zwergenhall: Die Wächter von Brokkrs Esse sind gefallen.');
@@ -298,12 +298,12 @@ Object.assign(SCENES, {
 
   // Ein verlorener Lauf bekommt ein richtiges Ende (S-25): wie weit, woran, neuer Versuch. [Story] Texte prüft der Erzähler (E-28)
   lauf_ende: () => { const v = G.verloren || {}, ort = (typeof MAP_NODES !== 'undefined' && MAP_NODES.find(x => x.actOrder === G.station)) || {};
-    return { bg: 'raid', portrait: 'kaelen', kicker: `DER LAUF ENDET · TAG ${G.day}`, title: 'Kari fällt',
-      html: `<p>${v.kampf ? `Gefallen bei „${v.kampf}“${v.gegner ? `, gegen ${v.gegner}` : ''}. ` : ''}${ort.name ? `Weiter als ${ort.name} kam die Karawane nicht.` : ''}</p>${v.grund ? `<p class="hinweis">${v.grund}</p>` : ''}
+    return { bg: 'raid', portrait: G.figur === 'ylva' ? 'ylva' : 'kaelen', kicker: `DER LAUF ENDET · TAG ${G.day}`, title: G.figur === 'ylva' ? 'Ylva fällt' : 'Kari fällt',
+      html: `<p>${v.kampf ? `Gefallen bei „${v.kampf}“${v.gegner ? `, gegen ${v.gegner}` : ''}. ` : ''}${G.figur === 'ylva' ? 'Ylva bleibt liegen. Nils schreibt den Ort auf. Er hat jetzt zwei Namen auf einer Seite.' : 'Bis hierher kam die Karawane. Nils schreibt den Ort auf und lässt darunter Platz.'}</p>${v.grund ? `<p class="hinweis">${v.grund}</p>` : ''}
         <div class="statgrid"><div><b>${G.day}</b><span>Tage</span></div><div><b>${G.km}</b><span>Kilometer</span></div><div><b>${G.log ? G.log.fights : 0}</b><span>Kämpfe</span></div><div><b>${G.survivors}</b><span>lebten noch</span></div></div>`,
       choices: [{ text: 'Neuer Lauf', red: true, action: () => testerFragen('ende', () => showTitle()) }] }; },
   verblassen: () => ({ bg: 'raid', img: 'zs_totenwache', portrait: 'keim', kicker: 'ENDE', title: 'Das Verblassen',
-    html: `<p>Die letzten Schlitten bleiben im Schnee stehen. Der Funke in deiner Brust brennt weiter – aber es ist niemand mehr da, den er wärmen könnte.</p>`,
+    html: `<p>Die letzten Schlitten bleiben im Schnee stehen. In Karis Brust ist es noch warm. Es ist nur keiner mehr da, der näher rücken könnte.</p>`,
     choices: [{ text: 'Neues Spiel', red: true, action: () => showTitle() }] }),
 
   ankunft: () => ({ bg: 'marsch', portrait: 'kaelen', kicker: `ANKUNFT · TAG ${G.day}`, title: `Ankunft: ${placeName(LEGS[G.arrival.i].to)}`,
@@ -334,17 +334,18 @@ Object.assign(SCENES, {
     html: `<p>Eine Außen-Kuppel ist noch nicht geplündert. Hinter dem gesprungenen Glas: Fässer mit Pilzmehl und gefaltete Decken, ordentlich beschriftet für Familien, die nicht mehr kommen.</p>`,
     choices: [
       { text: 'Plündern', meta: '+5 Tage Vorräte · die Nornen werden davon hören', echo: true, action: () => { G.supplies += 5; G.flags.kuppel = 'gepluendert'; nachtSatz('Das kleinste Mädchen bekommt eine Decke, auf der ein fremder Name steht.'); legDone(); } },
-      { text: 'Liegen lassen', meta: 'Moral −3 · Runa wird davon hören', echo: true, action: () => { G.flags.kuppel = 'verschont'; changeMorale(-3); nachtSatz('„Wir hätten sie gebraucht“, sagt Jon, und du machst die Tür wieder zu.'); legDone(); } }
+      { text: 'Liegen lassen', meta: 'Moral −3 · wirkt in Akt II', echo: true, action: () => { G.flags.kuppel = 'verschont'; changeMorale(-3); nachtSatz('„Wir hätten sie gebraucht“, sagt Jon, und du machst die Tür wieder zu.'); legDone(); } }
     ] })
 });
 
 // E-45: Wie viele gehen, und der Moment, in dem sie fort sind. Zählt nur einmal, der Coup fragt danach nicht noch einmal.
 function ueberlaeufer() { return G.flags.defection || Math.min(defectors(), Math.max(0, G.survivors - 10)); }
 function ueberlaufen() { G.flags.gunnar_weg = true;
-  if (!G.flags.defection) { G.flags.defection = ueberlaeufer(); loseSurvivors(G.flags.defection, 'Erschöpfte Vanen laufen zu den Nornen über'); } }
+  if (!G.flags.defection) { G.flags.defection = ueberlaeufer(); loseSurvivors(G.flags.defection, 'Erschöpfte Leute aus Grünfjord bleiben bei den Nornen'); } }
 // Zwergenkarten nach der Esse: eine von drei wählen
 function pickZwerge(done) {
-  window._zw = id => { closeOverlay('ov-zw'); const k = gainCard(id, false, { wahl: true, where: 'Zwergenhall', chronik: `Zwergenhall: Kari nimmt ${CARDS[id].name} aus Brokkrs Esse.` }); saveGame(); tauschWahl(k, done); }; // [Story] Autoren prüfen: Fundort in der Chronik
+  G.flags.esse_offen = true; saveGame();   // Neuladen verlor sonst die Karte
+  window._zw = id => { closeOverlay('ov-zw'); delete G.flags.esse_offen; const k = gainCard(id, false, { wahl: true, where: 'Zwergenhall', chronik: `Zwergenhall: Kari nimmt ${CARDS[id].name} aus Brokkrs Esse.` }); saveGame(); tauschWahl(k, done); }; // [Story] Autoren prüfen: Fundort in der Chronik
   overlay('ov-zw', 'Aus Brokkrs Esse', `<p>In der Esse liegen drei Werkstücke, halb fertig, vierzig Jahre alt. Der Keim macht sie warm.</p>
     <div class="cardgrid">${['ambossschlag', 'schleusenbruch', 'esseglut'].map(id => `<button class="pick" onclick="karteGross({ id: '${id}', up: false }, { okText: 'Nehmen', ok: () => window._zw('${id}') })">${cardHTML({ id, up: false }, 'md')}</button>`).join('')}</div>`, [], true);
 }
@@ -399,16 +400,19 @@ function totenNamen(akt) {
     n.push({ name: 'Kari', was: 'Träger des Urd-Keims. Er gab den Funken weiter, für einen Jungen, der ein Wort vergessen hatte.' });
     return n;
   }
-  const n = [{ name: 'Torvald', was: 'Speerträger von Grünfjord. Fiel am Tor, am ersten Tag.' }];
+  const n = [{ name: 'Torvald', was: 'Speerträger von Grünfjord. Kannte genau einen Witz.' }];
   if (G.flags.ragna_tot) n.push({ name: 'Die Fahrerin', was: 'Fiel an der Kluft-Brücke. Nach ihrem Namen hat keiner gefragt.' });
   if (G.flags.zurueckgelassen) n.push({ name: `${G.flags.zurueckgelassen} Kranke`, was: 'Am Nebel-Kamm zurückgelassen. Niemand weiß, wie lange sie durchhielten.' });
+  if (v14() && G.treck) { if (G.treck.weg.some(w => w.wer === 'alte')) n.push({ name: 'Hauk', was: 'Hat zwölf Winter lang beim Brettspiel geschummelt. Jon wusste es.' }); if (!KLEINE_LEBT()) n.push({ name: 'Tilda', was: 'Wollte wissen, ob wir bald da sind.' }); }
   n.push(...verhungert);
   return n;
 }
+// Die Kleine aus dem Film „Wer alles mitkommt“ (T-73): fort, sobald einmal Kinder zurückgelassen wurden
+const KLEINE_LEBT = () => !(G.treck && G.treck.weg.some(w => w.wer === 'kinder'));
 function openTotenliste(akt) {
   akt = akt === 2 ? 2 : 1;
   G.flags['totenliste' + akt] = true; saveGame();
-  const namen = totenNamen(akt), ohne = akt === 1 ? Math.max(0, ((G.log && G.log.dead) || 0) - (G.hungertote || []).length - (G.flags.defection || 0) - (G.flags.zurueckgelassen || 0) - (G.flags.triage || 0)) : 0, d = document.createElement('div');
+  const namen = totenNamen(akt), ohne = akt === 1 && !v14() ? Math.max(0, ((G.log && G.log.dead) || 0) - (G.hungertote || []).length - (G.flags.defection || 0) - (G.flags.zurueckgelassen || 0) - (G.flags.triage || 0)) : 0, d = document.createElement('div');
   d.className = 'totenliste' + (akt === 2 ? ' akt2' : ''); d.id = 'totenliste';
   d.innerHTML = `<img class="bg-img" src="assets/szenen/${akt === 2 ? 'key_wurzelschrein' : 'sp_ende'}.jpg" alt="" onerror="this.src='assets/szenen/sp_ende.jpg';this.onerror=null"><div class="tl-shade"></div>
     <div class="tl-body"><div class="tl-k">Akt ${akt === 2 ? 'II' : 'I'} · Die Toten</div>

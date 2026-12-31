@@ -11,7 +11,7 @@ const MAP_NODES = [
   {
     id: 'hrafnvik', name: 'Rabenbucht', x: 296, y: 126, actOrder: 1,
     day: 'Tag 5', dist: '75 km', region: 'Hrafnfjord · Küstenposten',
-    dossierVisited: 'Windgepeitschter Handelsposten am äußeren Fjord. Heimat verbannter Küsten-Sippen – und des auffällig nervösen Händlers Soren, in dessen Lager Kohle aus Niflheim lag.',
+    dossierVisited: 'Windgepeitschter Handelsposten am äußeren Fjord. Heimat der Familien, die Grünfjord verstoßen hat – und des auffällig nervösen Händlers, in dessen Lager Kohle aus Niflheim lag.',
     dossierUnknown: 'Alter Handelsposten am Hrafnfjord. Seit der Vanen-Spaltung vor 14 Jahren gemieden.'
   },
   {
@@ -35,7 +35,7 @@ const MAP_NODES = [
   {
     id: 'spiegelsee', name: 'Spiegel-See', x: 520, y: 446, actOrder: 5,
     day: 'Tag 30', dist: '380 km', region: 'Urdar-Hochland (+900 m) · Nornen',
-    dossierVisited: 'Durch den Großen Dämpfer um -40 m abgesunkener, zugefrorener Kratersee. Die Nornen überleben hier von Tiefenfischen unter dem Eis, Pilzkellern und der zentralen Herz-Kuppel, hinter deren Panzerglas Verdandi sich zurückzog.',
+    dossierVisited: 'Seit der Flut um 40 Meter abgesunkener, zugefrorener Kratersee. Die Nornen überleben hier von Tiefenfischen unter dem Eis, Pilzkellern und der zentralen Herz-Kuppel, hinter deren Panzerglas Verdandi sich zurückzog.',
     dossierUnknown: 'Sitz der Nornen auf dem Hochland. Gerüchte sprechen von einem abgesunkenen, zugefrorenen See.'
   },
   // Spoilerfreie Ferne Orte (erst in späteren Akten relevant, nur Legenden-Wissen!)
@@ -43,7 +43,7 @@ const MAP_NODES = [
     id: 'nidavellir', name: 'Eingang zu Zwergenhall', x: 580, y: 515, actOrder: 99,
     day: 'Unbereist', dist: 'Südflanke', region: 'Geflutetes Zwergenreich',
     dossierVisited: '',
-    dossierUnknown: 'Verschüttete Tore zu den alten Tiefenschmieden der Zwerge. Seit dem Großen Dämpfer vor vierzig Jahren unter Wasser.'
+    dossierUnknown: 'Verschüttete Tore zu den alten Tiefenschmieden der Zwerge. Seit der Flut vor vierzig Jahren unter Wasser.'
   },
   {
     id: 'vigridr', name: 'Schwerterfeld', x: 790, y: 420, actOrder: 99,

@@ -37,9 +37,9 @@ Object.assign(ZS_ROUTE, { 6: 'zs_a2_drill', 7: 'zs_a2_geisel' });
 // ==================== Kämpfe, Ereignisse und Händler auf den Wegen ====================
 Object.assign(ROUTE_FIGHTS, {
   a2_restwache: { title: 'Verdandis letzte Wache', enemies: ['messingwaechter', 'sonde'], portrait: 'runa',
-    html: () => `<p>Am Kraterrand stehen zwei Maschinen, die niemand zurückgerufen hat. Ein Brising-Wächter mit Lampen statt Augen und eine Faden-Sonde, die an drei Fäden über ihm hängt.</p>${G.flags.runa_trust ? Q('Runa', 'Die zählen noch. Sie wissen nicht, dass es nichts mehr zu zählen gibt.') : ''}` },
+    html: () => `<p>Am Kraterrand stehen zwei Maschinen, die niemand zurückgerufen hat. Ein Brising-Wächter mit Lampen statt Augen und eine Faden-Sonde, die an drei Fäden über ihm hängt.</p>${G.flags.runa_trust && !G.flags.see14 ? Q('Runa', 'Die zählen noch. Sie wissen nicht, dass es nichts mehr zu zählen gibt.') : ''}` },
   a2_jaeger: { title: 'Hrimnirs Jäger', enemies: ['hrimnirs_jaeger', 'hrimnirs_jaeger'], portrait: 'astrid',
-    html: `<p>Am Rohrweg liegt Ruß im Schnee. Zwei Jäger aus Niflheim wärmen sich am Brising, die Armbrüste quer über den Knien. Sie haben auf euch gewartet.</p>${Q('Astrid', 'Jäger, keine Plünderer. Die zählen ihre Bolzen.')}` },
+    html: `<p>Am Rohrweg liegt Ruß im Schnee. Zwei Jäger aus Niflheim wärmen sich am Brising, die Armbrüste quer über den Knien. Sie haben auf euch gewartet.</p>${Q('Astrid', 'Jäger, keine Plünderer. Die zählen ihre Pfeile.')}` },
   a2_nebelvorhut: { title: 'Was zwischen den Pfählen geht', enemies: ['nebelgaenger', 'hrimnirs_jaeger'], portrait: 'halfdan',
     html: `<p>Zwischen den Pfählen vor der Asen-Wacht klirren Ketten, obwohl kein Wind geht. Eine Gestalt ohne Gesicht steht dort, und ein Jäger aus Niflheim, der sie nicht sieht und trotzdem vor ihr zurückweicht.</p>` },
   a2_moorjaeger: { title: 'Jäger am Bohlenweg', enemies: ['hrimnirs_jaeger', 'kampfhund'], portrait: 'astrid',
@@ -54,7 +54,7 @@ Object.assign(EVENTS, {
   a2_rinne: { run: () => ({ title: 'Die Schmelzrinne', portrait: 'halfdan',
     html: `<p>Aus dem Krater läuft warmes Wasser in eine Rinne, die bis ins Tal hinunter nicht gefriert. An ihren Rändern wächst Moos. Grünes Moos. Die Kinder knien sich davor wie vor etwas Heiligem.</p>${Q('Jon', 'Es ist nur Moos. Aber ich habe es seit vierzig Jahren nicht gesehen.')}`,
     choices: [
-      { text: 'Einen Tag an der Rinne bleiben', meta: 'Kranke −4 · Moral +4 · +1 Tag', action: () => { G.sick = Math.max(0, G.sick - 4); changeMorale(4); G.route.extra += 1; nodeDone(); } },
+      { text: 'Einen Tag an der Rinne bleiben', meta: 'Kranke −4 · +1 Tag', action: () => { G.sick = Math.max(0, G.sick - 4); changeMorale(4); G.route.extra += 1; nodeDone(); } },
       { text: 'Wasser schöpfen und weiter', meta: '+2 Tage Vorräte', action: () => { G.supplies += 2; nodeDone(); } }
     ] }) },
   a2_schwerter: { run: () => ({ title: 'Die Schwertreihen', portrait: G.flags.saved_bror ? 'bror' : 'astrid',
@@ -77,7 +77,7 @@ Object.assign(EVENTS, {
     ] }) },
   // Unbekanntes in Akt II
   u_a2_kind: { when: () => G.station >= 5, run: () => ({ title: 'Ein Kind aus Niflheim', portrait: 'halfdan',
-    html: `<p>Im Schnee sitzt ein Junge, vielleicht acht, in einem Mantel aus Robbenfell, der ihm bis zu den Knöcheln geht. Er sagt seinen Namen nicht. Er sagt nur: „Kessel drei.“ Dann sagt er es noch einmal, als hätte er Angst, es zu vergessen.</p>`,
+    html: `<p>Im Schnee sitzt ein Junge, vielleicht acht, in einem Mantel aus Robbenfell, der ihm bis zu den Knöcheln geht. Er sagt seinen Namen nicht. Er sagt nur: „Kessel drei.“ So heißen in Niflheim die großen Öfen, um die herum alle wohnen. Dann sagt er es noch einmal, als hätte er Angst, es zu vergessen.</p>`,
     choices: [
       { text: 'Ihn mitnehmen', meta: 'Leute +1 · Moral +3 · −1 Tag Vorräte', action: () => { G.survivors += 1; changeMorale(3); G.supplies = Math.max(0, G.supplies - 1); G.flags.a2_kind = true; addChronik(`Tag ${G.day}: Ein Junge aus Kessel drei geht mit der Karawane.`); nodeDone(); } },
       { text: 'Ihm Essen geben und ihn nach Süden schicken', meta: '−1 Tag Vorräte', action: () => { G.supplies = Math.max(0, G.supplies - 1); nodeDone(); } }
@@ -85,11 +85,11 @@ Object.assign(EVENTS, {
   u_a2_schlitten: { when: () => G.station >= 5, run: () => ({ title: 'Ein Brising-Schlitten', portrait: 'kaelen',
     html: `<p>Ein Brising-Schlitten der Nornen, umgestürzt, die Kufen in der Luft. Kein Zugtier, kein Fahrer. In der Ladung: Pilzmehl, Lampenöl und eine Kiste mit Siegel.</p>`,
     choices: [
-      { text: 'Die Kiste aufbrechen', meta: 'Ein Relikt · die Nornen werden davon hören', action: () => { const r = randomRelic(['common', 'uncommon']); if (r) { gainRelic(r); toast(`Relikt: ${RELICS[r].name}`); } G.flags.a2_siegel = true; nodeDone(); } },
+      { text: 'Die Kiste aufbrechen', meta: v14() ? '+6 Vorräte · die Nornen werden davon hören' : 'Ein Relikt · die Nornen werden davon hören', action: () => { if (v14()) { brisingDazu(6); G.flags.a2_siegel = true; return nodeDone(); } const r = randomRelic(['common', 'uncommon']); if (r) { gainRelic(r); toast(`Relikt: ${RELICS[r].name}`); } G.flags.a2_siegel = true; nodeDone(); } },
       { text: 'Nur das Mehl nehmen', meta: '+3 Tage Vorräte', action: () => { G.supplies += 3; nodeDone(); } }
     ] }) },
-  u_a2_eidstein: { when: () => G.station >= 5, run: () => ({ title: 'Ein Eidstein', portrait: 'astrid',
-    html: `<p>Ein Eidstein der Vanen, älter als Grünfjord. In den Stein sind Hände gemeißelt, eine über der anderen. Astrid legt ihre Hand in eine davon. Sie passt.</p>${Q('Astrid', 'Mein Großvater hat hier geschworen. Ich wusste nicht, dass es diesen Stein wirklich gibt.')}`,
+  u_a2_eidstein: { when: () => G.station >= 5, run: () => ({ title: 'Ein Schwurstein', portrait: 'astrid',
+    html: `<p>Ein Schwurstein, älter als Grünfjord. In den Stein sind Hände gemeißelt, eine über der anderen. Astrid legt ihre Hand in eine davon. Sie passt.</p>${Q('Astrid', 'Mein Großvater hat hier geschworen. Ich wusste nicht, dass es diesen Stein wirklich gibt.')}`,
     choices: [
       { text: 'Einen Schwur erneuern', meta: 'Eine Karte entfernen', action: () => openRemove(() => nodeDone()) },
       { text: 'Die Hände abzeichnen', meta: 'Moral +3', action: () => { changeMorale(3); nodeDone(); } }
@@ -127,8 +127,8 @@ const A2_RESTS = { a2_bootshaus: { title: 'Das Bootshaus am Eis', img: 'a2_kliff
 Object.assign(SCENES, {
   // ---------- Titelkarte ----------
   a2_titel: () => ({ bg: 'reise_garten', img: 'reise_garten', portrait: 'kaelen', kicker: 'AKT II', title: 'Der Bruch des Fadens',
-    html: `<p class="zs-intro">Tag ${G.day}. Ein Tag Ruhe am Kraterrand. Der Fels ist warm, die Kinder spielen. Vor euch liegt das Niemandsland und dahinter der Wurzelschrein, um den Hrimnir einen Kreis gezogen hat.</p>
-      ${G.flags.runa_trust ? '<p>Im Schnee hinter euch steht eine einzelne Gestalt mit einem Brising-Astrolabium und wartet, bis ihr aufbrecht.</p>' : ''}`,
+    html: `<p class="zs-intro">Tag ${G.day}. Ein Tag Ruhe am Kraterrand. Der Fels ist warm, die Kinder spielen. Euer Ziel ist der Stumpf im Osten. Auf dem Weg dorthin liegt der Wurzelschrein. Da kommt eine Wurzel des alten Baums aus dem Eis.</p>
+      ${G.flags.runa_trust && !G.flags.see14 ? '<p>Im Schnee hinter euch steht eine einzelne Gestalt mit einem Brising-Astrolabium und wartet, bis ihr aufbrecht.</p>' : ''}`,
     choices: [{ text: 'Aufbrechen nach Osten', meta: 'Rast am Kraterrand: Auszehrung endet, +5 LP', red: true, action: () => {
       // Aufenthalt am Spiegel-See (Tag 30–32, Drehbuch b1): schon vor „Ende Akt I“ verbucht, hier nur für alte Spielstände. Die Tage werden nicht mehr zurückgestellt.
       G.flags.akt2 = true; aufenthalt(5); G.station = 5; G.caravanActive = true; restAt(); G.hp = Math.min(maxHpEff(), G.hp + klein(15));
@@ -150,8 +150,8 @@ Object.assign(SCENES, {
   a2_nacht3: () => legScene(6, { title: 'Ketten im Wind', portrait: 'astrid',
     html: `<p class="regie">Vor der Asen-Wacht klirren Ketten an Pfählen. Es geht kein Wind.</p>
       ${Q('Astrid', 'Die haben Menschen gehalten. Vierzig Winter Mauer, und jetzt traue ich mich nicht, einem Zaun den Rücken zuzudrehen.')}
-      <p class="regie">Ein Speerträger aus Grünfjord bleibt an deinem Feuer stehen.</p>
-      ${Q('Leif', 'Leif. Zwölf Jahre lang hat Torvald mich jeden Tag verprügelt, mit dem Schaft da. Dich hat er geschont. Rat mal, wer von uns beiden gut geworden ist.')}`, choices: [] }),
+      <p class="regie">Leif bleibt an deinem Feuer stehen.</p>
+      ${Q('Leif', 'Zwölf Jahre lang hat Torvald mich jeden Tag verprügelt, mit dem Schaft da. Dich hat er geschont. Rat mal, wer von uns beiden gut geworden ist.')}`, choices: [] }),
   a2_nacht4: () => legScene(8, { title: 'Stimmen im Nebel', portrait: 'keim',
     html: `<p>In der Nacht hören die Wachen Namen aus dem Nebel. Nicht geschrien. Gesagt. Wie man jemanden ruft, der im Nebenzimmer sitzt.</p>`, choices: [] }),
   a2_nacht5: () => legScene(10, { title: 'Fackelpfähle', portrait: 'astrid',
@@ -161,7 +161,7 @@ Object.assign(SCENES, {
   a2_aquaedukt: () => {
     const s = a2Step('aq'), runaDa = !!G.flags.runa_trust;
     const head = { bg: 'a2_aquaedukt', kicker: `GLETSCHERTAL · AQUÄDUKT · TAG ${G.day}` };
-    if (s === 0) { a2Tote('Ivar', 'Schlief am warmen Rohr ein und wachte nicht mehr auf. Inga schimpfte weiter mit ihm.');
+    if (s === 0) { a2Tote('Ivar', 'Schlief ein und wachte nicht mehr auf. Inga schimpfte weiter mit ihm.');
       const morgen = G.flags.grauhuf ? 'zs_a2_morgen_grauhuf' : 'zs_a2_morgen_alte';
       return Object.assign(head, { bg: morgen, img: morgen, portrait: 'halfdan', title: 'Was andere haben',
         html: `<p>Am Morgen wacht Ivar nicht auf. Inga schimpft mit ihm: Er soll aufstehen, die Schlitten warten. Sie schimpft, bis Jon sie wegführt.</p>
@@ -174,9 +174,9 @@ Object.assign(SCENES, {
     if (s === 2) return Object.assign(head, { portrait: 'runa', title: 'Runa auf dem Steg',
       html: runaDa
         ? `${Q('Runa', 'Hier. Leg die Hand drauf. Spürst du das Zittern? Das bist du. Seit gestern schlägt das Rohr im Takt deines Herzens.')}${Q('Kari', 'Und Verdandi weiß das.')}${Q('Runa', 'Sie hat es mir beigebracht. Die zwei Wächter hier hat sie geschickt. Die fragen nicht.')}`
-        : `${Q('Runa', 'Bleib stehen. Noch drei Schritte, und die Leitung nach Kammer neun reißt. Du bist zu warm.')}${Q('Astrid', 'Dann rechnet mit uns. Wir laufen seit dreißig Tagen.')}${Q('Runa', 'Fünfhundert Menschen hängen an diesem Rohr. Dämpf den Funken, Vanen-Junge. Nur bis ihr über dem Pass seid.')}`,
+        : `${Q('Runa', 'Bleib stehen. Noch drei Schritte, und die Leitung nach Kammer neun reißt. Du bist zu warm.')}${Q('Astrid', 'Dann rechnet mit uns. Wir laufen seit dreißig Tagen.')}${Q('Runa', 'Fünfhundert Menschen hängen an diesem Rohr. Dämpf den Funken, Junge. Nur bis ihr über dem Pass seid.')}`,
       choices: [
-        { text: 'Den Funken dämpfen', meta: 'Kari −2 Max-LP bis zum Ende des Akts · kein Kampf · Relikt „Runas Rechenstab“', echo: true, action: () => {
+        { text: 'Den Funken dämpfen', meta: `Kari −2 Max-LP bis zum Ende des Akts · kein Kampf · ${v14() ? '+6 Vorräte' : 'Relikt „Runas Rechenstab“'}`, echo: true, action: () => {
           G.flags.a2_gedaempft = true; maxHpLoss(6, 'Am Aquädukt dämpft Kari den Funken'); gainRelic('runas_rechenstab'); a2Next('aq', 4); } },
         { text: 'Nicht dämpfen, kämpfen', meta: 'Kampf auf dem Steg · Gedämpft: jede Hitze zählt doppelt, über 3 platzt ein Rohr', red: true, echo: true, action: () => {
           G.flags.a2_gedaempft = false; G.flags.a2_rohre = 0;
@@ -190,10 +190,10 @@ Object.assign(SCENES, {
         choices: [a2Weiter('aq')] }); }
     if (s === 4) return Object.assign(head, { portrait: 'runa', title: 'Der Blindfleck',
       html: `${SZ('Runa hält einen Brisingstab an Karis Brust. Das Brising läuft schwarz an.')}
-        ${Q('Runa', 'Fünf Winter, nicht hundert. Der Webstuhl saugt dich leer. Sie hat <em>dich</em> nicht in die Gleichung genommen.')}
+        ${Q('Runa', 'Verdandis Baum hätte dich leer gemacht. In fünf Wintern. Danach wäre es wieder kalt geworden, für alle.')}
         ${Q('Runa', 'Ich habe es ihr gesagt. Zweimal. Beim zweiten Mal hat sie meine Tafel ins Wasser geworfen. Sie hat sich bei der Tafel entschuldigt.')}
         ${G.flags.kuppel === 'verschont' ? Q('Runa', 'Ihr habt die Kuppel nicht geplündert. Vierzig Decken, alle noch da. Ich habe nachgezählt.') : G.flags.kuppel === 'gepluendert' ? Q('Runa', 'Die Decke aus der Kuppel trägt euer Mädchen da hinten. Ich habe sie selbst gewebt. Sie steht ihr.') : ''}
-        ${Q('Runa', 'Die Wurzel unter eurem Tal hast du wach gehalten, ohne sie reichst du zwanzig Schritt. Verdandi sagt: Auch eine Leiche wird warm, wenn ein Feuer darauf liegt.')}
+        ${Q('Runa', 'Die Wurzel unter eurem Tal hast du wach gehalten, ohne sie reichst du zwanzig Schritt.')}
         ${Q('Runa', 'Ich komme mit. Nicht für dich. In Kammer neun schlafen meine Mutter und meine Schwester.')}`,
       choices: [{ text: 'Runa aufnehmen', meta: 'Runa wird Gefährtin · Karte „Gegenrechnung“ · Nornen-Karten', red: true, action: () => {
         joinComp('runa', 'nornen', 'gegenrechnung');
@@ -207,8 +207,8 @@ Object.assign(SCENES, {
     // Lager am Aquädukt
     return Object.assign(head, { portrait: 'runa', title: 'Am warmen Rohr',
       html: `<p>Runa hat das Rohr an einer Stelle aufgeschraubt, wo es niemandem schadet. ${G.flags.a2_gedaempft ? 'Kari fühlt sich an wie ein Ofen, dessen Klappe jemand zugedrückt hat.' : ''}</p>
-        ${Q('Nils', 'Und wenn es doch hundert Winter wären? Was kommt danach?')}${Q('Runa', 'Ein Baum aus Brising. Verdandi hält den alten für tot, also baut sie einen neuen, aus Rohren.')}${Q('Nils', 'Kann man das?')}
-        ${G.flags.andvari ? Q('Runa', 'Nur ein Zwerg kann so etwas gießen.') + Q('Andvari', 'Zwölf konnten das. Sie hatten Nachtschicht.') + '<p class="regie">Runa sieht ihn an. Er sieht das Rohr an.</p>' : Q('Runa', 'Nur ein Zwerg kann so etwas gießen. Einer lebt noch. Sie schreibt ihm jeden Winter. Er schreibt zurück: erhalten.')}`,
+        ${Q('Nils', 'Baut Verdandi jetzt trotzdem weiter an ihrem Baum?')}${Q('Runa', 'Ja. Aber das Metall dafür kann nur ein Zwerg gießen.')}
+        ${G.flags.andvari ? Q('Andvari', 'Zwölf konnten das. Sie hatten Nachtschicht.') + '<p class="regie">Runa sieht ihn an. Er sieht das Rohr an.</p>' : Q('Runa', 'Einer lebt noch. Sie schreibt ihm jeden Winter. Er schreibt zurück: erhalten.')}`,
       choices: [
         { text: G.flags.rest_aq ? 'Am Rohr gerastet ✓' : 'Am Rohr rasten', done: G.flags.rest_aq, action: () => { if (G.flags.rest_aq) return toast('Ihr habt hier schon gerastet.'); openRest({ heal: 18, upgrade: true, onDone: () => { G.flags.rest_aq = true; renderScene(); } }); } },
         ask('„Wofür wurde das Rohr gebaut?“', 'q_aq_rohr', 0, () => setNote('aq', `${Q('Runa', 'Für die Wurzel. Nicht für uns. Jeder Becher, den wir abzweigten, fehlte da unten.')}${Q('Kari', 'Und die Wurzel?')}${Q('Runa', 'Tot. Seit der Nacht, in der wir sie retten wollten. Und jedes Jahr kommt das Wasser ein wenig kälter an. Verdandi weiß es. Sie sagt es nur niemandem.')}`)),
@@ -267,7 +267,7 @@ Object.assign(SCENES, {
       choices: [{ text: 'Weiter', red: true, action: () => openReward('elite', () => a2Next('vg', 9), 'Das Duell auf dem Eis') }] });
     // s === 9: Die Nacht danach (b2, Autoren-Backlog 22.12.2026): Viggo am Lagerrand, der halbe Ring, der Keim in seinen Händen, der Zweig, der Brief im Mantel
     if (s === 9) { const zweig = G.flags.a2_zweig;
-      if (!G.flags.hrimnir_4_gelesen) { G.flags.hrimnir_4 = true; G.flags.hrimnir_4_gelesen = true; }
+      if (!G.flags.hrimnir_4_gelesen) { G.flags.hrimnir_4 = true; if (!v14()) G.flags.hrimnir_4_gelesen = true; }   // v14: der Brief ist freiwillig (akt2_14.js)
       if (!zweig) return seqZweig();
       return Object.assign(head, { bg: 'zs_lager', portrait: 'halfdan', kicker: `SCHWERTERFELD · DIE NACHT DANACH · TAG ${G.day}`, title: 'Die Nacht danach',
         html: `<p>Die Spur im Schnee endet im Weiß.</p>${Q('Bror', 'Wer zum Sterben geht, nimmt keine drei Schwerter mit.')}`,
@@ -294,20 +294,17 @@ Object.assign(SCENES, {
   }),
   a2_geiselhalle: () => { G.visited.a2_geisel = true; addKnowledge('torvald_bruder');
     return { bg: 'a2_geiselhalle', portrait: 'halfdan', kicker: 'ASEN-WACHT · GEISEL-HALLE', title: 'Die Geisel-Halle',
-      html: `${SZ('Über dem Eingang steht eine Inschrift in Asen-Runen.')}${Q(G.companions.includes('runa') ? 'Runa' : 'Kari', '‚Unsere Gäste werden gebeten, nicht abzureisen.‘')}${G.companions.includes('odr') ? Q('Odd', 'Haben sie sich dran gehalten?') : ''}
-        ${SZ('Namen in jeder Nische. Volk, Jahr, Preis. Kinder, als Pfand genommen.')}${Q('Kari', (G.knowledge.asen_geiseln ? 'Den Namen kenne ich von einem Stein. ' : '') + 'Viggo, Sohn des Ulf. Torvald war Sohn des Ulf.')}
-        ${Q('Astrid', 'Er hatte einen Bruder. Jedes Jahr am Tag der Saat hat er ein Feuer gemacht. Ich habe gefragt, für wen. Er sagte: Es ist kalt.')}
-        ${Q('Jon', 'Er hat sein Leben lang festgehalten, was man ihm nehmen wollte. Den Speer. Dich. Jetzt weißt du, warum.')}
-        ${SZ('Sieben Frauennamen stehen ohne Preis da. In einer der Nischen liegt Weide, frisch geschnitten.')}`,
+      html: `${SZ('Über dem Eingang steht etwas in der Schrift der Götter.')}${Q(G.companions.includes('runa') ? 'Runa' : 'Kari', '‚Unsere Gäste werden gebeten, nicht abzureisen.‘')}${G.companions.includes('odr') ? Q('Odd', 'Haben sie sich dran gehalten?') : ''}
+        ${Q('Jon', 'Torvald hat sein Leben lang festgehalten, was man ihm nehmen wollte. Den Speer. Dich. Jetzt weißt du, warum.')}`,
       choices: [
-        { text: 'Viggos Namen abschreiben', meta: 'Karte „Viggos Pfand“', done: G.flags.a2_hallvard, disabled: G.flags.a2_hallvard, action: () => { G.flags.a2_hallvard = true; gainCard('hallvards_pfand', false, { where: 'Geisel-Halle' }); addChronik(`Tag ${G.day} · Asen-Wacht: Kari findet den Namen von Torvalds Bruder in der Geisel-Halle.`); saveGame(); setNote('gh', '<p>Kari kratzt den Namen mit dem Messer in die Innenseite seines Gürtels. Hierlassen will er ihn nicht.</p>'); } },
+        { text: 'Viggos Namen abschreiben', meta: 'Karte „Viggos Pfand“', done: G.flags.a2_hallvard, disabled: G.flags.a2_hallvard, action: () => { G.flags.a2_hallvard = true; gainCard('hallvards_pfand', false, { where: 'Geisel-Halle' }); addChronik(`Tag ${G.day} · Asen-Wacht: Kari findet den Namen von Torvalds Bruder in der Geisel-Halle.`); saveGame(); const s = 'Kari kratzt den Namen mit dem Messer in die Innenseite seines Gürtels. Hierlassen will er ihn nicht.'; if (v14()) return antwortDann(s, () => go('a2_asenwacht')); setNote('gh', `<p>${s}</p>`); } },
         back(null, 'a2_asenwacht')
       ] };
   },
   a2_saftkammer: () => { addKnowledge('asen_saft');
     const ch = [];
     if (!G.flags.a2_harz) {
-      ch.push({ text: 'Das letzte Harz-Fläschchen trinken', meta: '+3 Max-LP · der Keim brennt heißer: du überhitzt schon bei Hitze 4', echo: true, action: () => {
+      ch.push({ text: 'Das letzte Harz-Fläschchen trinken', meta: v14() ? '+3 Max-LP · der Keim brennt heißer' : '+3 Max-LP · der Keim brennt heißer: du überhitzt schon bei Hitze 4', echo: true, action: () => {
         G.flags.a2_harz = 'getrunken'; G.maxHp += klein(8); G.hp += klein(8); G.flags.a2_hitzegrenze = true; addChronik(`Tag ${G.day} · Saft-Kammer: Kari trinkt das letzte Harz der Asen.`);
         setNote('sk', '<p>Das Harz schmeckt nach Rinde und nach etwas, das keinen Namen hat. Der Keim zieht sich zusammen, dann schlägt er, schneller. Kari spürt die Wurzel unter dem Boden. Sie ist sehr weit weg und sehr groß.</p>'); } });
       ch.push({ text: 'Es in die Wurzel zurückgießen', meta: 'Moral +6 · wirkt in Akt IV', echo: true, action: () => {
@@ -330,7 +327,7 @@ Object.assign(SCENES, {
   a2_wachturm: () => {
     const ch = [];
     if (!G.flags.rest_aw) ch.push({ text: 'Oben rasten', meta: 'Rast', action: () => openRest({ heal: 18, upgrade: true, onDone: () => { G.flags.rest_aw = true; renderScene(); } }) });
-    if (!G.flags.a2_einherjar) ch.push({ text: 'In die Gruft unter dem Turm', meta: 'Elite: Ringwächter · Relikt „Viggos Ring“', red: true, action: () => startFight({ title: 'Der Ringwächter', feld: 'gruft', enemies: ['einherjar'], isElite: true, rewards: 'elite',
+    if (!G.flags.a2_einherjar) ch.push({ text: 'In die Gruft unter dem Turm', meta: v14() ? `Harter Kampf · eine Karte · +${LOHN.elite + 6} Vorräte` : 'Elite: Ringwächter · Relikt „Viggos Ring“', red: true, action: () => startFight({ title: 'Der Ringwächter', feld: 'gruft', enemies: ['einherjar'], isElite: true, rewards: 'elite',
       onWin: () => { G.flags.a2_einherjar = true; gainRelic('hallvards_ring'); addChronik(`Tag ${G.day} · Asen-Wacht: Die Ringwächter unter dem Turm sind gefallen. Unter dem abgeplatzten Gold sitzt dieselbe Stempelmarke wie im Kern des Schildwächters am Spiegel-See. Kari nimmt einen Geiselring.`); go('a2_wachturm'); } }) });
     ch.push(back(null, 'a2_asenwacht'));
     return { bg: 'a2_wachturm', portrait: 'astrid', kicker: 'ASEN-WACHT · WACHTURM', title: 'Der Wachturm',
@@ -391,7 +388,7 @@ Object.assign(SCENES, {
     const head = { bg: 'a2_hoehle', kicker: `BASALTHÖHLE · TAG ${G.day}` };
     if (s === 0) return Object.assign(head, { portrait: 'ylva', title: 'Der Sturm',
       html: `${(G.a2last || []).length ? `<p class="note">${G.a2last.join(' ')}</p>` : ''}
-        ${SZ('In der Höhle brennt schon ein Feuer. Daneben eine Armbrust, gespannt.')}${Q('Ylva', 'Noch einen Schritt, Vanen.')}
+        ${SZ('In der Höhle brennt schon ein Feuer. Daneben eine Armbrust, gespannt.')}${Q('Ylva', 'Noch einen Schritt, Junge.')}
         ${SZ('Eine Ärztin steht auf und stellt sich dazwischen.')}${Q('Ylva', 'Maren. Setz dich.')}
         ${Q('Maren', 'Nein. Wer hier schießt, schießt auf alle. Und dein Bruder hustet weniger, seit der Glühende in der Nähe ist. Darum sind wir hier.')}
         ${name ? SZ('Hinter ihr sieht ein Junge auf. Er hat Ylvas Augen.') + Q('Kari', 'Du bist Pelle.') : SZ('Hinter ihr sieht ein Junge auf. Er hat Ylvas Augen und keine Angst.')}`,
@@ -419,7 +416,7 @@ Object.assign(SCENES, {
     if (s === 3) { const ehrlich = G.flags.ylva_brief !== 'versprochen';
       return Object.assign(head, { portrait: 'toke', title: 'Der Morgen danach',
         html: `${Q('Pelle', 'Ylva? Du hast im Schlaf geredet. Du hast gesagt: Sommer.')}
-          ${SZ('Er zeigt Kari ihren Brief, den er unter dem Hemd trägt.')}${ehrlich ? Q('Pelle', '„Ich weiß nicht, ob ich etwas mitbringe. Aber ich komme.“ Sie ist gekommen. Und sie hat dich mitgebracht.')
+          ${SZ('Er zeigt Kari ihren Brief, den er unter dem Hemd trägt.')}${ehrlich ? Q('Pelle', 'Da steht: ‚Ich weiß nicht, ob ich etwas mitbringe. Aber ich komme.‘ Sie ist gekommen. Und sie hat dich mitgebracht.')
             : Q('Pelle', '„Ich bringe Wärme mit. Bald.“ Bist du die Wärme?') + SZ('Ylva verlässt die Höhle.')}`,
         choices: [a2Weiter('hh', 'Die dritte Nacht')] }); }
     if (s === 4) { const fieber = G.flags.a2_toke === 'fieber';
@@ -461,7 +458,7 @@ Object.assign(SCENES, {
       { x: 34, y: 64, label: G.flags.rest_kl ? 'Bootshaus ✓' : 'Bootshaus · Rasten', done: G.flags.rest_kl, action: () => { if (G.flags.rest_kl) return toast('Ihr habt hier schon gerastet.'); openRest({ heal: 20, upgrade: true, onDone: () => { G.flags.rest_kl = true; renderScene(); } }); } },
       { x: 68, y: 66, label: 'Die Ruderhalle · Tausch', action: () => openShop('a2_kueste', 'Händler der Sippen', 'Fisch, Tran, Robbenleder. Bezahlt wird in Tagen.') }
     ],
-    html: `<p>Die Küstenleute sehen Kari an wie etwas, das sie nicht wiedersehen wollten.</p>${G.flags.a2_freja ? '' : '<p class="daylight">Freya wartet in ihrer Halle. Ohne die Sippen geht es nicht weiter.</p>'}`,
+    html: `<p>Die Küstenleute sehen Kari an wie etwas, das sie nicht wiedersehen wollten.</p>${G.flags.a2_freja ? '' : '<p class="daylight">Freya wartet in ihrer Halle. Ohne ihre Leute geht es nicht weiter.</p>'}`,
     choices: G.flags.a2_freja ? [{ text: 'Aufbruch zum Schrein', meta: 'Das Lager der vier Völker · kein Weg zurück', red: true, action: () => departOrWarn(11, () => a2Move(11, 'a2_lager'), 'rest_kl') }] : []
   }),
   a2_hammer: () => { G.visited.a2_hammer = true;
@@ -472,7 +469,7 @@ Object.assign(SCENES, {
   },
   a2_kliffrand: () => { G.visited.a2_rand = true;
     return { bg: 'a2_kliff', portrait: 'kaelen', kicker: 'KLIFF · DER RAND', title: 'Die Fackelpfähle',
-      html: `<p>An einem der Pfähle hängt ein verkohlter Fackelhalter, vom alten, verbrannten Kliff hierher getragen. Darauf ein Speer und ein Kreis: das Zeichen von Grünfjord.</p>
+      html: `<p>An einem der Pfähle hängt ein verkohlter Fackelhalter. Darauf ein Speer und ein Kreis: das Zeichen von Grünfjord.</p>
         ${SZ('Hinter ihm steht Freya, ein Ruder über der Schulter.')}${Q('Freya', 'Den nehmen wir überallhin mit. Damit keiner sagt, es war ein Blitz.')}`,
       choices: [{ text: 'Mit ihr gehen', red: true, action: () => go('a2_frejahalle') }, back('Noch nicht', 'a2_kliff')] };
   },
@@ -484,7 +481,7 @@ Object.assign(SCENES, {
     if (s < 2 && !G.flags.a2_astrid) return seqFackel(s);
     if (s <= 2) { const so = G.flags.soren;
       const txt = so === 'gestaendnis' ? `${Q('Freya', 'Soren hat dir die Wahrheit gesagt, und du hast ihn gehen lassen? Dann bist du nicht ganz wie Grünfjord.')}${EFF('Freya vertraut leichter · Moral +6')}`
-        : so === 'angeklagt' ? `${Q('Freya', 'Du hast Soren vor allen angeklagt, ohne ihn anzuhören. Du machst es wie euer Rat.')}${EFF('Die Sippen fordern einen Preis')}`
+        : so === 'angeklagt' ? `${Q('Freya', 'Du hast Soren vor allen angeklagt, ohne ihn anzuhören. Du machst es wie euer Rat.')}${EFF('Freyas Leute fordern einen Preis')}`
           : so === 'gelassen' ? `<p>Freya fragt nach Soren. Kari denkt an die Kohle. „Er verkauft Fisch“, sagt er. Sie nickt, als hätte sie das erwartet.</p>`
           : `<p>Freya fragt nach Soren. Kari weiß nichts. Sie nickt, als hätte sie das erwartet.</p>`;
       return Object.assign(head, { title: 'Sorens Schatten', html: txt,
@@ -498,7 +495,7 @@ Object.assign(SCENES, {
       choices: [
         { text: 'Eine Nacht Wärme für alle Boote auf dem Kliff', meta: 'Kari −1 Max-LP · wirkt in Akt III', red: true, echo: true, action: () => { maxHpLoss(4); fertig('vertrauen', 'Kari wärmt eine Nacht lang alle Boote auf dem Kliff. Freya legt ihr Ruder neben seinen Speer.'); } },
         { text: '„Wo der neue Baum wächst, ist Platz für euch.“', meta: 'Keine Kosten · Freya: „Versprechen hat Grünfjord auch gemacht.“', echo: true, action: () => fertig('versprochen', 'Kari verspricht den Sippen Platz am neuen Baum.') },
-        { text: 'Den Hammer als Pfand geben', meta: 'Relikt „Ein Hammer, zu groß“ bleibt bei Freya · wirkt am Basaltpass', echo: true, action: () => { G.relics = G.relics.filter(r => r !== 'thryms_hammer'); G.flags.a2_hammer = 'freja'; fertig('pfand', 'Kari gibt Freya den Riesenhammer als Pfand.'); } }
+        { text: 'Den Hammer als Pfand geben', meta: v14() ? 'Der Hammer bleibt bei Freya · wirkt am Basaltpass' : 'Relikt „Ein Hammer, zu groß“ bleibt bei Freya · wirkt am Basaltpass', echo: true, action: () => { G.relics = G.relics.filter(r => r !== 'thryms_hammer'); G.flags.a2_hammer = 'freja'; fertig('pfand', 'Kari gibt Freya den Riesenhammer als Pfand.'); } }
       ] });
   },
 
@@ -524,9 +521,9 @@ Object.assign(SCENES, {
         { text: 'Kari hält selbst Wache', meta: 'Kari schläft nicht: −2 LP', echo: true, action: () => { G.flags.a2_geisel = 'wagen'; G.flags.hrimnir_4 = true; G.hp = Math.max(1, G.hp - klein(6)); a2Next('lg', 2); } }
       ] });
     if (s === 2) { const g = G.flags.a2_geisel;
-      if (g === 'wagen' && !G.flags.a2_wagen_weg) { G.flags.a2_wagen_weg = true; loseSurvivors(12, 'Hrimnirs Jäger holen zwölf Menschen aus den hinteren Schlitten'); }
+      if (g === 'wagen' && !G.flags.a2_wagen_weg) { G.flags.a2_wagen_weg = true; loseSurvivors(12, 'Hrimnirs Jäger holen zwölf Menschen aus den hinteren Schlitten'); if (v14()) loseSurvivors(2, 'Auf dem hintersten Schlitten erfrieren zwei, während Kari Wache hält'); }
       return Object.assign(head, { portrait: g === 'astrid' ? 'halfdan' : 'astrid', title: 'Der Morgen',
-        html: `<p>${g === 'astrid' ? 'Astrids Platz am Rand ist leer. Ihr Schild liegt im Schnee. Spuren von Hunden, nach Norden.' : g === 'halfdan' ? 'Jons Platz am Rand ist leer. Seine Kräutertasche liegt im Schnee. Spuren von Hunden, nach Norden.' : 'Kari hat die ganze Nacht gewacht. Niemand ist an ihm vorbeigekommen. Trotzdem fehlen zwölf Menschen aus den hinteren Schlitten. Dort hat keiner hingesehen.'}</p>`,
+        html: `<p>${g === 'astrid' ? 'Astrids Platz am Rand ist leer. Ihr Schild liegt im Schnee. Hrimnirs Leute haben sie geholt, und ein paar aus den hinteren Schlitten dazu.' : g === 'halfdan' ? 'Jons Platz am Rand ist leer. Seine Kräutertasche liegt im Schnee. Hrimnirs Leute haben ihn geholt, und ein paar aus den hinteren Schlitten dazu.' : 'Kari hat die ganze Nacht gewacht. Trotzdem fehlen zwölf Leute aus den hinteren Schlitten. Dort hat keiner hingesehen. Hrimnirs Leute haben sie geholt.'}</p>${Q('Runa', 'Die Spuren führen zum Wurzelschrein. Das ist die Wurzel, an der jeder vorbeimuss, der zum Stumpf will. Da wartet Hrimnir mit den Geiseln.')}`,
         choices: [a2Weiter('lg', 'Nachtlager 3')] }); }
     if (s === 3) return Object.assign(head, { portrait: G.flags.a2_toke === 'gerettet' ? 'toke' : 'keim', title: 'Nachtlager 3 · Der Bote',
       html: G.flags.a2_toke === 'gerettet'
@@ -537,7 +534,7 @@ Object.assign(SCENES, {
         + (G.flags.a2_geisel !== 'astrid' ? Q('Astrid', 'Und wer holt dich?') : ''),
       choices: [a2Weiter('lg', 'Der Plan')] });
     // s === 4, zuerst: Wem sagt Kari vom Plan? (E-13, b2 Szene 7; a2_plan zahlt am Schrein und in Akt III aus)
-    if (!G.flags.a2_plan) { const jon = G.flags.a2_geisel === 'astrid';
+    if (!G.flags.a2_plan) { const jon = v14() || G.flags.a2_geisel === 'astrid';
       const plan = (wert, titel, html, chron) => { G.flags.a2_plan = wert; addChronik(`Tag ${G.day} · Senke: ${chron}`);
         openInfo(titel, html, 'Weiter', () => { G.answer = null; saveGame(); renderScene(); }); };
       return Object.assign(head, { portrait: 'runa', title: 'Der Plan',
@@ -570,7 +567,7 @@ Object.assign(SCENES, {
       html: `<p>Es ist Zeit für einen Besuch. Nur einen. Zu wem geht Kari?</p>`,
       choices: opts.map(([k, n, t]) => ({ text: n, meta: 'wirkt in Akt III', echo: true, action: () => {
         G.flags.a2_letzte_nacht = k; addChronik(`Tag ${G.day} · Lager der vier Völker: Kari verbringt die letzte Nacht vor dem Schrein bei ${n}.`);
-        openInfo(n, `<p>${t}</p>`, 'Aufbruch', () => { G.flags.zs_schrein = true; go('zs_a2_zelt'); }); } })) });
+        openInfo(n, `<p>${t}</p>`, 'Aufbruch', () => { G.flags.zs_schrein = true; (v14() && film2('befehl') ? a2Move(12, 'a2_schrein') : go('zs_a2_zelt')); }); } })) });
   },
 
   // ==================== SZENE 8 · DER WURZELSCHREIN ====================
@@ -588,10 +585,10 @@ Object.assign(SCENES, {
         ${g === 'astrid' ? Q('Astrid', 'Hör nicht auf ihn. Ich habe vierzig Jahre länger gelebt, als ich verdient habe.') : g === 'halfdan' ? Q('Jon', 'Mein Leder ist in meiner Tasche, Junge. Wenn das hier schiefgeht, nimm es. Da stehen Namen drauf, die sonst niemand mehr kennt.') : ''}`,
       choices: [a2Weiter('ws', 'Die Forderung')] });
     if (s === 2) return Object.assign(head, { portrait: 'hrimnir', title: 'Die Forderung',
-      html: `${Q('Hrimnir', 'Gib mir den Keim, und sie gehen. Ich bin kein Schlächter, Vanen. Ich bin ein Mann mit einer Waage und zu wenig Gewichten.')}
+      html: `${Q('Hrimnir', 'Gib mir den Keim, und sie gehen. Ich bin kein Schlächter, Junge. Ich bin ein Mann mit einer Waage und zu wenig Gewichten.')}
         ${Q('Kari', 'In deinem Kessel verbrennt er. Dann wächst nie wieder ein Baum.')}
         ${Q('Hrimnir', 'Er wärmt vier Generationen, und jede bekommt weniger Kinder. Die Letzten werden im Warmen alt.')}
-        ${Q('Hrimnir', 'Die Welt endet, Vanen, nur langsam. Bis dahin soll keiner allein frieren. Drei Nächte haben unsere Boten an eurem Tor gebeten. An meinem Ofen ist trotzdem Platz für euch.')}
+        ${Q('Hrimnir', 'Die Welt endet, Junge, nur langsam. Bis dahin soll keiner allein frieren. Drei Nächte haben unsere Boten an eurem Tor gebeten. An meinem Ofen ist trotzdem Platz für euch.')}
         ${Q('Kari', 'Und wer nicht will?')}${Q('Hrimnir', 'Den setze ich dazu. Hassen kann er mich im Warmen.')}`,
       choices: [a2Weiter('ws', 'Ylva')] });
     if (s === 3 && !G.flags.a2_ws_seq) return seqFalle(g, () => { G.flags.a2_ws_seq = true; saveGame(); renderScene(); });
@@ -630,7 +627,7 @@ Object.assign(SCENES, {
     hooks.push('Der Vermummte im guten Pelz ist fort. Nur Ylva hat sein Gesicht gesehen: Gunnar.');
     if (!G.flags.totenliste2) totenlisteBald('akt2_ende', 'totenliste2', () => openTotenliste(2));
     return { bg: 'key_kesselzug_horizont', portrait: 'ylva', kicker: `ENDE AKT II · TAG ${G.day} · ${G.km} KM`, title: 'Der Bruch des Fadens',
-      html: `<div class="summary"><div><b>${G.survivors}</b>Überlebende</div><div><b>${G.companions.length}</b>Gefährten</div><div><b>${G.morale}</b>Moral</div><div><b>${G.deck.length}</b>Karten im Deck</div><div><b>${G.relics.length}</b>Relikte</div></div>
+      html: `<div class="summary"><div><b>${G.survivors}</b>Überlebende</div><div><b>${G.companions.length}</b>Gefährten</div>${v14() ? '' : `<div><b>${G.morale}</b>Moral</div>`}<div><b>${G.deck.length}</b>Karten im Deck</div><div><b>${G.relics.length}</b>Relikte</div></div>
         <p>${hooks.join('<br>')}</p>
         <p class="titelkarte">AKT III – DER LANGE WINTER<br><span>Ab hier spielt man Ylva.</span></p>`,
       choices: [{ text: 'Die Toten nennen', action: () => openTotenliste(2) }, { text: 'Weltkarte ansehen', action: () => openMap() }, { text: 'Akt III beginnen', red: true, action: () => go('a3_titel') }] };

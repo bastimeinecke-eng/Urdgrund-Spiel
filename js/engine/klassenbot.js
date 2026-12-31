@@ -4,11 +4,14 @@ function kbKopie() { return JSON.stringify({ C, G }); }
 function kbLade(s) { const o = JSON.parse(s); C = o.C; G = o.G; }
 function kbWert() {
   if (C.lost || G.hp <= 0) return -1e6;
-  const hp = G.hp, geg = livingEnemies().reduce((a, e) => a + e.hp + e.block * .5 + 6 - Math.min(e.hp, e.frost * (e.frost + 1) / 2) * .75 - (e.vuln ? 4 : 0), 0);
-  if (C.won) return 5000 + hp * 12;
+  const hp = G.hp, wartet = (C.wellen || []).reduce((a, w) => a + w.reduce((b, e) => b + e.hp + 6, 0), 0), geg = wartet + livingEnemies().reduce((a, e) => a + e.hp + e.block * .5 + 6 - Math.min(e.hp, e.frost * (e.frost + 1) / 2) * .75 - (e.vuln ? 4 : 0), 0);
+  if (C.won) return 5000 + hp * 12;   // „wartet“: Die nächste Welle zählt schon mit, sonst lässt der Bot den letzten Gegner einer Welle leben
   let v = hp * 5 - geg * 2.2 + (C.block + C.stoneBlock) * .8 + C.mut * 14 + C.ruhe * 12;
   if (C.faden) v += C.faden.reduce((a, f) => a + (f.a === 'skuld' ? f.w * 1.3 : 11) + (C.fadenkraft || 0) * 5, 0) + (C.plaetze - 3) * 12;
   if (C.klasse === 'bror') v += C.geduld * 7 + (C.haltung === 'berg' ? 10 : C.haltung === 'lawine' ? 6 : 0) + (C.versteinert ? -20 : 0);
+  C.enemies.forEach(e => { if (e.hp <= 0) return; if (e.brech && !e.skip && e.aimed) v -= 14; if (e.nebel) v -= 10; if (e.karte) v -= 8; if (e.spiegel) v -= Math.max(0, C.mut) * 6; });   // S-64
+  if (G.volk === 'ylva') { const n = [C.hand, C.draw, C.discard].reduce((a, L) => a + L.filter(x => CARDS[x.id].rarity !== 'token').length, 0); v -= Math.max(0, 9 - n) * 14; }   // Wer sein Deck verheizt, steht später mit einer Karte da: Der Bot opferte sich gegen Hrimnir leer (28.12.2026)
+  if (C.cfg && C.cfg.halten) v -= (C.haltenFail || 0) * 60;   // Der Kreis: Reißen ist schlimmer als ein paar LP
   if (C.speer) v += 14 + C.speer.zuege * 6;
   v += Object.values(C.powers).length * 26 + Object.values(C.res).reduce((a, x) => a + Math.min(3, x), 0) * 3 - (C.klasse === 'ylva' ? 0 : 0);
   return v;
@@ -26,11 +29,11 @@ function kbZuege() {
   C.hand.forEach((x, i) => { const k = x.id + x.up + !!x.frei; if (seen[k] || !canPlay(i)) return; seen[k] = 1;
     const c = cardDef(x); const ziele = (c.type === 'Angriff' || c.frost || c.cut || c.nach) && !c.aoe && leb.length > 1 ? leb.map(e => e.i) : [getTarget() ? getTarget().i : 0];
     ziele.forEach(t => z.push(['s', i, t])); });
-  if (canTat()) z.push(['t']);
+  if (canTat()) z.push(['t']); if (typeof kannRasen === 'function' && kannRasen()) z.push(['r']);
   activeCompanions().forEach(k => { if (canDuo(k)) z.push(['d', k]); });
   return z;
 }
-function kbTu(z) { if (z[0] === 's') playCard(z[1], z[2]); else if (z[0] === 'w') { if (!resolveWahl(z[1])) resolveWahl(wahlListe(C.pending).map((_, i) => i).slice(0, C.pending.min)); } else if (z[0] === 'v') resolveVorschau(z[1]); else if (z[0] === 't') heldTat(); else if (z[0] === 'd') triggerDuo(z[1]); }
+function kbTu(z) { if (z[0] === 's') playCard(z[1], z[2]); else if (z[0] === 'w') { if (!resolveWahl(z[1])) resolveWahl(wahlListe(C.pending).map((_, i) => i).slice(0, C.pending.min)); } else if (z[0] === 'v') resolveVorschau(z[1]); else if (z[0] === 't') heldTat(); else if (z[0] === 'd') triggerDuo(z[1]); else if (z[0] === 'r') rasen(); }
 // Bester Zug per Strahlsuche; gibt die Folge der Aktionen zurück
 function kbZug(breite, tiefe) {
   const start = kbKopie(), rng = globalThis.RNG, seed = Math.floor(rnd() * 1e9), haken = Object.assign({}, KAMPF_HOOKS);

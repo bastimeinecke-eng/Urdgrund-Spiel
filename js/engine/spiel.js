@@ -157,7 +157,7 @@ window.addEventListener('resize', () => setTimeout(fitTown, 50));
 function renderScene() {
   C = null; setTimeout(neueKarteZeigen, 700);   // neue Karten aus Szenen einmal groß
   if (!SCENES[G.scene]) console.error('Szene fehlt: ' + G.scene);
-  const sc = (SCENES[G.scene] || SCENES.skjoldvik_hub)();
+  const sc = (SCENES[G.scene] || SCENES.skjoldvik_hub)(); if (typeof szene14 === 'function') szene14(sc);
   if (sc.sequenz) return sequenzSpielen(sc);
   const s = stage();
   // Antwort auf eine Nachfrage steht oben, nicht versteckt am Textende
@@ -441,7 +441,7 @@ function showTitle() {
         </div>
         <p class="note">Winterlauf: jedes Mal ein neuer Weg durch denselben Winter, ohne deine Geschichte zu berühren.</p>
       </details>
-      <div class="title-ver" onclick="devTipp()">Version 1.4 Test · neue Karten und Wege, Story folgt</div>
+      <div class="title-ver" onclick="devTipp()">Version 1.5 Test · alle vier Akte</div>
     </div>`;
   startFx();
 }
@@ -467,8 +467,8 @@ function heldWahl(cfg, da) {
 function kampfBeginnen(cfg) {
   if (G && G.flags) G.flags.kampfNr = (G.flags.kampfNr || 0) + 1;   // Hinweise nur in den ersten Kämpfen
   FIGHT = cfg; G.log.fights += cfg.isTraining ? 0 : 1;
-  combatStart({ title: cfg.title, feld: cfg.feld, enemies: cfg.enemies, isTraining: cfg.isTraining, isElite: cfg.isElite, isBoss: cfg.isBoss, hpBonus: cfg.hpBonus, dmgBonus: cfg.dmgBonus, akt2: cfg.akt2, hpEach: cfg.hpEach, scripted: cfg.scripted, gedaempft: cfg.gedaempft, funke: cfg.funke,
-    survive: cfg.survive, surviveText: cfg.surviveText, sleds: cfg.sleds, halten: cfg.halten, niederhalten: cfg.niederhalten, waechst: cfg.waechst, namen: cfg.namen, wellen: cfg.wellen, glut: cfg.glut, reif: cfg.reif, heatGoal: cfg.heatGoal });   // diese Sonderregeln standen auf dem Bildschirm, kamen aber nie im Kampf an (gefunden 23.12.2026)
+  combatStart({ a34: cfg.a34, title: cfg.title, stand: cfg.stand, feld: cfg.feld, enemies: cfg.enemies, isTraining: cfg.isTraining, isElite: cfg.isElite, isBoss: cfg.isBoss, hpBonus: cfg.hpBonus, dmgBonus: cfg.dmgBonus, akt2: cfg.akt2, hpEach: cfg.hpEach, tuer15: cfg.tuer15, scripted: cfg.scripted, gedaempft: cfg.gedaempft, funke: cfg.funke,
+    survive: cfg.survive, surviveText: cfg.surviveText, sleds: cfg.sleds, halten: cfg.halten, niederhalten: cfg.niederhalten, waechst: cfg.waechst, namen: cfg.namen, wellen: cfg.wellen, glut: cfg.glut, reif: cfg.reif, heatGoal: cfg.heatGoal, wacheBlock: cfg.wacheBlock });   // diese Sonderregeln standen auf dem Bildschirm, kamen aber nie im Kampf an (gefunden 23.12.2026)
   C.hpStart = G.hp;
   if (cfg.lern && !G.tutOff) lernkampfSetup(); else if (G.uebung && !cfg.isTraining) uebungSetup();
   renderCombat();
@@ -476,7 +476,7 @@ function kampfBeginnen(cfg) {
 }
 // Kämpfe sofort gewinnen (testmodus.js)
 function testModus() { return typeof devKampf === 'function' && devKampf() === 'sofort'; }
-function testSieg() { if (typeof C === 'undefined' || !C || C.over) return; C.enemies.forEach(e => { e.hp = 0; }); checkWin(); renderCombat(); }
+function testSieg() { if (typeof C === 'undefined' || !C || C.over) return; C.sofort = true; C.enemies.forEach(e => { e.hp = 0; }); checkWin(); renderCombat(); }
 // UX-4: Geführter Lernkampf gegen Torvald. Feste Ziehreihenfolge, je Zug eine neue Sache:
 // Zug 1 Angriff und Block, Zug 2 Speer, Zug 3 Hitze. Hinweise als Torvalds Sprechzeilen, ohne Fenster.
 function lernkampfSetup() {
@@ -500,6 +500,7 @@ function afterCombat() {
   if (C.won) {
     if (G.niederlagen) delete G.niederlagen[cfg.title];
     G.log.hpLost += Math.max(0, (C.hpStart || G.hp) - G.hp); G.log.overheats += C.stats.overheats;
+    if (C.wette) { wetteZurueck(C.wette); C.wette = 0; }   // Sieg vor dem Gegnerzug: Wette gewonnen
     if (einfach() && C.powers.k_lohn && C.gezahlt) { const n = Math.min(C.powers.k_lohn, C.gezahlt); G.hp = Math.min(maxHpEff(), G.hp + n); toast(`Wird schon wieder: +${n} LP`); }
     if (typeof trossSieg === 'function') { const h = trossSieg(); if (h) toast(`Krankenlager: +${h} LP`); }
     C = null;
@@ -519,13 +520,7 @@ function afterCombat() {
   if (G.winter) { G.log.defeats++; C = null; G.winter.lost = true; saveGame(); return go('winter_ende'); }
   G.log.defeats++;
   // Ein Satz, warum (Neuling-Test 21.12.2026): Duo ungenutzt oder schon wund in den Kampf gegangen
-  const grund = (() => {
-    const bereit = Object.keys(C.res || {}).filter(k => canDuo(k)).map(k => COMPANIONS[k].name);
-    if (C.verbrannt) return 'Du hast dich verbrannt: Dein Zug endete mit sechs oder mehr Hitze. Gib sie vorher aus, dann kostet sie dich nichts.';
-    if (bereit.length) return `${bereit[0]} war bereit und wurde nicht gerufen. Tippe auf das leuchtende Bild, wenn ein Gefährte bereit ist.`;
-    if (C.hpStart && C.hpStart < maxHpEff() * 0.5) return `Du bist mit nur ${C.hpStart} LP in den Kampf gegangen. Eine Rast oder Salbe vorher hilft.`;
-    return 'Achte auf die Absicht über dem Gegner: Bei einem großen Angriff lieber Block spielen.';
-  })();
+  const grund = niederlageGrund();   // verstehen14.js
   // Wann ist ein Lauf verloren? (Entwickler, 23.12.2026, Entscheidung 14) Gnadenlos: sofort. Ausgewogen: ein zweiter Versuch mit vollem Leben, dann verloren.
   // Erzählung: ein zweiter Versuch, danach Flucht mit hohem Preis. Der Zähler steht im Spielstand, Neuladen hilft nicht.
   const bosse = C.enemies.filter(e => e.hp > 0).map(e => e.name).join(' und ');
@@ -540,11 +535,11 @@ function afterCombat() {
   changeMorale(-10); C = null;
   if (art === 'erzaehlung' && n >= 2) {
     delete G.niederlagen[cfg.title]; G.hp = Math.max(1, Math.round(maxHpEff() * .5)); saveGame();
-    return openInfo('Flucht', `<p class="hinweis">${grund}</p><p>Ihr lasst alles liegen und lauft. Die Karawane kommt durch, aber nicht alle.</p><p>${EFF(`LP auf ${G.hp}`)}${zahlt}${EFF('Keine Beute')}</p>`, 'Weiter', () => cfg.onWin());
+    return openInfo('Lauft!', `<p class="hinweis">${grund}</p><p>Ihr lasst alles liegen und lauft. Wer hinten war, ist es nicht mehr.</p><p>${EFF(`LP auf ${G.hp}`)}${zahlt}${EFF('Keine Beute')}</p>`, 'Weiter', () => cfg.onWin());
   }
   cfg.hpBonus = (cfg.hpBonusBase || (cfg.hpBonusBase = cfg.hpBonus || 1)) * .9;
   G.hp = maxHpEff(); saveGame();
-  openInfo('Niedergeschlagen', `<p class="hinweis">${grund}</p><p>Deine Gefährten ziehen dich aus dem Kampf. Die Karawane zahlt dafür. Auch die Gegner sind angeschlagen (−10 % Lebenskraft).</p><p>${EFF('Volle LP')}${zahlt}</p><p><b>${art === 'ausgewogen' ? 'Das ist dein letzter Versuch. Verlierst du noch einmal, ist der Lauf vorbei.' : 'Verlierst du noch einmal, flieht ihr und zahlt einen hohen Preis.'}</b></p>`,
+  openInfo('Am Boden', `<p class="hinweis">${grund}</p><p>Jemand packt dich am Kragen und zieht. Es ist nicht sanft. Auch die anderen bluten (Gegner: −10 % LP).</p><p>${EFF('Volle LP')}${zahlt}</p><p><b>${art === 'ausgewogen' ? 'Einmal noch. Verlierst du wieder, ist der Lauf vorbei.' : 'Einmal noch. Verlierst du wieder, flieht ihr und zahlt teuer.'}</b></p>`,
     'Letzter Versuch', () => startFight(cfg));
 }
 
@@ -574,7 +569,7 @@ function openAkt2Start() {
   const amEnde = sv && (sv.scene === 'akt1_ende' || (sv.flags && sv.flags.akt2));
   openInfo2('Akt II – Der Bruch des Fadens', amEnde
     ? `<p>Dein Spielstand ist ${sv.flags && sv.flags.akt2 ? 'schon in Akt II' : 'am Ende von Akt I'}. Akt II übernimmt alle deine Entscheidungen.</p>`
-    : `<p>Akt II übernimmt die Entscheidungen aus Akt I. Ohne Spielstand beginnt er mit einer typischen Reise: Bror, Odd und Runa halten zu dir, Ylva hat nicht geschossen, Soren hat gestanden.</p>`,
+    : `<p>Akt II übernimmt die Entscheidungen aus Akt I. Ohne Spielstand beginnt er mit einer typischen Reise: Bror, Odd und Runa halten zu dir, Ylva hat nicht geschossen, der Händler hat gestanden.</p>`,
     amEnde ? 'Weiter mit meinem Spielstand' : 'Akt II direkt beginnen', () => { if (amEnde) { G = sv; if (G.scene === 'akt1_ende') go('a2_titel'); else renderScene(); } else startAkt2Direkt(selectedMode); }, 'Zurück');
 }
 
@@ -623,7 +618,7 @@ const NACHFRAGEN = ['Weiter zuhören ›'];  // schlicht statt „Und dann?“ (
 function nachfrage(text) { let h = 0; for (const ch of String(text || '')) h = (h * 31 + ch.charCodeAt(0)) >>> 0; return NACHFRAGEN[h % NACHFRAGEN.length]; }
 // Der Rückweg heißt, was er ist: im Gespräch verabschiedet man sich, an einem Ort sieht man sich weiter um.
 function rueckwegText(ch, imGespraech) { return ch.text && ch.text !== 'Noch etwas anderes …' ? ch.text : (imGespraech ? 'Sich verabschieden' : 'Weiter umsehen'); }
-const istWissen = c => !!(c.meta && /Kreuz-Wissen/.test(c.meta));
+const istWissen = c => !!(c.wissen || c.meta && /Kreuz-Wissen/.test(c.meta));
 const istFrage = c => c.kind === 'ask' || (c.kind !== 'back' && istWissen(c));   // Kreuz-Wissen ist auch eine Frage
 const SPRECHER_NAME = id => Object.keys(SPRECHER).filter(n => SPRECHER[n] === id);
 // Wer ist hier? Das Porträt zeigt nur, wer in der Szene spricht oder genannt wird (A-18). Kari darf immer.

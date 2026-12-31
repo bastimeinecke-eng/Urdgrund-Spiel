@@ -1526,7 +1526,7 @@ body.nofx .person { transition: none; animation: none !important; }
 .automaten { position: absolute; z-index: 24; left: 28.5%; top: 34%; display: flex; gap: .3em; } .automat { position: relative; font: inherit; width: 54px; height: 72px; padding: 0; background: none; border: 0; color: #f3ead6; cursor: pointer; }
 .automat img { width: 100%; height: 56px; object-fit: contain; transform: scaleX(-1); } .automat b { display: block; font-size: 12px; background: rgba(20,17,14,.88); border-radius: .6em; line-height: 16px; } .automat em { position: absolute; right: 0; top: 0; font-size: 10px; font-style: normal; background: rgba(20,17,14,.8); padding: 0 3px; border-radius: 4px; }
 .automat.leer { border: 1px dashed rgba(236,226,205,.35); border-radius: 6px; height: 56px; }
-#stage .opfer-knopf { background: rgba(28,24,20,.94); color: #f0e6d0; border: 1px solid var(--ember); position: absolute; z-index: 24; left: 1.5%; bottom: 27%; padding: .4em .8em; line-height: 1.15; min-height: 44px; } .opfer-knopf small { display: block; font-size: 10px; opacity: .8; } .opfer-knopf.off { opacity: .45; }
+#stage .opfer-knopf { background: rgba(28,24,20,.94); color: #f0e6d0; border: 1px solid var(--ember); position: absolute; z-index: 24; left: 1.5%; bottom: 27%; padding: .4em .8em; line-height: 1.15; min-height: 44px; } .opfer-knopf small { display: block; font-size: 10px; opacity: .8; } .opfer-knopf.off { opacity: .45; } #stage .rasen-knopf { bottom: 22.5%; padding: .3em .7em; }
 
 /* Rast: drei Kacheln mit Zeichen (Entwickler, 24.12.2026) */
 .rast-wahl { display: flex; gap: 1em; margin-top: 1.2em; }
@@ -1621,7 +1621,7 @@ body { box-sizing: border-box; padding-left: var(--sl); padding-right: var(--sr)
 .cardslot.fest .uk { filter: grayscale(.8) brightness(.7); } .cardslot.fest::after { content: ''; position: absolute; inset: 0; z-index: 5; pointer-events: none; background: repeating-linear-gradient(58deg, transparent 0 11px, rgba(240,236,226,.85) 11px 12.5px), repeating-linear-gradient(-52deg, transparent 0 14px, rgba(240,236,226,.7) 14px 15.5px); }
 .actor.enemy.dead.flieht { animation: flucht .9s ease-in forwards; } @keyframes flucht { to { transform: translate(120%, 0) scaleX(-1); opacity: 0; } } .beute { background: rgba(20,16,13,.92); color: #ffc98a; font-size: 11.5px; padding: .1em .45em; border-left: 2px solid #e0632c; white-space: nowrap; }
 #offline { min-height: 0; text-align: center; margin: .35em 0 0; } #offline .off-k { font-size: .92em; min-height: 40px; } .off-stand { color: #d7b98a; font-size: max(12px, .9em); }
-.intent.oth { max-width: 7.6em; white-space: normal !important; text-align: center; line-height: 1.15; }
+.intent.oth { white-space: normal !important; text-align: center; line-height: 1.15; }
 #offline { text-align: left !important; }
 .cine.seq .cine-bg { top: 11%; }
 /* 1.3, Testrunde: Hinweis verdeckt keinen Namen, lange Namen ganz, Schlitten mit Lebensbalken, Titel unten nicht abgeschnitten */
@@ -1697,7 +1697,7 @@ body { box-sizing: border-box; padding-left: var(--sl); padding-right: var(--sr)
 .truhe14.auf .deckel { transform: translateY(-46px) rotate(-7deg); } .tr-strahl { position: absolute; left: 50%; top: 52%; width: 150vmax; height: 150vmax; transform: translate(-50%, -50%) scale(.2); opacity: 0; transition: all 1s; background: repeating-conic-gradient(rgba(243,140,70,.32) 0 7deg, transparent 7deg 20deg); -webkit-mask: radial-gradient(circle, #000, transparent 60%); mask: radial-gradient(circle, #000, transparent 60%); } .truhe14.auf .tr-strahl { opacity: 1; transform: translate(-50%, -50%) scale(1); }
 .truhe14.auf .tr-tipp { visibility: hidden; } .tr-tipp { margin: 0; opacity: .8; position: relative; }
 .tr-relikt { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .45em; background: radial-gradient(circle, rgba(12,10,8,.72), rgba(12,10,8,.94)); animation: fadein .5s both; text-align: center; } .tr-relikt .medaillon { width: min(40vh, 190px); height: min(40vh, 190px); } .tr-relikt b { font-family: var(--title); font-size: clamp(20px, 7vh, 34px); font-weight: 400; } .tr-relikt span { max-width: 30em; font-size: clamp(14px, 4.4vh, 19px); }
-.tk-bild { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; } .tk-schatten { position: absolute; inset: 0; background: linear-gradient(rgba(12,10,8,.62), rgba(12,10,8,.86)); }
+.tk-bild { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; } .tk-schatten { position: absolute; inset: 0; background: linear-gradient(rgba(12,10,8,.3), rgba(12,10,8,.84) 70%); }
 .tk-inhalt { position: absolute; inset: 0; padding: 8px 14px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: clamp(4px, 1.6vh, 12px); overflow-y: auto; } .tk-inhalt h2 { font-family: var(--title); font-weight: 400; letter-spacing: .1em; margin: 0; font-size: clamp(18px, 6.4vh, 32px); } .tk-lage, .tk-folge { margin: 0; text-align: center; max-width: 38em; font-size: clamp(14px, 4.2vh, 19px); } .tk-held { margin: 0; color: #f3a05f; }
 .tk-zeile { display: flex; align-items: center; gap: .7em; width: min(36em, 94%); } .tk-zeile img { width: clamp(38px, 12vh, 62px); height: clamp(38px, 12vh, 62px); border-radius: 50%; object-fit: cover; border: 2px solid #8a7a5c; flex: none; } .tk-zeile p { margin: 0; font-size: clamp(14px, 4.1vh, 18px); line-height: 1.25; } .tk-zeile b { display: block; font-family: var(--title); font-weight: 400; color: #f3a05f; font-size: .85em; }
 .tk-wahl { display: flex; gap: 10px; justify-content: center; width: 100%; } .tk-k { flex: 1 1 0; max-width: 190px; min-width: 0; background: rgba(28,22,17,.9); color: #ebe1ca; border: 2px solid #6d604a; border-radius: 8px; padding: 8px 6px; display: flex; flex-direction: column; align-items: center; gap: 4px; font: inherit; text-align: center; cursor: pointer; } .tk-k img { width: clamp(48px, 21vh, 100px); height: clamp(48px, 21vh, 100px); border-radius: 50%; object-fit: cover; } .tk-k b { font-family: var(--title); font-weight: 400; font-size: clamp(13px, 4vh, 18px); line-height: 1.1; } .tk-k span { font-size: clamp(12px, 3.3vh, 15px); line-height: 1.2; } .tk-k.an { border-color: #e0632c; box-shadow: 0 0 18px rgba(224,99,44,.55); } .tk-k.aus { opacity: .45; filter: grayscale(1); } .tk-wahl.klein .tk-k { cursor: default; }
@@ -1713,3 +1713,82 @@ body { box-sizing: border-box; padding-left: var(--sl); padding-right: var(--sr)
 .l-auf { font-style: normal; padding: 6px 5px; margin: -6px -2px; cursor: pointer; } .glut-tot #hand .f-funke, .glut-tot #hand [data-faction="funke"] { filter: grayscale(1) brightness(1.25) contrast(.8); }
 @media (max-height: 430px) { .l14-d { padding: 2px 8px; min-height: 40px; } .l14-dinge { gap: 4px; } }
 .hitze-n.aus { color: #bcd2dc; font-size: 1em; }
+
+/* Rast mit Bild (26.12.2026): ganzer Schirm, Gesichter am Feuer, unten vier Kacheln */
+#stage .overlay.rast14 { padding: 0; background: #14110e url(../assets/szenen/lager_nah.jpg) center 62% / cover !important; }
+.rast14 .panel { position: absolute; inset: 0; width: 100%; max-width: none; height: 100%; max-height: none; margin: 0; padding: 0; background: none; border: 0; box-shadow: none; }
+.rast14 .ov-head { position: absolute; left: 0; right: 0; top: 0; z-index: 2; border: 0; padding: .7em 1.4em 1.6em; background: linear-gradient(rgba(16,13,10,.8), transparent); } .rast14 .choices { display: none; }
+.rast14 .ov-body { position: absolute; inset: 0; padding: 0; margin: 0; overflow: hidden; max-height: none; }
+.rast14-p { position: absolute; transform: translate(-50%, -50%); width: 84px; padding: 0; background: none; border: 0; font: inherit; color: #f3ead6; cursor: pointer; text-align: center; }
+.rast14-p img { width: 64px; height: 64px; border-radius: 50%; object-fit: cover; object-position: 50% 15%; border: 2px solid #b8a888; box-shadow: 0 6px 18px rgba(0,0,0,.6); display: block; margin: 0 auto; } .rast14-p.neu img { border-color: #e0632c; box-shadow: 0 0 0 3px rgba(224,99,44,.35), 0 6px 18px rgba(0,0,0,.6); }
+.rast14-p b { display: inline-block; margin-top: 2px; font-size: 13px; padding: 0 .6em; border-radius: 1em; background: rgba(16,13,10,.8); }
+.rast14-wort { display: none; position: absolute; z-index: 3; left: 50%; transform: translateX(-50%); bottom: calc(34% + 6px); width: min(620px, 86%); padding: .7em 1.1em; background: rgba(16,13,10,.92); border-left: 3px solid #e0632c; color: #f3ead6; font-size: 15px; } .rast14-wort.da { display: block; } .rast14-wort p { margin: .15em 0; }
+.rast14-unten { position: absolute; left: 0; right: 0; bottom: 0; padding: 1.6em 1.2em .8em; background: linear-gradient(transparent, rgba(16,13,10,.9) 35%); } .rast14-frage { text-align: center; color: #f3ead6; font-size: 15px; margin-bottom: .4em; }
+.rast14 .rast-wahl { margin: 0; gap: .6em; } .rast14 .rast-wahl .rast-k { flex-direction: row; justify-content: center; gap: .7em; padding: .5em .6em; min-height: 54px; background: rgba(30,25,20,.88); text-align: left; } .rast14 .rast-k.an { background: rgba(120,52,26,.92); } .rast14 .rast-k svg { width: 2.2em; height: 2.2em; flex: none; } .rast14 .rast-k span b, .rast14 .rast-k span small { display: block; }
+.rast14-hin { display: block; font-size: 13px; color: #e7b48a; margin-bottom: .15em; }
+/* T-59: Merkkasten oben auf der Ortsseite */
+.merk14 { border-left: 3px solid var(--ember); padding-left: .7em; }
+
+/* T-62: Truhe als Bild, Gespräche an der Rast in Häppchen */
+.tr-kiste { width: min(62vh, 340px); } .tr-kiste img { width: 100%; display: block; filter: drop-shadow(0 14px 22px rgba(0,0,0,.7)); } .tr-kiste .offen { display: none; } .truhe14.auf .tr-kiste .zu { display: none; } .truhe14.auf .tr-kiste .offen { display: block; animation: trauf .5s ease-out; } @keyframes trauf { from { transform: scale(.94); filter: brightness(1.9); } }
+.rast14-weiter { display: block; text-align: right; color: #e9a06b; font-size: 13px; margin-top: .3em; } .rast14-wort { cursor: pointer; }
+.truhe14.auf > h2 { display: none; }
+.tk-streit { justify-content: flex-end; padding-bottom: 14px; gap: 5px; } .tk-streit h2 { display: none; } .tk-streit .tk-zeile { max-width: 640px; width: 88%; } .tk-streit ~ .x, .treck14:has(.tk-streit) .tk-schatten { background: linear-gradient(rgba(12,10,8,0) 22%, rgba(12,10,8,.88) 58%); }
+/* Zähler für Karten einer Art (S-76) */
+.sorten-zeile { display: flex; flex-wrap: wrap; gap: .2em 1.4em; justify-content: center; margin: .1em 0 .5em; font-size: max(12px, .85em); color: #cdbb98; } .sorten-zeile b { color: #ece2cd; } .sorten-zeile .an, .sorten-zeile .an b { color: #ffcf7a; }
+.sorten-chip { font: 700 max(11px, .75em)/1 var(--title); color: #ece2cd; background: rgba(28,24,20,.9); border: 1px solid rgba(236,220,186,.4); padding: .5em .6em; min-height: 28px; } .sorten-chip.an { color: #ffcf7a; border-color: var(--ember); }
+
+/* S-78: Schwachstelle und zweites Leben nebeneinander, sonst liegt das zweite Schild unter den Karten */
+.tags.eng { flex-wrap: nowrap; white-space: nowrap; justify-content: center; gap: 3px; }   .tags.eng .beute { flex: none; padding-left: 4px; padding-right: 4px; }
+
+/* Verständlichkeit (S-79, Schritt 4): Gefahr vor dem Weg, Bonus unter der Karte */
+.gefahr { color: #cdbb98; font-size: max(12.5px, 1em); font-style: normal; } .gefahr b { color: #ece2cd; } .gefahr.g2 b { color: #e59a86; } .gefahr.g3, .gefahr.g3 b { color: #f0a493; }
+.bonus-marke { display: block; font-size: max(11px, .8em); line-height: 1.25; color: #cdbb98; text-transform: none; letter-spacing: 0; } .bonus-marke.voll { color: #ffcf7a; }
+
+/* Akt III und IV (Art-Director, 29.12.2026): die Kampfregel als Knopf links oben, nicht mehr über Ylvas Kopf */
+.regel-knopf { position: absolute; left: max(10px, 1.2%); top: max(46px, 3.2em); z-index: 46; min-width: 64px; min-height: 40px; padding: 0 .8em; background: rgba(12,9,7,.78); border: 0; border-left: 3px solid #c98f45; color: #ffcf7a; font-family: var(--title); font-size: max(13px, .9em); }
+.teach-line.neben { left: calc(max(10px, 1.2%) + 84px) !important; width: auto !important; max-width: 34%; }
+
+/* Ylva im Kampf (Art-Director, 29.12.2026): Ihr Bild ist schmaler als Karis, bei fester Breite ragte der Kopf unter die Kopfleiste */
+.actor.hero .klassen-held { height: 100% !important; }
+.actor.hero .klassen-held img { position: absolute; left: 50%; bottom: 0; top: auto; width: auto !important; height: 128% !important; max-width: none; transform: translateX(-50%) scaleX(-1); }
+.actor.hero .ylva-kniet { position: absolute; inset: 0; filter: drop-shadow(0 2px 3px rgba(0,0,0,.45)); }
+.actor.hero .ylva-kniet::before { content: ''; position: absolute; left: -8%; right: -6%; bottom: -2%; height: 9%; border-radius: 50%; background: radial-gradient(closest-side, rgba(10,8,6,.5), transparent); }
+.actor.hero .ylva-kniet img { position: absolute; left: 50%; bottom: 0; height: 86%; width: auto; max-width: none; transform: translateX(-56%); }
+/* Phasenmeldung in die freie Zone über der Hand, nicht auf die Gesichter */
+#stage .phase-banner { top: 68% !important; bottom: auto !important; max-width: 60%; font-size: 14px !important; line-height: 1.25; padding: .3em 1em !important; }
+
+/* Gemalte Kampfbühnen (T-102): --x = Stelle im Bild, auf der Kari steht (leerer Boden), --z = Vergrößerung (x mal z mindestens 22, (100-x) mal z mindestens 78), --f = Anteil der Bildhöhe, auf dem die Füße stehen. Dieser Punkt liegt immer auf der Fußlinie (57 %), auf jedem Gerät. */
+.gemalt .arena { display: none; }
+.combat-layer:has(.buehne) { filter: none; transform: none; animation: none; overflow: hidden; container-type: size; background: #14110e; }
+.combat-layer .bg-img.buehne { left: 22%; right: auto; top: 57%; bottom: auto; width: calc(max(100cqw, 178cqh) * var(--z, 1)); max-width: none; height: auto; transform: translate(calc(var(--x, 22) * -1%), calc(var(--f, 68) * -1% / 1.45)); filter: brightness(.94) contrast(.94); -webkit-mask-image: none; mask-image: none; }
+.combat-layer:has(.buehne)::after { content: ''; position: absolute; inset: 0; background: linear-gradient(0deg, rgba(14,11,8,.88) 0%, rgba(14,11,8,.5) 24%, transparent 36%); }
+.gemalt .actor .spr .gegner-fig { filter: drop-shadow(0 0 1px rgba(255,250,238,.7)) drop-shadow(0 0 2px rgba(255,250,238,.28)); }
+.gemalt .actor::before { content: ''; position: absolute; left: 4%; right: -4%; bottom: -4%; height: 11%; background: radial-gradient(ellipse 50% 50% at 50% 50%, rgba(12,10,8,.72), rgba(12,10,8,.4) 55%, transparent); z-index: -1; }
+.bg-img.buehne[src*="_asenwacht."] { --f: 66; }
+.bg-img.buehne[src*="_fjord."] { --f: 70; }
+.bg-img.buehne[src*="_halle."] { --f: 79; }
+.bg-img.buehne[src*="_hoehle."] { --f: 76; }
+.bg-img.buehne[src*="_kliff."] { --f: 69; }
+.bg-img.buehne[src*="_kluft."] { --f: 93; }
+.bg-img.buehne[src*="_moor."] { --f: 64; }
+.bg-img.buehne[src*="_muehlen."] { --f: 66; }
+.bg-img.buehne[src*="_myrkvidr."] { --f: 70; }
+.bg-img.buehne[src*="_nebel."] { --f: 72; }
+.bg-img.buehne[src*="_schneefeld."] { --f: 70; }
+.bg-img.buehne[src*="_schrein."] { --f: 76; }
+.bg-img.buehne[src*="_see."] { --f: 64; }
+.bg-img.buehne[src*="_stumpf."] { --f: 66; }
+.bg-img.buehne[src*="_vigridr."] { --f: 68; }
+.bg-img.buehne[src*="_fjord."] { --x: 39; --z: 1.28; }
+.bg-img.buehne[src*="_hoehle."] { --x: 41; --z: 1.33; }
+.bg-img.buehne[src*="_schneefeld."] { --x: 37; --z: 1.24; }
+.bg-img.buehne[src*="_muehlen."] { --x: 33; --z: 1.17; }
+.bg-img.buehne[src*="_myrkvidr."] { --x: 42; --z: 1.35; }
+.bg-img.buehne[src*="_see."] { --x: 45; --z: 1.42; }
+.bg-img.buehne[src*="_vigridr."] { --x: 29; --z: 1.1; }
+.bg-img.buehne[src*="_kliff."] { --x: 33; --z: 1.17; }
+.bg-img.buehne[src*="_kluft."] { --x: 24; --z: 1.03; }
+.bg-img.buehne[src*="_nebel."] { --x: 28; --z: 1.09; }
+.bg-img.buehne[src*="_stumpf."] { --x: 30; --z: 1.12; }
+.gemalt .intent { white-space: nowrap !important; max-width: none !important; }

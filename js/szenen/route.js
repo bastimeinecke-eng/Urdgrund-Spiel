@@ -98,9 +98,10 @@ function unterwegsStand() {
 // Vor Trotz (3) und Glut (4) zeigt eine Szene am Feuer die Idee, danach kommt das Fenster „Neuer Build“ (E-34)
 // Welche Idee vor welcher Etappe kommt: Glut gleich nach dem Südtor, Trotz vor der zweiten Etappe, Bror an der Kluft, Stoß und Schild danach.
 const LERN_ETAPPE = [[0, 4], [2, 2], [2, 1]], offeneIdee = i => G.v14 && G.flags.akt2 ? null : LERN_ETAPPE.filter(e => e[0] <= i).map(e => e[1]).find(k => G.kann && !G.kann[LERNWEG[k].k]);   // alte Spielstände holen Verpasstes nach
+// „Der Löffel“ entfällt in neuen Läufen (Entwickler: „versteht man gar nicht“). Er lehrt außerdem das Verbrennen, das es seit 1.4 nicht mehr gibt
 const LERN_SZENE = { 3: 'feuer_torvald', 4: 'feuer_loeffel' };
 function startRoute(i) { const k = einfach() && offeneIdee(i);
-  if (k && LERN_SZENE[k] && !G.flags['lernszene' + k]) { G.flags.lernEtappe = i; G.note = {}; G.answer = null; return go(LERN_SZENE[k]); }
+  if (k && LERN_SZENE[k] && !(k === 4 && v14()) && !G.flags['lernszene' + k]) { G.flags.lernEtappe = i; G.note = {}; G.answer = null; return go(LERN_SZENE[k]); }
   if (k) lernen(k); G.route = { i, p: null, n: 0, res: {}, extra: 0 }; G.note = {}; G.answer = null; go('weg'); }
 // antwort: ein Satz, der nach jeder Entscheidung unterwegs über der Karte steht (E-58). spaeter: Rückblick bei der nächsten Ankunft, höchstens einer
 function nodeDone(antwort, spaeter) {
@@ -155,7 +156,7 @@ const WEG_ART = { schnell: { ico: '➶', txt: 'Schnell' }, grind: { ico: '⚔', 
 // aus seiner eigenen Vergangenheit. Pro Weg eine Liste in Reihenfolge: der erste, der dabei ist, spricht.
 // [Story-Entwurf] von Claude, die Autoren prüfen Ton und Kanon.
 const RAT = {   // E-40: Der erste Rat steht unter dem Einstieg und bleibt kurz, der zweite antwortet auf Karis Frage (WEG_GESPRAECH)
-  0: [[{ wer: 'Jon', text: 'Das Ufer ist kurz, und am Ende sitzt Soren, der Händler. Den haben wir vor vierzehn Jahren vor die Tür gesetzt. Er wird sich freuen.' }],
+  0: [[{ wer: 'Jon', text: 'Das Ufer ist kurz, und am Ende sitzt ein Händler. Den haben wir vor vierzehn Jahren vor die Tür gesetzt. Er wird sich freuen.' }],
       [{ wer: 'Astrid', text: 'Durch den Birkenwald. Da hat Torvald mich als Mädchen auf Schneehühner mitgenommen. Er ist länger, aber die Stümpfe halten den Wind ab, und zu holen gibt es auch etwas.' }]],
   1: [[{ wer: 'Astrid', text: 'Über das Gletschereis hat mein Vater seine Schlitten gezogen. Es trägt. Die Hunde darauf sind eine andere Frage.' }],
       [{ wer: 'Jon', text: 'Lieber an der Robbenküste lang. Dem Ältesten der Jäger hab ich einmal den Arm gelassen, den alle abnehmen wollten. Es ist weiter, aber er schuldet mir was.' }]],
@@ -213,7 +214,8 @@ function resolveUnknown(node) {
   let pool = UNKNOWN_POOL.filter(id => !G.usedUnknown.includes(id) && (!EVENTS[id].when || EVENTS[id].when()));
   if (G.station >= 5) { const a2 = pool.filter(id => id.startsWith('u_a2_')); if (a2.length) pool = a2; }
   if (r.i === 0) pool = pool.filter(id => !['u_woelfe', 'u_hinterhalt'].includes(id));   // erste Etappe: kein Kampf im Unbekannten (Neuling-Test)
-  if (!pool.length) pool = ['u_schlitten'];
+  if (r.i === 4 && G.flags.nida14) pool = pool.filter(id => ['u_wuerfel', 'u_wanderer', 'u_runenstein', 'u_keimecho', 'u_arbeiterin', 'u_quelle', 'u_naegel'].includes(id));   // unter dem Berg: kein Schnee, keine Wölfe
+  if (!pool.length) pool = [r.i === 4 && G.flags.nida14 ? 'u_quelle' : 'u_schlitten'];
   const id = pool[Math.floor(rnd() * pool.length)];
   G.usedUnknown.push(id);
   return (r.res[key] = id);
@@ -239,7 +241,7 @@ const ROUTE_FIGHTS = {
   kuppelwacht: { title: 'Die Wacht am Kraterrand', enemies: ['sonde', 'klingenautomat'], portrait: 'kaelen', hpBonus: 0.8,
     html: `<p>Am Kraterrand wacht eine Faden-Sonde, und hinter ihr klickt ein Klingen-Automat in Ruhestellung. Sie sollen Flüchtlinge zählen, nicht aufhalten – bis sie den Keim spüren.</p>` },
   hundelager: { title: 'Das Hundelager', enemies: ['hundemeister', 'kesselhund', 'hundemeister'], waechst: [0], elite: true, portrait: 'astrid', jagd: 'Das kalte Lager stürmen (Elite)', hpBonus: 0.85,
-    html: `<p>Ein Lager zwischen zwei Felsen. Drei Feuer, alle kalt. Zwei Hundeführer sind geblieben, weil ihre Hunde nicht weiterwollten. Fällt ein Führer, kämpfen seine Hunde noch kurz und laufen dann weg.</p>`,
+    html: `<p>Ein Lager zwischen zwei Felsen. Drei Feuer, alle kalt. Zwei Hundeführer sind geblieben. Der eine hat seine Hunde losgelassen und hält noch die leeren Leinen. Fällt ein Führer, kämpfen seine Hunde noch kurz und laufen dann weg.</p>`,
     reliktId: 'hundepfeife', onWin: () => { G.flags.kessellied_fragment = true; addChronik(`Tag ${G.day} · Hundelager: Ein Hundeführer summt im Sterben zwei Takte vom Kessellied.`); } },
   baer: { hpBonus: .85, reliktId: 'baerenzahn', title: 'Fjordarm · Frost-Bär', enemies: ['baer'], elite: true, portrait: 'astrid',
     html: `<p>Riesige Prankenabdrücke führen zu einem eingefrorenen Wrack am Fjordarm. Darin: Fässer – und ein <strong>Frost-Bär</strong>, der sie bewacht. Er ist abgemagert. Er wird nicht zurückweichen.</p>` }
@@ -271,7 +273,7 @@ const EVENTS = {
   kraterspalt: { run: () => { G.flags.seen_kraterspalt = true; return { title: 'Der Spalt im Kraterrand', portrait: 'keim', bg: 'nida',
     html: `<p>Warme Luft zieht aus einem Riss im Fels, mitten im Eis. Sie riecht nach Eisen und altem Rauch. Dahinter führen Stufen hinab.</p>
       ${G.companions.includes('odr') ? Q('Odd', 'Ein Lüftungsschacht von Zwergenhall. Wenn hier noch Luft zieht, dann ist da unten nicht alles ertrunken. Ich warte hier. Nein. Ich komme mit.') : ''}
-      ${G.flags.saved_bror ? Q('Bror', 'Die Kleinen haben in Ymirs Knochen gegraben, sagen die Alten. Ich will sehen, ob es ihm wehgetan hat.') : ''}`,
+      ${G.flags.saved_bror ? Q('Bror', 'Die Kleinen haben in den Knochen des toten Riesen gegraben, sagen die Alten. Ich will sehen, ob es ihm wehgetan hat.') : ''}`,
     choices: [
       { text: 'Hinabsteigen nach Zwergenhall', meta: '+2 Tage · Zwergenstadt erkunden', red: true, echo: true, action: () => { G.flags.war_nida = true; G.route.extra += 2; addChronik('Kraterrand: Kari steigt durch einen Lüftungsschacht hinab nach Zwergenhall.'); go('nida_hub'); } },
       { text: 'Weiterziehen', meta: 'Die Karawane hat keine Zeit für Ruinen', action: () => nodeDone() }
@@ -285,10 +287,10 @@ const EVENTS = {
       { text: 'Die Kiste öffnen', meta: 'Eine Karte wählen', action: () => openReward(false, () => nodeDone(), 'DIE KISTE') }
     ] }) },
   u_familie: { run: () => ({ title: 'Die Familie im Schnee', portrait: 'halfdan',
-    html: `<p>Neben dem Weg sitzen vier Gestalten aneinandergelehnt, als würden sie schlafen. Eine Familie von den Küsten-Sippen, seit Tagen erfroren. Die Mutter hält noch einen Beutel mit Trockenfisch umklammert.</p>`,
+    html: `<p>Neben dem Weg sitzen vier Gestalten aneinandergelehnt, als würden sie schlafen. Eine Familie von der Küste, seit Tagen erfroren. Die Mutter hält noch einen Beutel mit Trockenfisch umklammert.</p>`,
     choices: [
       { text: 'Sie begraben', meta: '+1 Max-LP · der Fisch bleibt bei ihnen', action: () => { changeMorale(5); G.maxHp += 1; G.hp += 1; addChronik(`Tag ${G.day}: Die Karawane begräbt eine erfrorene Familie am Wegrand.`); nodeDone('Der Boden ist zu hart, also legt jeder einen Stein auf sie.', 'Eine Frau dankt dir, dass du die Familie am Weg begraben hast.'); } },
-      { text: 'Den Beutel nehmen', meta: '+3 Tage Vorräte · Moral −4', action: () => { G.supplies += 3; changeMorale(-4); nodeDone('Du musst der Mutter die Finger aufbiegen, und Jon sieht weg.', '„Der Fisch der toten Frau ist alle“, sagt Nils, und keiner sieht dich an.'); } }
+      { text: 'Den Beutel nehmen', meta: '+3 Tage Vorräte', action: () => { G.supplies += 3; changeMorale(-4); nodeDone('Du musst der Mutter die Finger aufbiegen, und Jon sieht weg.', '„Der Fisch der toten Frau ist alle“, sagt Nils, und keiner sieht dich an.'); } }
     ] }) },
   u_woelfe: { run: () => ({ title: 'Augen im Dunkel', portrait: 'astrid',
     html: `<p>Ein Rudel Frostwölfe folgt der Karawane seit dem Morgen. Am Abend werden sie mutig. Sie suchen die Schwächsten.</p>`,
@@ -321,31 +323,30 @@ const EVENTS = {
     html: `<p>Ein Mann mit drei Hunden und einem Schlitten voller Kram. Er hat Wolle, Salz, Brisingteile – und Geschichten, die er umsonst erzählt, damit man bleibt und kauft.</p>`,
     choices: [{ text: 'Handeln', action: () => openShop('wanderer', 'Wanderhändler', 'Er nimmt nur Vorräte. „Silber kann man nicht essen“, sagt er.') }, { text: 'Weiterziehen', red: true, action: () => nodeDone() }] }) },
   u_deserteur: { run: () => ({ title: 'Ein Kind aus Niflheim', portrait: 'ylva',
-    html: `<p>In einer Schneehöhle findet Astrid ein Mädchen mit dem roten Tuch Niflheims, aus einem Schlittentrupp geflohen. „Zwölf“, sagt es, bevor jemand fragt. „Schon den dritten Winter. Ab dreizehn wird man gewogen.“ Die Ärmel sind zweimal verlängert.</p>
-      <p>„In den Unteren Stollen ist kein Platz mehr. Wir Kinder schlafen bei den Kesseln. Wer hustet, muss nach oben.“</p>`,
+    html: `<p>In einer Schneehöhle findet Astrid ein Mädchen mit dem roten Tuch aus Niflheim. „Zwölf“, sagt es, bevor jemand fragt. „Ab dreizehn wird man gewogen.“ Seine Ärmel sind zweimal verlängert.</p>`,
     choices: [
       { text: 'Sie aufnehmen', meta: 'Sie fährt bei den Kindern mit', echo: true, action: () => { G.survivors += 1; changeMorale(-2); G.flags.nifl_kind = true; addKnowledge('niflheim_stollen'); addChronik(`Tag ${G.day}: Ein Kind aus Niflheim schließt sich der Karawane an.`); nodeDone('Sie setzt sich zu den Kindern, und zwei rücken weg.', 'Das Mädchen aus Niflheim deckt Jon die Füße zu, weil du sie mitgenommen hast.'); } },
       { text: 'Ihr Essen geben und den Weg nach Norden zeigen', meta: '−1 Tag Vorräte', action: () => { G.supplies = Math.max(0, G.supplies - 1); addKnowledge('niflheim_stollen'); nodeDone('Sie zählt das Brot nach und geht, ohne sich umzudrehen.', 'Nils fragt, ob das Mädchen aus Niflheim den Weg nach Norden gefunden hat.'); } }
     ] }) },
   u_runenstein: { run: () => ({ title: 'Ein Stein der Asen', portrait: 'astrid',   // Torvald ist tot (Neuling-Test): Astrid kennt die alten Steine
-    html: `<p>Ein Runenstein aus der Zeit vor Ragnarök, golden ausgemalt. Er erzählt von einem Frieden: Die Asen nahmen „Gäste“ aus jedem Volk nach Asgard – Vanen, Zwerge, Riesenkinder –, damit „niemand mehr die Hand gegen die Ordnung erhebe“. Darunter eine Liste von Namen. Einer davon ist Torvalds älterer Bruder.</p>`,
+    html: `<p>Ein Runenstein aus der Zeit vor Ragnarök, golden ausgemalt. Er erzählt von einem Frieden: Die Asen nahmen „Gäste“ aus jedem Volk zu sich, Menschen, Zwerge und Riesenkinder, damit „niemand mehr die Hand gegen die Ordnung erhebe“. Darunter stehen Namen. ${G.visited.a2_geisel || film2('aw') ? 'Auch hier steht Viggo.' : 'Astrid liest einen davon zweimal. Sie sagt nicht, warum.'}</p>`,
     choices: [
       { text: 'Den Stein umstoßen', meta: '+1 Max-LP', action: () => { changeMorale(4); G.maxHp += 1; G.hp += 1; addKnowledge('asen_geiseln'); nodeDone('Vier Leute schieben mit, und der Stein fällt auf die Namen.'); } },
-      { text: 'Die Namen abschreiben', meta: 'Wissen: Die Geiseln der Asen', echo: true, action: () => { addKnowledge('asen_geiseln'); G.flags.namen = true; addChronik(`Tag ${G.day}: Kari schreibt die Namen der Asen-Geiseln ab. Einer ist Torvalds Bruder.`); nodeDone('Nils hält dir die Rinde, und Astrid liest einen Namen zweimal vor.'); } }
+      { text: 'Die Namen abschreiben', meta: 'Wissen: Die Geiseln der Asen', echo: true, action: () => { addKnowledge('asen_geiseln'); G.flags.namen = true; addChronik(`Tag ${G.day}: Kari schreibt die Namen der Asen-Geiseln ab. Einer heißt Viggo.`); nodeDone('Nils hält dir die Rinde. Einer heißt Viggo. Den Namen schreibt Astrid selbst.'); } }
     ] }) },
   u_hinterhalt: { run: () => ({ title: 'Hinterhalt', portrait: 'astrid',
-    html: `<p>Ein Pfiff, dann Schritte im Schnee. Plünderer ohne Banner, weder Niflheim noch Sippe. Nur Menschen, die Hunger haben und Messer.</p>`,
+    html: `<p>Ein Pfiff, dann Schritte im Schnee. Plünderer ohne Banner, weder aus Niflheim noch von der Küste. Nur Menschen, die Hunger haben und Messer.</p>`,
     choices: [fightChoice({ title: 'Plünderer ohne Banner', enemies: ['pluenderer', 'fackel'], hpBonus: 0.85 }),
       { text: 'Einen Sack hinwerfen und weiterziehen', meta: '−3 Vorräte, Moral −2', disabled: G.supplies < 3, action: () => { G.supplies -= 3; changeMorale(-2); nodeDone(); } }] }) },
   u_quelle: { run: () => ({ title: 'Dampf zwischen den Steinen', portrait: 'keim',
     html: `<p>Aus einer Felsspalte steigt Dampf. Darunter ein Becken mit warmem Wasser, gerade groß genug für zehn Menschen gleichzeitig. Die Alten weinen, als sie die Füße hineinhalten.</p>`,
     choices: [{ text: 'Eine Stunde rasten', meta: schlittenListe(1).length ? '+3 LP · ein Schlitten taut auf' : '+3 LP', red: true, action: () => tauenLassen(() => { G.hp = Math.min(maxHpEff(), G.hp + klein(10)); nodeDone(); }) }] }) },
-  u_keimecho: { run: () => ({ title: 'Das Echo des Keims', portrait: 'keim',
-    html: `<p>In der Nacht brennt der Keim in deiner Brust so heiß, dass der Schnee um dich schmilzt. Du siehst einen Baum, nicht gewachsen, sondern geschmiedet, mit Wurzeln aus Brising. Dann eine Hand, die eine Schleuse öffnet. Dann Wasser.</p>`,
-    choices: [{ text: 'Die Vision festhalten', meta: 'Eine starke Karte wählen · −3 LP', action: () => { zehrt(3, 2); openReward(true, () => nodeDone()); } },
-      { text: 'Sie loslassen', action: () => nodeDone() }] }) },
-  u_arbeiterin: { when: () => G.route.i >= 2, run: () => ({ title: 'Eine Nornen-Arbeiterin', portrait: 'runa',
-    html: `<p>Eine Frau in grauer Nornen-Wolle, die Hände vom Pilzanbau verfärbt. Sie war eine von vier in ihrer Kuppel – und die anderen drei wurden ausgewählt. „Eins von vier darf in die Herz-Kuppel“, sagt sie. „Nach Nutzen, heißt es. Wir haben lieber gelost. Ich habe nicht verloren. Ich bin gegangen, bevor sie es tun konnten.“</p>`,
+  u_keimecho: { run: () => ({ title: 'Ein fremder Traum', portrait: 'keim',
+    html: `<p>Du träumst etwas, das du nie erlebt hast. Ein großer Baum brennt. Jemand öffnet ein Tor. Wasser kommt. Dann ist es dunkel.</p>`,
+    choices: [{ text: 'Den Traum festhalten', meta: 'Eine starke Karte wählen · −3 LP', action: () => { zehrt(3, 2); openReward(true, () => nodeDone()); } },
+      { text: 'Ihn loslassen', action: () => nodeDone() }] }) },
+  u_arbeiterin: { when: () => G.route.i >= 2, run: () => ({ title: 'Eine Frau vom See', portrait: 'keim',
+    html: `<p>Eine Frau in grauer Wolle, die Hände dunkel vom Pilzanbau. Sie kommt vom Spiegel-See. „In die warme Kuppel darf nur jeder Vierte“, sagt sie. „Mich haben sie genommen. Meinen Mann nicht. Da bin ich gegangen.“</p>`,
     choices: [
       { text: 'Sie mitnehmen', meta: 'Sie zieht mit · Wissen: Die Quote', echo: true, action: () => { G.survivors += 1; G.flags.arbeiterin = true; addKnowledge('quote_eins_von_vier'); nodeDone('Sie fragt nach Arbeit, bevor sie nach Essen fragt.'); } },
       { text: 'Ihr den Weg nach Westen zeigen', meta: 'Wissen: Die Quote', action: () => { addKnowledge('quote_eins_von_vier'); nodeDone('Sie bedankt sich, und am Abend ist ihre Spur zugeschneit.'); } }
@@ -411,7 +412,7 @@ const WEG_GESPRAECH = {
     { wenn: () => G.flags.zeitluege_haltung === 'zweifelnd', t: 'Wer heute zieht, zieht freiwillig, denn du hast jeden gefragt.' },
     { wenn: LAGE_TOD, t: 'Nils hat die Rinde umgedreht. Hinten steht als Erstes {TOTER}.' },
     { wenn: LAGE_KNAPP, t: 'Nils teilt seinen Kanten in drei Tage. Der dritte ist sehr klein.' },
-    { wenn: () => G.flags.runa_trust, t: 'Runa steht hinter euch im Schnee und wartet ab, wohin ihr geht.' }] },
+    { wenn: () => G.flags.runa_trust && !G.flags.see14, t: 'Runa steht hinter euch im Schnee und wartet ab, wohin ihr geht.' }] },
   6: { t: 'Inga legt Ivars Decke neben sich, bevor sie sich hinlegt.', f: '„NAME, welchen Weg nimmst du?“', lagen: [
     { wenn: () => G.flags.a2_rohre > 0, t: 'Am Rohr zischt es noch. Runa zählt die Stellen immer wieder nach.' },
     { wenn: i => LAGE_KNAPP(i) && G.flags.saved_bror, t: 'Das Rohr ist warm, aber satt macht es nicht. Bror hat daran geleckt.' }] },
@@ -454,7 +455,7 @@ const REISEBILD = {
     'Ein Alter steht an der Mole, an der er einmal um seine Frau gefreit hat. Die Ringe hielten Flotten. Heute hält einer eine Eisangel.'] },
   2: { img: 'reise_hochpfad', zeile: ['Unten im Fjordarm liegt ein Schiff im Eis. Dort hinunter führt der Weg.',
     'Oben auf dem Grat reißt der Wind an den Schals. Tief unten liegt ein Schiff im Eis.'] },
-  3: { img: 'reise_muehlenstrasse', zeile: ['Die Straße der Mühlen läuft schnurgerade in den Nebel. Nur hinten dreht sich noch ein Flügel.',
+  3: { img: 'reise_muehlenstrasse', zeile: ['Die Straße der Mühlen läuft schnurgerade in den Nebel. Keine Mühle dreht sich mehr. Hinten klappert noch ein Flügel. Er mahlt nichts.',
     'Die Straße der Mühlen bleibt links zurück. Der Umweg durchs Geröll ist länger, dahinter soll es dampfen.'] },
   5: { img: 'key_a2_rohr', zeile: ['Über das Tal läuft ein Rohr auf Steinpfeilern und dampft. Steil hinunter geht es, an Verdandis letzten Wachen vorbei.',
     'Über das Tal läuft ein Rohr auf Steinpfeilern und dampft. Unten in der Rinne läuft warmes Wasser. Wärme, die nicht Kari gehört.'] },
@@ -550,7 +551,7 @@ Object.assign(SCENES, {
         legs.forEach((path, k) => { const art = WEG_ART[path.art];
           // Entwickler 22.12.2026: nur Tage und ein kurzer Satz, wer rät und wie viele Stationen ist egal
           const R1 = rat[k] && SPRECHER[rat[k].wer];
-          ch.push({ text: `<span class="wegkopf">${R1 ? `<img src="assets/portraits/${R1}.jpg" alt="${rat[k].wer} rät dazu">` : ''}<span class="wegname-t">${path.name}<small>${path.lohn || art.txt || ''}</small></span><span class="wegpreis">${v14() ? path.nodes.map(n => NODE_TYPES[n.t].icon).join(' ') : mitZeichen(vorrat(marschKosten(path.days)))}</span></span>`, meta: v14() ? wegSatz14[path.art] || '' : path.text, cls: 'wegwahl',
+          ch.push({ text: `<span class="wegkopf">${R1 ? `<img src="assets/portraits/${R1}.jpg" alt="${rat[k].wer} rät dazu">` : ''}<span class="wegname-t">${path.name}<small>${path.lohn || art.txt || ''}</small></span><span class="wegpreis">${v14() ? path.nodes.map(n => NODE_TYPES[n.t].icon).join(' ') : mitZeichen(vorrat(marschKosten(path.days)))}</span></span>`, meta: v14() ? gefahrSatz(r.i, path.nodes) : path.text, cls: 'wegwahl',
             done: false, red: true, action: () => aufbrechen(k) }); });
       }
     } else {
@@ -591,9 +592,9 @@ Object.assign(SCENES, {
         choices: [{ text: 'Handeln', action: () => openShop(nd.id, s.who, s.intro) }, { text: 'Weiterziehen', red: true, action: () => nodeDone() }] };
     }
     const RS = (typeof A2_RESTS !== 'undefined' && A2_RESTS[nd.id]) || null;
-    if (t === 'rast') return { bg: 'marsch', img: RS ? RS.img : 'ev_quelle', portrait: 'keim', kicker: '♨ RAST', title: RS ? RS.title : 'Die warme Quelle im Geröll',
-      html: RS ? RS.html : `<p>Zwischen den Felsblöcken dampft eine Quelle, warm genug für eine ganze Nacht. Zum ersten Mal seit Tagen schläft die Karawane, ohne sich aneinanderzudrängen.</p>`,
-      choices: [{ text: 'Rasten', red: true, action: () => openRest({ heal: 18, upgrade: G.companions.includes('odr'), onDone: () => nodeDone() }) }] };
+    if (t === 'rast') return { bg: 'marsch', img: RS ? RS.img : 'ev_quelle', portrait: 'keim', kicker: '♨ RAST', title: RS ? RS.title : rastOrt()[0],
+      html: RS ? RS.html : `<p>${rastOrt()[1]}</p>`,
+      choices: [{ text: 'Rasten', red: true, action: () => openRest({ heal: 18, upgrade: G.companions.includes('odr'), onDone: () => { G.rasten = (G.rasten || 0) + 1; nodeDone(); } }) }] };
   }
 });
 
@@ -636,6 +637,7 @@ const ORTSPREIS = {
 function openShop(key, who, intro, onClose) {
   key = key || 'hrafnvik'; who = who || 'Tauschhändlerin der Sippen';
   intro = intro || 'Die Händlerin wiegt jede Ware mit der Hand. Bezahlt wird mit Vorräten: Trockenfisch, Gerste, Robbenfett. „Kein Brising“, sagt sie. „Das hält warm, nicht satt.“';
+  if (v14() && ROUTE_SHOPS[key] && G.route && G.scene !== 'a2_kliff') key += '#' + G.route.i;   // jede Etappe hat ihre eigene Auslage
   G.shops = G.shops || {};
   let sh = G.shops[key];
   if (!sh || !sh.picks || typeof sh.picks[0] === 'string') {
@@ -672,3 +674,7 @@ function openShop(key, who, intro, onClose) {
     <div class="relic-list">${R ? `<button class="relic-pick" ${sh.relicBought || !can(reliktK) ? 'disabled' : ''} onclick="window._buyRelic()">${reliktMedaillon(sh.relic)}<b>${R.name}</b><span>${reliktText(sh.relic)}</span><em>${sh.relicBought ? 'getauscht' : mitZeichen(reliktK + ' Vorräte')}</em></button>` : ''}
     ${P ? `<button class="relic-pick" ${sh.potionBought || !can(trankK) || G.potions.length >= POTION_SLOTS ? 'disabled' : ''} onclick="window._buyPotion()"><b>Trank: ${P.icon} ${P.name}</b><span>${P.text}</span><em>${sh.potionBought ? 'getauscht' : G.potions.length >= POTION_SLOTS ? 'kein Platz' : trankK + ' Vorräte'}</em></button>` : ''}</div></div>`, btns, true);
 }
+// Sechs Rasten statt einer (E-106), der Reihe nach je Lauf
+const RASTORTE = [['Die warme Quelle', 'Zwischen den Felsen dampft eine Quelle. Heute Nacht muss sich keiner an den anderen drängen.'], ['Hinter dem großen Felsen', 'Hier geht kein Wind. Erst jetzt merken alle, wie laut er war.'], ['Der alte Stall', 'Dicke Mauern, ein halbes Dach. Es riecht noch ein wenig nach Heu. Jon bleibt lange stehen und atmet.'],
+  ['Die Mulde', 'Kari setzt sich hin, und der Schnee um ihn taut. Einer nach dem anderen rückt näher. Am Morgen liegt Kari ganz am Rand.'], ['Eine stille Nacht', 'Es schneit nicht, und der Rauch steigt gerade nach oben. Astrid gefällt das nicht, den sieht man weit. Alle anderen schlafen.'], ['Das Haus ohne Tür', 'Im Balken stehen Namen, alle in derselben Schrift. Nils liest sie vor und sagt jedem Gute Nacht.']];
+const rastOrt = () => RASTORTE[(G.rasten || 0) % RASTORTE.length];

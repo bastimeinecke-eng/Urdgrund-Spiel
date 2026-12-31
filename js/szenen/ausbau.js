@@ -5,7 +5,7 @@
 
 if (typeof ENEMIES !== 'undefined') Object.assign(ENEMIES, {
   eisschlitten: { name: 'Brising-Schlitten', sprite: 'raider', hp: 34,
-    pattern: [{ t: 'atk', v: 7, n: 'Armbrust vom Schlitten' }, { t: 'atk', v: 5, hits: 2, n: 'Zwei Bolzen' }, { t: 'blk', v: 8, n: 'Hinter der Kufe' }] },
+    pattern: [{ t: 'atk', v: 7, n: 'Armbrust vom Schlitten' }, { t: 'atk', v: 5, hits: 2, n: 'Zwei Pfeile' }, { t: 'blk', v: 8, n: 'Hinter der Kufe' }] },
   spaeherhund: { name: 'Späherhund', sprite: 'wolf', bild: 'kesselhund', hp: 18,
     pattern: [{ t: 'atk', v: 4, hits: 2, n: 'Zwei Bisse' }, { t: 'atk', v: 6, n: 'Anspringen' }] }
 });
@@ -81,7 +81,7 @@ LAGER.l1 = { ort: 'ZWISCHEN RABENBUCHT UND DER KLUFT', title: 'Gunnars Schlüsse
   fragen: () => [
     { title: 'Rationen', html: () => `${SZA('Ivar und Inga, die zwei Alten vom Speicher, streiten über den Topf hinweg.')}${Q('Ivar', 'Schnee kauen spart Brennholz.')}${Q('Inga', 'Und die Zähne.')}`, wahl: [
       { text: 'Gleich für alle', meta: 'Vorräte −2 · Moral +2', act: () => { G.supplies = Math.max(0, G.supplies - 2); changeMorale(2); G.lager.antwort = Q('Gunnar', 'Gleich wenig ist auch wenig.'); } },
-      { text: '„Wer zieht, isst“ (Gunnars Vorschlag)', meta: 'Vorräte +1 · Moral −4', act: () => { G.supplies += 1; changeMorale(-4); G.lager.antwort = SZA('Die Alten am Feuer stehen einer nach dem anderen auf.'); } },
+      { text: '„Wer zieht, isst“ (Gunnars Vorschlag)', meta: 'Vorräte +1', act: () => { G.supplies += 1; changeMorale(-4); G.lager.antwort = SZA('Die Alten am Feuer stehen einer nach dem anderen auf.'); } },
       { text: 'Kinder zuerst', meta: 'Moral +3 · Kranke +1', act: () => { changeMorale(3); G.sick += 1; G.lager.antwort = SZA('Ivar und Inga geben ihren Anteil ab. Am Morgen husten sie.'); } }] },
     { title: 'Wache', wahl: [
       { text: 'Leif', meta: 'Leif fehlt am Feuer · wirkt in Akt III', act: () => { G.flags.a1_bjarni_wache = true; G.lager.antwort = SZA('Leif ist überrascht, dass Kari ihn fragt. Er steht die ganze Nacht.'); } },
@@ -196,7 +196,9 @@ LAGER.l4 = { ort: 'DIE SENKE', title: 'Vier Völker, ein Topf', portrait: 'freja
       { text: 'Die vierzig Küstenleute zuerst', meta: 'Vorräte −2 · Freya vertraut dir mehr', act: () => { G.supplies = Math.max(0, G.supplies - 2); G.flags.l4_kueste = true; G.lager.antwort = SZA('Freya nickt einmal.'); } }] },
     { title: 'Die Wache', portrait: 'astrid',
       html: () => `<p>Hrimnirs Feuer stehen auf jedem Hügel im Norden. Jemand muss die Nachtwache am Rand halten. Wer Wache hält, sitzt nicht am Feuer.</p>`,
-      wahl: [
+      wahl: v14() ? [   // T-75: zwei Wege, der Preis steht vorher da
+        { text: 'Kari selbst', meta: 'Hinten fehlt die Wärme, zwei erfrieren · −2 LP', echo: true, act: () => { G.flags.a2_geisel = 'wagen'; G.flags.hrimnir_4 = true; G.hp = Math.max(1, G.hp - klein(6)); } },
+        { text: 'Astrid', meta: 'Dann steht sie dort allein', echo: true, act: () => { G.flags.a2_geisel = 'astrid'; G.flags.hrimnir_4 = true; } }] : [
         { text: 'Astrid hält Wache', echo: true, act: () => { G.flags.a2_geisel = 'astrid'; G.flags.hrimnir_4 = true; } },
         { text: 'Jon hält Wache', echo: true, act: () => { G.flags.a2_geisel = 'halfdan'; G.flags.hrimnir_4 = true; } },
         { text: 'Kari hält selbst Wache', meta: 'Kari schläft nicht: −2 LP', echo: true, act: () => { G.flags.a2_geisel = 'wagen'; G.flags.hrimnir_4 = true; G.hp = Math.max(1, G.hp - klein(6)); } }] },
@@ -232,7 +234,7 @@ SCENES.marsch4 = () => {
 const _a2LagerAlt = SCENES.a2_lager;
 SCENES.a2_lager = () => {
   const s = a2Step('lg');
-  if (s === 0 && !G.flags.stab) return SCENES.a2_stab();
+  if (s === 0 && !G.flags.stab && !v14()) return SCENES.a2_stab();
   if (s === 1 && !G.flags.a2_thing && !G.flags.lager_l4 && !G.lager) return SCENES.a2_wagenthing();
   if (s === 1 && !G.flags.lager_l4) { if (!G.lager) lagerBeginn('l4', 'a2lg'); return SCENES.lagernacht(); }
   return _a2LagerAlt();
@@ -242,18 +244,17 @@ SCENES.a2_wagenthing = () => {
   const fragt = G.flags.a2_astrid === 'verurteilt' ? 'Jon' : 'Astrid';
   const fertig = (wert, titel, html, chron) => { G.flags.a2_thing = wert; addChronik(`Tag ${G.day} · Senke: ${chron}`);
     openInfo(titel, html, 'Weiter', () => { G.answer = null; saveGame(); renderScene(); }); };
-  return { bg: 'a2_lager_voelker', portrait: 'freja', kicker: 'DIE SENKE · NACHTLAGER 1', title: 'Das Wagenthing',
-    html: `${Q('Freya', 'Im Sturm wirft man Fracht über Bord. Menschen nie.')}${Q('Freya', 'Auf einem Schiff hat jedes Volk eine Stimme. Das letzte Wort hat, wer das Ruder hält. Danach haftet er allein.')}
-      ${Q('Kari', 'Und wenn er sich irrt?')}${Q('Freya', 'Dann hat er wenigstens zugehört.')}
-      ${SZA('Die Schlitten stehen im Ring. Hier wird ab heute beraten und gerichtet. Jon nennt es Wagenthing. Eine Lücke bleibt, einen Schlitten breit.')}
-      ${Q('Kari', 'Und Niflheim?')}${Q('Freya', 'Niflheim sitzt nicht im Ring. Niflheim steht auf den Hügeln.')}`,
+  return { bg: 'a2_lager_voelker', portrait: 'freja', kicker: 'DIE SENKE · NACHTLAGER 1', title: 'Der Kreis',
+    html: `${Q('Freya', 'Im Sturm wirft man Fracht über Bord. Menschen nie.')}
+      ${SZA('Die Schlitten stehen im Kreis. Ab heute hat hier jedes Volk eine Stimme. Ein Platz ist noch frei.')}
+      ${Q('Kari', 'Und Niflheim?')}${Q('Freya', 'Die stehen da oben auf den Hügeln.')}<p><b>Lässt du ihnen den Platz frei?</b></p>`,
     choices: [
-      { text: 'Den Platz für Niflheim frei lassen', meta: 'Moral −2 · wirkt in Akt III', echo: true, action: () => { changeMorale(-2);   // [Wert]
+      { text: 'Den Platz frei lassen', meta: 'Moral −2 · wirkt in Akt III', echo: true, action: () => { changeMorale(-2);   // [Wert]
         fertig('offen', 'Der leere Platz', `${Q(fragt, 'Sie haben Grünfjord verbrannt.')}${Q('Kari', 'Dann sollen sie hier stehen, wenn wir darüber reden.')}${G.flags.a2_kind ? SZA('Der Junge aus Kessel drei setzt sich hinein. Er wusste nicht, dass es ein Platz war.') : SZA('Es zieht durch die Lücke. Keiner rückt nach.')}`,
-          'Das Wagenthing entsteht. Jedes Volk hat eine Stimme. Ein Platz bleibt leer.'); } },
-      { text: 'Den Ring schließen', meta: 'Moral +2 · wirkt in Akt III', echo: true, action: () => { changeMorale(2);   // [Wert]
-        fertig('zu', 'Der Ring', `${SZA('Vier Mann schieben einen Schlitten in die Lücke. Es zieht gleich weniger.')}${Q('Runa', 'Dichter. Ja. So bauen wir auch.')}`,
-          'Das Wagenthing entsteht. Jedes Volk im Ring hat eine Stimme.'); } }
+          'Ab heute hat jedes Volk eine Stimme. Ein Platz bleibt leer.'); } },
+      { text: 'Den Kreis schließen', meta: 'Moral +2 · wirkt in Akt III', echo: true, action: () => { changeMorale(2);   // [Wert]
+        fertig('zu', 'Der Kreis', `${SZA('Vier Mann schieben einen Schlitten in die Lücke. Es zieht gleich weniger.')}${Q('Runa', 'Dichter. Ja. So bauen wir auch.')}`,
+          'Ab heute hat jedes Volk eine Stimme.'); } }
     ] };
 };
 
@@ -292,7 +293,7 @@ SCENES.hrafnvik_kufen = () => ({ bg: 'hrafnvik', portrait: 'freja', kicker: 'RAB
 // P1 · Grauhufs Spur (Tag 17, nach der Kluft) und die Kufen vor dem Aufbruch
 const _startRouteAusbau = startRoute;
 startRoute = function (i) {
-  if (i === 1 && !G.flags.kufen && G.flags.soren) return go('hrafnvik_kufen');
+  if (i === 1 && !G.flags.kufen && (G.flags.soren || v14())) return go('hrafnvik_kufen');
   if (i === 2 && !G.flags.p1) return go('p1_grauhuf');
   _startRouteAusbau(i);
 };
@@ -341,7 +342,7 @@ SCENES.c1_wall = () => ({ bg: 'spiegelsee', portrait: 'astrid', kicker: 'COUP ·
     <p class="note boss-note">Sonderregel: In den ersten drei Runden muss Kari am Zugende mindestens ${G.flags.a1_liste === 'kranke' ? 4 : 3} Block haben. Jede Runde mit weniger streicht einen Namen aus dem Buch.</p>`,
   choices: [{ text: 'Den Schildwall halten', meta: 'Akt-I-Bosskampf', red: true, action: () => {
     G.flags.gunnar_weg = true; G.flags.c1 = true;
-    if (!G.flags.defection) { G.flags.defection = Math.min(defectors(), Math.max(0, G.survivors - 10)); loseSurvivors(G.flags.defection, 'Erschöpfte Vanen laufen zu den Nornen über'); }
+    if (!G.flags.defection) { G.flags.defection = Math.min(defectors(), Math.max(0, G.survivors - 10)); loseSurvivors(G.flags.defection, 'Erschöpfte Leute aus Grünfjord bleiben bei den Nornen'); }
     seeKampf({
       halten: { rounds: 3, block: G.flags.a1_liste === 'kranke' ? 4 : 3 },
       onWin: () => { const f = (G.kampf && G.kampf.halten) || 0;
@@ -389,7 +390,7 @@ SCENES.p2_sturm = () => { const ch = [];
       <p class="note boss-note">Sonderregel: Jede Runde zieht Kari eine Karte weniger. Nach vier Runden ist die Höhle erreicht. Jeder Punkt Hitze über 5 macht die Angriffe der Automaten stärker.${G.flags.a2_gedaempft ? ' Weil der Keim gedämpft brennt, geht ihr erster Angriff jeder Runde ins Leere.' : ''}</p>`,
     choices: ch }; };
 SCENES.p2_platte = () => ({ bg: 'a2_moor', portrait: 'runa', kicker: 'NACH DEM STURM', title: 'Die Befehlsplatte',
-  html: `${SZA('Runa kratzt das Eis von einer Brisingplatte auf dem toten Läuterer.')}${Q('Runa', '„Den Funken bergen. Der Träger ist kein Zugang.“ Das hat Verdandi selbst geschrieben. Sie hat mir das Schreiben beigebracht. Ich erkenne jeden Bogen.')}`,
+  html: `${SZA('Runa kratzt das Eis von einer Brisingplatte auf dem toten Läuterer.')}${Q('Runa', '‚Holt den Keim. Der Junge zählt nicht.‘ Das hat Verdandi selbst geschrieben. Sie hat mir das Schreiben beigebracht. Ich erkenne jeden Bogen.')}`,
   choices: [{ text: 'In die Höhle', red: true, action: () => { G.flags.p2 = true; addChronik(`Tag ${G.day} · Vor der Höhle: Verdandi greift zum ersten Mal selbst nach dem Keim.`); go('a2_hoehle'); } }] });
 
 // C2 · Die Belagerung (Kliff)
@@ -413,11 +414,11 @@ SCENES.c2_freya = () => ({ bg: 'a2_kliff_mauer', portrait: 'freja', kicker: 'AN 
     ${SZA('Sie sieht das Glühen. Der Speer sinkt eine Handbreit.')}${Q('Freya', G.flags.kufen ? 'Der mit den Kufen.' : 'Ein Vane, der glüht.')}
     ${Q('Kari', 'Einmal in der Stunde. Ich habe mitgezählt. Ich bin Kari aus Grünfjord.')}
     ${Q('Freya', (G.flags.kufen ? 'Ich hatte dich gebeten, das nicht zu sagen. ' : '') + 'Dann bist du Torvalds Junge. Komm rein. Die Mitte halte ich, dir traue ich nicht. Erst die Mauer. Dann du.')}
-    <p class="note boss-note">Phase 2: Drei Abschnitte der Bootsmauer (Vanen, Küste, Mitte). Jeder Schlag, den Kari nicht blockt, trifft einen Abschnitt. ${G.flags.c2_alarm >= 3 ? 'Der Alarm war zu laut: Der Hauptmann ist von Anfang an dabei.' : 'Nach vier Runden greift der Hauptmann selbst an.'}</p>`,
+    <p class="note boss-note">Phase 2: Drei Abschnitte der Bootsmauer (Grünfjord, Küste, Mitte). Jeder Schlag, den Kari nicht blockt, trifft einen Abschnitt. ${G.flags.c2_alarm >= 3 ? 'Der Alarm war zu laut: Der Hauptmann ist von Anfang an dabei.' : 'Nach vier Runden greift der Hauptmann selbst an.'}</p>`,
   choices: [{ text: 'Die Mauer aus Booten halten', red: true, action: () => { const st = isStory() ? 4 : 0;
     startFight({ title: 'Die Mauer aus Booten', enemies: G.flags.c2_alarm >= 3 ? ['pluenderer_hauptmann', 'pluenderer'] : ['pluenderer', 'pluenderer', 'fackel'], rewards: 'normal', isBoss: G.flags.c2_alarm >= 3,
       survive: G.flags.c2_alarm >= 3 ? 99 : 4, surviveText: 'Die Mauer hält. Am Tor steht der Hauptmann.',
-      sleds: { hp: [12 + st, 12 + st, 18 + st], names: ['der Abschnitt der Vanen', 'der Abschnitt der Küste', 'die Mitte'], order: 'mitte' },
+      sleds: { hp: [12 + st, 12 + st, 18 + st], names: ['der Abschnitt von Grünfjord', 'der Abschnitt der Küste', 'die Mitte'], order: 'mitte' },
       onWin: () => { const v = (G.kampf && G.kampf.verlust) || 0; G.flags.c2_mauer = v; if (v) loseSurvivors(2 * v, 'Plünderer brechen in die Bootsmauer ein');
         if (G.flags.c2_alarm >= 3) return c2Hammer(); go('c2_hauptmann'); } }); } }] });
 function c2Hammer() { gainRelic('thryms_hammer'); G.flags.a2_boss = true; addChronik(`Tag ${G.day} · Kliff: Der Hauptmann fällt am Tor. Sein Hammer steckt im Torbalken, zu groß für einen Menschen.`); go('c2_eis'); }
