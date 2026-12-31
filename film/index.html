@@ -91,8 +91,8 @@ const zeigBild=async x=>{if(lageLauf===x.lauf)return false;const el=document.cre
   else el.style.background='#000';
   return{el,im}};
 // Entscheidungen: Was vor der ersten offenen Wahl liegt, steht in D. Eine Wahl hängt ihre Folge und alles bis zur nächsten an.
-const FEST={a3_nachhut:'verschont',gunnar_saecke:'schuldet',a3_menge:'stehen',a3_gunnar:'geduldet',a3_runa:'nah',a4_steg:'steg',see_flucht:'nacht',viggo_spur:'selbst'};
-const bau=bis=>{const G={a3_nachhut:'verschont'};D=[];L=[];let zu=true;const w=k=>k==='loki_schuld'?(G.took_loki==='ja'||G.ylva_loki==='ja'?'ja':'nein'):k==='kleine_lebt'?(G.a2_sturm==='umgekehrt'?'ja':'nein'):k==='a2_zweig'?'nein':k==='gespraech_striche'||k==='gespraech_baecker'?(mehr?'ja':'nein'):G[k]===undefined?'nein':G[k];
+const FEST={a3_nachhut:'verschont',gunnar_saecke:'schuldet',a3_menge:'stehen',a4_steg:'steg',see_flucht:'nacht',viggo_spur:'selbst'};
+const bau=bis=>{const G={a3_nachhut:'verschont'};D=[];L=[];let zu=true;const w=k=>k==='loki_schuld'?(G.took_loki==='ja'||G.ylva_loki==='ja'?'ja':'nein'):k==='kleine_lebt'?(G.a2_sturm==='umgekehrt'?'ja':'nein'):k==='a3_gunnar'?(G.a3_mantel==='taschen'||G.gunnar_saecke==='schuldet'?'entlarvt':'geduldet'):k==='a2_zweig'?'nein':k==='gespraech_striche'||k==='gespraech_baecker'?(mehr?'ja':'nein'):G[k]===undefined?'nein':G[k];
   const gilt=b=>!b||b.split('&').every(t=>{const[k,v]=t.split('='),x=w(k);return v[0]==='!'?x!==v.slice(1):v.split('|').includes(x)});
   const dazu=(f,x)=>D.push({...x,akt:f.akt,kapitel:f.kap,film:f.id,ende:f.ende,bild:x.b,da:!!x.b,sekunden:x.sek||4});
   const einer=f=>{if(!gilt(f.nur))return;for(const x of f.s){if(!gilt(x.wenn))continue;if(x.art!=='wahl'){dazu(f,x);continue}

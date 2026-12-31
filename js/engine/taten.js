@@ -40,7 +40,6 @@ const TATEN = [
   ['Gunnar', f$('a3_gunnar'), { angeklagt: [0, 1, -1], geduldet: [0, -1, 0], entlarvt: [0, 1, 0] }],
   ['Teilen mit der Grube', f$('a3_teilen'), { alles: [-2, 0, 2], kinder: [-1, 0, 1], nichts: [2, -1, -2] }],
   ['Brief an Verdandi', f$('a3_brief'), { einladung: [0, 0, 1], vorwurf: [0, 0, -1] }],
-  ['Runas Hand', f$('a3_runa'), { nah: [0, 1, 0], still: [0, 0, 0] }],
   ['Pelle am Totenfluss', f$('a3_faehrmann'), { abgelehnt: [0, 1, 0], gefragt: [0, 1, 1], gegriffen: [0, -1, 0] }],
   ['Wer fährt zuletzt?', f$('a4_reihe'), { kranke: [1, 0, -1], kueste: [-1, 0, 0], niflheim: [-1, 0, 0], vanen: [-1, 0, 0] }],
   ['Freyas Verrat', f$('a4_freja'), { vergeben: [0, 1, 0], verbannt: [0, 0, -1], hingerichtet: [1, 0, -2] }],
@@ -57,5 +56,5 @@ function tatenListe() {
 }
 function karma() { return tatenListe().reduce((s, t) => s.map((v, i) => v + t.d[i]), TATEN_START.slice()); }
 function endeAusTaten(kreis = true, k = karma()) {   // Reihenfolge zählt: das Schlimmste zuerst
-  const [w, n, b] = k; return !kreis || b <= -11 ? 'Die Eiserne Flamme' : w <= -11 ? 'Das Verblassen' : n <= -5 ? 'Das Vergessen' : b <= -3 ? 'Asche und Krone' : w <= -3 ? 'Der neue Faden, Wintergräber' : 'Der neue Faden';
+  const [w, n, b] = k; return !kreis || b <= -11 ? 'Die Eiserne Flamme' : w <= -11 ? 'Das Verblassen' : n <= -3 ? 'Das Vergessen' : b <= -3 ? 'Asche und Krone' : w <= -3 ? 'Der neue Faden, Wintergräber' : 'Der neue Faden';
 }

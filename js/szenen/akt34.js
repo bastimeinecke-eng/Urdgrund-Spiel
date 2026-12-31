@@ -6,8 +6,8 @@ const wert34 = k => { const v = G.flags[k]; return v === true ? 'ja' : v === und
 const gilt34 = b => !b || b.split('&').every(t => { const [k, w] = t.split('='), v = wert34(k); return w[0] === '!' ? v !== w.slice(1) : w.split('|').includes(v); });
 // ---------- Karten, Kämpfe und Tage zwischen den Filmen ----------
 const VOR34 = { a3_43: ['n_wald'], a4_02: ['n_halle'], a4_24: ['n_weiss'], a4_33: ['n_stumpf'] };   // drei bis vier normale Kämpfe je Akt (Entwickler). Nummern: 1.5_uebergabe.md, bei Verschiebung zählt der Titel in 1.5_ablauf.md
-const GROSS34 = { a3_21: 'sturm', a3_23: 'hrimnir', a3_43: 'schnitter', a3_50: 'n_spur', a3_58: 'lauscher', a3_61: 'n_fluss', a3_69: 'pass', a4_17: 'flut', a4_30: 'kurbel', a4_36: 'kreis' };
-const TAG34 = { a3_01: 62, a3_10: 64, a3_16: 70, a3_28: 74, a3_43: 78, a3_50: 82, a3_51: 82, a3_61: 86, a3_69: 90, a4_01: 93, a4_10: 99, a4_21: 103, a4_26: 107, a4_41: 110 };
+const GROSS34 = { a3_21: 'sturm', a3_23: 'hrimnir', a3_43: 'schnitter', a3_50: 'n_spur', a3_59: 'lauscher', a3_62: 'n_fluss', a3_70: 'pass', a4_17: 'flut', a4_30: 'kurbel', a4_36: 'kreis' };
+const TAG34 = { a3_01: 62, a3_09: 64, a3_16: 70, a3_28: 74, a3_43: 78, a3_50: 82, a3_52: 82, a3_62: 86, a3_70: 90, a4_01: 93, a4_10: 99, a4_21: 103, a4_26: 107, a4_41: 110 };
 // Wer kommt mit einer Karte dazu, wer geht. Läuft einmal vor dem genannten Film.
 const LEUTE34 = {
   a3_43: () => dazu34('vy_runa', ...(volk34('bror') ? ['vy_bror'] : []), ...(G.flags.a3_menge === 'armbrust' ? [] : ['vy_leif'])),   // hat Ylva die Armbrust gehoben, geht Leif zu Egil
@@ -27,7 +27,7 @@ const ENDEN34 = { 'Wintergräber': 'a4_51', 'Asche und Krone': 'a4_52', 'Das Ver
 const endeJetzt34 = () => endeAusTaten(G.flags.a4_kreis !== 'gebrochen').replace('Der neue Faden, ', '');
 function nach34(id) {   // welcher Film folgt auf diesen?
   const e = endeJetzt34(), ende = n => { G.flags.ende34 = n; return ENDEN34[n]; };
-  if (id === 'a3_06') return 'a3_ylva'; if (id === 'a3_12') G.flags.a3_grube_da = true;
+  if (id === 'a3_05') return 'a3_ylva';
   if (id === 'a4_22' && e === 'Das Verblassen') return ende(e);
   if (id === 'a4_36' && e === 'Die Eiserne Flamme') return ende(e);
   if (id === 'a4_41' && e === 'Das Vergessen') return ende(e);
@@ -54,9 +54,10 @@ function geh34(ziel) {
   go(ziel);
 }
 function dann34(id, n) { FILM34[id].d.length > n && !(n === 0 && FILM34[id].d[0].art === 'wahl') ? go(`${id}_d${n}`) : FILM34[id].d.length > n + 1 ? go(`${id}_d${n + 1}`) : weiter34(id); }
-const dannWahl34 = (id, n) => FILM34[id].d.length > n + 1 ? go(`${id}_d${n + 1}`) : weiter34(id);
+const dannWahl34 = (id, n) => FILM34[id].frei ? go(G.a34.zurueck || nach34(id)) : FILM34[id].d.length > n + 1 ? go(`${id}_d${n + 1}`) : weiter34(id);
 const schoen34 = t => t.charAt(0) + t.slice(1).toLowerCase();
 function film34(id) {
+  if (id === 'a3_36') G.flags.a3_gunnar = G.flags.a3_mantel === 'taschen' || G.flags.gunnar_saecke === 'schuldet' ? 'entlarvt' : 'geduldet';   // abgeleitet statt gewählt (E-157)
   const f = FILM34[id]; let S = teile34(id); const e = endeJetzt34();
   if (id === 'a4_45' && e === 'Asche und Krone') S = S.slice(0, S.findIndex(x => /so lang wie ein Finger/.test(x.text || '')) + 1);
   if (id === 'a4_47' && G.flags.ende34 === 'Wintergräber') S = S.filter(x => x.b !== 'ep_wintergraeber');
@@ -66,11 +67,10 @@ function film34(id) {
   const w = f.d[0] && f.d[0].art === 'wahl' ? wahl34(id, 0, S) : null;
   return w ? { sequenz: S, frage: w.frage, wahl: w.wahl } : { sequenz: S, ende: () => f.frei ? (f.titel === 'Andere Mützen' && (G.flags.gespraech_baecker = true), go(G.a34.zurueck || nach34(id)) ) : dann34(id, 0) };
 }
-const FOLGEBILD34 = { 'a3_23=gezeigt': [{ b: 'a3_hrimnir_weint', k: [40, 43, 1.5] }, { b: 'a3_hrimnir_weint', k: [58, 50, 1.2] }], 'a3_36=entlarvt': [{ b: 'a3_nils_blatt', k: [64, 56, 1.6] }] };   // T-101: eigenes Bild in der Folge einer Wahl
 function wahl34(id, n, S) {
   const d = FILM34[id].d[n], l = [...S].reverse().find(x => x.b) || { b: 'key_nebelwall', k: [50, 45, 1.1] };
-  return { frage: d.text, wahl: d.optionen.filter(o => o.wert !== 'entlarvt' || G.flags.a3_mantel === 'taschen' || G.flags.gunnar_saecke === 'schuldet').map(o => { const x = WIRKT34[`${d.flagge}=${o.wert}`];
-    return { text: o.text, meta: x ? x[1] : o.meta, folge: o.folge.map(([w, t], n) => ({ b: l.b, k: l.k, ...(FOLGEBILD34[`${id}=${o.wert}`] || [])[n], ...(w ? { wer: schoen34(w), text: `„${t}“` } : { text: t }) })),
+  return { frage: d.text, wahl: d.optionen.map(o => { const x = WIRKT34[`${d.flagge}=${o.wert}`];
+    return { text: o.text, meta: x ? x[1] : o.meta, folge: o.folge.map(([w, t]) => ({ b: l.b, k: l.k, ...(w ? { wer: schoen34(w), text: `„${t}“` } : { text: t }) })),
       act: () => { G.flags[d.flagge] = o.wert; if (x && x[0]) x[0](); }, ziel: `${id}_w${n}`, nach: () => dannWahl34(id, n) }; }) };
 }
 // ---------- Kampf, Beute ----------
@@ -95,16 +95,16 @@ Object.assign(SCENES, {
 function kariKarten34() { const s = {}, L = (G.kariDeck || []).filter(c => CARDS[c.id] && !s[c.id] && (s[c.id] = 1)), w = c => ({ rare: 3, uncommon: 2 }[CARDS[c.id].rarity] || (CARDS[c.id].rarity === 'basis' ? 0 : 1)); return L.sort((x, y) => w(x) - w(y)).slice(-4).map(c => ({ id: c.id, up: !!c.up })).concat(CARDS.kari_fragen ? [{ id: 'kari_fragen', up: false }] : []); }
 // ---------- Spielstellen: vorerst eine Seite mit einem Knopf, die Rast heilt oder verbessert ----------
 const SCHRITTE34 = ['Fünfzehn.', 'Sechzehn.', 'Siebzehn.', 'Achtzehn.', 'Neunzehn.', 'Zwanzig.'];
-const RAST34 = ['a3_32', 'a3_44', 'a3_63', 'a3_70', 'a4_05', 'a4_06', 'a4_23', 'a4_29'];
-function stelle34(id, d) {
-  const bg = bild34(id), t = ((d.fassungen || []).find(x => gilt34(x.wenn)) || d).text.replace(/ ?\(Ha(t|st)[^)]*\)/g, '').replace(', die du antippen kannst', '').replace('Tippst du jemanden an, steht dort, was Nils über ihn geschrieben hat', 'In Nils’ Buch steht').replace(/ ?(Kein Kampf, keine Wahl, keine Musik\.|Eine Seite ohne Worte, du blätterst selbst um\.|Jeder Ort ist ein kurzes Bild\.|Zu Runa kommst du zuletzt\.|Du blätterst selbst weiter\.)/g, ''), weiter = () => geh34(nach34(id)), sc = { bg, kicker: kick34(), title: FILM34[id].titel, html: `<p>${t}</p>` }, eine = /Auf der Hand liegt (?:nur )?eine Karte: „([^“]+)“/.exec(d.text);
+const RAST34 = ['a3_32', 'a3_44', 'a3_64', 'a3_71', 'a4_05', 'a4_06', 'a4_23', 'a4_29'];
+function stelle34(id, d, n = 0) {
+  const bg = bild34(id), t = ((d.fassungen || []).find(x => gilt34(x.wenn)) || d).text.replace(/ ?\(Ha(t|st)[^)]*\)/g, '').replace(', die du antippen kannst', '').replace('Tippst du jemanden an, steht dort, was Nils über ihn geschrieben hat', 'In Nils’ Buch steht').replace(/ ?(Kein Kampf, keine Wahl, keine Musik\.|Eine Seite ohne Worte, du blätterst selbst um\.|Jeder Ort ist ein kurzes Bild\.|Zu Runa kommst du zuletzt\.|Du blätterst selbst weiter\.)/g, ''), weiter = () => dann34(id, n + 1), sc = { bg, kicker: kick34(), title: FILM34[id].titel, html: `<p>${t}</p>` }, eine = /Auf der Hand liegt (?:nur )?eine Karte: „([^“]+)“/.exec(d.text);
   G.a34 = G.a34 || {};
   if (eine) return Object.assign(sc, { title: 'Eine Karte', html: `<p>${t.replace(/^Auf der Hand[^.]*\. ?/, '') || '&nbsp;'}</p>`, choices: [{ text: eine[1], meta: '0 Energie', red: true, action: weiter }] });
   if (id === 'a4_12') return Object.assign(sc, { title: 'Die Hand ist leer', choices: [{ text: 'Zug beenden', red: true, action: weiter }] });
   if (id === 'a4_13') { const n = G.a34.schritte || 0; return Object.assign(sc, { title: 'Noch sechs Schritte', html: `<p>${n ? SCHRITTE34.slice(0, n).join(' ') : 'Du gehst sie selbst.'}</p>`, choices: [{ text: n < 6 ? 'Einen Schritt gehen' : 'Weiter', red: true, action: () => { if (n >= 6) return weiter(); G.a34.schritte = n + 1; saveGame(); renderScene(); } }] }); }
   if (id === 'a4_14') return Object.assign(sc, { title: '', html: '', choices: [{ text: 'Umblättern', action: weiter }] });
   const rast = RAST34.includes(id) && G.flags.a4_feuer !== 'werkbank' && !G.a34['r_' + id], nimm = f => () => { f(() => { G.a34['r_' + id] = true; saveGame(); weiter(); }); };
-  const frei = freiKnopf34(id);
+  const frei = FILM34[id].d.length > n + 1 ? [] : freiKnopf34(id);
   if (!rast) return Object.assign(sc, { choices: [{ text: 'Weiter', red: true, action: weiter }, ...frei] });
   const besser = G.deck.some(c => !c.up && CARDS[c.id].up);
   return Object.assign(sc, { choices: [{ text: 'Ausruhen', meta: `+${Math.min(HEIL34.rast, maxHpEff() - G.hp)} LP`, red: true, action: nimm(f => { G.hp = Math.min(maxHpEff(), G.hp + HEIL34.rast); f(); }) },
@@ -114,14 +114,14 @@ function stelle34(id, d) {
 A34.forEach(f => {
   SCENES[f.id] = () => film34(f.id);
   f.d.forEach((d, n) => { if (d.art === 'wahl') SCENES[`${f.id}_w${n}`] = () => ({ sequenz: [{ b: '', dauer: 50 }], ende: () => dannWahl34(f.id, n) });   // nach der Wahl neu geladen: weiter, ohne noch einmal zu wählen
-    SCENES[`${f.id}_d${n}`] = () => { if (d.art === 'kampf') return f.id === 'a3_08' ? SCENES.a3_nachhut() : kampf34(GROSS34[f.id], () => dann34(f.id, n + 1), bild34(f.id));
+    SCENES[`${f.id}_d${n}`] = () => { if (d.art === 'kampf') return f.id === 'a3_07' ? SCENES.a3_nachhut() : kampf34(GROSS34[f.id], () => dann34(f.id, n + 1), bild34(f.id));
     if (d.art === 'wahl') { const S = [{ b: bild34(f.id), k: [50, 45, 1.1], dauer: 700 }], w = wahl34(f.id, n, S); return { sequenz: S, frage: w.frage, wahl: w.wahl }; }
-    return stelle34(f.id, d); }; });
+    return stelle34(f.id, d, n); }; });
 });
 // ---------- Anschluss an das Gebaute (E-110, Abschnitt 2 und 3) ----------
 v14An('akt2_ende', alt => { const sc = alt(); sc.html = String(sc.html).replace('Nur Ylva hat sein Gesicht gesehen: Gunnar.', 'Nur Ylva hat sein Gesicht gesehen. Seinen Namen kennt sie nicht.'); return sc; });
-SCENES.a3_titel = (alt => () => { if (!v14()) return alt(); return { bg: 'key_uebergabe_4', portrait: 'ylva', kicker: 'AKT III', title: 'Reicht ein Feuer für alle?', html: '<p class="zs-intro">Ab hier spielst du Ylva. Sie trägt den Keim und hört Karis Stimme in sich.</p>', choices: [{ text: 'Weiter', red: true, action: () => { a3Beginn(); G.a34 = {}; G.flags.loki_schuld = !!(G.flags.took_loki || G.flags.ylva_loki); G.flags.kleine_lebt = G.flags.a2_sturm === 'umgekehrt' && !((G.treck && G.treck.weg) || []).some(x => x.wer === 'kinder'); go('a3_01'); } }] }; })(SCENES.a3_titel);
-v14An('a3_ylva', alt => { if (G.ylvaBuild && !G.flags.ylva_begleiter) { return { bg: 'key_uebergabe_4', portrait: 'maren', kicker: `UNTERWEGS NACH NORDEN · TAG ${G.day}`, title: 'Maren geht mit', html: Q('Maren', 'Ich kann nicht schießen. Aber ich weiß, wo man euch wieder zunäht.'), choices: [{ text: 'Weiter', meta: 'Marens Karte kommt ins Deck', red: true, action: () => { G.flags.ylva_begleiter = 'maren'; dazu34('vy_maren'); addChronik(`Tag ${G.day}: Maren geht mit Ylva nach Norden.`); saveGame(); renderScene(); } }, G.a34 && !G.a34.f_a3_07 && { text: 'Am Feuer sitzen bleiben', meta: 'Ein Gespräch, freiwillig', action: () => { G.a34.f_a3_07 = true; G.a34.zurueck = 'a3_ylva'; saveGame(); go('a3_07'); } }].filter(Boolean) }; } return alt(); });
-v14An('a3_nachhut', alt => { if (!G.ylvaLohn && G.flags.ylva_uebung && !(G.a34 && G.a34.vor_nachhut) && G.scene !== 'a3_08_d0') { G.a34 = G.a34 || {}; G.a34.vor_nachhut = true; return SCENES.a3_08(); } const sc = alt(); if (sc.title === 'Die Nachhut') { const n = String(sc.html).match(/<p class="note boss-note">[\s\S]*<\/p>/); if (n) sc.html = n[0]; } return sc; });
-v14An('a3_nachhut_danach', () => SCENES.a3_09());
+SCENES.a3_titel = (alt => () => { if (!v14()) return alt(); return { bg: 'key_uebergabe_4', portrait: 'ylva', kicker: 'AKT III', title: 'Reicht ein Feuer für alle?', html: '<p class="zs-intro">Ab hier spielst du Ylva. Sie trägt den Keim und hört Karis Stimme in sich.</p>', choices: [{ text: 'Weiter', red: true, action: () => { a3Beginn(); G.a34 = { e157: true }; G.flags.loki_schuld = !!(G.flags.took_loki || G.flags.ylva_loki); G.flags.kleine_lebt = G.flags.a2_sturm === 'umgekehrt' && !((G.treck && G.treck.weg) || []).some(x => x.wer === 'kinder'); go('a3_01'); } }] }; })(SCENES.a3_titel);
+v14An('a3_ylva', alt => { if (G.ylvaBuild && !G.flags.ylva_begleiter) { return { bg: 'key_uebergabe_4', portrait: 'maren', kicker: `UNTERWEGS NACH NORDEN · TAG ${G.day}`, title: 'Maren geht mit', html: Q('Maren', 'Ich kann nicht schießen. Aber ich weiß, wo man euch wieder zunäht.'), choices: [{ text: 'Weiter', meta: 'Marens Karte kommt ins Deck', red: true, action: () => { G.flags.ylva_begleiter = 'maren'; dazu34('vy_maren'); addChronik(`Tag ${G.day}: Maren geht mit Ylva nach Norden.`); saveGame(); renderScene(); } }, G.a34 && !G.a34.f_a3_06 && { text: 'Am Feuer sitzen bleiben', meta: 'Ein Gespräch, freiwillig', action: () => { G.a34.f_a3_06 = true; G.a34.zurueck = 'a3_ylva'; saveGame(); go('a3_06'); } }].filter(Boolean) }; } return alt(); });
+v14An('a3_nachhut', alt => { if (!G.ylvaLohn && G.flags.ylva_uebung && !(G.a34 && G.a34.vor_nachhut) && G.scene !== 'a3_07_d0') { G.a34 = G.a34 || {}; G.a34.vor_nachhut = true; return SCENES.a3_07(); } const sc = alt(); if (sc.title === 'Die Nachhut') { const n = String(sc.html).match(/<p class="note boss-note">[\s\S]*<\/p>/); if (n) sc.html = n[0]; } return sc; });
+v14An('a3_nachhut_danach', () => SCENES.a3_08());
 v14An('a3_weiter', () => { G.scene = 'a3_16'; return SCENES.a3_16(); });   // Läufe, die hier gewartet haben
