@@ -27,6 +27,7 @@ button,textarea{font:inherit;color:inherit}button{cursor:pointer;background:none
 #b.still #leiste{opacity:0;pointer-events:none}
 #leiste button{height:44px;min-width:44px;padding:0 12px;border-radius:4px;font-size:16px;font-weight:700;white-space:nowrap;text-shadow:0 1px 3px #000}#leiste svg{width:22px;height:22px;display:block;margin:auto;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 #ort{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:15px;text-align:center;text-shadow:0 0 4px #000,0 1px 3px #000}#leiste #merk{background:var(--glut);color:#1a100a;text-shadow:none}
+#schnell{position:absolute;right:max(10px,env(safe-area-inset-right));top:44%;transform:translateY(-50%);min-width:64px;height:56px;padding:0 12px;border-radius:4px;background:rgba(12,8,6,.6);border:1px solid rgba(246,234,210,.45);font-size:16px;font-weight:700;touch-action:manipulation}#schnell[aria-pressed=true]{background:var(--glut);border-color:var(--glut);color:#1a100a}
 #lauf{position:absolute;left:0;right:0;bottom:0;height:3px;background:rgba(246,234,210,.16);pointer-events:none}#lauf i{display:block;height:100%;width:0;background:var(--glut)}
 #halt{position:absolute;left:50%;top:40%;transform:translate(-50%,-50%);width:76px;height:76px;border-radius:50%;background:rgba(12,8,6,.78);display:grid;place-items:center}#halt svg{width:34px;height:34px;fill:var(--ink);margin-left:5px}
 .blatt{position:absolute;inset:0;background:#100c09;overflow:auto;padding:max(14px,3cqh) max(22px,5cqw);user-select:text;-webkit-user-select:text;overscroll-behavior:contain}
@@ -48,6 +49,7 @@ textarea{width:100%;min-height:62px;font-size:17px;background:#2a2018;border:1px
   <div id="text"><span id="wer"></span><p id="satz"></p></div>
   <div id="tafel"></div>
   <button class="tipp" id="zur" aria-label="Zurück"></button><button class="tipp" id="vor" aria-label="Weiter"></button>
+  <button id="schnell" hidden aria-pressed="false" aria-label="Bild schlecht, merken">Bild</button>
   <button id="halt" hidden aria-label="Weiterlaufen"><svg viewBox="0 0 24 24"><path d="M6 3l15 9-15 9z"/></svg></button>
   <div id="wahl" hidden><p id="frage"></p><div id="opt"></div><button id="zurueck">Zurück</button></div>
   <div id="leiste" hidden>
@@ -121,6 +123,7 @@ const zeig=async(j)=>{clearTimeout(uhr);clearTimeout(uhr2);i=Math.max(0,Math.min
   else{$('wer').textContent=x.wer||'';
     if(x.regie){const r=document.createElement('i');r.textContent=(x.wer?' ':'')+'('+x.regie+')';$('wer').append(r)}
     $('satz').textContent=x.text;const t=$('text');t.classList.toggle('oben',!!x.oben);t.classList.remove('neu');t.offsetWidth;t.classList.add('neu')}
+  $('schnell').hidden=tafel||x.art==='wahl';schnellMal();
   $('ort').textContent=`${AKT[x.akt]} · ${x.kapitel} · ${x.nr}`;$('lauf').firstChild.style.width=x.nr/letzte*100+'%';vorladen();
   musik(x.mu);if(laeuft)weiterlaufen();else halteBild()};
 const weiterlaufen=()=>{if(offen)return;seit=Date.now();clearTimeout(uhr);uhr=setTimeout(()=>{if(i<D.length-1)zeig(i+1);else ende()},rest)};
@@ -131,20 +134,25 @@ const ende=()=>{aus(false);if(D[i].ende)return auf('kapitel');merke('nr',1);malF
 // Blätter
 const blaetter=['start','kapitel','merkblatt','liste','fragen'];
 const auf=n=>{aus(false);B.classList.toggle('quer',quer&&n!=='merkblatt'&&n!=='liste');blaetter.forEach(b=>$(b).hidden=b!==n);$('leiste').hidden=true;if(n==='kapitel')malKapitel();if(n==='liste')malListe()};
-const zu=()=>{blaetter.forEach(b=>$(b).hidden=true);if(!lief){$('start').hidden=false;return}$('leiste').hidden=false;B.classList.toggle('quer',quer);if(lage)fahre(true);an()};
+const zu=()=>{blaetter.forEach(b=>$(b).hidden=true);if(!lief){$('start').hidden=false;return}$('leiste').hidden=false;B.classList.toggle('quer',quer);if(lage)fahre(true);schnellMal();an()};
 document.querySelectorAll('.zu').forEach(k=>k.onclick=()=>zu());
 const los=nr=>{bau(nr);lief=true;lageLauf=-1;tonStart();if(innerHeight>innerWidth&&!quer)drehe(true);blaetter.forEach(b=>$(b).hidden=true);$('leiste').hidden=false;$('halt').hidden=true;laeuft=true;const j=D.findIndex(x=>x.nr>=nr);zeig(j<0?0:j);leise();try{navigator.wakeLock&&navigator.wakeLock.request('screen').catch(()=>{})}catch(e){}};
 const malKapitel=()=>{const A=$('akte');A.textContent='';for(let a=1;a<5;a++){const d=document.createElement('div'),h=document.createElement('h3');h.textContent=AKT[a];d.append(h);F.filter(f=>f.akt===a&&(mehr||!f.frei)).flatMap(f=>f.s.filter(s=>s.art==='titel').map(s=>({...s,akt:a,kapitel:f.kap}))).forEach(x=>{const k=document.createElement('button');k.textContent=x.text;if(lief&&D[i].akt===a&&D[i].kapitel===x.kapitel)k.className='hier';k.onclick=()=>los(x.nr);d.append(k)});A.append(d)}};
+// Ein Tipp auf „Bild“: merken, ohne anzuhalten; noch ein Tipp nimmt es zurück. Gilt für das ganze Bild, auch wenn mehrere Sätze darauf liegen
+const bildMarke=()=>liste.find(m=>m.art==='Bild'&&D.some(y=>y.nr===m.nr&&y.lauf===D[i].lauf));
+const schnellMal=()=>{const m=!!bildMarke();$('schnell').setAttribute('aria-pressed',String(m));$('schnell').textContent=m?'Gemerkt':'Bild'};
+const eintrag=(art,notiz)=>{const x=D[i];liste.push({nr:x.nr,akt:x.akt,kapitel:x.kapitel,bild:x.bild,film:x.film,wer:x.wer||'',text:x.text,art,notiz});liste.sort((a,b)=>a.nr-b.nr);merke('liste',liste)};
+$('schnell').onclick=()=>{const m=bildMarke();if(!m)eintrag('Bild','');else if(!m.notiz){liste=liste.filter(o=>o!==m);merke('liste',liste)}schnellMal()};
 // Merken
 $('merk').onclick=()=>{auf('merkblatt');const x=D[i];$('stelle').textContent=`Nr. ${x.nr} · ${x.wer?x.wer+': ':''}${x.text}`;art='';$('notiz').value=lies('entwurf',{}).nr===x.nr?lies('entwurf',{}).t:'';[...$('art').children].forEach(k=>k.setAttribute('aria-pressed','false'))};
 $('notiz').oninput=()=>merke('entwurf',{nr:D[i].nr,t:$('notiz').value});
 [...$('art').children].forEach(k=>k.onclick=()=>{art=k.textContent;[...$('art').children].forEach(o=>o.setAttribute('aria-pressed',String(o===k)))});
-$('sichern').onclick=()=>{const x=D[i];liste.push({nr:x.nr,akt:x.akt,kapitel:x.kapitel,bild:x.bild,film:x.film,wer:x.wer||'',text:x.text,art:art||'Notiz',notiz:$('notiz').value.trim()});liste.sort((a,b)=>a.nr-b.nr);merke('liste',liste);merke('entwurf',{});$('notiz').blur();zu()};
+$('sichern').onclick=()=>{eintrag(art||'Notiz',$('notiz').value.trim());merke('entwurf',{});$('notiz').blur();zu()};
 const alsText=()=>'Merkliste Urdgrund – Der Film (1.5)\n'+liste.map(m=>`Nr. ${m.nr} · ${m.film} · ${AKT[m.akt]}, ${m.kapitel} · ${m.bild} · ${m.art}${m.notiz?': '+m.notiz:''}\n   „${m.text}“`).join('\n')
   +'\n\nEntscheidungen\n'+F.flatMap(f=>f.s).filter(s=>s.art==='wahl'&&wahlen[s.flagge]!==undefined).map(s=>`${s.text} → ${(s.o[wahlen[s.flagge]]||{}).text}`).join('\n')
   +(FRAGEN.some((f,k)=>antwort[k])?'\n\nFragen\n'+FRAGEN.map((f,k)=>`${f} ${antwort[k]||'–'}`).join('\n'):'');
 const malListe=()=>{const P=$('punkte');P.textContent='';$('kopierzeile').hidden=!liste.length&&!Object.keys(wahlen).length;$('roh').hidden=true;$('kopieren').textContent='Liste kopieren';
-  if(!liste.length){P.textContent='Noch keine Stelle gemerkt. Tippe beim Schauen oben rechts auf „Merken“.';return}
+  if(!liste.length){P.textContent='Noch keine Stelle gemerkt. Tippe beim Schauen rechts auf „Bild“, wenn ein Bild nicht passt, oder oben auf „Merken“ für eine Notiz.';return}
   liste.forEach(m=>{const li=document.createElement('li'),d=document.createElement('div'),b=document.createElement('b'),s=document.createElement('small'),k=document.createElement('button');b.textContent=`Nr. ${m.nr} · ${m.art}`;d.append(b,m.notiz?' '+m.notiz:'');s.textContent=`${AKT[m.akt]}, ${m.kapitel}: ${m.text}`;d.append(s);k.textContent='Löschen';k.onclick=()=>{liste=liste.filter(o=>o!==m);merke('liste',liste);malListe()};li.append(d,k);P.append(li)})};
 $('kopieren').onclick=async()=>{const t=alsText();try{await navigator.clipboard.writeText(t);$('kopieren').textContent='Kopiert'}catch(e){const r=$('roh');r.hidden=false;r.value=t;r.focus();r.select();$('kopieren').textContent='Text unten markieren und kopieren'}};
 // Bedienung
