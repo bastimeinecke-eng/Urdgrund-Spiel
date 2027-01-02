@@ -53,11 +53,14 @@ const RELIKT_ZEICHEN = {
 const RELIKT_GEMALT = new Set('andvaranaut apfel baerenzahn basaltring bernstein brors_kiesel eisenhut eschenzweig eulenfeder fimbulherz flintstein frostsalz frostsplitter gerstenkorn gungnir_splitter hallvards_ring hammerstiel heilkraut helvegs_obolus hrimnirs_talisman hundepfeife idunns_kern karis_echo kesselring kohle kupferplatte lokis_fessel met mimirs_auge nornenwaage odrs_eule rabenfeder robbenfett runenstab salzbeutel schildbuckel surts_glut thurisaz torvalds_speer treibholz trockenfisch verdandis_band wolfspelz wollmantel ymirs_zahn'.split(' '));
 function reliktBild(id, klein) { return RELIKT_GEMALT.has(id) ? `<img class="relikt-bild" src="assets/relikte/${klein && id === 'torvalds_speer' ? 'torvalds_speer_klein' : id}.webp" alt="">` : RELIKT_ZEICHEN[id] ? `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${RELIKT_ZEICHEN[id]}"/></svg>` : `<b>${RELICS[id].name.replace(/^(Der|Die|Das|Ein|Eine)\s/, '').charAt(0)}</b>`; }
 function reliktMedaillon(id) { return `<i class="medaillon">${reliktBild(id)}</i>`; }
+const RELIKTE_MAX = 4;
+function openRelikte() { overlay('ov-relikte', 'Deine Relikte', `<div class="relikt-liste">${(G.relics || []).filter(id => RELICS[id]).map(id => `<div>${reliktMedaillon(id)}<p><b>${RELICS[id].name}</b>${reliktText(id)}</p></div>`).join('')}</div>`); }
 function reliktLeiste() {
   const L = (G.relics || []).filter(id => RELICS[id]); if (!L.length) return '';
-  return `<div class="relikte${L.length > 5 ? ' eng' : ''}">${L.map(id => `<button class="relikt" data-relikt-id="${id}" aria-label="${RELICS[id].name}" onclick="event.stopPropagation();toast(\`\${RELICS['${id}'].name}: \${reliktText('${id}')}\`)">${reliktBild(id, true)}</button>`).join('')}</div>`;
+  const viel = L.length > RELIKTE_MAX + 1, zeig = viel ? L.slice(-RELIKTE_MAX) : L;   // höchstens vier, der Rest hinter „+3“ (A-82). Die neuesten stehen vorn
+  return `<div class="relikte">${zeig.map(id => `<button class="relikt" data-relikt-id="${id}" aria-label="${RELICS[id].name}" onclick="event.stopPropagation();toast(\`\${RELICS['${id}'].name}: \${reliktText('${id}')}\`)">${reliktBild(id, true)}</button>`).join('')}${viel ? `<button class="relikt mehr" aria-label="Alle ${L.length} Relikte" onclick="event.stopPropagation();openRelikte()">+${L.length - RELIKTE_MAX}</button>` : ''}</div>`;
 }
-function reliktBlinkt(id) { const e = document.querySelector(`.relikt[data-relikt-id="${id}"]`); if (!e) return; e.classList.remove('wirkt'); void e.offsetWidth; e.classList.add('wirkt'); }
+function reliktBlinkt(id) { const e = document.querySelector(`.relikt[data-relikt-id="${id}"]`) || document.querySelector('.relikt.mehr'); if (!e) return; e.classList.remove('wirkt'); void e.offsetWidth; e.classList.add('wirkt'); }
 
 const LEISTE_ZEICHEN = { karte: '<svg class="lz" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6l6-2.5 6 2.500 6-2.500v14.500l-6 2.500-6-2.500-6 2.500zM9 3.500v14.500M15 6v14.500"/></svg>', deck: '<svg class="lz" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.500 6.500h11v14h-11zM5.500 17.500l-2-12 9.500-1.800"/></svg>' };
 function topbarHTML(extra) {
@@ -74,7 +77,7 @@ function topbarHTML(extra) {
       ${G.caravanActive ? '<button class="btn small" onclick="openMap()" aria-label="Karte">' + LEISTE_ZEICHEN.karte + '<span>Karte</span></button>' : ''}
       <button class="btn small" onclick="openDeck()" aria-label="Deck, ${G.deck.length} Karten">${LEISTE_ZEICHEN.deck}<span>Deck</span>${G.deck.length}</button>
       ${fsApp() ? '' : `<button class="btn small fs-knopf" onclick="fsTippen()" data-fs aria-label="Vollbild">${FS_ZEICHEN}</button>`}
-      <button class="btn small menubtn" id="helpbtn" onclick="openMenu()" aria-label="Menü und Hilfe">≡</button>
+      <button class="btn small menubtn" id="helpbtn" onclick="openMenu()" aria-label="Menü und Hilfe"><svg class="lz" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6.5h16M4 12h16M4 17.500h16"/></svg></button>
     </div></div>`;
 }
 // Alles, was man selten braucht, liegt im Menü – die Kopfleiste bleibt frei für große Daumen-Knöpfe.
@@ -130,7 +133,9 @@ function fitTown() {
   const lo = ys.length ? Math.min(...ys) : 30, hi = ys.length ? Math.max(...ys) : 60;
   // Bild mindestens so breit wie die Bühne und hoch genug bis unter das Textfeld
   let w = W, h = W / TOWN_RATIO;
-  if (h < bottom) { h = bottom; w = h * TOWN_RATIO; }
+  if (h < bottom) { h = bottom; w = h * TOWN_RATIO;
+    // aber nie so breit, dass ein Schild am Rand hinausrutscht (iPad)
+    const grenze = Math.max(W, Math.min(...[...box.querySelectorAll('.pin')].map(p => (W / 2 - 10 - p.offsetWidth / 2) / Math.max(.01, Math.abs(50 - parseFloat(p.style.left)) / 100)))); if (w > grenze) { w = grenze; h = w / TOWN_RATIO; } }
   // Pins (mit Schild darüber ~ 2.4em) sollen zwischen Topbar und Textfeld liegen
   const fs = parseFloat(getComputedStyle(s).fontSize) || 14, pad = (box.querySelector('.am-feuer') ? 10.5 : box.querySelector('.pin-gesicht') ? 3.4 : 2.6) * fs;   // Figuren über den Pins brauchen mehr Kopfraum
   let t = (tb + pad + bottom - 8) / 2 - ((lo + hi) / 2) * h / 100;   // Mitte der Pins in die Mitte der freien Fläche
@@ -138,6 +143,8 @@ function fitTown() {
   // Oberster Pin samt Figur nie unter der Kopfleiste: lieber das Bild etwas nach unten rücken (oben bleibt dunkler Grund)
   const need = tb + pad - lo * h / 100;
   if (t < need) t = need;
+  // Endet das Bild über dem unteren Rand, rückt es so weit nach unten, wie die Pins über dem Textfeld bleiben (A-82)
+  if (!peek && t + h < Hs) t += Math.min(Hs - t - h, Math.max(0, bottom - 26 - t - hi * h / 100));
   const l = (W - w) / 2;
   [layer, box].forEach(el => Object.assign(el.style, { left: l + 'px', top: t + 'px', width: w + 'px', height: h + 'px', right: 'auto', bottom: 'auto' }));
   box.style.transform = 'none';
@@ -145,6 +152,7 @@ function fitTown() {
   const tbBottom = (s.querySelector('#topbar') || { getBoundingClientRect: () => ({ bottom: s.getBoundingClientRect().top }) }).getBoundingClientRect().bottom + 6;
   const ober = Math.min(...[...box.querySelectorAll('.pin')].map(p => p.getBoundingClientRect().top));
   if (isFinite(ober) && ober < tbBottom) { const d = tbBottom - ober; [layer, box].forEach(el => { el.style.top = (parseFloat(el.style.top) + d) + 'px'; }); }
+  layer.classList.toggle('streifen', parseFloat(layer.style.top) + h < Hs - 2);   // endet das Bild über dem unteren Rand, läuft es weich aus statt mit harter Kante (A-82)
   // Kein Ort unter dem Textfeld: Reicht der Platz nicht, rücken die Schilder gleichmäßig nach oben zusammen
   if (!peek && panel) {
     const pins = [...box.querySelectorAll('.pin')], grenze = panel.getBoundingClientRect().top - 3, bh = box.clientHeight;
@@ -280,6 +288,8 @@ function renderScene() {
     const acts = sc.choices.filter(c => c.kind !== 'ask' && c.kind !== 'back' && !istWissen(c));
     // Eine einzelne Handlung neben Fragen steht als hervorgehobene Option in derselben Reihe, nicht allein am Rand (Entwickler, 22.12.2026)
     const inReihe = asks.length && acts.length === 1 && !acts[0].red;
+    const haupt = acts.find(c => c.haupt);   // genau ein Weg geht weiter, der Rest ist freiwillig: Gespräche links, roter Hauptknopf rechts (A-82)
+    if (haupt) { const g = document.createElement('div'); g.className = 'zone z-fuss freiwillig'; acts.filter(c => c !== haupt).forEach(c => { const b = mkBtn(c); b.classList.add('chip', 'wichtig'); g.appendChild(b); }); g.insertAdjacentHTML('beforeend', '<span class="z-luecke"></span>'); const b = mkBtn(haupt); b.classList.add('weiter', 'red'); g.appendChild(b); box.appendChild(g); return; }
     const weiter = acts.length === 1 && !inReihe ? acts : [], entscheid = acts.length === 1 ? [] : acts;
     // Nicht alles auf einmal: erst die Fragen, dann auf eigenem Bildschirm die Entscheidung
     if (asks.length && entscheid.length && !box.dataset.entscheiden) {
@@ -328,6 +338,7 @@ function renderScene() {
     fitTown(); requestAnimationFrame(fitTown); }
   sceneTutorial(sc, town, reveal);
   if (G.lernOffen) lernZeigen(); else if (!sc.prolog) setTimeout(deckZuVoll, 0);
+  if (town) { const pn = s.querySelector('.scene-panel'), tx = $('scenetext'); pn.classList.toggle('kurz', !!tx && !tx.textContent.trim()); s.classList.toggle('orte-offen', (sc.pins || []).some(p => !p.done)); if (pn.classList.contains('kurz')) fitTown(); } else s.classList.remove('orte-offen');   // ohne Fließtext steht der Name neben dem Knopf, und „Weiter“ glüht erst, wenn kein Ort mehr offen ist (A-82)
   setTimeout(textFrei, 60); setTimeout(textFrei, 1300); setTimeout(textFrei, 2700);   // zweites Mal, wenn das Textfeld steht
 }
 // Tutorial-Hinweise passend zur Szene (jeder nur einmal)

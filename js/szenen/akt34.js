@@ -10,12 +10,12 @@ const GROSS34 = { a3_21: 'sturm', a3_23: 'hrimnir', a3_43: 'schnitter', a3_50: '
 const TAG34 = { a3_01: 62, a3_09: 64, a3_16: 70, a3_28: 74, a3_43: 78, a3_50: 82, a3_52: 82, a3_62: 86, a3_70: 90, a4_01: 93, a4_10: 99, a4_21: 103, a4_26: 107, a4_41: 110 };
 // Wer kommt mit einer Karte dazu, wer geht. Läuft einmal vor dem genannten Film.
 const LEUTE34 = {
-  a3_43: () => dazu34('vy_runa', ...(volk34('bror') ? ['vy_bror'] : []), ...(G.flags.a3_menge === 'armbrust' ? [] : ['vy_leif'])),   // hat Ylva die Armbrust gehoben, geht Leif zu Egil
+  a3_43: () => dazu34('vy_runa', ...(volk34('bror') ? ['vy_bror'] : []), ...(G.flags.a3_menge === 'armbrust' ? [] : ['vy_zehn'])),   // hat Ylva die Armbrust gehoben, gehen zehn aus Grünfjord zu Egil (T-120)
   a4_09: () => dazu34('vy_astrid', 'vy_odd', 'vy_andvari', 'vy_freja', 'vy_jorunn'),
   a4_15: () => { weg34('vy_runa'); return dazu34('vy_tafel'); },
   a4_19: () => { weg34(G.flags.a4_kurbel === 'astrid' ? 'vy_astrid' : 'vy_andvari'); return []; },
   a4_21: () => { if (!volk34('freja')) weg34('vy_freja'); return []; },
-  a4_36: () => G.flags.a3_menge === 'armbrust' && G.flags.a4_antwort === 'wahrheit' ? dazu34('vy_leif') : []   // sagst du Egil die Wahrheit, kommt er herüber (E-148)
+  a4_36: () => G.flags.a3_menge === 'armbrust' && G.flags.a4_antwort === 'wahrheit' ? dazu34('vy_zehn') : []   // sagst du Egil die Wahrheit, kommen sie herüber
 };
 // Was eine Wahl sofort bewirkt. [Wert] Karma steht in taten.js
 const maxLp34 = n => { G.maxHp = Math.max(8, G.maxHp + n); G.hp = Math.min(G.hp, maxHpEff()); };
@@ -43,7 +43,7 @@ function nach34(id) {   // welcher Film folgt auf diesen?
 // Freiwillige Gespräche stehen genau da, wo das Drehbuch sie hat: zwischen diesem und dem nächsten Pflichtfilm. Danach sind sie vorbei (fünf Leser, 29.12.2026: sonst packt Maren im Norden, während sie schon in der Grube sitzt)
 function frei34(id) { const L = []; for (let i = FILM34[id].i + 1; i < A34.length; i++) { const f = A34[i]; if (!f.frei) { if (teile34(f.id).length) break; continue; } if (teile34(f.id).length && !(G.a34 && G.a34['f_' + f.id])) L.push(f); } return L; }
 const freiKnopf34 = id => frei34(id).slice(0, 2).map(f => ({ text: /^Am Feuer/.test(f.titel) ? 'Am Feuer sitzen bleiben' : f.titel, meta: 'Ein Gespräch, freiwillig', action: () => { G.a34['f_' + f.id] = true; G.a34.zurueck = G.scene; saveGame(); go(f.id); } }));
-SCENES.a34_pause = () => { const { nach, ziel } = G.a34.pause; return { bg: bild34(nach), kicker: kick34(), title: FILM34[nach].titel, html: '', choices: [{ text: 'Weiter', red: true, action: () => geh34(ziel) }, ...freiKnopf34(nach)] }; };
+SCENES.a34_pause = () => { const { nach, ziel } = G.a34.pause; return { bg: bild34(nach), kicker: kick34(), title: FILM34[nach].titel, html: '', choices: [{ text: 'Weiter', red: true, haupt: true, action: () => geh34(ziel) }, ...freiKnopf34(nach)] }; };
 const weiter34 = id => { G.a34 = G.a34 || {}; const ziel = nach34(id), hatStelle = FILM34[id].d.some(d => d.art === 'spielstelle'); if (!hatStelle && FILM34[ziel] && frei34(id).length) { G.a34.pause = { nach: id, ziel }; saveGame(); return go('a34_pause'); } geh34(ziel); };
 function geh34(ziel) {
   if (FILM34[ziel]) {
@@ -67,10 +67,13 @@ function film34(id) {
   const w = f.d[0] && f.d[0].art === 'wahl' ? wahl34(id, 0, S) : null;
   return w ? { sequenz: S, frage: w.frage, wahl: w.wahl } : { sequenz: S, ende: () => f.frei ? (f.titel === 'Andere Mützen' && (G.flags.gespraech_baecker = true), go(G.a34.zurueck || nach34(id)) ) : dann34(id, 0) };
 }
+// Große Wahlen als zwei Bildhälften. Die Karte zeigt zwei Wege, Norden links, Osten rechts, bewusst ohne Preis (T-117)
+const WAHLBILD34 = { a3_richtung: { danach: ['a3_pelle_decke', [50, 44, 1.2]], folge: ['norden', 'osten'], norden: { b: 'karte_urdgrund', k: [56, 21, 2.4] }, osten: { b: 'karte_urdgrund', k: [70, 51, 2.4] } } };
 function wahl34(id, n, S) {
   const d = FILM34[id].d[n], l = [...S].reverse().find(x => x.b) || { b: 'key_nebelwall', k: [50, 45, 1.1] };
-  return { frage: d.text, wahl: d.optionen.map(o => { const x = WIRKT34[`${d.flagge}=${o.wert}`];
-    return { text: o.text, meta: x ? x[1] : o.meta, folge: o.folge.map(([w, t]) => ({ b: l.b, k: l.k, ...(w ? { wer: schoen34(w), text: `„${t}“` } : { text: t }) })),
+  const B = WAHLBILD34[d.flagge] || {}, O = B.folge ? B.folge.map(w => d.optionen.find(o => o.wert === w)) : d.optionen;
+  return { frage: d.text, wahl: O.map(o => { const x = WIRKT34[`${d.flagge}=${o.wert}`];
+    return { text: o.text, ...(B[o.wert] || {}), meta: x ? x[1] : o.meta, folge: o.folge.map(([w, t]) => ({ b: B.danach ? B.danach[0] : l.b, k: B.danach ? B.danach[1] : l.k, ...(w ? { wer: schoen34(w), text: `„${t}“` } : { text: t }) })),
       act: () => { G.flags[d.flagge] = o.wert; if (x && x[0]) x[0](); }, ziel: `${id}_w${n}`, nach: () => dannWahl34(id, n) }; }) };
 }
 // ---------- Kampf, Beute ----------
@@ -105,7 +108,7 @@ function stelle34(id, d, n = 0) {
   if (id === 'a4_14') return Object.assign(sc, { title: '', html: '', choices: [{ text: 'Umblättern', action: weiter }] });
   const rast = RAST34.includes(id) && G.flags.a4_feuer !== 'werkbank' && !G.a34['r_' + id], nimm = f => () => { f(() => { G.a34['r_' + id] = true; saveGame(); weiter(); }); };
   const frei = FILM34[id].d.length > n + 1 ? [] : freiKnopf34(id);
-  if (!rast) return Object.assign(sc, { choices: [{ text: 'Weiter', red: true, action: weiter }, ...frei] });
+  if (!rast) return Object.assign(sc, { choices: [{ text: 'Weiter', red: true, haupt: true, action: weiter }, ...frei] });
   const besser = G.deck.some(c => !c.up && CARDS[c.id].up);
   return Object.assign(sc, { choices: [{ text: 'Ausruhen', meta: `+${Math.min(HEIL34.rast, maxHpEff() - G.hp)} LP`, red: true, action: nimm(f => { G.hp = Math.min(maxHpEff(), G.hp + HEIL34.rast); f(); }) },
     besser && { text: 'Eine Karte verbessern', meta: 'Bleibt für immer', action: nimm(f => pickCard('Welche Karte verbesserst du?', c => !c.up && CARDS[c.id].up, i => { if (i === null || i === undefined || !G.deck[i]) return; G.deck[i].up = true; f(); })) },
@@ -121,7 +124,7 @@ A34.forEach(f => {
 // ---------- Anschluss an das Gebaute (E-110, Abschnitt 2 und 3) ----------
 v14An('akt2_ende', alt => { const sc = alt(); sc.html = String(sc.html).replace('Nur Ylva hat sein Gesicht gesehen: Gunnar.', 'Nur Ylva hat sein Gesicht gesehen. Seinen Namen kennt sie nicht.'); return sc; });
 SCENES.a3_titel = (alt => () => { if (!v14()) return alt(); return { bg: 'key_uebergabe_4', portrait: 'ylva', kicker: 'AKT III', title: 'Reicht ein Feuer für alle?', html: '<p class="zs-intro">Ab hier spielst du Ylva. Sie trägt den Keim und hört Karis Stimme in sich.</p>', choices: [{ text: 'Weiter', red: true, action: () => { a3Beginn(); G.a34 = { e157: true }; G.flags.loki_schuld = !!(G.flags.took_loki || G.flags.ylva_loki); G.flags.kleine_lebt = G.flags.a2_sturm === 'umgekehrt' && !((G.treck && G.treck.weg) || []).some(x => x.wer === 'kinder'); go('a3_01'); } }] }; })(SCENES.a3_titel);
-v14An('a3_ylva', alt => { if (G.ylvaBuild && !G.flags.ylva_begleiter) { return { bg: 'key_uebergabe_4', portrait: 'maren', kicker: `UNTERWEGS NACH NORDEN · TAG ${G.day}`, title: 'Maren geht mit', html: Q('Maren', 'Ich kann nicht schießen. Aber ich weiß, wo man euch wieder zunäht.'), choices: [{ text: 'Weiter', meta: 'Marens Karte kommt ins Deck', red: true, action: () => { G.flags.ylva_begleiter = 'maren'; dazu34('vy_maren'); addChronik(`Tag ${G.day}: Maren geht mit Ylva nach Norden.`); saveGame(); renderScene(); } }, G.a34 && !G.a34.f_a3_06 && { text: 'Am Feuer sitzen bleiben', meta: 'Ein Gespräch, freiwillig', action: () => { G.a34.f_a3_06 = true; G.a34.zurueck = 'a3_ylva'; saveGame(); go('a3_06'); } }].filter(Boolean) }; } return alt(); });
+v14An('a3_ylva', alt => { if (G.ylvaBuild && !G.flags.ylva_begleiter) { return { bg: 'key_uebergabe_4', portrait: 'maren', kicker: `UNTERWEGS NACH NORDEN · TAG ${G.day}`, title: 'Maren geht mit', html: Q('Maren', 'Ich kann nicht schießen. Aber ich weiß, wo man euch wieder zunäht.'), choices: [{ text: 'Weiter', meta: 'Marens Karte kommt ins Deck', red: true, haupt: true, action: () => { G.flags.ylva_begleiter = 'maren'; dazu34('vy_maren'); addChronik(`Tag ${G.day}: Maren geht mit Ylva nach Norden.`); saveGame(); renderScene(); } }, G.a34 && !G.a34.f_a3_06 && { text: 'Am Feuer sitzen bleiben', meta: 'Ein Gespräch, freiwillig', action: () => { G.a34.f_a3_06 = true; G.a34.zurueck = 'a3_ylva'; saveGame(); go('a3_06'); } }].filter(Boolean) }; } return alt(); });
 v14An('a3_nachhut', alt => { if (!G.ylvaLohn && G.flags.ylva_uebung && !(G.a34 && G.a34.vor_nachhut) && G.scene !== 'a3_07_d0') { G.a34 = G.a34 || {}; G.a34.vor_nachhut = true; return SCENES.a3_07(); } const sc = alt(); if (sc.title === 'Die Nachhut') { const n = String(sc.html).match(/<p class="note boss-note">[\s\S]*<\/p>/); if (n) sc.html = n[0]; } return sc; });
 v14An('a3_nachhut_danach', () => SCENES.a3_08());
 v14An('a3_weiter', () => { G.scene = 'a3_16'; return SCENES.a3_16(); });   // Läufe, die hier gewartet haben

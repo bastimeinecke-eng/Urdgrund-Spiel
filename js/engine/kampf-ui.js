@@ -25,7 +25,7 @@ const ENEMY_X = () => enemyLayout().map(l => l.x);
 const PLAYER_X = 22;
 // UX-1 (Bildrunde 21.12.): Die Füße stehen auf der Fußlinie. Jedes Kampfbild wird von unten her so vergrößert,
 // dass seine Bodenlinie (Anteil der Bildhöhe, wo der freie Boden beginnt) auf der Fußlinie liegt.
-const FUSS = 57;   // Arena (Art-Director 21.12.2026): Lebensleisten enden über der Hand
+const FUSS_N = 57, FUSS_K = 54; let FUSS = FUSS_N;   // Arena (Art-Director 21.12.2026): Lebensleisten enden über der Hand
 const BODEN = { kampf_skjoldvik: .67 };
 function bodenScale(field) { const b = BODEN[field] || .64; return Math.min(1.35, Math.max(1, (1 - FUSS / 100) / (1 - b))); }
 
@@ -40,27 +40,25 @@ KAMPF_HOOKS.fx = ev => {
 function flushFx() {
   const q = FXQ; FXQ = [];
   const st = stage(); if (!st || !C) return;
-  const xs = ENEMY_X(C.enemies.length);
+  const xs = ENEMY_X(C.enemies.length), nr = {};   // nr: der wievielte Treffer auf denselben Gegner, mehrere kommen nacheinander (A-83)
   q.forEach(ev => {
+    if (ev.type === 'hit') { ev.n = nr[ev.i] = (nr[ev.i] === undefined ? -1 : nr[ev.i]) + 1; ev.ms = q.some(x => x.type === 'play'); if (fxAn() && !GEGNERZUG && ev.v > 0 && C.enemies[ev.i]) KB.balken(ev.i, ev.v); }
     if (ev.type === 'hit') setTimeout(() => {
       const yMitte = FUSS - 17;
       setTimeout(() => spawnPop(xs[ev.i] + 5, yMitte, ev.v > 0 ? '−' + ev.v : 'geblockt', ev.v > 0 ? 'treffer' + (ev.v >= 20 ? ' glut' : '') : 'treffer grau'), fxAn() ? 40 : 0);
       const a = st.querySelector(`.actor.enemy[data-enemy="${ev.i}"]`);
-      if (a && ev.v > 0) { a.classList.remove('hit'); void a.offsetWidth; a.classList.add('hit'); }
-      if (ev.v > 0) { sparks(xs[ev.i], yMitte, ev.v >= 15 ? 14 : 8); slash(xs[ev.i], yMitte - 2); }
-      if (ev.v >= 12) bigShake();
+      if (a && fxAn() && C && C.enemies[ev.i]) { KB.treffer(ev.i, ev.v, ev.n, ev.ms); if (!GEGNERZUG && ev.v > 0) KB.balken(ev.i, -ev.v); }
       sfx(ev.v >= 15 ? 'hitBig' : 'hit');
-    }, fxAn() && !GEGNERZUG ? 320 : 0);
+    }, fxAn() && !GEGNERZUG ? (ev.ms ? SCHLAG_MS : 320) + ev.n * 110 : 0);
     if (ev.type === 'selfdmg') {
       spawnPop(PLAYER_X + 5, FUSS - 17, '−' + ev.v, 'treffer' + (ev.v >= 20 ? ' glut' : ''));
-      const h = st.querySelector('.actor.hero'); if (h) { h.classList.remove('hit'); void h.offsetWidth; h.classList.add('hit'); }
-      st.classList.remove('shake'); void st.offsetWidth; st.classList.add('shake');
+      if (fxAn() && (GEGNERZUG || !q.some(x => x.type === 'play'))) KB.kariGetroffen(ev.v, GEGNERZUG);   // selbst bezahltes Leben unterbricht den Schlag nicht
       const f = document.createElement('div'); f.className = 'dmgflash'; st.appendChild(f); setTimeout(() => f.remove(), 500);
       sfx('hurt');
     }
-    if (ev.type === 'play') { const d = cardDef(ev.inst); if (d) kartenAktion(d);
+    if (ev.type === 'play') { const d = cardDef(ev.inst); if (d) kartenAktion(d, ev.inst.id, (q.find(x => x.type === 'hit') || {}).i, q.filter(x => x.type === 'hit' && x.i === (q.find(y => y.type === 'hit') || {}).i).length);   // das getroffene Ziel, nach einem Todesstoß ist schon der nächste markiert
       playGhost(ev.inst); sfx('card'); if (ev.key) { keyFlash(); sfx('chime'); } }
-    if (ev.type === 'geblockt') { spawnPop(PLAYER_X + 5, FUSS - 17, 'geblockt', 'treffer grau'); heroMove('schild'); }
+    if (ev.type === 'geblockt') { spawnPop(PLAYER_X + 5, FUSS - 17, 'geblockt', 'treffer grau'); if (fxAn()) KB.schild(true); }
     if (ev.type === 'overheat') { spawnPop(PLAYER_X, 18, 'Überhitzung!'); sparks(PLAYER_X, 36, 16); sfx('fire'); }
     if (ev.type === 'raub') spawnPop(70, 18, typeof inBrising === 'function' ? inBrising('Vorräte geklaut!') : 'Vorräte geklaut!');
     if (ev.type === 'verpufft') { spawnPop(24, 24, 'Verpufft!'); reifErklaeren(); }
@@ -232,9 +230,9 @@ function kurzwert(c, hand) {
   if (c.stone) w.push(`<b class="k-stn">${ico('stn')} ${c.stone}</b>`);
   if (c.oath) w.push(`<b class="k-atk">+${c.oath} ⚔</b>`);
   if (c.heat > 0 || c.heizt) w.push(`<b class="k-heat">♨+${c.heat || c.heizt}</b>`);
-  if (einfach() && c.energy && KARI39[c.id]) w.push(`<b>+${c.energy} ⚡</b>`);
+  if (einfach() && c.energy && KARI39[c.id]) w.push(`<b>+${c.energy} <svg class="zieh blitz" viewBox="0 0 24 24" aria-label="Energie"><path d="M14 2L5 13.500h6L9.500 22 19 10h-6.500z"/></svg></b>`);
   if (einfach() && c.mut && KARI39[c.id] && c.type !== 'Kraft') w.push(`<b>+${c.mut} Zorn</b>`);
-  if (c.draw) w.push(`<b>+${c.draw} ✋</b>`);
+  if (c.draw) w.push(`<b>+${c.draw} <svg class="zieh" viewBox="0 0 24 24" aria-label="Karten"><path d="M4 7.500l9-3 4.500 13-9 3zM15 5.500l5 1.500-3 10"/></svg></b>`);
   return w.slice(0, 2).join(' ') || `<i>${typName(c.type)}</i>`;
 }
 // Der Held an Karis Seite: Figur hinter Kari und der Knopf für seine Tat
@@ -326,6 +324,8 @@ const ICO = {
 };
 function ico(k) { return `<svg class="ico" viewBox="0 0 16 16" aria-hidden="true">${ICO[k]}</svg>`; }
 // Ein Status-Chip: Symbol + Zahl. Der Name steht im Tooltip und kommt beim Antippen.
+// Unter der Figur steht nur das Wort, das zählt, dafür lesbar. Der volle Name steht beim Antippen (A-82)
+const kurzName = n => { n = n.replace(/\s*\(.*\)/, '').split(',')[0]; if (n.length < 15) return n; const t = n.split(/[\s-]/).pop(); return t.length > 4 ? t : n; };
 function chip(cls, k, n, what, label) {
   return `<span class="tag st ${cls}" title="${label}" aria-label="${label}" onclick="event.stopPropagation();${what}">${ico(k)}${n === '' ? '' : `<b>${n}</b>`}</span>`;
 }
@@ -342,15 +342,17 @@ function figurImg(key) {
     onerror="if(this.dataset.t){FIG['${key}']='none';this.remove();return}this.dataset.t=1;this.className='gegner-bild';this.src='assets/gegner/${key}.jpg';this.onload=()=>{FIG['${key}']='jpg';this.parentNode.classList.add('hat-bild')}">`;
 }
 function renderCombat() {
+  { const h = stage() && stage().clientHeight; FUSS = h && h < 380 ? FUSS_K : FUSS_N; }   // kleines Handy: Fußlinie etwas höher, sonst liegen Marken unter der Hand
   if (C && !C.over && rage() && !C.wutGesagt) { C.wutGesagt = true; setTimeout(() => toast(wutText()), 500); }
-  if (!C || DRAG) return;
+  if (DRAG && !DRAG.el.isConnected) DRAG = null;   // die Karte unter dem Finger gibt es nicht mehr
+  if (!C) return; if (DRAG) { DRAG.nach = true; return; }   // wird beim Loslassen nachgeholt
   const s = stage();
   if (C.over && !ENDING) {
     ENDING = true; stopAuto();
     // UX-19: kurzer Sieg-Moment (Band, Gegner zerfällt zu Glutasche); Tippen überspringt
     const won = C.won, wait = won ? 1250 : 650;
     let t = null; const fin = () => { if (!ENDING) return; clearTimeout(t); s.removeEventListener('pointerdown', fin); ENDING = false; afterCombat(); };
-    if (won) setTimeout(() => { if (!ENDING) return; const b = document.createElement('div'); b.className = 'turn-band win'; b.textContent = C && C.lern ? 'Torvald: „Genug!“' : 'Sieg'; s.appendChild(b); setTimeout(() => s.addEventListener('pointerdown', fin), 250); }, 250);
+    if (won) setTimeout(() => { if (!ENDING) return; const b = document.createElement('div'); b.className = 'turn-band win'; b.textContent = C && C.lern ? 'Torvald: „Genug!“' : 'Sieg'; s.appendChild(b); setTimeout(() => s.addEventListener('pointerdown', fin), 250); }, fxAn() ? 620 : 250);   // erst der Schlag, dann das Wort
     t = setTimeout(fin, wait);
   }
   const target = getTarget();
@@ -367,7 +369,7 @@ function renderCombat() {
   s.classList.remove('town-view', 'gespraech', 'schluessel'); // Kampf nie im Ortsbild-Zuschnitt (sonst ist der Hintergrund 0 groß)
   s.innerHTML = `<div class="layer combat-layer" style="--zoom:${Math.min(1.25, Math.max(1, 1 + (lay.M / (34 / 1.78) - .75))).toFixed(3)}">${combatBg(mood)}</div><canvas id="fx"></canvas>
     ${topbarHTML(`${potionBarHTML()}<span class="t turnlbl">Zug ${C.turn}</span>${AUTO ? '<button class="btn small red glow" onclick="toggleAuto()">Auto: an</button>' : ''}`)}
-    ${SHOWLOG ? `<div class="logbox panel">${C.log.slice(0, 14).map(l => `<div>${esc(l)}</div>`).join('')}</div>` : (C.log[0] && !/^Gefecht: /.test(C.log[0]) ? `<div class="toast">${esc(C.log[0])}</div>` : '')}
+    ${SHOWLOG ? `<div class="logbox panel">${C.log.slice(0, 14).map(l => `<div>${esc(l)}</div>`).join('')}</div>` : (C.log[0] && !/^Gefecht: | gespielt\.$|: \d+ Schaden\.$/.test(C.log[0]) ? `<div class="toast">${esc(C.log[0])}</div>` : '')}
     ${schreinZaehler()}${heldHTML()}
     <div id="playfield" class="playfield"></div>
     <svg id="arrow" class="arrow"><path d="" /></svg>
@@ -409,26 +411,27 @@ function renderCombat() {
         ${C.speer && C.speer.i === i && e.hp > 0 ? `<svg class="speer-steckt" style="left:${x - L.w * .9}%;top:${FUSS - L.h * .8}%;width:${L.w}%;height:${L.h * .5}%" viewBox="0 0 100 60" preserveAspectRatio="none"><path d="M2 6 L96 48"/><path class="glut" d="M80 41 L96 48"/></svg>` : ''}
         ${e.hp > 0 ? `<div class="intent ${it.cls}" data-enemy="${i}" style="left:${x}%;top:${Math.max(it.cls === 'oth' ? 19.5 : 19, FUSS - L.h - 1).toFixed(1)}%;${it.cls === 'oth' ? `max-width:${Math.max(9, Math.min(18, ...C.enemies.map((q, j) => j !== i && q.hp > 0 ? Math.abs(lay[j].x - x) - .6 : 99))).toFixed(1)}%;` : ''}transform:translate(-50%,-100%)" onclick="enemyInfo(${i})"><span class="ico">${it.cls === 'atk' ? '⚔' : it.cls === 'def' ? '⛨' : '◎'}</span> ${it.txt}</div>
         <div class="hpbox" data-enemy="${i}" style="left:${x}%;top:${FUSS + 1}%" onclick="enemyInfo(${i})">
-          <div class="hpname${e.name.length > 13 ? ' lang' : ''}${e.name.length > 18 ? ' xl' : ''}"><span>${e.name}</span>${pd ? `<span style="color:var(--gold)">${pd >= e.hp ? 'tödlich' : '−' + pd}</span>` : ''}</div>
-          <div class="bar"><div class="fillr" style="width:${e.hp / e.maxHp * 100}%"></div>${e.z2 || (e.phase2 && e.phase === 1) || (e.trait === 'wut' && !e.enraged) ? `<div class="phasenmarke" style="left:${(e.phase2 ? e.phase2.at : .5) * 100}%"></div>` : ''}${pd ? `<div class="prev" style="left:${(e.hp - pd) / e.maxHp * 100}%;width:${pd / e.maxHp * 100}%"></div>` : ''}<div class="lbl">${e.trait === 'unbesiegbar' ? 'zu viele' : e.hp + '/' + e.maxHp}</div></div>
-          <div class="tags${e.z2 ? ' eng' : ''}">${volkGegnerTag(e)}${typeof schwachTag === 'function' ? schwachTag(e) : ''}${typeof zweiTag === 'function' ? zweiTag(e) : ''}${e.beute ? `<span class="beute">hat ${mitZeichen(vorrat(e.beute))}</span>` : ''}${e.nebel ? `<span class="beute">Nebel · noch ${e.nebel} Treffer</span>` : ''}${e.trait === 'reifpanzer' && e.key === 'reifgarde' ? `<span class="beute">Reif · noch ${e.reif3 || S64.reif} Treffer</span>` : ''}${e.spiegel ? `<span class="beute">Zorn wie du${C.mut > 0 && !C.raserei ? ' +' + C.mut : ''}</span>` : ''}${e.karte ? `<span class="beute">hat „${cardDef(e.karte).name}“</span>` : ''}${C.speer && C.speer.i === i ? chip('speer', 'speer', C.speer.zuege ? '+' + C.speer.zuege * klein(SPEER_JE_ZUG) : '', "explain('speer')", 'Speer steckt seit ' + C.speer.zuege + ' Zügen') : ''}${brisingGlueht(e) ? chip('glut', 'heat', '', "explain('brising')", 'Glüht mit') : ''}${e.block ? chip('blk', 'blk', e.block, "explain('block')", 'Block ' + e.block) : ''}${e.trait === 'siegel' ? chip('blk', 'trait', Math.max(0, SIEGEL - (e.runde || 0)), "toast('Siegel: So viel LP kann er in dieser Runde noch verlieren.')", 'Siegel') : ''}${e.vuln ? chip('vul', 'vul', e.vuln, "explain('verwundbar')", 'Verwundbar ' + e.vuln) : ''}${e.weak ? chip('weak', 'weak', e.weak, "explain('schwaeche')", 'Schwäche ' + e.weak) : ''}${e.frost ? chip('frost', 'frost', e.frost, "explain('frost')", 'Frost ' + e.frost) : ''}${e.mut ? chip('mut', 'mut', e.mut, "explain('mut')", 'Zorn ' + e.mut) : ''}${e.trait ? chip('trait', 'trait', '', `toast('${(e.traitText || '').replace(/'/g, '’')}')`, { raub: 'Raub', wut: 'Wut', auge: 'Adlerauge' }[e.trait] || 'Eigenart') : ''}${e.phase2 ? chip('trait', 'trait', e.phase + '/2', "toast('Phase 2 beginnt bei halber Lebenskraft.')", 'Phase ' + e.phase + '/2') : ''}</div>
+          <div class="hpname"><span>${kurzName(e.name)}</span>${pd ? `<span style="color:var(--gold)">${pd >= e.hp ? 'tödlich' : '−' + pd}</span>` : ''}</div>
+          ${e.block ? `<div class="pblock" onclick="event.stopPropagation();explain('block')" aria-label="Block ${e.block}">${e.block}</div>` : ''}<div class="bar"><div class="fillr" style="width:${e.hp / e.maxHp * 100}%"></div>${e.z2 || (e.phase2 && e.phase === 1) || (e.trait === 'wut' && !e.enraged) ? `<div class="phasenmarke" style="left:${(e.phase2 ? e.phase2.at : .5) * 100}%"></div>` : ''}${pd ? `<div class="prev" style="left:${(e.hp - pd) / e.maxHp * 100}%;width:${pd / e.maxHp * 100}%"></div>` : ''}<div class="lbl">${e.trait === 'unbesiegbar' ? 'zu viele' : e.hp + '/' + e.maxHp}</div></div>
+          <div class="tags${e.z2 ? ' eng' : ''}">${volkGegnerTag(e)}${typeof schwachTag === 'function' ? schwachTag(e) : ''}${typeof zweiTag === 'function' ? zweiTag(e) : ''}${e.beute ? `<span class="beute">hat ${mitZeichen(vorrat(e.beute))}</span>` : ''}${e.nebel ? `<span class="beute">Nebel · noch ${e.nebel} Treffer</span>` : ''}${e.trait === 'reifpanzer' && e.key === 'reifgarde' ? `<span class="beute">Reif · noch ${e.reif3 || S64.reif} Treffer</span>` : ''}${e.spiegel ? `<span class="beute">Zorn wie du${C.mut > 0 && !C.raserei ? ' +' + C.mut : ''}</span>` : ''}${e.karte ? `<span class="beute">hat „${cardDef(e.karte).name}“</span>` : ''}${C.speer && C.speer.i === i ? chip('speer', 'speer', C.speer.zuege ? '+' + C.speer.zuege * klein(SPEER_JE_ZUG) : '', "explain('speer')", 'Speer steckt seit ' + C.speer.zuege + ' Zügen') : ''}${brisingGlueht(e) ? chip('glut', 'heat', '', "explain('brising')", 'Glüht mit') : ''}${e.trait === 'siegel' ? chip('blk', 'trait', Math.max(0, SIEGEL - (e.runde || 0)), "toast('Siegel: So viel LP kann er in dieser Runde noch verlieren.')", 'Siegel') : ''}${e.vuln ? chip('vul', 'vul', e.vuln, "explain('verwundbar')", 'Verwundbar ' + e.vuln) : ''}${e.weak ? chip('weak', 'weak', e.weak, "explain('schwaeche')", 'Schwäche ' + e.weak) : ''}${e.frost ? chip('frost', 'frost', e.frost, "explain('frost')", 'Frost ' + e.frost) : ''}${e.mut ? chip('mut', 'mut', e.mut, "explain('mut')", 'Zorn ' + e.mut) : ''}${e.trait ? chip('trait', 'trait', '', `toast('${(e.traitText || '').replace(/'/g, '’')}')`, { raub: 'Raub', wut: 'Wut', auge: 'Adlerauge' }[e.trait] || 'Eigenart') : ''}${e.phase2 ? chip('trait', 'trait', e.phase + '/2', "toast('Phase 2 beginnt bei halber Lebenskraft.')", 'Phase ' + e.phase + '/2') : ''}</div>
         </div>` : ''}`;
     }).join('')}
 
     <div class="pilebar left"><button class="pile" onclick="openPile('draw')" aria-label="Nachziehstapel">Stapel<span class="n">${C.draw.length}</span></button><div class="orb">${C.energy}/${C.maxEnergy}</div></div>
-    <div class="hand ${hm.voll ? 'voll' : ''}" id="hand" style="--hw:${hm.W.toFixed(1)}px">${C.hand.map((inst, i) => {
+    <div class="hand ${hm.voll ? 'voll' : ''}" id="hand" style="--hw:${hm.W.toFixed(1)}px;--sicht:${hm.sicht.toFixed(1)}px" data-eng="${hm.sicht < hm.W ? 1 : ''}">${C.hand.map((inst, i) => {
       const c = cardDef(inst), ok = canPlay(i);
       const mid = (total - 1) / 2, off = i - mid, rot = off * hm.dreh, yd = off * off * hm.tief;
       const d = previewDamage(c, target), b = previewBlock(c);
       const prev = [d ? (c.aoe ? 'alle ' : '') + d : '', b.block ? '+' + b.block + ' Block' : '', b.stone ? '+' + b.stone + ' festen Block' : ''].filter(Boolean).join(' · ');
       return `<div class="cardslot ${inst.fest !== undefined ? 'fest' : ''} ${SEL === i ? 'sel' : ''} ${DEAL ? 'deal' : ''} ${C.lern && ok && lernStep().ids.includes(inst.id) ? 'teach' : ''} ${ok && wechselBereit(cardDef(inst)) ? 'wechsel' : ''} ${ok ? 'ok' : ''}" data-i="${i}" style="margin-left:${i ? hm.abstand.toFixed(1) : 0}px;margin-right:${i < total - 1 ? hm.abstand.toFixed(1) : 0}px;--rot:${rot}deg;--yd:${yd.toFixed(1)}px;--i:${i};z-index:${15 + i}"
-        >${cardHTML(inst, 'sm', { off: !ok, prev, kampf: true })}${SEL === i ? `<div class="mk">${cardHTML(inst, 'lg', { off: !ok, prev, kampf: true })}</div>` : ''}</div>`;
+        >${cardHTML(inst, 'sm', { off: !ok, prev, kampf: true })}${SEL === i ? `<div class="mk">${cardHTML(inst, 'lg', { off: !ok, prev, kampf: true })}<button class="mk-hilfe" aria-label="Karte erklären">?</button></div>` : ''}</div>`;
     }).join('')}</div>
     <div class="pilebar right"><button class="btn red endturn ${!C.over && !C.pending && (C.hand.every((_, k) => !canPlay(k)) || (C.lern && lernStep().end)) ? 'glow' : ''}" onclick="endTurnUI()" ${C.over || C.pending ? 'disabled' : ''}>Zug beenden</button>
-      <div style="display:flex;gap:.5em"><button class="pile" onclick="openPile('exhaust')" aria-label="Verbraucht">Weg<span class="n">${C.exhaust.length}</span></button>
+      <div style="display:flex;gap:.5em">${C.exhaust.length ? `<button class="pile" onclick="openPile('exhaust')" aria-label="Verbraucht">Weg<span class="n">${C.exhaust.length}</span></button>` : ''}
       <button class="pile" onclick="openPile('discard')" aria-label="Ablagestapel">Ablage<span class="n">${C.discard.length}</span></button></div></div>
     ${C.lern && !C.over ? lernLineHTML() : einfach() && !C.over && (C.uebung || C.funkeNeu) && uebungZeile() ? (z => `<div class="teach-line"><b>${z[0]}</b><span>${z[1]}</span></div>`)(uebungZeile()) : regelZeile()}
     ${!C.lern && !G.tutOff && C.hand.length && C.turn === 1 && (G.flags.kampfNr || 0) <= 2 && !G.flags.dragHint && !C.discard.length && !C.exhaust.length ? '<div class="hint">Karten ziehen: Angriffe auf einen Gegner, alles andere nach oben</div>' : ''}`;
+  absichtenOrdnen();
   startFx();
   bindDrag();
   if (COACH) coachRestore();
@@ -449,52 +452,74 @@ function renderCombat() {
 
 // ---------- Ziehen & Antippen ----------
 let HALT_HAND = 0;
+// A-84: Der Finger liest die Hand. Die Karte darunter wird groß, die Nachbarn rücken weg. Seitlich wischen blättert,
+// nach oben ziehen spielt, in die Hand zurück heißt: doch nicht. Loslassen nach dem Lesen spielt nie etwas.
+function handFaecher(k, fx) {
+  const S = [...document.querySelectorAll('#hand .cardslot')], W = S[0] ? S[0].offsetWidth : 0;
+  S.forEach((e, i) => { const d = i - k, n = Math.abs(d); e.classList.toggle('lesen', i === k); e.style.translate = k < 0 || !d ? '' : `${Math.sign(d) * W * (n === 1 ? .62 : n === 2 ? .34 : .16)}px ${n > 1 ? 6 : 3}px`; });
+  let g = $('hand-gross'); if (k < 0) { if (g) g.remove(); return; }
+  if (!g) { g = document.createElement('div'); g.id = 'hand-gross'; stage().appendChild(g); }
+  if (g.dataset.k !== String(k)) { const inst = C.hand[k], c = cardDef(inst), d = previewDamage(c, getTarget()), b = previewBlock(c); g.dataset.k = k;
+    g.innerHTML = cardHTML(inst, 'lg', { off: !canPlay(k), kampf: true, prev: [d ? (c.aoe ? 'alle ' : '') + d : '', b.block ? '+' + b.block + ' Block' : '', b.stone ? '+' + b.stone + ' festen Block' : ''].filter(Boolean).join(' · ') }); }
+  const B = stage().getBoundingClientRect(), r = S[k].parentNode.getBoundingClientRect(), x = r.left - B.left + S[k].offsetLeft + W / 2, w = g.offsetWidth;
+  g.style.left = Math.max(8, Math.min(B.width - w - 8, x - w / 2)) + 'px';
+}
+// Welche Karte liegt unter dem Finger? Gezählt wird der Platz in Ruhe, sonst springt es, sobald die Nachbarn rücken
+function handUnter(x) { const S = [...document.querySelectorAll('#hand .cardslot')]; if (!S.length) return -1; const l = S[0].parentNode.getBoundingClientRect().left; let k = 0; S.forEach((e, i) => { if (x >= l + e.offsetLeft) k = i; }); return k; }
 function bindDrag() {
+  const alt = $('hand-gross'); if (alt) alt.remove();
   mittelAusrichten();
+  const slot = i => document.querySelector(`#hand .cardslot[data-i="${i}"]`);
+  const ruhe = d => { const e = slot(d.i); if (e) { e.classList.remove('dragging'); e.style.transform = ''; } if ($('arrow')) $('arrow').style.display = 'none'; if ($('playfield')) $('playfield').classList.remove('on'); document.querySelectorAll('.actor.enemy.aim').forEach(a => a.classList.remove('aim')); };
+  const lesen = d => { d.art = 'lesen'; if (SEL !== null) { const e = slot(SEL), m = e && e.querySelector('.mk'); if (m) m.remove(); if (e) e.classList.remove('sel'); SEL = null; } handFaecher(d.i); };
   document.querySelectorAll('#hand .cardslot').forEach(el => {
     el.addEventListener('pointerdown', ev => {
-      if (AUTO || !C || C.over || C.pending) return;
-      DRAG = { i: +el.dataset.i, el, x0: ev.clientX, y0: ev.clientY, moved: false };
-      const halt = DRAG; clearTimeout(HALT_HAND);   // gedrückt halten: große Karte
-      HALT_HAND = setTimeout(() => { if (DRAG !== halt || halt.moved || !C || !C.hand[halt.i]) return; DRAG = null; HALT_KLICK = Date.now(); G.tut = G.tut || {}; G.tut.halten = true; karteGross(C.hand[halt.i], { kampf: true }); }, HALTEN_MS);
+      if (AUTO || !C || C.over || C.pending || FILM_WART || DRAG && DRAG.el.isConnected || document.getElementById('demo')) return;
+      if (ev.target.closest('.mk-hilfe')) return;
+      const hand = $('hand').getBoundingClientRect(), i = +el.dataset.i, d = DRAG = { i, el, id: ev.pointerId, t: Date.now(), x0: ev.clientX, y0: ev.clientY, oben: hand.top, art: '', gewaehlt: SEL === i, mitte: !!ev.target.closest('.mk') };
+      clearTimeout(HALT_HAND);   // schon gewählte Karte halten: große Karte mit Erklärung. Sonst gleich auffächern, ein schneller Tipp kommt ohne aus
+      HALT_HAND = setTimeout(() => { if (DRAG !== d || d.art || !C || !C.hand[d.i]) return; if (!d.gewaehlt) return lesen(d); DRAG = null; HALT_KLICK = Date.now(); if (d.nach) renderCombat(); karteGross(C.hand[d.i], { kampf: true }); }, d.gewaehlt ? HALTEN_MS : 140);
       try { el.setPointerCapture(ev.pointerId); } catch (e) {}
     });
     el.addEventListener('pointermove', ev => {
-      if (!DRAG || DRAG.el !== el) return;
-      const dx = ev.clientX - DRAG.x0, dy = ev.clientY - DRAG.y0;
-      if (!DRAG.moved && Math.hypot(dx, dy) < 10) return;
-      DRAG.moved = true; G.flags.dragHint = true;
-      const c = cardDef(C.hand[DRAG.i]);
-      el.classList.add('dragging');
-      const st = stage().getBoundingClientRect();
-      if (needsTarget(c) && canPlay(DRAG.i)) {
-        el.style.transform = 'translateY(-1.4em)';
-        const r = el.getBoundingClientRect();
+      const d = DRAG; if (!d || d.el !== el || d.id !== ev.pointerId || !C) return;
+      const dx = ev.clientX - d.x0, dy = ev.clientY - d.y0, st = stage().getBoundingClientRect();
+      if (d.art !== 'ziehen') {
+        if (!d.art && Math.hypot(dx, dy) < 10) return;
+        // Nach oben: über die Hand hinaus oder steil gezogen. Ein Daumen wischt im Bogen, darum zählt die Höhe allein nicht
+        if (dy < -26 && (d.mitte || ev.clientY < d.oben || -dy > Math.abs(dx) * 1.5)) { handFaecher(-1); d.art = 'ziehen'; const m = slot(d.i).querySelector('.mk'); if (m) m.remove(); slot(d.i).classList.remove('sel'); SEL = null; G.flags.dragHint = true; }
+        else { if (d.art !== 'lesen') lesen(d); const k = handUnter(ev.clientX); if (k >= 0 && k !== d.i) { d.i = k; d.wisch = true; d.x0 = ev.clientX; d.y0 = ev.clientY; handFaecher(k); } return; }
+      } else if (ev.clientY > Math.max(d.oben + 14, d.y0 - 12)) { ruhe(d); d.mitte = false; d.x0 = ev.clientX; d.y0 = ev.clientY; d.i = Math.max(0, handUnter(ev.clientX)); return lesen(d); }
+      const c = cardDef(C.hand[d.i]), e = slot(d.i); e.classList.add('dragging');
+      if (needsTarget(c) && canPlay(d.i)) {
+        e.style.transform = 'translateY(-1.4em)';
+        const r = e.getBoundingClientRect();
         const sx = r.left + r.width / 2 - st.left, sy = r.top - st.top, ex = ev.clientX - st.left, ey = ev.clientY - st.top;
         const arrow = $('arrow'); arrow.style.display = 'block';
         arrow.querySelector('path').setAttribute('d', `M${sx},${sy} Q${sx},${Math.min(sy, ey) - 40} ${ex},${ey}`);
         const hit = enemyAt(ev.clientX, ev.clientY);
         document.querySelectorAll('.actor.enemy').forEach(a => a.classList.toggle('aim', hit !== null && +a.dataset.enemy === hit));
-      } else {
-        el.style.transform = `translate(${dx}px, ${dy}px)`;
-        $('playfield').classList.toggle('on', canPlay(DRAG.i) && ev.clientY - st.top < st.height * 0.62);
+      } else {   // die Karte hängt am Finger, auch wenn er vorher durch die Hand gewischt ist
+        const h = $('hand').getBoundingClientRect();
+        e.style.transform = `translate(${ev.clientX - h.left - e.offsetLeft - e.offsetWidth / 2}px, ${ev.clientY - h.top - e.offsetTop - e.offsetHeight / 2}px)`;
+        $('playfield').classList.toggle('on', canPlay(d.i) && ev.clientY - st.top < st.height * 0.62);
       }
     });
     el.addEventListener('pointerup', ev => {
-      if (!DRAG || DRAG.el !== el) return;
-      const d = DRAG; DRAG = null;
-      if ($('arrow')) $('arrow').style.display = 'none';
-      if (!d.moved) { tapCard(d.i); return; }
-      const c = cardDef(C.hand[d.i]);
-      const st = stage().getBoundingClientRect();
+      const d = DRAG; if (!d || d.el !== el || d.id !== ev.pointerId) return; DRAG = null; clearTimeout(HALT_HAND); if (!C || d.nach && (C.over || !C.hand[d.i])) { handFaecher(-1); return renderCombat(); }
+      if (!d.art) { tapCard(d.i); return; }
+      if (d.art === 'lesen') { handFaecher(-1); if (!d.wisch && Date.now() - d.t < 260) return tapCard(d.i); if (d.nach || d.gewaehlt) renderCombat(); return; }   // ein etwas längerer Tipp bleibt ein Tipp
+      ruhe(d);
+      const c = cardDef(C.hand[d.i]), st = stage().getBoundingClientRect();
       if (canPlay(d.i)) {
         if (needsTarget(c)) { const hit = enemyAt(ev.clientX, ev.clientY); if (hit !== null) { SEL = null; HOVER = null; handSpielen(d.i, hit); } }
         else if (ev.clientY - st.top < st.height * 0.62) { SEL = null; HOVER = null; handSpielen(d.i, C.target); }
       } else { renderCombat(); return toast(whyNot(d.i)); }
       renderCombat();
     });
-    el.addEventListener('pointercancel', () => { DRAG = null; renderCombat(); });
+    ['pointercancel', 'lostpointercapture'].forEach(t => el.addEventListener(t, ev => { if (!DRAG || DRAG.el !== el || DRAG.id !== ev.pointerId) return; clearTimeout(HALT_HAND); DRAG = null; renderCombat(); }));
   });
+  document.querySelectorAll('.mk-hilfe').forEach(b => b.addEventListener('click', ev => { ev.stopPropagation(); if (C && C.hand[SEL]) karteGross(C.hand[SEL], { kampf: true }); }));
 }
 function enemyAt(x, y) {
   for (const e of document.elementsFromPoint(x, y)) { const a = e.closest && e.closest('[data-enemy]'); if (a && C.enemies[+a.dataset.enemy].hp > 0) return +a.dataset.enemy; }
@@ -506,7 +531,7 @@ function hoverCard() {}
 let FILM_WART = false, ZUGENDE_T = 0;
 function tapCard(i) {
   if (!C || AUTO || FILM_WART || document.getElementById('demo')) return;   // in der Vorführung führt nur „Weiter“
-  if (SEL !== i) { SEL = i; renderCombat(); G.tut = G.tut || {}; if (!G.tut.halten && !C.lern) { G.tut.halten = true; toast('Noch einmal tippen spielt die Karte. Gedrückt halten zeigt sie groß und erklärt sie.'); } return; }
+  if (SEL !== i) { SEL = i; renderCombat(); G.tut = G.tut || {}; if (!G.tut.halten && !C.lern) { G.tut.halten = true; toast('Noch einmal tippen oder nach oben ziehen spielt die Karte. „?“ erklärt sie.'); } return; }
   SEL = null; HOVER = null;
   if (!canPlay(i)) { renderCombat(); toast(whyNot(i)); return; }   // erst zeichnen, sonst ersetzt die Kampfzeile den Hinweis
   handSpielen(i, C.target); renderCombat();
@@ -519,7 +544,11 @@ function enemyInfo(i) {
     const w = ATTACK_INTENTS.includes(it.t) ? ' (' + attackValue(Object.assign({}, e, { aimed: ziel }), it, k ? 1 : 0) + (it.hits > 1 ? '×' + it.hits : '') + ')' : it.t === 'aim' ? ' (nächster Schuss trifft doppelt)' : '';
     return `${k === 0 ? 'Jetzt' : k === 1 ? 'Dann' : 'Danach'}: ${it.n}${w}`; });
   renderCombat();
-  toast(`${e.name} – ${next.join(' · ')}${typeof schwachSatz === 'function' && e.schwach ? ' · ' + schwachSatz(e) : ''}${typeof zweiSatz === 'function' && e.z2 ? ' · ' + zweiSatz(e) : ''}${e.aktSatz ? ' · ' + e.aktSatz : ''}${e.traitText ? ' · ' + e.traitText : ''}${e.herkunft ? ' · ' + e.herkunft : ''}`);
+  // Drei Zeilen statt eines Textklotzes, links oben, damit Leben, Drohung und Karten frei bleiben (A-82)
+  const regeln = [typeof schwachSatz === 'function' && e.schwach && schwachSatz(e), typeof zweiSatz === 'function' && e.z2 && zweiSatz(e), e.aktSatz, e.traitText].filter(Boolean).filter((t, k, L) => L.indexOf(t) === k), alt = document.getElementById('gegner-info'); if (alt) alt.remove();
+  const k = document.createElement('div'); k.id = 'gegner-info'; k.onclick = () => k.remove();
+  k.innerHTML = `<b>${e.name}</b>${next.map(t => { const m = t.match(/^(\S+): ([\s\S]*)$/); return `<p><em>${m[1]}</em><span>${m[2]}</span></p>`; }).join('')}${regeln.length ? `<small>${regeln.join(' ')}</small>` : ''}`;
+  stage().appendChild(k); clearTimeout(window._gInfo); window._gInfo = setTimeout(() => k.remove(), 8000);
 }
 function pickTarget(i) { enemyInfo(i); }
 // UX-7: Der Gegnerzug wird sichtbar abgespielt: kurzes Band, jeder Gegner stößt einzeln vor,
@@ -527,6 +556,7 @@ function pickTarget(i) { enemyInfo(i); }
 function endTurnUI() {
   if (!C || C.over || FILM_WART || Date.now() - ZUGENDE_T < 450) return; SEL = null; ZUGENDE_T = Date.now();   // zweimal schnell getippt beendete sonst gleich zwei Züge
   const actors = C.enemies.map((e, i) => e.hp > 0 && !e.skip ? i : -1).filter(i => i >= 0);
+  C.zuletzt = C.enemies.map((e, i) => !!document.querySelector(`#stage .intent.atk[data-enemy="${i}"]`));   // wer schlägt wirklich zu? Die anderen stoßen nicht vor (A-83)
   ENEMYTURN = [];
   try { endTurn(); lernkampfHand(); } finally { var evs = ENEMYTURN; ENEMYTURN = null; }
   DEAL = true; renderCombat(); DEAL = false;
@@ -542,9 +572,10 @@ function playEnemyTurn(actors, evs) {
   // Absicht pulsiert (200 ms) → Gegner holt aus und stößt (550 ms) → Kari wird bei der Hälfte getroffen
   actors.forEach((i, k) => {
     setTimeout(() => { const it = st.querySelector(`.intent[data-enemy="${i}"]`); if (it) { it.classList.remove('puls'); void it.offsetWidth; it.classList.add('puls'); } }, 50 + k * step);
-    setTimeout(() => { const a = st.querySelector(`.actor.enemy[data-enemy="${i}"]`); if (a) { a.classList.remove('lunge'); void a.offsetWidth; a.classList.add('lunge'); } }, 250 + k * step);
+    setTimeout(() => { const a = st.querySelector(`.actor.enemy[data-enemy="${i}"]`); if (a && fxOn && C) KB.gegner(i); }, 250 + k * step);
   });
-  evs.forEach((ev, k) => setTimeout(() => { FXQ.push(ev); flushFx(); }, (fxOn ? 525 : 0) + Math.min(k, actors.length) * step + k * 60));
+  if (fxOn) evs.forEach(ev => ev.type === 'selfdmg' && ev.v > 0 && KB.balken(-1, ev.v));
+  evs.forEach((ev, k) => setTimeout(() => { if (fxOn && ev.type === 'selfdmg' && ev.v > 0) KB.balken(-1, -ev.v); FXQ.push(ev); flushFx(); }, (fxOn ? 525 : 0) + Math.min(k, actors.length) * step + k * 60));
 }
 
 function duo(k) { if (!C) return; if (!canDuo(k)) { const cp = COMPANIONS[k]; toast(C.duoDone && C.duoDone[k] ? `${cp.name} hat in diesem Kampf schon alles gegeben. Im nächsten Kampf wieder.` : `${cp.name}: ${cp.duo} – ${cp.duoText} ${cp.hint} Einmal pro Kampf.`); return; } triggerDuo(k); renderCombat(); }
@@ -653,4 +684,13 @@ function funkeBild() {
   const s = stage(); if (!s) return; const d = document.createElement('div'); d.className = 'funke-moment';
   d.innerHTML = `<div class="fm-licht"></div><div class="fm-text"><p>Neunzehn Winter lang hat es nur gewärmt. Jetzt schmilzt der Schnee um deine Stiefel, und es will hinaus.</p><h2>Der Urd-Funke erwacht</h2><small>Tippen, um weiterzukämpfen</small></div>`;
   d.onclick = () => d.remove(); s.appendChild(d); if (typeof sfx === 'function') sfx('reward');
+}
+
+// Absichten dreier Gegner stoßen am kleinen Handy aneinander: erst bricht die breitere um, dann rückt sie nach oben oder unten weg (A-82). Marken nie unter „Zug beenden“.
+function absichtenOrdnen() {
+  const L = [...document.querySelectorAll('#stage .intent')]; if (!L.length || !L[0].getBoundingClientRect) return;
+  const R = e => e.getBoundingClientRect(), stoesst = (a, b) => { const p = R(a), q = R(b); return Math.min(p.right, q.right) - Math.max(p.left, q.left) > -3 && Math.min(p.bottom, q.bottom) - Math.max(p.top, q.top) > -2; };
+  for (let n = 0; n < 2; n++) L.forEach((a, i) => L.slice(i + 1).forEach(b => { if (!stoesst(a, b)) return; const w = R(a).width >= R(b).width ? a : b; if (!w.classList.contains('bricht')) { w.classList.add('bricht'); return; } const o = w === a ? b : a, d = R(o).top - R(w).bottom - 4; w.style.marginTop = (parseFloat(w.style.marginTop) || 0) + d + 'px'; }));
+  const tb = document.getElementById('topbar'), o = tb ? R(tb).bottom + 2 : 0; L.forEach(a => { const d = o - R(a).top; if (d > 0) a.style.marginTop = (parseFloat(a.style.marginTop) || 0) + d + 'px'; });
+  const z = document.querySelector('#stage .endturn'); if (z) document.querySelectorAll('#stage .hpbox[data-enemy] .tags').forEach(t => { const p = R(t), q = R(z); if (p.right > q.left - 3 && p.bottom > q.top - 2) t.style.marginLeft = q.left - 4 - p.right + 'px'; });
 }

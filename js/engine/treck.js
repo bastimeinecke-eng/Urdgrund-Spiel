@@ -12,12 +12,12 @@ const TRECK = {
   neue:   { name: 'Neuankömmlinge', bild: 'soren', satz: () => 'Sie sind erst seit Kurzem dabei.' },
   los:    { name: 'Das Los entscheidet', bild: 'keim', satz: () => 'Dann trägt keiner die Schuld. Es kann jeden treffen.' }
 };
-// Der Streit am Feuer, je Abschnitt. Gunnar rechnet und hat meistens recht. Ist er fort, rechnet Leif.
+// Der Streit am Feuer, je Abschnitt. Gunnar rechnet und hat meistens recht. Ist er fort, rechnet Nils.
 const TRECK_BILD = { 2: 'treck_kluft', 4: 'treck_see', 6: 'treck_wacht', 8: 'treck_moor', 10: 'treck_kliff' };   // Malauftrag 30
 const TRECK_STREIT = {
   2: ['Hinter der Kluft wird der Schnee tiefer. Ein Schlitten zu viel, und alle bleiben stecken.', [['Gunnar', 'Wer noch laufen will, soll laufen. Wer sich meldet, den hält man nicht auf.'], ['Bror', 'Kann man nicht einfach langsamer gehen?'], ['Astrid', 'Nein.']]],
   4: ['Der Pass ist steil. Hinten bleiben die Schlitten mit den Kranken zurück. Und unten am Hang, einen halben Tag hinter ihnen, brennen Fackeln. Das sind Ylvas Jäger.', [['Gunnar', 'Hinter uns kommen Jäger. Wer Kranke zieht, kann nicht kämpfen.'], ['Jon', 'Einer von den Kranken schuldet mir seit zwölf Wintern eine Revanche beim Brettspiel. Er schummelt. Ich will sie trotzdem.'], ['Astrid', 'Kari. Sag etwas, sonst sagt es die Kälte.']]],
-  6: ['Vor der Asen-Wacht weht ein Wind, der durch jede Decke geht. Leif, ein Speerträger aus Grünfjord, hat gerechnet.', [['*', 'Zwei Schlitten Kinder. Ein Schlitten Schilde. Eines davon bringt uns hinüber.'], ['Jon', 'Wenn du das noch einmal sagst, nähe ich dir den Mund zu.'], ['Runa', 'Er hat recht. Das ist das Schlimme daran.']]],
+  6: ['Vor der Asen-Wacht weht ein Wind, der durch jede Decke geht. Nils hat gerechnet.', [['*', 'Zwei Schlitten Kinder. Ein Schlitten Schilde. Eines davon bringt uns hinüber.'], ['Jon', 'Wenn du das noch einmal sagst, nähe ich dir den Mund zu.'], ['Runa', 'Er hat recht. Das ist das Schlimme daran.']]],
   // 8 entfällt (T-69): Im Moor fällt die Wahl im Sturm, Kinder oder Schilde (folgen14.js)
   10: ['Zum Kliff ist es nicht mehr weit. Aber seit dem Sturm ziehen zu wenige an zu vielen Schlitten.', [['*', 'Nicht mehr weit ist immer noch zu weit für alle.'], ['Astrid', 'Ich habe am Südhang schon einmal entschieden. Ich mache es nicht noch einmal für dich.'], ['Nils', 'Ich habe kein Blatt mehr. Ich schreibe auf den Rand.']]]
 };
@@ -52,7 +52,7 @@ function treckOpfer(wer) {
 function treckFolge(k, e) { return e.held ? `${e.held} kämpft nicht mehr mit dir. Die Karte ist aus deinem Deck.${k === 'neue' ? ' Und im ersten Zug ziehst du wieder eine Karte weniger.' : ''}` : k === 'los' ? (e.karte ? 'Eine Karte weniger in deinem Deck.' : 'Nichts verloren.') : k === 'frei' ? (G.treck.frei ? 'Niemand gibt dir die Schuld.' : 'Es gibt keine Freiwilligen mehr.') : k === 'alte' ? (G.treck.alte ? 'Die Leute vertrauen dir weniger.' : 'Die Leute vertrauen dir weniger. Und es gibt keine Alten mehr.') : k === 'kinder' ? 'Alle sind entsetzt. Noch einmal, und einer von ihnen geht.' : 'Im ersten Zug ziehst du wieder eine Karte weniger.'; }
 const treckOffen = () => ['frei', 'alte', 'kinder', 'neue'].filter(k => G.treck[k] > 0).concat('los');
 function treckFrage(i, done) {
-  const [lage, streit] = TRECK_STREIT[i], rechner = G.flags.gunnar_weg ? 'Leif' : 'Gunnar', bild = { Leif: 'gunnar' };
+  const [lage, streit] = TRECK_STREIT[i], rechner = G.flags.gunnar_weg ? 'Nils' : 'Gunnar', bild = {};
   const zeile = ([wer, t]) => { const w = wer === '*' ? rechner : wer === 'Bror' && !G.companions.includes('bror') ? 'Nils' : wer === 'Runa' && !G.companions.includes('runa') ? 'Astrid' : wer, p = SPRECHER[w] || bild[w];
     return `<div class="tk-zeile">${p ? `<img src="assets/portraits/${p}.jpg" alt="" onerror="this.remove()">` : ''}<p><b>${w}</b>„${t}“</p></div>`; };
   const el = document.createElement('div'); el.className = 'treck14'; el.id = 'ov-treck';
@@ -119,9 +119,9 @@ function laden14(key, who, sh, intro, onClose) {
     if (was === 'salbe') { if (sh.salve || !zahl(PREIS14.salbe)) return; sh.salve = true; G.hp = Math.min(maxHpEff(), G.hp + 5); return neu(); }
     if (was === 'essen') { if (sh.essen || !zahl(PREIS14.essen)) return; sh.essen = true; G.maxHp += 2; G.hp += 2; return neu(); }
     if (was === 'weg') { if (sh.removed || !kann(PREIS14.weg)) return; return pickCard('Welche Karte gibst du ab?', c => !istPerson(c.id), k => { zahl(PREIS14.weg); sh.removed = true; const c = G.deck.splice(k, 1)[0]; kartenEreignis(c.id, 'weg'); neu(); }); } };
-  const ding = (was, n, t, x, weg) => `<button class="l14-d${rot(n)}" ${weg ? 'disabled' : ''} onclick="window._l14('${was}')"><b>${t}</b><span>${x}</span><em>${weg ? 'verkauft' : S(n)}</em></button>`;
-  overlay('ov-shop', `${who} · ${S(G.supplies)}`, `${sortenZeile()}<div class="l14"><div class="l14-karten">${sh.picks.map((p, i) => `<button class="pick${rot(preis(p))}" ${sh.bought[i] ? 'disabled' : ''} onclick="window._l14('karte',${i})">${cardHTML({ id: p.id, up: p.up }, 'md')}${sh.bought[i] ? '' : sortenMarke(p.id)}<em>${sh.bought[i] ? 'verkauft' : S(preis(p))}</em></button>`).join('')}</div>
-    <div class="l14-dinge">${sh.relic && (sh.relicBought || !ladenReliktWeg()) ? `<button class="l14-d l14-r${rot(PREIS14.relikt)}" ${sh.relicBought ? 'disabled' : ''} onclick="window._l14('relikt')">${reliktMedaillon(sh.relic)}<b>${RELICS[sh.relic].name}</b><span>${reliktText(sh.relic)}</span><em>${sh.relicBought ? 'verkauft' : S(PREIS14.relikt)}</em></button>` : ''}${ding('salbe', PREIS14.salbe, 'Salbe', '+5 LP', sh.salve)}${ding('essen', PREIS14.essen, 'Satt essen', '+2 Max-LP', sh.essen)}${ding('weg', PREIS14.weg, 'Karte abgeben', 'für immer aus dem Deck', sh.removed)}</div></div>`, [{ text: 'Fertig', red: true, action: zu }], true);
+  const ding = (was, n, t, x, weg, satt) => `<button class="l14-d${rot(n)}" ${weg || satt ? 'disabled' : ''} onclick="window._l14('${was}')"><b>${t}</b><span>${x}</span><em>${weg ? 'verkauft' : S(n)}</em></button>`;
+  overlay('ov-shop', `${who} · ${S(G.supplies)} <span class="lp-kopf">${zeichen('lp')} ${G.hp}/${maxHpEff()}</span>`, `${sortenZeile()}<div class="l14"><div class="l14-karten">${sh.picks.map((p, i) => `<button class="pick${rot(preis(p))}" ${sh.bought[i] ? 'disabled' : ''} onclick="window._l14('karte',${i})">${cardHTML({ id: p.id, up: p.up }, 'md')}${sh.bought[i] ? '' : sortenMarke(p.id)}<em>${sh.bought[i] ? 'verkauft' : S(preis(p))}</em></button>`).join('')}</div>
+    <div class="l14-dinge">${sh.relic && (sh.relicBought || !ladenReliktWeg()) ? `<button class="l14-d l14-r${rot(PREIS14.relikt)}" ${sh.relicBought ? 'disabled' : ''} onclick="window._l14('relikt')">${reliktMedaillon(sh.relic)}<b>${RELICS[sh.relic].name}</b><span>${reliktText(sh.relic)}</span><em>${sh.relicBought ? 'verkauft' : S(PREIS14.relikt)}</em></button>` : ''}${ding('salbe', PREIS14.salbe, 'Salbe', G.hp >= maxHpEff() && !sh.salve ? 'Du bist gesund' : '+5 LP', sh.salve, G.hp >= maxHpEff())}${ding('essen', PREIS14.essen, 'Satt essen', '+2 Max-LP', sh.essen)}${ding('weg', PREIS14.weg, 'Karte abgeben', 'für immer aus dem Deck', sh.removed)}</div></div>`, [{ text: 'Fertig', red: true, action: zu }], true);
 }
 
 // ---------- Einbau in die Geschichte ----------

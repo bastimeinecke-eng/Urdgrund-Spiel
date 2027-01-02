@@ -59,14 +59,11 @@ v14An('a2_frejahalle', alt => { const sc = alt(); if (sc.title === 'Sorens Schat
 v14An('hrafnvik_soren', alt => {
   if (!G.flags.soren) { addKnowledge('soren_kohle');
     const r = regie('18b_soren', { optionen: [
-      { meta: 'Deine Leute wollen das · danach handelt hier keiner mehr mit euch', ziel: 'hrafnvik_hub', act: () => { G.flags.soren = 'angeklagt'; changeMorale(10); addChronik('Rabenbucht: Kari klagt Soren öffentlich an. Die Familien schließen ihre Speicher.'); } },
-      { meta: 'Er verrät euch, wo Hrimnirs Späher warten', ziel: 'hrafnvik_soren', act: () => { G.flags.soren = 'gestaendnis'; addChronik('Rabenbucht: Soren gesteht. Für Kohle hat er Niflheim den Pass nach Grünfjord gezeigt. Er verrät, wo die Späher lauern.'); } } ] });
+      { meta: 'Deine Leute wollen das · danach handelt hier keiner mehr mit euch', ziel: 'hrafnvik_hub', act: () => { G.flags.soren = 'angeklagt'; changeMorale(10); addChronik('Rabenbucht: Kari klagt Gunnar vor allen an. Er hat Niflheim den Pass verraten. Die Familien schließen ihre Türen.'); } },
+      { meta: 'Er verrät euch, wo Hrimnirs Späher warten', ziel: 'hrafnvik_hub', act: () => { G.flags.soren = 'gestaendnis'; addChronik('Rabenbucht: Gunnar gesteht. Er hat Niflheim den Pass nach Grünfjord gezeigt. Kari behält es für sich und weiß jetzt, wo die Späher lauern.'); } } ] });
     ['Kein Handel mehr in Rabenbucht', 'Ihr könnt den Spähern eine Falle stellen'].forEach((t, i) => { const F = r.wahl[i].folge; F[F.length - 1].wirkung = t; }); return r; }
-  const sc = alt(); if (G.flags.soren === 'angeklagt') return Object.assign(sc, { html: '', choices: [back(null, 'hrafnvik_hub')] });
-  return Object.assign(sc, { html: '', choices: [
-    ask('„Wie steht es um den Pass zur Kluft?“', 'q_s2', 0, () => setNote('soren', '„An der Kluft-Brücke ist vor zwei Tagen der Hang abgerutscht. Haltet dort nicht an, auch wenn unter den Steinen etwas stöhnt. Ich habe auch nicht angehalten.“')),
-    ask('„Was ist dir vor vierzehn Jahren passiert?“', 'q_s3', 0, () => setNote('soren', '„Ich habe im Rat gefragt, ob wir den Keim teilen. Einen Winter bei euch, einen bei uns. In der Nacht brannte mein Boot, und am Morgen war euer Tor zu. Dein Torvald hat die Fackel gehalten, so erzählt man es.“ Er sieht zu seiner Tochter. „Sie kennt nur draußen.“')),
-    back(null, 'hrafnvik_hub') ] }); });
+  return { sequenz: [{ b: '', dauer: 50 }], ende: () => go('hrafnvik_hub') };   // T-114: Gunnar statt des Händlers, danach bleibt im Schuppen nichts zu fragen
+});
 v14An('hrafnvik_hub', alt => { const sc = alt(); if (!sc.pins) return sc; if (G.flags.soren === 'angeklagt') sc.pins = sc.pins.filter(p => !/Soren$/.test(p.label)); else sc.pins.forEach(p => { if (/Soren$/.test(p.label)) p.done = !!G.flags.soren; }); return sc; });
 // B2 · Gunnar und das Fass: am ersten Abend nach Rabenbucht. Jons Bootsgeschichte (36) kommt einen Halt später
 v14An('weg', alt => { const r = G.route;

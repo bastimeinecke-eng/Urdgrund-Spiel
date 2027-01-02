@@ -105,6 +105,7 @@ const HANDBUCH = [
   { id: 'kampf', t: 'Kampf', html: `
     <p>Kämpfe laufen in <b>Zügen</b>. In deinem Zug spielst du Karten, dann handeln die Gegner.</p>
     <ul><li><b>Energie</b> (Kugel links unten): 3 pro Zug. Jede Karte kostet so viel, wie oben links auf ihr steht.</li>
+    <li><b>Karten lesen:</b> Finger auf die Hand legen und seitlich wischen. Loslassen spielt nichts.</li>
     <li><b>Karten spielen:</b> Angriffe auf einen Gegner ziehen, alles andere nach oben ziehen. Oder: einmal tippen zum Anheben, nochmal tippen zum Spielen.</li>
     <li><b>Absichten:</b> Über jedem Gegner steht, was er als Nächstes tut (⚔ Angriff, ⛨ Block). Gegner antippen zeigt die nächsten drei Züge.</li>
     <li><b>Block</b> fängt Schaden ab und verfällt am Ende der Runde. „−12 droht“ zeigt, was dich ohne Block trifft.</li>
@@ -261,7 +262,7 @@ const TUTORIAL = {
   kampf: [
     { sel: '.intent', t: 'Was der Gegner vorhat', x: '<b>⚔ 3</b> heißt: Er greift gleich mit 3 an. Gegner antippen zeigt seine nächsten Züge.' },
     { sel: '.orb', t: 'Energie', x: '3 Energie pro Zug. Die Zahl oben links auf einer Karte ist ihr Preis.' },
-    { sel: '#hand', t: 'Karten spielen', x: '<b>Angriffe</b> auf den Gegner ziehen, <b>alle anderen</b> nach oben. Oder: zweimal tippen. Block fängt Schaden ab, verfällt aber am Rundenende.' },
+    { sel: '#hand', t: 'Karten spielen', x: 'Finger auf die Karten legen und wischen: <b>lesen</b>. <b>Angriffe</b> auf den Gegner ziehen, <b>alle anderen</b> nach oben. Oder: zweimal tippen. Block fängt Schaden ab, verfällt aber am Rundenende.' },
     { sel: '.endturn', t: 'Zug beenden', x: 'Fertig? Zug beenden. Du ziehst 5 neue Karten. Mehr brauchst du jetzt nicht.' }
   ],
   karawane: [

@@ -120,7 +120,7 @@ const GT_TEXTE = {
     st: 'Jemand hat einen Sitz hineingehauen, vor langer Zeit und für einen sehr breiten Hintern.' },
   frostbasalt: { bg: 'nebelkamm', tut: c => `Du triffst für ${c.dmg} Schaden und gibst dem Gegner ${c.frost} Frost.`,
     z: [gtFrost],
-    st: 'Der Stein lag eine Nacht draußen, und Leif ließ beim Aufheben etwas Daumen daran zurück.' },
+    st: 'Der Stein lag eine Nacht draußen, und Nils ließ beim Aufheben etwas Daumen daran zurück.' },
   steinspitze: { bg: 'vi_werkstatt', tut: c => `Du bekommst ${c.stone} festen Block, der auch in deinen nächsten Zügen liegen bleibt.`,
     z: [['Steckt der Speer', c => `Dann bekommst du noch ${c.steckStone} festen Block dazu.`], gtStarre],
     st: 'Odd schliff sie an einem Abend und entschuldigte sich den ganzen nächsten für die Eile.' },

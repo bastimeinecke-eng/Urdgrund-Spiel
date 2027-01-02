@@ -150,8 +150,7 @@ Object.assign(SCENES, {
   a2_nacht3: () => legScene(6, { title: 'Ketten im Wind', portrait: 'astrid',
     html: `<p class="regie">Vor der Asen-Wacht klirren Ketten an Pfählen. Es geht kein Wind.</p>
       ${Q('Astrid', 'Die haben Menschen gehalten. Vierzig Winter Mauer, und jetzt traue ich mich nicht, einem Zaun den Rücken zuzudrehen.')}
-      <p class="regie">Leif bleibt an deinem Feuer stehen.</p>
-      ${Q('Leif', 'Zwölf Jahre lang hat Torvald mich jeden Tag verprügelt, mit dem Schaft da. Dich hat er geschont. Rat mal, wer von uns beiden gut geworden ist.')}`, choices: [] }),
+      ${v14() ? '' : '<p class="regie">Leif bleibt an deinem Feuer stehen.</p>' + Q('Leif', 'Zwölf Jahre lang hat Torvald mich jeden Tag verprügelt, mit dem Schaft da. Dich hat er geschont. Rat mal, wer von uns beiden gut geworden ist.')}`, choices: [] }),
   a2_nacht4: () => legScene(8, { title: 'Stimmen im Nebel', portrait: 'keim',
     html: `<p>In der Nacht hören die Wachen Namen aus dem Nebel. Nicht geschrien. Gesagt. Wie man jemanden ruft, der im Nebenzimmer sitzt.</p>`, choices: [] }),
   a2_nacht5: () => legScene(10, { title: 'Fackelpfähle', portrait: 'astrid',
@@ -257,9 +256,9 @@ Object.assign(SCENES, {
     if (s === 5 || s === 6) return seqViggo();
     if (s === 7) return seqLetzterZug(() => startFight({ title: 'Der letzte Zug', enemies: ['hallvard'], scripted: 'senken', rewards: 'none',
         onWin: () => { G.flags.a2_duell = 'gesenkt'; addKnowledge('hallvard_vater');
-          addChronik(`Tag ${G.day} · Schwerterfeld: Auf dem Eis senkt Kari den Speer vor Viggo, Sohn des Ulf. Torvalds Bruder. Sein Vater.`); a2Next('vg', 8); } }));
+          addChronik(`Tag ${G.day} · Schwerterfeld: Auf dem Eis legt Kari den Speer vor Viggo in den Schnee, so wie Torvald. Viggo ist Torvalds Bruder und sein Vater.`); a2Next('vg', 8); } }));
     if (s === 8) return Object.assign(head, { bg: 'seq_viggo_senkt', portrait: 'kaelen', title: 'Derselbe Speer',
-      html: `<p class="regie">Am Tor senkte Torvald den Speer, als er Viggos Gesicht sah. Jetzt senkt ihn Kari. Derselbe Speer, dieselbe Geste. Viggo dreht sich um und schlägt den ersten seiner eigenen Männer nieder.</p><p>Der andere flieht über das Eis. Am Ufer sieht Ylva zu.</p>
+      html: `<p class="regie">Am Tor legte Torvald den Speer hin, als er Viggos Gesicht sah. Jetzt legt ihn Kari hin. Derselbe Speer, dieselbe Geste. Viggo dreht sich um und schlägt den ersten seiner eigenen Männer nieder.</p><p>Der andere flieht über das Eis. Am Ufer sieht Ylva zu.</p>
         ${Q('Viggo', 'Bei allen toten Göttern. Du hast das Gesicht deiner Mutter.')}
         ${G.flags.a2_einherjar ? Q('Kari', 'Der Tote in der Gruft trug deinen Ring.') + Q('Viggo', 'Ich habe ihn einem Sterbenden gegeben, damit niemand nach mir sucht.') : ''}
         ${G.knowledge.asen_geiseln ? `<div class="kreuz">${Q('Kari', 'Ich habe deinen Namen einmal auf einem Stein gelesen. Ich dachte, du wärst tot.')}${Q('Viggo', 'Das war ich auch. Zwanzig Jahre lang.')}</div>` : ''}
@@ -454,7 +453,7 @@ Object.assign(SCENES, {
     pins: [
       { x: 18, y: 36, label: 'Der Hammer', done: G.visited.a2_hammer, action: () => go('a2_hammer') },
       { x: 84, y: 40, label: 'Der Kliffrand · Fackelpfähle', done: G.visited.a2_rand, action: () => go('a2_kliffrand') },
-      { x: 50, y: 52, label: G.flags.a2_freja ? 'Freyas Halle ✓' : 'Freyas Halle', done: !!G.flags.a2_freja, new: !G.flags.a2_freja, action: () => go('a2_frejahalle') },
+      { x: 50, y: 52, label: G.flags.a2_freja ? 'Freyas Halle ✓' : 'Freyas Halle', done: !!G.flags.a2_freja, cls: G.flags.a2_freja ? '' : 'start', action: () => go('a2_frejahalle') },
       { x: 34, y: 64, label: G.flags.rest_kl ? 'Bootshaus ✓' : 'Bootshaus · Rasten', done: G.flags.rest_kl, action: () => { if (G.flags.rest_kl) return toast('Ihr habt hier schon gerastet.'); openRest({ heal: 20, upgrade: true, onDone: () => { G.flags.rest_kl = true; renderScene(); } }); } },
       { x: 68, y: 66, label: 'Die Ruderhalle · Tausch', action: () => openShop('a2_kueste', 'Händler der Sippen', 'Fisch, Tran, Robbenleder. Bezahlt wird in Tagen.') }
     ],
@@ -505,7 +504,7 @@ Object.assign(SCENES, {
     const head = { bg: 'a2_lager_voelker', kicker: `LAGER DER VIER VÖLKER · TAG ${G.day}` };
     const hat = k => G.companions.includes(k) || (k === 'andvari' && G.flags.andvari);
     if (s === 0) {
-      const streit = [{ text: 'Freya und Astrid', meta: '„Du hast ihn büßen lassen.“', action: () => { G.flags.a2_streit = 'astrid'; a2Nacht(); G.a2.lg = 1; saveGame(); setNote('lg', `${Q('Freya', 'Du hast die Fackel getragen und ihn büßen lassen.')}${Q('Astrid', 'Ich habe vierzehn Jahre geschwiegen. Es ist das Einzige, was ich nie geübt habe und trotzdem konnte.')}<p>Kari setzt sich zwischen sie. Am Ende legt Astrid ihr Wachhorn in den Schnee, als Pfand. Freya sagt nichts. Aber sie nimmt es.</p>`); } }];
+      const streit = [{ text: 'Freya und Astrid', meta: '„Du hast ihn büßen lassen.“', action: () => { G.flags.a2_streit = 'astrid'; a2Nacht(); G.a2.lg = 1; saveGame(); setNote('lg', `${Q('Freya', 'Du hast danebengestanden und ihn büßen lassen.')}${Q('Astrid', 'Ich habe vierzehn Jahre geschwiegen. Es ist das Einzige, was ich nie geübt habe und trotzdem konnte.')}<p>Kari setzt sich zwischen sie. Am Ende legt Astrid ihr Wachhorn in den Schnee, als Pfand. Freya sagt nichts. Aber sie nimmt es.</p>`); } }];
       if (hat('runa') && hat('odr')) streit.push({ text: 'Runa und Odd', meta: '„Verdandis Schoßhund.“', action: () => { G.flags.a2_streit = 'nornen'; gainCard('zweite_rechnung', false, { where: 'Lager' }); a2Nacht(); G.a2.lg = 1; saveGame(); setNote('lg', `${Q('Odd', 'Verdandis Schoßhund.')}${Q('Runa', 'Der Mann, der wegrannte, statt zu rechnen.')}<p>Kari legt die Dämpfer-Protokolle zwischen sie. Sie rechnen bis zum Morgen. Zum ersten Mal kommt dieselbe Zahl heraus. ${EFF('Karte „Zweite Rechnung“')}</p>`); } });
       if (hat('bror') && hat('andvari')) streit.push({ text: 'Bror und Andvari', meta: '„Made.“ – „Steinkopf.“', action: () => { G.flags.a2_streit = 'bror'; changeMorale(3); a2Nacht(); G.a2.lg = 1; saveGame(); setNote('lg', `${Q('Bror', 'Made.')}${Q('Andvari', 'Steinkopf.')}${SZ('Dann Stille. Dann:')}${Q('Andvari', 'Dein Großvater hat unsere Brücke getragen.')}<p>Am nächsten Morgen trägt Bror Andvari auf der Schulter durch den Schnee.</p>`); } });
       return Object.assign(head, { portrait: 'freja', title: 'Nachtlager 1 · Alte Feindschaften',
@@ -562,7 +561,7 @@ Object.assign(SCENES, {
       ['runa', 'Runa', 'Sie fragt, ob er die Zahl jetzt hören will. Er bittet sie ein zweites Mal, sie nicht zu sagen. Sie sagt sie nicht. Sie sagt auch das andere nicht. Er merkt nicht, dass es etwas anderes gibt.'],
       ['freja', 'Freya', 'Sie hat seinen Namen in ein Ruder geschnitzt, ausgerechnet sie. ' + (G.flags.span ? 'Im Blatt ist eine Kerbe. „Da fehlt ein Span. Bring ihn mir. Nach Rabenbucht.“' : '„Wer mit uns fährt, kriegt ein Ruder. Bring es mir wieder. Nach Rabenbucht.“')],
       ['andvari', 'Andvari', 'Andvari liest ihm vor, was er über ihn geschrieben hat. Es ist nur ein Satz. Kari fragt nicht, welcher.']]
-      .filter(([k]) => k !== G.flags.a2_geisel && (k === 'halfdan' || k === 'astrid' || hat(k)));
+      .filter(([k]) => k !== G.flags.a2_geisel && !(k === 'freja' && v14()) && (k === 'halfdan' || k === 'astrid' || hat(k)));
     return Object.assign(head, { portrait: 'kaelen', title: 'Vor dem Aufbruch',
       html: `<p>Es ist Zeit für einen Besuch. Nur einen. Zu wem geht Kari?</p>`,
       choices: opts.map(([k, n, t]) => ({ text: n, meta: 'wirkt in Akt III', echo: true, action: () => {

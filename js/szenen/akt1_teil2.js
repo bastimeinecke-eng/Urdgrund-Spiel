@@ -284,7 +284,7 @@ Object.assign(SCENES, {
       F.runa_trust ? 'Im Schnee hinter euch folgt eine einzelne Gestalt mit Brising-Astrolabium: Runa.' : 'Runa bleibt hinter dem Panzerglas zurück. Noch.',
       F.apfel ? 'Am ersten Schlitten hängt eine Strohpuppe. Gunnar hat den Apfel nicht gegessen.' : 'Am ersten Schlitten hängt eine Strohpuppe. Gunnar hat sich nicht umgedreht.',
       F.andvari ? 'Andvari, der letzte Zwerg, geht mit euch. Abends schreibt er in ein Buch aus Kupferblech.' : F.seen_kraterspalt && 'Unter dem Kraterrand sitzt ein alter Zwerg auf einem Floß und angelt. Er wird lange auf den nächsten Besuch warten.',
-      F.soren === 'gestaendnis' ? 'Soren hat gestanden – und ist frei. Die Küste wird davon erfahren.' : F.soren === 'angeklagt' ? 'Soren liegt in Rabenbucht in Ketten.' : 'Soren handelt weiter in Rabenbucht. Niemand hat ihn zur Rede gestellt.',
+      v14() ? (F.soren === 'gestaendnis' ? 'Kari weiß, dass Gunnar den Pass verraten hat, und hat es keinem gesagt.' : F.soren === 'angeklagt' ? 'Alle wissen, dass Gunnar den Pass verraten hat. Keiner redet mehr mit ihm.' : 'Wer den Pass verraten hat, weiß keiner.') : F.soren === 'gestaendnis' ? 'Soren hat gestanden – und ist frei. Die Küste wird davon erfahren.' : F.soren === 'angeklagt' ? 'Soren liegt in Rabenbucht in Ketten.' : 'Soren handelt weiter in Rabenbucht. Niemand hat ihn zur Rede gestellt.',
       F.saved_bror ? 'Bror geht mit euch nach Osten.' : 'Unter der Kluft-Brücke liegt ein junger Jotunn, den niemand ausgegraben hat.'
     ].filter(Boolean).slice(0, 6);
     if (!G.flags.totenliste1) totenlisteBald('akt1_ende', 'totenliste1', () => openTotenliste());

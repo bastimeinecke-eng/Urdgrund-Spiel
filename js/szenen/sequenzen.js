@@ -94,14 +94,14 @@ const seqZweig = () => {
   ], mehr: [{ text: 'Jon bitten, den Namen aufzuschreiben', meta: 'Chronik · Max-LP −1 (Reif)', nach, act: () => { G.flags.a2_zweig = 'name'; G.flags.namen = true; reif(); addChronik(S + 'Viggo, Sohn des Ulf, ging hinaus.'); },
     folge: [{ b: 'key_hallvard_spur', k: [60, 59, 1], still: 700, text: 'Viggo, Sohn des Ulf, ging hinaus.' }, { b: 'key_hallvard_spur', k: [60, 59, 1], wirkung: 'Chronik · Max-LP −1 (Reif)', still: 2600 }] }] });
   if (G.flags.a2_nacht_viggo) r.sequenz = r.sequenz.slice(r.sequenz.findIndex(e => e.b === 'key_hallvard_spur'));   // alte Spielstände: die Nacht ist schon erzählt
-  if (v14()) return { sequenz: r.sequenz.concat({ b: 'wahl_zweig_behalten', k: [50, 41, 1], ein: 'ueber', still: 700, text: 'Kari steckt den Zweig in sein Bündel, neben den Span der Seefrau.' }), ende: () => { G.flags.a2_zweig = 'zweig'; addChronik(S + 'Viggo geht hinaus. Kari behält den grünen Zweig.'); nach(); } };   // T-75: keine Wahl mehr, kein Reif
+  if (v14()) return { sequenz: r.sequenz.concat({ b: 'wahl_zweig_behalten', k: [50, 41, 1], ein: 'ueber', still: 700, text: 'Kari steckt den Zweig in sein Bündel, neben den Span der Seefrau.' }), ende: () => { G.flags.a2_zweig = 'zweig'; addChronik(S + 'Viggo ist fort. Er hätte den Keim herausnehmen können.'); nach(); } };   // T-75: keine Wahl mehr, kein Reif
   return r;
 };
 const seqFackel = ab => {
   const nach = () => a2Next('fr', 2), S = `Tag ${G.day} · Kliff: `;
   const r = regie('12_fackel', { optionen: [
-    { nach, act: () => { G.flags.a2_astrid = 'geschuetzt'; addChronik(S + 'Kari schützt Astrid. Die Küstenleute murren.'); } },
-    { meta: 'Freya nimmt Astrids Schildbuckel', nach, act: () => { G.flags.a2_astrid = 'freja'; addChronik(S + 'Freya wirft Astrids Schildbuckel ins Meer. Mehr nicht.'); } }
+    { nach, act: () => { G.flags.a2_astrid = 'geschuetzt'; addChronik(S + 'Astrid behält den Buckel an ihrem Schild. Die Küstenleute murren.'); } },
+    { meta: 'Freya nimmt Astrids Schildbuckel', nach, act: () => { G.flags.a2_astrid = 'freja'; addChronik(S + 'Kari gibt Freya den Buckel von Astrids Schild zurück.'); } }
   ], mehr: [{ text: 'Astrid vor allen verurteilen', meta: 'Astrid geht ans Ende der Karawane', nach, act: () => { G.flags.a2_astrid = 'verurteilt'; changeMorale(-4); addChronik(S + 'Kari spricht das Urteil, das Torvald nie sprach. Astrid geht ans Ende der Karawane.'); },
     folge: [{ b: 'seq_astrid_halle', k: [32, 29, 1.7], still: 700, text: 'Kari spricht das Urteil, das Torvald nie sprach.' }, { b: 'seq_astrid_halle', k: [50, 43, 1], wirkung: 'Astrid geht ans Ende der Karawane', still: 2800 }] }] });
   if (ab === 1) r.sequenz = r.sequenz.slice(r.sequenz.findIndex(e => /^„Das Kind war mein Bruder/.test(e.text)));   // alte Spielstände mitten in der Szene

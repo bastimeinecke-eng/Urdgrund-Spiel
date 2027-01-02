@@ -49,7 +49,7 @@ Object.assign(SCENES, {
   nida_licht: () => ({ ...regie('22b_lichter'), ende: () => { G.flags.nida14 = 'hub'; introWar('nida'); saveGame(); go('nida_hub'); } })
 });
 v14An('nida_hub', alt => { const sc = alt(); if (!G.flags.nida14 || !sc.pins) return sc; const da = !!G.flags.andvari;
-  sc.pins = sc.pins.map(p => /Schleusentor/.test(p.label) ? { ...p, label: da ? 'Der Steg ✓' : 'Der Steg · Andvari', done: da, new: !da } : p); if (!da) sc.html = '';
+  sc.pins = sc.pins.map(p => /Schleusentor/.test(p.label) ? { ...p, label: da ? 'Der Steg ✓' : 'Der Steg · Andvari', done: da, cls: da ? '' : 'start' } : p); if (!da) sc.html = '';
   sc.choices = [{ text: 'Weiter unter dem Berg', meta: da ? 'Wegwahl auf der Karte' : 'Erst zu dem alten Zwerg auf dem Steg', disabled: !da, red: true, action: () => { G.note = {}; go('nida_dreitage'); } }]; return sc; });
 // Odd kommt in Zwergenhall nicht von der Treppe herunter, also erklärt er unten auch nichts
 v14An('nida_archiv', alt => { const sc = alt(); if (G.flags.nida14) { sc.html = String(sc.html).replace(/<div class="quote[^>]*>(?:(?!<div)[\s\S])*?>Odd<\/span>[\s\S]*$/, ''); sc.portrait = null; } return sc; });

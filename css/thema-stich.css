@@ -1376,7 +1376,7 @@ body.nofx .person { transition: none; animation: none !important; }
 .relikte { display: flex; gap: 5px; align-items: center; margin: 0 .6em; flex: 0 1 auto; min-width: 0; }
 .relikt { flex: 0 1 34px; min-width: 20px; width: 34px; height: 34px; padding: 4px; border-radius: 50%; border: 1.5px solid #8b754a; background: radial-gradient(circle at 35% 30%, #3b342d, #171310); color: #ead9ae; cursor: pointer; display: flex; align-items: center; justify-content: center; }
 .relikt svg { width: 100%; height: 100%; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; } .relikt b { font: 700 15px var(--title); }
-.relikte.eng .relikt { margin-right: -7px; }
+
 .relikt.wirkt { animation: reliktWirkt .9s ease-out; }
 @keyframes reliktWirkt { 0% { transform: scale(1); } 30% { transform: scale(1.35); background: #7a5a22; box-shadow: 0 0 16px 4px rgba(240,190,90,.8); } 100% { transform: scale(1); } }
 .uk-b img.gef { object-position: 50% 18%; }
@@ -1792,3 +1792,80 @@ body { box-sizing: border-box; padding-left: var(--sl); padding-right: var(--sr)
 .bg-img.buehne[src*="_nebel."] { --x: 28; --z: 1.09; }
 .bg-img.buehne[src*="_stumpf."] { --x: 30; --z: 1.12; }
 .gemalt .intent { white-space: nowrap !important; max-width: none !important; }
+
+/* ===== Oberfläche auf 8 (A-82, 02.01.2027) ===== */
+.relikt { flex: none; } .relikt.mehr { font: 700 14px var(--title); color: #f3ead6; }
+.relikt-liste { display: grid; grid-template-columns: 1fr 1fr; gap: .5em 1.4em; } .relikt-liste > div { display: flex; gap: .7em; align-items: center; } .relikt-liste .medaillon { flex: none; width: 44px; height: 44px; } .relikt-liste p { margin: 0; line-height: 1.25; } .relikt-liste b { display: block; color: #e4cfa4; }
+.hpbox[data-enemy] .hpname { justify-content: center; margin: 0 -12% .12em; } .hpbox[data-enemy] .hpname span:first-child { font-size: max(12px, .84em); letter-spacing: 0; }
+.hpbox[data-enemy] .pblock { top: auto; margin-top: -.3em; left: -.95em; z-index: 3; }
+.hpbox[data-enemy] .tags:not(:has(.beute)) { flex-wrap: nowrap; gap: 2px; width: max-content; max-width: none; position: relative; left: 50%; transform: translateX(-50%); }
+.hpbox[data-enemy] .tags .tag.st { padding: .05em .3em .05em .2em; gap: .1em; }
+#stage.town-view > .layer.streifen { -webkit-mask-image: linear-gradient(#000 calc(100% - 110px), transparent); mask-image: linear-gradient(#000 calc(100% - 110px), transparent); }
+#stage .scene-panel .choices .z-fuss.freiwillig { display: flex !important; width: 100%; align-items: center; gap: .6em; } #stage .scene-panel .choices .z-fuss.freiwillig .z-luecke { display: block; flex: 1; } #stage .scene-panel .choices .z-fuss.freiwillig .choice { min-height: 44px; }
+
+/* Hand: bei acht Karten zählt nur der sichtbare Streifen. Name und Zahl brechen darin um */
+.hand[data-eng="1"] .cardslot .uk:not(.um) .uk-t { padding-left: 2px; align-items: flex-end; } .hand[data-eng="1"] .cardslot .uk:not(.um) .uk-t b { width: calc(var(--sicht) - 2px); font-size: 9.5px; line-height: 1; white-space: normal; text-align: left; hyphens: auto; -webkit-hyphens: auto; letter-spacing: -.02em; }
+.hand[data-eng="1"] .cardslot .uk:not(.um) .uk-t { height: 23px; } .hand[data-eng="1"] .cardslot .uk:not(.um) .uk-k { top: -14px; }
+.hand[data-eng="1"] .cardslot .uk:not(.um) .uk-z { padding-left: 4px; } .hand[data-eng="1"] .cardslot .uk:not(.um) .uk-z.eng > div { max-width: calc(var(--sicht) - 4px); flex-wrap: wrap; gap: 0 3px; font-size: 12px; }
+.uk.off { filter: none; } .uk.off .uk-b { filter: brightness(.45) saturate(.5); } .uk.off .uk-t b { color: #a99f90; } .uk.off .uk-z { filter: brightness(.55) saturate(.5); } .uk.off .uk-z > div { filter: brightness(1.5); } .uk.off .uk-k { filter: brightness(.7); }
+@media (max-width: 719px) { .endturn { min-width: 98px !important; max-width: 98px; padding: 4px !important; line-height: 1.1; white-space: normal !important; } #stage .opfer-knopf { bottom: 21%; padding: .25em .6em; } }
+.pile .n { bottom: 0; right: 0; } .pilebar { bottom: 8px; } .pilebar.right { right: 8px; gap: 3px; }
+.hero-hp .tags > .tag:not(.st) { display: inline-flex; align-items: center; min-height: 1.6em; line-height: 1; }
+.intent.bricht, .gemalt .intent.bricht { white-space: normal !important; max-width: 7.2em !important; text-align: center; line-height: 1.1; flex-wrap: wrap; }
+/* Orte: Pflichtort leuchtet, „Weiter“ erst danach */
+#stage .pin.start:not(.done) span::after { content: none !important; } #stage.town-view .pin.start:not(.node) span { box-shadow: 0 0 0 2px #d7a65a, 0 0 16px 4px rgba(215,166,90,.55) !important; }
+#stage.orte-offen .scene-panel.town .choices .btn.red:not(:disabled) { animation: none !important; box-shadow: none !important; background: rgba(14,12,11,.9) !important; border: 1px solid #d7a65a !important; }
+#stage .scene-panel .choices .btn:disabled { opacity: 1 !important; background: rgba(14,12,11,.88) !important; border: 1px solid #5f5443 !important; color: #b9ad97 !important; animation: none !important; box-shadow: none !important; } #stage .scene-panel .choices .btn:disabled .ct { color: #b9ad97 !important; } #stage .scene-panel .choices .btn:disabled .meta { color: #e9dcc0 !important; opacity: 1; }
+#stage.town-view .scene-panel.town.kurz .kicker { display: none; } #stage.town-view .scene-panel.town.kurz .body { align-items: center; } #stage.town-view .scene-panel.town.kurz .body > div:first-child { grid-column: 1; grid-row: 1; } #stage.town-view .scene-panel.town.kurz .text { display: none !important; } #stage.town-view .scene-panel.town.kurz .choices { grid-row: 1; }
+#stage.town-view .pin:not(.node):not(.station):not(.wegname) { min-height: 44px; display: inline-flex; align-items: center; }
+/* Fenster: oben bündig, Hintergrund weg, Knöpfe für Daumen */
+#ov-deck, #ov-shop, #ov-menu, #ov-chr, #ov-relikte, #ov-rinde, #ov-stats { align-items: flex-start !important; } #ov-deck > .panel, #ov-shop > .panel, #ov-menu > .panel, #ov-chr > .panel, #ov-relikte > .panel { max-width: 62em; }
+#stage:has(> .overlay:not(.tross), > .reward-screen, > .truhe14, > .treck14) > :is(.scene-panel, .pin, .pinbox, #topbar, .topbar, .peekbtn, .hand, .hpbox, .intent, .pilebar, .personen) { visibility: hidden; }
+.overlay .btn, .ov-head .btn, .truhe14 .btn, .treck14 .btn, .lohn14 .btn, .reward-screen .btn, .deck-tabs .btn { min-height: 44px !important; } .overlay .btn.small { min-width: 44px; }
+#ov-deck .ov-head .h { flex: none; } #ov-deck .deck-tabs { margin: 0 auto 0 .4em; flex-wrap: nowrap; } #ov-deck .ov-body > .choices { margin-top: .8em; } #ov-deck .zuviel { color: #ff8f74 !important; } #ov-deck .cardgrid { padding-top: 14px !important; gap: 14px 16px !important; }
+.lp-kopf { white-space: nowrap; margin-left: .7em; font-weight: 700; color: #f3ead6; } .lp-kopf .zeichen { height: 1em; width: 1em; vertical-align: -.12em; color: #d9483a; }
+.l14-karten .uk { --w: min(104px, 13.5vw) !important; } .l14-d { border: 0 !important; border-left: 3px solid #c98f45 !important; border-radius: 2px !important; background: rgba(236,220,186,.11) !important; min-height: 44px !important; } .l14-d:disabled { opacity: .5; } #ov-shop .choices .btn { min-width: 110px; }
+.tr-eins { font: inherit; color: #ebe1ca; cursor: pointer; background: #262019; border: 0; border-left: 3px solid #c98f45; padding: 12px 14px; border-radius: 2px; } .tr-eins:active { background: rgba(215,166,90,.28); }
+.lohn14 .sub { font-size: 15px !important; max-width: 400px; line-height: 1.35; }
+.menu-list { display: grid !important; grid-template-columns: 1fr 1fr; gap: 8px; } .menu-list .btn { min-height: 56px !important; }
+.rast-k.blass { opacity: .55; } .rast14-hin { display: block; width: fit-content; margin: 0 auto .3em; background: rgba(16,13,10,.9); color: #f3ead6; padding: .25em .8em; max-width: 46em; } .rast14-p.neu img { border-color: #e4b65c; box-shadow: 0 0 0 3px rgba(228,182,92,.4), 0 6px 18px rgba(0,0,0,.6); }
+.reward-screen .schleif-slot { width: 190px !important; height: 44px !important; min-height: 44px; flex-direction: row; } .reward-screen .rlabel { font-size: 11px !important; }
+.mpin span { font-size: calc(12.5px * var(--mk, 1)) !important; padding: calc(1px * var(--mk, 1)) calc(5px * var(--mk, 1)) !important; } .mpin i { scale: calc(var(--mk, 1) * .8); }
+#topbar .menubtn { font-size: 1em !important; }
+#stage .scene-panel .choice.entscheid::before { opacity: 0; }
+.zieh { width: 1em; height: 1em; fill: none; stroke: currentColor; stroke-width: 2; stroke-linejoin: round; vertical-align: -.1em; }
+
+.hand[data-eng="1"] .uk:not(.um) .uk-b { aspect-ratio: auto; height: calc(var(--hw) * .56); } .hand[data-eng="1"] .uk:not(.um) .uk-z { min-height: 27px; align-items: center; }
+@media (max-width: 719px) { .hpbox.hero-hp .tags { max-width: 10.5em; } }
+.menu-list .btn, #ov-shop .choices .btn, .lohn14 .btn, .treck14 .btn { font-size: 15px !important; }
+.treck14:has(.tk-streit) .tk-schatten { background: linear-gradient(rgba(12,10,8,0) 14%, rgba(12,10,8,.9) 40%) !important; }
+.zieh.blitz { fill: currentColor; stroke: none; }
+
+.reward-screen > .schleif-slot { position: absolute !important; right: 16px; bottom: 12px; margin: 0 !important; z-index: 3; }
+@media (max-width: 719px) { .hand.voll { bottom: 12px; } }
+.hand[data-eng="1"] .uk:not(.um) .uk-b { height: calc(var(--hw) * .5); } .hand[data-eng="1"] .uk:not(.um) .uk-z { min-height: 30px; } .hand[data-eng="1"] .cardslot .uk:not(.um) .uk-z.eng > div { font-size: 11.5px; line-height: 1.1; white-space: normal; align-content: center; }
+.hand .uk.off .uk-t b { color: #c9bfae; } .hand .uk.off .uk-b { filter: brightness(.6) saturate(.4); }
+.hand[data-eng="1"] .uk:not(.um) .uk-b { height: auto; flex: 1 1 0; min-height: 0; } .hand[data-eng="1"] .uk:not(.um) .uk-z { min-height: 0; flex: none; height: 27px; } .hand[data-eng="1"] .uk:not(.um) .uk-z:has(> div .k-preis) { height: 30px; } .hand[data-eng="1"] .cardslot .uk:not(.um) .uk-z.eng > div { line-height: 1.05; margin-top: -3px; }
+.hand.voll { bottom: 11px; }
+
+#gegner-info { position: absolute; z-index: 70; left: 13%; top: 46px; width: 250px; max-height: 47%; overflow: hidden; padding: .5em .8em .6em; background: rgba(14,11,9,.95); border-left: 3px solid #d7a65a; color: #f0e6d0; font-size: 13px; line-height: 1.25; cursor: pointer; }
+#gegner-info b { color: #e4cfa4; font-size: 15px; } #gegner-info p { margin: .2em 0 0; display: flex; gap: .6em; } #gegner-info em { flex: 0 0 3.9em; font-style: normal; color: #b9ad97; } #gegner-info small { display: block; margin-top: .4em; font-size: 12px; color: #d8cbb2; }
+@media (max-width: 719px) { .l14-karten .uk { --w: 78px !important; } .l14-karten { flex-wrap: nowrap; gap: 6px; } .l14-dinge { min-width: 190px; } #gegner-info { width: 225px; } }
+.uk.t-Kraft .uk-z, .uk.t-Kraft .uk-z * { color: #1d1a16 !important; }
+.uk-t.mini b, .uk-t.sehr b { font-size: max(8.5px, 1.95em); } .hand .uk:not(.um) .uk-t.lang b { font-size: max(9px, 2.15em); }
+.waage { font-size: .6em; color: #e0a878; }
+.rast14-hin { background: none; text-shadow: 0 0 4px #100d0a, 0 0 8px #100d0a, 0 1px 2px #000; } .rast14-unten { background: linear-gradient(transparent, rgba(16,13,10,.82) 24%, rgba(16,13,10,.94)) !important; }
+.medaillon:has(.relikt-bild), .relikt:has(.relikt-bild) { background: #f2efe9; } .medaillon .relikt-bild, .relikt .relikt-bild { width: 100%; height: 100%; object-fit: cover; }
+.pile { padding-bottom: 20px !important; } #ov-deck .cardgrid { padding-bottom: 22px; }
+@media (max-width: 760px) { .reward-screen > .schleif-slot { width: 112px !important; height: 52px !important; right: 10px; bottom: auto; top: 44%; white-space: normal; line-height: 1.15; padding: 4px !important; } }
+@media (max-width: 719px) { #ov-deck .cardgrid .uk { --w: 90px; } #ov-deck > .panel { padding-bottom: 0; } }
+#gegner-info { left: 30%; width: 205px; max-height: 50%; } @media (max-width: 719px) { #gegner-info { left: 32%; width: 185px; font-size: 12.5px; max-height: 53%; } }
+@media (max-width: 719px) { #gegner-info { left: 13%; width: 225px; font-size: 13px; max-height: 47%; } } @media (min-width: 720px) { .hand.voll { bottom: 4px; } }
+#stage .lern-karten.neu34:has(> :nth-child(4)) .uk { --w: 20.5vh !important; } #stage .lern-karten.neu34:has(> :nth-child(4)) { margin-bottom: 0 !important; }
+
+/* Kampfanimation „Lebender Holzschnitt“ (A-83), js/engine/kampfbild.js */
+.kb-flaeche { position: absolute; left: 0; top: 0; width: 100%; height: 100%; z-index: 23; pointer-events: none; } .kb-pose { position: absolute; max-width: none; pointer-events: none; filter: drop-shadow(0 2px 3px rgba(0,0,0,.45)); } .actor.kb-weg > *:not(.ember) { visibility: hidden; } .actor.kb-weg .ember { opacity: 0; }
+.kb-tusche, .actor.kb-tusche .spr, .actor.kb-tusche .ylva-kniet { filter: brightness(0) !important; } .kb-flug { position: absolute; z-index: 29; pointer-events: none; transform-origin: 0 50%; } .kb-flug svg { display: block; width: 100%; height: auto; }
+.actor.enemy.dead:not(.weg) { animation: kbTod .62s steps(7) .34s both; } @keyframes kbTod { 0% { opacity: 1; filter: none; transform: translate(-50%, -100%); } 1% { filter: brightness(0); } 45% { opacity: 1; filter: brightness(0); transform: translate(-20%, -96%) rotate(24deg); } 100% { opacity: 0; filter: brightness(0); transform: translate(0, -62%) rotate(74deg); } }
+.actor.enemy.dead:not(.weg) .gegner-fig, .actor.enemy.dead:not(.weg) .gegner-bild { opacity: 1 !important; filter: none !important; transform: translateX(-50%) !important; transition: none !important; }
+#stage .actor.luft::before { opacity: 0; } .kb-helfer { position: absolute; z-index: 17; width: auto; pointer-events: none; filter: brightness(.74) contrast(1.2); -webkit-mask-image: linear-gradient(#000 84%, transparent 99%); mask-image: linear-gradient(#000 84%, transparent 99%); } .gemalt .keyflash { display: none; }   /* leuchten darf nur Karis Glut */

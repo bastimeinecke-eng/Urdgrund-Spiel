@@ -6,7 +6,7 @@
 // rolle: zwei, drei Wörter, was Kari weiß (kein Spoiler). satz: ein Satz in Nils' Stimme.
 const RINDE = [
   { name: 'Torvald', gruppe: 'karawane', rolle: 'Speermeister', satz: () => G.station > 0 || G.route || G.flags.akt2 ? 'Hat den Speer runtergenommen. Ich war dabei. Ich weiß nicht, warum.' : 'Sagt drei Wörter am Tag. Kari kriegt zwei davon.', tot: () => G.station > 0 || !!G.route || !!G.flags.akt2 },
-  { name: 'Leif', gruppe: 'karawane', rolle: 'Torvalds Lehrling', satz: 'Hat zwölf Jahre geübt. Den Speer hat Kari. Er sagt, das ist ihm gleich.' },
+  { name: 'Leif', gruppe: 'karawane', rolle: 'Torvalds Lehrling', bekannt: () => !v14() && !!(G.kennt || {}).Leif, satz: 'Hat zwölf Jahre geübt. Den Speer hat Kari. Er sagt, das ist ihm gleich.' },
   { name: 'Jon', gruppe: 'karawane', rolle: 'Heiler', satz: 'Mein Großvater. Allen sagt er, es wird schon. Mir sagt er, schreib es auf.' },
   { name: 'Gunnar', gruppe: 'karawane', rolle: 'Ältester', satz: () => G.flags.akt2 ? 'Ist im Warmen geblieben. Seinen Becher hat er mitgenommen. Unseren auch.' : 'Passt auf das Essen auf. Das Essen passt besser auf ihn auf.' },
   { name: 'Astrid', gruppe: 'karawane', rolle: 'Schildmutter', satz: 'Vierzig Winter auf der Mauer. Wenn sie schläft, steht sie immer noch.' },

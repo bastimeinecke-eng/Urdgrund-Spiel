@@ -11,7 +11,7 @@ const sorteVon = id => { if (kariSorten()) { const a = umbauArt(id); return /ZOR
 const sorten = (dazu = []) => { const L = G.deck.map(c => c.id).concat(dazu), z = g => L.filter(id => sorteVon(id) === g).length; return kariSorten() ? { Zorn: z('Zorn'), Wunden: z('Wunden') } : { Bolzen: z('Bolzen'), Frost: z('Frost') }; };
 const sortenStufe = n => { const ab = sortenAb(); return (n >= ab[0]) + (n >= ab[1]); };
 const sortenPlan = () => { const s = sorten(); return Math.max(s.Bolzen, s.Frost); };
-const BEGLEITER34 = { vy_leif: 'dmg', vy_astrid: 'block', vy_andvari: 'block', vy_freja: 'dmg', vy_jorunn: 'dmg', vy_bror: 'dmg', vy_runa: 'block' };
+const BEGLEITER34 = { vy_leif: 'dmg', vy_zehn: 'dmg', vy_astrid: 'block', vy_andvari: 'block', vy_freja: 'dmg', vy_jorunn: 'dmg', vy_bror: 'dmg', vy_runa: 'block' };
 { const cd = cardDef; cardDef = function (x) { const c = cd(x), f = x && BEGLEITER34[x.id]; if (!f || !c || !ylvaLauf()) return c;
     const voll = sortenPlan() >= SORTEN.begleiter, wert = voll ? c[f] + 1 : Math.ceil(c[f] * 2 / 3), alt = c.text, ganz = c[f] + 1;
     return Object.assign({}, c, { [f]: wert, text: d => alt(d) + (voll ? '' : ` Ab ${SORTEN.begleiter} Karten einer Art: ${ganz}.`) }); }; }

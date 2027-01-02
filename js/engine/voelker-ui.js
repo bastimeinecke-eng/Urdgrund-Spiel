@@ -62,7 +62,8 @@ function probeEnde(sieg) {
 function opferWahl(titel, ohne, darf, fertig) {
   const L = C.hand.map((c, i) => ({ c, i })).filter(x => darf(x.c, x.i)); if (!L.length) return fertig(null);
   window._ow = i => { closeOverlay('ov-vorschau'); fertig(C.hand[i]); };
-  overlay('ov-vorschau', titel, `<div class="cardgrid wahlgrid">${L.map(x => `<button class="pick" onclick="window._ow(${x.i})">${cardHTML(x.c, L.length > 4 ? 'sm' : 'md')}</button>`).join('')}</div>`, ohne ? [{ text: ohne, action: () => { closeOverlay('ov-vorschau'); fertig(null); } }] : [], true);
+  // erst nach dem Neuzeichnen öffnen: Nach jedem Ausspielen zeichnet der Kampf neu und löschte das Fenster sofort (A-84)
+  setTimeout(() => C && !C.over && overlay('ov-vorschau', titel, `<div class="cardgrid wahlgrid">${L.map(x => `<button class="pick" onclick="window._ow(${x.i})">${cardHTML(x.c, L.length > 4 ? 'sm' : 'md')}</button>`).join('')}</div>`, ohne ? [{ text: ohne, action: () => { closeOverlay('ov-vorschau'); fertig(null); } }] : [], true), 0);
 }
 const istBolzen = c => CARDS[c.id].rarity === 'token';
 // Alle Kartenspiele des Menschen laufen hier durch

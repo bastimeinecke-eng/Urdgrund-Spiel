@@ -356,7 +356,7 @@ const EVENTS = {
 // Händler auf dem Weg
 const ROUTE_SHOPS = {
   robbenjaeger: { title: 'Die Robbenjäger', portrait: 'soren', who: 'Robbenjäger von Rabenbucht',
-    html: () => `<p>Drei Boote, kieloben auf dem Eis, darunter ein Lager aus Fell und Tran. Die Robbenjäger von Rabenbucht ${G.flags.soren === 'angeklagt' ? 'wissen, was du mit Soren gemacht hast. Sie verlangen mehr.' : 'kennen die Geschichte von Grünfjord schon. Sie sind vorsichtig, aber sie handeln.'}</p>`,
+    html: () => `<p>Drei Boote, kieloben auf dem Eis, darunter ein Lager aus Fell und Tran. Die Robbenjäger von Rabenbucht ${G.flags.soren === 'angeklagt' ? (v14() ? 'haben gehört, was Gunnar getan hat. Sie verlangen mehr.' : 'wissen, was du mit Soren gemacht hast. Sie verlangen mehr.') : 'kennen die Geschichte von Grünfjord schon. Sie sind vorsichtig, aber sie handeln.'}</p>`,
     intro: 'Robbenfleisch, Fett, Lederriemen. Und Dinge, die sie aus dem Eis gezogen haben.' },
   schmugglerin: { title: 'Die Schmugglerin am Eisbecken', portrait: 'runa', who: 'Nornen-Schmugglerin',
     html: `<p>In einer Eishöhle sitzt eine Norne ohne Abzeichen zwischen Kisten mit Brisingteilen. Sie verkauft, was die Herz-Kuppel nicht mehr braucht – oder nicht vermisst.</p>${Q('Schmugglerin', 'Verdandi rechnet in Menschen. Ich rechne in Fisch. Wir kommen beide auf dieselbe Zahl.')}`,
@@ -500,7 +500,8 @@ Object.assign(SCENES, {
       if (r.p !== null && !act) return;                                   // unterwegs: der andere Weg ist ausgeblendet
       const hell = act || zeig === k || (r.schritt === 'wahl' && r.sel === k), blass = (zeig >= 0 && zeig !== k) || (r.schritt === 'wahl' && r.sel != null && r.sel !== k);
       const pts = [SA].concat(path.nodes.map((_, j) => pos(j)), [SB]);
-      svg += `<path ${act && r.einblenden ? 'class="weg-einblenden" pathLength="1000"' : ''} d="${kurve(pts)}" fill="none" stroke="${hell ? '#e0632c' : '#e9d2a0'}" stroke-width="${hell ? 3.4 : 2.2}" stroke-dasharray="${hell ? '' : '7 6'}" stroke-linecap="round" vector-effect="non-scaling-stroke" opacity="${blass ? .22 : .95}"/>`;
+      if (!blass) svg += `<path d="${kurve(pts)}" fill="none" stroke="rgba(20,15,11,.6)" stroke-width="${hell ? 6.5 : 5}" stroke-linecap="round" vector-effect="non-scaling-stroke"/>`;
+      svg += `<path ${act && r.einblenden ? 'class="weg-einblenden" pathLength="1000"' : ''} d="${kurve(pts)}" fill="none" stroke="${hell ? '#e0632c' : '#e9d2a0'}" stroke-width="${hell ? 3.4 : 2.6}" stroke-dasharray="${hell ? '' : '7 6'}" stroke-linecap="round" vector-effect="non-scaling-stroke" opacity="${blass ? .22 : .95}"/>`;
       const art = WEG_ART[path.art];
       pins.push(Object.assign(E ? etappeName(E, k) : { x: 17, y: row(k) + (k === 0 ? -9 : 9) }, { cls: 'wegname' + (blass ? ' faded' : '') + (hell ? ' hell' : ''), label: `${art.ico ? art.ico + ' ' : ''}${path.name}${v14() ? '' : ` · ${mitZeichen(vorrat(marschKosten(path.days)))}`}`,
         action: () => { if (r.p === null) { r.schritt = 'wahl'; r.sel = k; go('weg'); } } }));

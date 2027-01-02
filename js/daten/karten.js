@@ -66,13 +66,13 @@ const CARDS = {
   gluehender_speer: { name: 'Glühender Speer', cost: 1, type: 'Angriff', faction: 'vanen', rarity: 'uncommon', speer: true, wurf: true,
     dmg: 8, heat: 1, hotDmg: 9, up: { dmg: 11, hotDmg: 11 }, text: c => `${c.dmg} Schaden. Glühend: +${c.hotDmg}. Werfen. Hitze +${c.heat}.`, fl: 'Das Eisen merkte sich seine Hand.' },
   speerbruder: { name: 'Speerbruder', cost: 1, type: 'Kraft', faction: 'vanen', rarity: 'uncommon', power: 'speerbruder', amount: 2,
-    up: { brBlock: 6 }, text: c => `Immer wenn du den Speer herausreißt: Zorn +2${c.brBlock ? ` und ${c.brBlock} Block` : ''}.`, fl: 'Leif trägt den Schaft. Kari die Spitze.' },
+    up: { brBlock: 6 }, text: c => `Immer wenn du den Speer herausreißt: Zorn +2${c.brBlock ? ` und ${c.brBlock} Block` : ''}.`, fl: 'Nils trägt den Schaft. Kari die Spitze.' },
   torvalds_schule: { name: 'Zehn Jahre Übung', cost: 2, type: 'Kraft', faction: 'vanen', rarity: 'rare', key: true, power: 'torvalds_schule', amount: 1, mut: 1,
     up: { cost: 1 }, text: c => `Die erste Speer-Karte in jedem Zug, die Energie kostet, kostet 1 weniger. Zorn +${c.mut}.`, fl: 'Der Griff stimmte längst. Torvald richtete ihn trotzdem.' },
   offene_wunde: { name: 'Offene Wunde', cost: 1, type: 'Kraft', faction: 'vanen', rarity: 'rare', key: true, power: 'offene_wunde', amount: 8,
     up: { amount: 11 }, text: c => `Zu Beginn jedes Zuges, in dem der Speer steckt: ${c.amount} Schaden an den Gegner.`, fl: 'Man muss nichts mehr tun. Nur warten.' },
   letzter_stoss: { name: 'Bis ans Heft', cost: 1, type: 'Angriff', faction: 'vanen', rarity: 'rare', key: true, speer: true,
-    dmg: 10, reiss: 14, jeZug: 9, up: { dmg: 14, jeZug: 12 }, text: c => `${c.dmg} Schaden. Herausreißen: +${c.reiss} und +${c.jeZug} je Zug${reissJetzt(c)}.`, fl: 'Torvald senkte den Speer. Kari nicht.' },
+    dmg: 10, reiss: 14, jeZug: 9, up: { dmg: 14, jeZug: 12 }, text: c => `${c.dmg} Schaden. Herausreißen: +${c.reiss} und +${c.jeZug} je Zug${reissJetzt(c)}.`, fl: 'Torvald legte den Speer hin. Kari nicht.' },
 
   // ================= Urd-Funke · Hitze =================
   glutatem: { name: 'Glutatem', cost: 1, type: 'Angriff', faction: 'funke', rarity: 'common',

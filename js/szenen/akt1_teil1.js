@@ -169,9 +169,9 @@ const SCENES = {
       { x: 60, y: 45, label: G.flags.rest_h ? 'Bootshaus ✓' : 'Bootshaus · Rasten', done: G.flags.rest_h, action: () => { if (G.flags.rest_h) return toast('Ihr habt hier schon gerastet.'); openRest({ heal: 20, upgrade: false, onDone: () => { G.flags.rest_h = true; changeMorale(5); renderScene(); } }); } },
       { x: 22, y: 63, label: 'Bootsschuppen · Soren', done: !!G.flags.soren && !(G.knowledge.soren_kohle && (!G.flags.gunnar_saecke || G.flags.gunnar_saecke === 'gefunden')),  action: () => go('hrafnvik_soren') },
       { x: 80, y: 55, label: 'Nebelsteg · Der Fremde', done: G.visited.loki, action: () => go('hrafnvik_loki') },
-      { x: 54, y: 68, label: 'Steg · Tauschhändlerin', done: false, action: () => G.flags.soren === 'angeklagt' ? toast('Händlerin: „Ihr habt Soren in Ketten gelegt, also behaltet euer Zeug.“') : openShop() },
+      { x: 54, y: 68, label: 'Steg · Tauschhändlerin', done: false, action: () => G.flags.soren === 'angeklagt' ? toast(v14() ? 'Die Fischfrau macht ihren Laden zu. Rabenbucht hat gehört, was ihr getan habt.' : 'Händlerin: „Ihr habt Soren in Ketten gelegt, also behaltet euer Zeug.“') : openShop() },
       { x: 74, y: 74, label: G.flags.trade_h ? 'Trockengestelle ✓' : v14() ? 'Trockengestelle · Fisch' : 'Trockengestelle · Vorräte', done: G.flags.trade_h, action: () => {
-        if (G.flags.soren === 'angeklagt') return toast('Händlerin: „Ihr habt Soren in Ketten gelegt, also behaltet euer Zeug.“');
+        if (G.flags.soren === 'angeklagt') return toast(v14() ? 'Die Fischfrau macht ihren Laden zu. Rabenbucht hat gehört, was ihr getan habt.' : 'Händlerin: „Ihr habt Soren in Ketten gelegt, also behaltet euer Zeug.“');
         if (G.flags.trade_h) return toast('Hier gibt es nichts mehr zu tauschen.');
         G.flags.trade_h = true; G.supplies += 8; G.lastQ = 'Gerste und Werkzeug gegen Trockenfisch'; setNote('hrafn', 'Trockenfisch und Robbenfett wechseln den Besitzer, Gerste und Nägel aus Grünfjord gehen in die andere Richtung. ' + EFF('+8 Tage Vorräte')); } }
     ]),

@@ -23,5 +23,5 @@ function rast14(T, btns, voll) {
   const L = rastDabei(), hin = bossHinweis();
   const ov = overlay('ov-rest', 'Rast am Lagerfeuer', `<div class="rast14-leute">${L.map(([k, n], i) => `<button data-wer="${k}" class="rast14-p${rastGespraech(k, n) >= 0 ? ' neu' : ''}" style="left:${RAST_PLATZ[i][0]}%;top:${RAST_PLATZ[i][1]}%" onclick="rastReden('${k}','${n}')"><img src="assets/portraits/${k}.jpg" alt=""><b>${n}</b></button>`).join('')}</div>
     <div class="rast14-wort"></div><div class="rast14-unten"><div class="rast14-frage">${hin ? `<span class="rast14-hin">${hin.replace(/<[^>]+>/g, '')}</span>` : ''}Wofür nutzt du die Nacht?</div><div class="rast-wahl">${T.map(([z, t, u], i) => `<button class="rast-k${i === 0 && !voll ? ' an' : ''}" ${btns[i].disabled ? 'disabled' : ''} onclick="window._rast(${i})">${RAST_ZEICHEN[z]}<span><b>${t}</b><small>${u}</small></span></button>`).join('')}</div></div>`, [], true);
-  ov.classList.add('rast14');
+  ov.classList.add('rast14'); ov.querySelector('.ov-head').insertAdjacentHTML('beforeend', `<span class="lp-kopf">${zeichen('lp')} ${G.hp}/${maxHpEff()}</span>`); if (voll) ov.querySelector('.rast-k').classList.add('blass');
 }

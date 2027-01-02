@@ -49,8 +49,8 @@ Object.assign(CARDS, {
   dazwischenwerfen: { name: 'Dazwischengehen', cost: 0, type: 'Fertigkeit', faction: 'reise', rarity: 'story', special: 'dazwischen',
     text: () => `Geh dazwischen.`, fl: 'Es gibt keinen anderen Knopf.' },
   // ---------- Schwerterfeld: der letzte Zug im Duell mit Viggo (nur in diesem Kampf) ----------
-  speer_senken: { name: 'Den Speer senken', cost: 0, type: 'Fertigkeit', faction: 'reise', rarity: 'story', special: 'speer_senken', key: true,
-    text: () => `Senke den Speer. Der Kampf endet.`, fl: 'Derselbe Speer. Dieselbe Geste.' },
+  speer_senken: { name: 'Den Speer hinlegen', cost: 0, type: 'Fertigkeit', faction: 'reise', rarity: 'story', special: 'speer_senken', key: true,
+    text: () => `Lege den Speer hin. Der Kampf endet.`, fl: 'Derselbe Speer. Dieselbe Geste.' },
   funkengabe: { name: 'Funkengabe', cost: 0, type: 'Fertigkeit', faction: 'reise', rarity: 'story', special: 'funkengabe', key: true,
     text: () => `Gib Ylva den Funken.` }
 });

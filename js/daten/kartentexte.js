@@ -24,7 +24,7 @@ const KARTEN_ZITAT = {
   funkenschild: ['Astrid', 'Funken als Schild. Auf der Mauer hätte ich dich dafür heruntergeholt.'],
   kohlenatem: ['Loki', 'Tief einatmen. Was soll schon passieren? Ach ja: alles.'],
   funkenmesser: ['Nils', 'Darf ich auch eins? Jon sagt nein. Jon sagt immer nein.'],
-  funkenflug: ['Leif', 'Zweimal stechen. Einmal für Torvald, einmal für mich.'],
+  funkenflug: ['Nils', 'Zweimal stechen. Einmal für Torvald, einmal für mich.'],
   glutschwur: ['Loki', 'Zorn und Feuer. So hat meine Familie jedes Fest beendet.'],
   basaltwache: ['Bror', 'Stehen bleiben. Das können wir Riesen am besten. Leider.'],
   geduld: ['Bror', 'Mein Großvater kniet seit Jahrhunderten. Er ist sehr geduldig.'],

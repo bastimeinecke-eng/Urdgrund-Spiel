@@ -101,7 +101,7 @@ function truheOeffnen(done, titel) {
   el.innerHTML = `<div class="tr-strahl"></div><h2>${titel || 'Eine Truhe der alten Welt'}</h2><button class="tr-kiste" aria-label="Truhe öffnen"><img class="zu" src="assets/ui_truhe_zu.webp" alt=""><img class="offen" src="assets/ui_truhe_offen.webp" alt=""></button><p class="tr-tipp">Antippen</p>`;
   stage().appendChild(el);
   el.querySelector('.tr-kiste').onclick = () => { if (el.classList.contains('auf')) return; el.classList.add('auf'); sfx('chime');
-    setTimeout(() => { el.insertAdjacentHTML('beforeend', `<div class="tr-relikt"><div class="tr-zwei">${W.map(x => `<div class="tr-eins">${reliktMedaillon(x)}<b>${RELICS[x].name}</b><span>${reliktText(x)}</span><button class="btn red" data-r="${x}">Nehmen</button></div>`).join('')}</div>${W.length > 1 ? '<p>Nur eines davon. Das andere zerfällt.</p>' : ''}</div>`); sfx('reward');
+    setTimeout(() => { el.insertAdjacentHTML('beforeend', `<div class="tr-relikt"><div class="tr-zwei">${W.map(x => `<button class="tr-eins" data-r="${x}">${reliktMedaillon(x)}<b>${RELICS[x].name}</b><span>${reliktText(x)}</span></button>`).join('')}</div>${W.length > 1 ? '<p>Nur eines davon. Das andere zerfällt.</p>' : ''}</div>`); sfx('reward');
       el.querySelectorAll('.tr-relikt button').forEach(b => b.onclick = () => { gainRelic(b.dataset.r); if (typeof logbuch === 'function') logbuch('truhe', { relikt: b.dataset.r, auswahl: W }); el.remove(); saveGame(); done(); }); }, typeof fxAn === 'function' && !fxAn() ? 60 : 900); };
 }
 Object.keys(ELITE_WERT).forEach(k => { const f = ROUTE_FIGHTS[k]; if (!f) return; const alt = f.hpBonus || 1; f.hpBonus = k === 'a2_rudel' ? alt * ELITE_WERT[k][0] : ELITE_WERT[k][0]; f.dmgBonus = ELITE_WERT[k][1]; });

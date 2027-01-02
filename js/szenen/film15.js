@@ -73,8 +73,8 @@ v14An('hrafnvik_hub', alt => { const F = G.flags; if (ylva1Faellig()) return SCE
   if (!F.rabenbucht) return wahl15('a1_13', { besucht: { meta: 'Es gibt Fisch, Rast und Händler · dann wissen sie, wer ihr seid' }, vorbei: { meta: `Drei Tage Hunger: −${VORBEI15.lp} LP · die Jäger verlieren eure Spur`, act: () => { G.hp = Math.max(1, G.hp - VORBEI15.lp); F.kufen = true; F.kluft = 'umweg'; addChronik(`Tag ${G.day} · Rabenbucht: Kari zieht nachts vorbei. Auf dem Eis hat jemand gerufen.`); } } });
   if (F.rabenbucht === 'vorbei') return zeig15('vorbei15', ['a1_14'], () => { introWar('hrafnvik'); G.day += 3; startRoute(1); });
   if (!introDa('hrafnvik')) { introWar('hrafnvik'); if (!film2('rb15')) return zeig15('rb15', ['a1_15']); }
-  const sc = alt(); if (!sc.pins) return sc; sc.title = 'Rabenbucht'; sc.html = '';
-  sc.pins = sc.pins.filter(p => !/Nebelsteg/.test(p.label)).map(p => /Bootsschuppen/.test(p.label) ? { ...p, label: 'Der Schuppen des Händlers', done: !!F.soren } : p); return sc; });
+  const sc = alt(); if (!sc.pins) return sc; sc.title = 'Rabenbucht'; sc.html = ''; sc.portrait = null;
+  sc.pins = sc.pins.filter(p => !/Nebelsteg|Sorens Lager/.test(p.label) && !(F.soren && /Bootsschuppen/.test(p.label))).map(p => /Bootsschuppen/.test(p.label) ? { ...p, label: 'Ein Schuppen mit Licht', done: false } : p); return sc; });
 v14An('hrafnvik_kufen', () => { const F = G.flags;
   if (!film2('eis15')) return zeig15('eis15', ['a1_17'], () => { F.span = true; addChronik(`Tag ${G.day} · Rabenbucht: Eine Frau ohne Namen gibt Kari einen Span aus ihrem Ruder.`); saveGame(); renderScene(); });
   const weiter = () => { F.kufen = true; saveGame(); startRoute(1); }; if (F.took_loki !== undefined || G.visited.loki) return { sequenz: LEER15(), ende: weiter };
@@ -137,10 +137,14 @@ v14An('a2_moor', alt => { const s = a2Step('mo'); if (s === 2 || s === 3) { if (
   if (s >= 4 && !sc.sequenz) return { sequenz: LEER15(), ende: () => go('a2_pelle14') }; return sc; });
 // Basalthöhle: drei Nächte, dazwischen die freiwilligen Gespräche, danach die Gabel an Viggos Spur
 v14An('a2_hoehle', alt => { if (!G.flags.p2 || G.flags.p2 === 'kampf') return alt(); const s = a2Step('hh'), F = G.flags;
-  if (s === 2 && !film2('hh2')) return { bg: 'a2_hoehle', portrait: 'halfdan', kicker: `BASALTHÖHLE · TAG ${G.day}`, title: 'Nach der ersten Nacht', html: '', choices: [{ text: 'Die zweite Nacht', red: true, action: () => { film2Aus('hh2'); saveGame(); renderScene(); } }, ...knopf15('a2_35', 'a2_36')] };
-  if (s === 3) return { bg: 'a2_hoehle', portrait: F.a2_toke === 'gerettet' ? 'toke' : 'maren', kicker: `BASALTHÖHLE · TAG ${G.day}`, title: 'Nach der zweiten Nacht', html: '', choices: [{ text: 'Die dritte Nacht', red: true, action: () => a2Next('hh', 4) }, ...knopf15('a2_38', 'a2_41')] };
+  if (s === 2 && !film2('hh2')) return { bg: 'a2_hoehle', portrait: 'halfdan', kicker: `BASALTHÖHLE · TAG ${G.day}`, title: 'Nach der ersten Nacht', html: '', choices: [{ text: 'Die zweite Nacht', red: true, action: () => { film2Aus('hh2'); saveGame(); renderScene(); } }, ...knopf15('a2_36')] };
+  if (s === 3) return { sequenz: LEER15(), ende: () => a2Next('hh', 4) };   // T-112: was mit Pelle geschah, steht am Anfang von Nacht drei
+  // Ein Feuer zum Herumgehen (Entwickler, 01.01.2027: ein Ort, mehrere Leute). Erst danach kommt der Morgen
+  if (s === 5 && !film2('herum15')) return { bg: 'a2_hoehle_alle', img: 'a2_hoehle_alle', portrait: null, kicker: `BASALTHÖHLE · DRITTE NACHT · TAG ${G.day}`, title: 'Am Feuer', html: '<p>Mit wem willst du reden?</p>',
+    pins: [ort15('a2_35', 12, 52, 'Jon und Pelle'), ort15('a2_41', 88, 66, 'Nils und Pelle'), ...(lebt('runa')() ? [ort15('a2_38', 70, 46, 'Runa und Ylva')] : []), ...(F.andvari ? [ort15('a2_43', 34, 58, 'Andvari')] : [])],
+    choices: [{ text: 'Schlafen', red: true, action: () => { film2Aus('herum15'); saveGame(); renderScene(); } }] };
   const sc = alt(); if (sc.sequenz || s < 7) return sc;
-  const los = sc.choices[0].action; if (!F.viggo_spur) sc.choices = [{ text: 'Weiter zur Küste', red: true, action: () => go('spur15') }]; else sc.choices[0].action = los; sc.choices.push(...knopf15('a2_43')); return sc; });
+  const los = sc.choices[0].action; if (!F.viggo_spur) sc.choices = [{ text: 'Weiter zur Küste', red: true, action: () => go('spur15') }]; else sc.choices[0].action = los; return sc; });
 const SPUR15 = { zorn: 2, kaempfe: 2, brising: 4 };   // [Wert] selbst gegangen: mehr Zorn, aber zwei Tage verloren
 SCENES.spur15 = () => { const F = G.flags; if (F.viggo_spur) return { film: 'a2_45+a2_46', sequenz: teil15(['a2_45', 'a2_46']), ende: () => go('a2_hoehle_fort15') };
   return wahl15('a2_44', { leif: { nach: () => renderScene() }, selbst: { meta: `Zwei Tage zu spät: −${SPUR15.brising} Brising · in den nächsten zwei Kämpfen +${SPUR15.zorn} Zorn`, act: () => { G.day += 2; G.supplies = Math.max(0, G.supplies - SPUR15.brising); F.spur_zorn = SPUR15.kaempfe; addChronik(`Tag ${G.day} · Küste: Kari geht Viggos Spur nach, bis sie auf dem Eis endet.`); } } }); };
@@ -148,7 +152,9 @@ SCENES.a2_hoehle_fort15 = () => ({ sequenz: LEER15(), ende: () => { if (!G.flags
 { const alt = combatStart; combatStart = function (cfg) { const r = alt.apply(this, arguments); if (v14() && G.flags.spur_zorn > 0 && C && !G.figur) { C.mut += SPUR15.zorn; C.spur15 = true; clog(`Viggos Spur: +${SPUR15.zorn} Zorn.`); KAMPF_HOOKS.changed(); } return r; }; }
 { const alt = startFight; startFight = function (cfg) { if (v14() && cfg && G.flags.spur_zorn > 0 && !cfg.spur15) { cfg.spur15 = true; const f = cfg.onWin; cfg.onWin = function () { G.flags.spur_zorn = Math.max(0, (G.flags.spur_zorn || 0) - 1); return f && f.apply(this, arguments); }; } return alt.apply(this, arguments); }; }
 // Kliff: nach dem Eis der Film, dann Freyas Halle
-v14An('c2_plan', alt => { const sc = alt(); if (!sc.sequenz && film2('kl')) sc.html = ''; return sc; });
+// Als geteiltes Bild wie am Südhang (A-82), links der Weg über Land, rechts der über das Eis
+v14An('c2_plan', alt => { const sc = alt(); if (sc.sequenz || !film2('kl') || G.flags.a2_kliff_weg) return sc; const B = [[22, 30, 1.5], [86, 52, 1.5]];
+  return { sequenz: [{ b: 'a2_kliff_kamm', k: [50, 45, 1.05], dauer: 900 }], frage: 'Wie kommt ihr hinein?', wahl: sc.choices.map((c, i) => ({ text: c.text + ' <small class="waage">⚖</small>', meta: i ? 'länger, leiser' : 'kürzer, lauter, der Alarm beginnt bei 1', b: 'a2_kliff', k: B[i], folge: [], act: () => { G.flags.a2_kliff_weg = i ? 'eis' : 'land'; }, ziel: 'c2_ring' })) }; });
 v14An('c2_hauptmann', alt => { const sc = alt(); sc.html = sc.html.replace(/Vorne der Hauptmann\. /, ''); return sc; });
 SCENES.c2_danach = (alt => () => v14() ? zeig15('eis49', ['a2_49'], () => go('a2_kliff')) : alt())(SCENES.c2_danach);
 v14An('a2_kliff', alt => { const sc = alt(); if (!sc.pins) return sc; sc.html = G.flags.a2_freja ? '' : '<p>Freya wartet in ihrer Halle. Ohne ihre Leute geht es nicht weiter.</p>'; sc.pins = sc.pins.filter(p => !/^Der Hammer/.test(p.label)); if (G.flags.a2_freja) sc.choices.push(...knopf15('a2_54', 'a2_55', 'a2_56', 'a2_50')); return sc; });

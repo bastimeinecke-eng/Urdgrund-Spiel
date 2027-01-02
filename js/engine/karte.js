@@ -36,9 +36,9 @@ function cardHTML(inst, size, opts) {
 // ---------- Hand ----------
 // Breite, Fächer und Abstand: Links bleiben Stapel und Energie frei, rechts „Zug beenden“. Ab 7 Karten enger und kleiner.
 function handMasse(n, breite, hoehe) {
-  const voll = n > 6, f = hoehe / 390, W = Math.max(60, Math.min(150, (voll ? 70 : 78) * f)), rand = Math.max(108, voll ? 146 : 132) * Math.min(1.35, Math.max(.94, f));
+  const voll = n > 6, f = hoehe / 390, W = Math.max(60, Math.min(150, (voll ? 70 : 78) * f)), rand = breite < 720 ? 116 : Math.max(108, voll ? 146 : 132) * Math.min(1.35, Math.max(.94, f));   // am kleinen Handy ist „Zug beenden“ schmaler (A-82)
   const schritt = Math.min(W * 1.12 - 3, (breite - 2 * rand - W) / Math.max(1, n - 1));
-  return { voll, W, abstand: (schritt - W) / 2, dreh: voll ? 2 : 3, tief: (voll ? .7 : 1.4) * f };
+  return { voll, W, sicht: voll ? Math.min(W - 7, schritt - 7) : W, abstand: (schritt - W) / 2, dreh: voll ? 2 : 3, tief: (voll ? breite < 720 ? .3 : .7 : 1.4) * f };
 }
 // Die mittlere Karte sucht sich den Platz, an dem sie am wenigsten verdeckt: zuerst die Gegner, dann Karis Leben und Hitze.
 function mittelAusrichten() {

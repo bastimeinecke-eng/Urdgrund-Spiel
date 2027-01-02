@@ -146,6 +146,7 @@ function openReward(kind, done, title) {
     ${loot.length ? `<div class="loot">${loot.map(l => `<span class="loot-item ${l.cls}${l.bild ? ' mit-bild' : ''}" title="${l.text}">${l.bild ? reliktMedaillon(l.bild) : ''}<b>${l.t}:</b> ${l.name}<i>${l.text}</i></span>`).join('')}</div>` : ''}
     <div class="sub">Wähle eine Karte für dein Deck</div>${sortenZeile()}
     <div class="reward-row">${picks.map(p => { const c = CARDS[p.id], r = stufe(p.id); return `<button class="pick reward-card r-${r} ${c.key ? 'is-key' : ''} ${p.rune ? 'is-rune' : ''}" data-id="${p.id}" data-rune="${p.rune ? 1 : ''}"><span class="halo"></span>${cardHTML({ id: p.id, up: p.up, rune: p.rune }, 'lg')}<span class="rlabel">${p.rune ? 'RUNENFASSUNG · ' : ''}${einfach() ? (sorteVon(p.id) === 'Wunden' ? 'WUNDEN' : BUILD_NAME[buildVon(p.id)]) || 'GRUNDKARTE' : c.key ? 'SCHLÜSSELKARTE' : RL[r] || ''}</span>${sortenMarke(p.id)}${einfach() && p.id === beste ? ratChip(kartenRat(p.id)) : ''}</button>`; }).join('')}${schleifKnopf}</div>`;
+  if (einfach()) el.querySelector('.reward-row').after(el.querySelector('.schleif-slot'));   // klein unter die Karten, die schwächste Wahl zieht sonst den Blick (A-82)
   stage().appendChild(el);
   if (picks.some(p => stufe(p.id) === 'rare')) { el.classList.add('has-rare'); setTimeout(() => sfx('chime'), 300); }
   let busy = false;
@@ -270,7 +271,7 @@ function openDeck(tab) {
     .sort((a, b) => (order[CARDS[a.c.id].type] ?? 5) - (order[CARDS[b.c.id].type] ?? 5) || CARDS[a.c.id].cost - CARDS[b.c.id].cost || (CARDS[a.c.id].name > CARDS[b.c.id].name ? 1 : -1));
   const have = new Set(G.deck.map(c => CARDS[c.id].type));
   const tabs = TYPES.filter(t => t === 'Alle' || have.has(t)).map(t => `<button class="btn small ${t === DECK_TAB ? 'red' : ''}" onclick="openDeck('${t}')">${typName(t)}</button>`).join('');
-  overlay('ov-deck', einfach() ? `Deck · ${deckAnzahl() > deckPlatz() ? `${deckAnzahl()} Karten, Platz für ${deckPlatz()}` : `${deckAnzahl()} von ${deckPlatz()}`}${G.deck.length > deckAnzahl() ? ` · dazu ${G.deck.length - deckAnzahl()} Ballast` : ''}` : `Deck (${G.deck.length})`, `<div class="deck-tabs">${tabs}</div><div class="cardgrid deckgrid">${list.map(g => { const c = g.c, bal = CARDS[c.id].type === 'Ballast'; return `<button class="pick ${bal ? 'is-ballast' : ''}" onclick="zoomCard('${c.id}',${c.up ? 1 : 0},${c.rune ? 1 : 0},'${c.mensch || ''}')">${cardHTML(c, 'md')}${g.n > 1 ? `<span class="stackn">×${g.n}</span>` : ''}${bal ? `<span class="balnote">${einfach() ? 'Ballast' : 'Bei Rast verbrennen'}</span>` : ''}</button>`; }).join('')}</div>
+  overlay('ov-deck', einfach() ? `Deck · ${deckAnzahl() > deckPlatz() ? `<b class="zuviel">${deckAnzahl()}</b> Karten, Platz für ${deckPlatz()}` : `${deckAnzahl()} von ${deckPlatz()}`}${G.deck.length > deckAnzahl() ? ` · dazu ${G.deck.length - deckAnzahl()} Ballast` : ''}` : `Deck (${G.deck.length})`, `<div class="deck-tabs">${tabs}</div><div class="cardgrid deckgrid">${list.map(g => { const c = g.c, bal = CARDS[c.id].type === 'Ballast'; return `<button class="pick ${bal ? 'is-ballast' : ''}" onclick="zoomCard('${c.id}',${c.up ? 1 : 0},${c.rune ? 1 : 0},'${c.mensch || ''}')">${cardHTML(c, 'md')}${g.n > 1 ? `<span class="stackn">×${g.n}</span>` : ''}${bal ? `<span class="balnote">${einfach() ? 'Ballast' : 'Bei Rast verbrennen'}</span>` : ''}</button>`; }).join('')}</div>
     ${einfach() && (G.schlitten || []).length ? `<p class="t" style="margin:.6em 0 .2em">Im Gepäck · ${G.schlitten.length}</p><div class="cardgrid deckgrid blass">${stapel(G.schlitten).map(g => `<button class="pick" onclick="zoomCard('${g.c.id}',${g.c.up ? 1 : 0},0,'')">${cardHTML(g.c, 'md')}${g.n > 1 ? `<span class="stackn">×${g.n}</span>` : ''}</button>`).join('')}</div>` : ''}
     ${G.relics.length ? `<p class="t" style="color:var(--gold);margin:.6em 0 .2em">Relikte</p><div class="relic-list">${G.relics.map(r => `<span class="relic-chip mit-bild">${reliktMedaillon(r)}<span><b>${RELICS[r].name}</b> ${reliktText(r)}</span></span>`).join('')}</div>` : ''}
     ${G.potions.length && !einfach() ? `<p class="t" style="color:var(--gold);margin:.6em 0 .2em">Tränke (${G.potions.length}/${POTION_SLOTS})</p><div class="relic-list">${G.potions.map(p => `<span class="relic-chip"><b>${POTIONS[p].icon} ${POTIONS[p].name}</b> ${POTIONS[p].text}</span>`).join('')}</div>` : ''}
@@ -278,6 +279,7 @@ function openDeck(tab) {
       <p style="margin:.3em 0;font-size:.88em">Ballast: Kommt durch Hunger, Kälte-Sucht, Zweifel, Loki oder schwere Entscheidungen ins Deck. ${einfach() ? 'Er zählt nicht zu deinen Kartenplätzen. Ablegen kannst du ihn an einer Rast oder beim Händler.' : 'Bei einer Rast oder beim Händler kannst du jede Karte abgeben.'}</p>
       <p style="margin:.3em 0;font-size:.88em">${wutText()}</p></details>`,
     [{ text: 'Laufstatistik', action: () => openStats() }, { text: 'Kartenchronik', action: () => openCardChronik() }]);
+  const ov = $('ov-deck'), kopf = ov.querySelector('.ov-head'); kopf.insertBefore(ov.querySelector('.deck-tabs'), kopf.lastElementChild); ov.querySelector('.ov-body').append(ov.querySelector('.panel > .choices'));   // eine Kopfzeile, keine Fußleiste: zwei ganze Reihen passen (A-82)
 }
 function zoomCard(id, up, rune, mensch) { karteGross({ id, up: !!up, rune: !!rune, mensch: mensch || undefined }); }
 function openStats() {
@@ -314,7 +316,7 @@ function openMap() {
     return `<button class="mpin ${cls}" style="left:${n.x}px;top:${n.y}px" onclick="mapInfo('${n.id}')" aria-label="${n.name}"><i></i>${cls === 'visited' ? '' : `<span>${n.name}</span>`}</button>`; }).join('');
   const fog = `<svg class="mapfog" viewBox="0 0 1376 768"><defs><filter id="fogblur"><feGaussianBlur stdDeviation="38"/></filter><mask id="fogmask"><rect width="1376" height="768" fill="white"/><g filter="url(#fogblur)">${known.map(n => `<circle cx="${n.x}" cy="${n.y}" r="${n.actOrder > st ? 120 : 170}" fill="black"/>`).join('')}</g></mask></defs><rect width="1376" height="768" fill="rgba(236,228,210,.88)" mask="url(#fogmask)"/></svg>`;
   overlay('ov-map', `Weltkarte · Tag ${G.day} · ${G.km} km von etwa 1.350`, `<div class="mapwrap"><div class="mapvp" id="mapvp"><div class="mapstage" id="mapstage"><img src="${MAP_IMAGE_SRC}" alt="Weltkarte von Urdgrund">${fog}<svg viewBox="0 0 1376 768">${paths}</svg>${pins}</div><div class="mapnote">Gezeichnet in Grünfjord. Das Nahe ist groß, das Ferne ein Gerücht.</div>
-    <div class="mapctl"><button class="btn small" onclick="mapZoom(1.25)">+</button><button class="btn small" onclick="mapZoom(.8)">−</button><button class="btn small" onclick="mapCenter()">Zentrieren</button></div></div>
+    <div class="mapctl"><button class="btn small" onclick="mapZoom(1.25)">+</button><button class="btn small" onclick="mapZoom(.8)">−</button><button class="btn small" onclick="mapCenter()" aria-label="Zentrieren">◎</button></div></div>
     <div class="mapside panel" id="mapside"></div></div>`, []);
   const ov = $('ov-map'); ov.querySelector('.panel').style.maxWidth = '70em'; ov.querySelector('.panel').style.height = '100%';
   ov.querySelector('.ov-body').style.display = 'flex'; ov.querySelector('.ov-body').style.flex = '1';
@@ -329,7 +331,7 @@ function openMap() {
 // Karte nie aus dem Bild schieben: ist sie größer als das Fenster, bleibt der Rand am Rand; ist sie kleiner, sitzt sie mittig
 function mapClamp() { const vp = $('mapvp'); if (!vp) return; const W = 1376 * mapS, H = 768 * mapS, vw = vp.clientWidth, vh = vp.clientHeight;
   mapX = W > vw ? Math.min(0, Math.max(vw - W, mapX)) : (vw - W) / 2; mapY = H > vh ? Math.min(0, Math.max(vh - H, mapY)) : (vh - H) / 2; }
-function mapApply() { mapClamp(); const m = $('mapstage'); if (m) m.style.transform = `translate(${mapX}px,${mapY}px) scale(${mapS})`; }
+function mapApply() { mapClamp(); const m = $('mapstage'); if (m) { m.style.transform = `translate(${mapX}px,${mapY}px) scale(${mapS})`; m.style.setProperty('--mk', 1 / mapS); } }
 function mapZoom(f) { const vp = $('mapvp'); const fit = vp ? Math.min(vp.clientWidth / 1376, vp.clientHeight / 768) : .3; mapS = Math.max(fit, Math.min(2.2, mapS * f)); mapApply(); }
 function mapCenter() { const vp = $('mapvp'); if (!vp) return; const n = MAP_NODES.find(x => x.actOrder === G.station) || MAP_NODES[0];
   mapS = Math.max(vp.clientWidth / 1376, vp.clientHeight / 768, Math.min(1, vp.clientWidth / 900)); mapX = vp.clientWidth / 2 - n.x * mapS; mapY = vp.clientHeight / 2 - n.y * mapS; mapApply(); }

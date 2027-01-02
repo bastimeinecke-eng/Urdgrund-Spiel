@@ -27,8 +27,8 @@ v14An('a2_vigridr', alt => { const s = a2Step('vg');
   const sc = s === 4 && !film2('vg2') ? null : alt();
   if (s === 3) { const N = [`<p>Ylva bleibt stehen. Sie dreht sich nicht um.</p>${Q('Ylva', 'Pelle.')}`, '<p>Egil grinst. Ylva sagt nichts.</p>', '<p>Die Reiter verschwinden im Nebel.</p>'];   // E-105: erst die Antwort, dann der Film mit dem Alten
     sc.choices.forEach((c, k) => { c.action = () => { if (k === 0) G.flags.a2_toke_name = true; if (k === 1) G.flags.a2_trotz = true; saveGame(); openInfo(k ? 'Auf dem Eis' : 'Ylva', N[k], 'Weiter', () => a2Next('vg', 4)); }; }); }
-  if (s === 3) return Object.assign(sc, { portrait: 'runa', title: 'Ylva zieht ab', html: `${SZ('Runa sieht Ylva nach.')}${Q('Runa', 'Zwanzig Schützen, und sie zieht ab. Das rechnet sich nicht.')}` });
-  if (s === 4) return sc ? Object.assign(sc, { bg: 'seq_viggo_eis', img: 'seq_viggo_eis', portrait: null, html: '' }) : zeig2('vg2', '27b_alter');
+  if (s === 3) return Object.assign(sc, { portrait: 'runa', title: 'Ylva zieht ab', html: `${SZ('Runa sieht Ylva nach.')}` });
+  if (s === 4) return sc ? Object.assign(sc, { bg: 'seq_viggo_eis', img: 'seq_viggo_eis', portrait: null, html: '<p>Zwei von Hrimnirs Kriegern klettern ihm über die Trümmer nach.</p>' }) : zeig2('vg2', '27b_alter');
   if (s === 8) sc.html = sc.html.replace('schlägt den ersten seiner eigenen Männer nieder', 'schlägt den ersten von Hrimnirs Kriegern nieder');
   if (s >= 10) { sc.html = (film2('spur') ? '' : `<p>Die Spur im Schnee endet im Weiß.</p>${G.flags.saved_bror ? Q('Bror', 'Er hat drei Schwerter mitgenommen.') : ''}`) + sc.html;
     G.flags.brief_ylva = true; }
@@ -57,7 +57,7 @@ v14An('a2_kliff_ankunft', () => film2('kl') ? SCENES.c2_plan() : zeig2('kl', '31
 v14An('c2_plan', alt => { const sc = alt(); if (film2('kl')) sc.html = `<p>Durch den Ring der Plünderer müsst ihr durch.</p>${G.companions.includes('runa') ? Q('Runa', 'Zwölf Schlitten aus Brising auf Küsteneis. Salz macht es mürbe. Ich rechne das Gewicht.') : ''}`; return sc; });
 v14An('c2_freya', alt => { if (!film2('mauer')) return zeig2('mauer', '31b_mauer'); const sc = alt(); sc.html = (String(sc.html).match(/<p class="note boss-note">[\s\S]*<\/p>/) || [''])[0]; return sc; });
 v14An('a2_kliff', alt => { if (G.flags.a2_freja && !film2('schritte')) return zeig2('schritte', '31c_schritte'); const sc = alt();
-  if (G.flags.a2_freja) sc.html = merk2('Astrid hat damals die Fackel gehalten, nicht Torvald. Freya und vierzig ihrer Leute ziehen mit euch. Ihr Bruder Jesper bleibt mit den anderen am Kliff.'); return sc; });
+  if (G.flags.a2_freja) sc.html = merk2('Gunnar hat damals die Fackel gehalten, nicht Torvald. Vierzig von Freyas Leuten ziehen mit euch. Freya und ihr Bruder Jesper bleiben am Kliff.'); return sc; });
 // T-73: „Sorens Schatten“ entfällt, seine Folge ist eine Zeile über der Wahl. Die Seite „Freyas Halle“ am Kliffrand ersetzt der Film „Zwanzig Schritt“
 v14An('a2_frejahalle', alt => { if (!G.flags.a2_freja && a2Step('fr') === 2) { G.a2 = G.a2 || {}; G.a2.fr = 3; saveGame(); }
   const sc = alt(), so = G.flags.soren; if (sc.title === 'Was Kari gibt') sc.html = `${so === 'gestaendnis' ? Q('Freya', 'Soren hat dir die Wahrheit gesagt, und du hast ihn gehen lassen. Dann bist du nicht ganz wie Grünfjord.') : so === 'angeklagt' ? Q('Freya', 'Du hast Soren vor allen angeklagt und nicht gefragt, warum. So macht das euer Rat.') : ''}${Q('Freya', 'Wer mit uns fährt, kriegt ein Ruder.')}${so === 'angeklagt' ? EFF('Freyas Leute verlangen zusätzlich 3 Brising') : ''}`; if (!G.flags.a2_freja || sc.sequenz) return sc; return Object.assign(sc, { bg: 'a2_kliff_halle', html: Q('Freya', 'Jesper führt die Leute, die hier am Kliff bleiben.') }); });

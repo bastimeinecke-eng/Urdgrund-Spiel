@@ -23,7 +23,7 @@
 .uk-k { position: absolute; z-index: 3; left: -1.1em; top: -1.1em; width: 5.2em; height: 5.2em; border-radius: 50%; border: .36em solid #d8bd7c; box-sizing: border-box; background: radial-gradient(circle at 35% 30%, #4a423a, #1c1816); display: flex; align-items: center; justify-content: center; }
 .uk-k b { font-size: 3.2em; line-height: 1; color: #fff3da; }
 .uk-k.frei { background: #d9cdb4; } .uk-k.frei b { color: #2a211a; } .uk-k.teuer { border-color: #c4513f; }
-.uk.off { filter: brightness(.5) saturate(.6); }
+.uk.off { filter: none; }   /* nur Bild und Feld werden dunkel, der Name bleibt lesbar: thema-stich.css, A-82 */
 .uk.rune { outline: 2px solid #cfd9de; outline-offset: 2px; }
 .uk-p { display: none; position: absolute; z-index: 5; right: -.6em; top: -1.1em; background: #14110f; border: 1px solid #d8bd7c; color: #f2d68e; white-space: nowrap; padding: .1em .5em; font-size: 2.3em; font-weight: 700; }
 
@@ -60,7 +60,6 @@
 .playghost .uk { --w: clamp(110px, 31vh, 200px); }
 .reward-row { gap: 22px !important; } .reward-row .halo { display: none; }
 .reward-row .uk.um { --w: clamp(118px, min(39vh, 19.5vw), 290px); }
-.reward-screen .schleif-slot { width: clamp(118px, min(39vh, 19.5vw), 290px) !important; height: calc(clamp(118px, min(39vh, 19.5vw), 290px) * 1.45) !important; }
 
 /* Groß */
 .gv { position: absolute; inset: 0; z-index: 500; overflow: hidden; color: #efe6d4; text-align: left; font-family: Alegreya, Georgia, 'Liberation Serif', serif; font-variant: lining-nums; font-size: clamp(14px, 4.1vh, 26px); --f: #ecdfc8; animation: gvAuf .22s ease-out; }
@@ -108,3 +107,10 @@
 .pickgrid .stackn { top: 42% !important; right: -.5em !important; bottom: auto !important; } .pickgrid .pick { align-self: flex-start; } .schleifen { padding-top: .9em; }
 .uk img[src*="/speerhieb."] { object-position: 92% 50%; }   /* Speerspitze muss zu sehen sein */
 .k-stn svg { width: 1em; height: 1em; vertical-align: -.12em; fill: none; stroke: currentColor; stroke-width: 1.4; }
+
+/* ---------- A-84: Die Hand fächert sich unter dem Finger auf ---------- */
+.cardslot { transition: transform .14s cubic-bezier(.2,.85,.25,1), translate .12s cubic-bezier(.2,.85,.25,1), margin .14s; } .cardslot.dragging { transition: none; }
+.cardslot.lesen > .uk { visibility: hidden; } .cardslot.lesen::after { display: none; }
+#hand-gross { position: absolute; z-index: 82; bottom: 34px; pointer-events: none; filter: drop-shadow(0 8px 20px rgba(0,0,0,.85)); } #hand-gross .uk { --w: clamp(136px, 40vh, 290px); } #hand-gross .uk-p { display: block; }
+.mk-hilfe { position: absolute; right: -21px; top: 20%; width: 44px; height: 44px; padding: 0; border: 0; background: none; color: #f3e6c2; font: 700 19px/1 Alegreya, Georgia, serif; cursor: pointer; z-index: 6; }
+.mk-hilfe::before { content: ''; position: absolute; inset: 8px; border-radius: 50%; background: #2a231d; border: 1.5px solid #d8bd7c; z-index: -1; }

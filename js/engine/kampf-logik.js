@@ -416,7 +416,7 @@ function playCard(idx, targetIdx) {
   }
   if (c.special === 'speer_senken') {
     C.hand = []; C.over = true; C.won = true; C.gesenkt = true;
-    clog('Kari senkt den Speer.'); KAMPF_HOOKS.changed(); return true;
+    clog('Kari legt den Speer in den Schnee.'); KAMPF_HOOKS.changed(); return true;
   }
   if (c.special === 'funkengabe') {
     C.hand = []; C.over = true; C.won = true; C.funkengabe = true;
